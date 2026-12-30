@@ -14,6 +14,8 @@ here. This file holds only what is specific to this app.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
   while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar.
-- Stereogram: filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
+- Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
+  to the lower left and a₂ right), also
+  in a zoomed view and in the exported image. Filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
   symbols of ITA Vol. A, optionally coloured by viewing direction (the same colours in 3D, in the
   switches and in the key data).

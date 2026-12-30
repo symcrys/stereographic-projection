@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
 import { DEFAULT_STATE } from '../src/state.ts';
-import { drawStereogram, project, unproject, CENTRE, RADIUS } from '../src/stereogram.ts';
+import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
 import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
 
 import type { Colors } from '../src/stereogram.ts';
@@ -78,4 +78,27 @@ test('a mirror plane in the projection plane lies above the primitive circle and
   const circle = (stroke: string) => svg.indexOf(`r="${RADIUS}" fill="none" stroke="${stroke}"`);
   assert.ok(circle(col.ink) >= 0);
   assert.ok(circle(col.dir[2]) > circle(col.ink), 'the coloured circle of the mirror ⊥ c is drawn last');
+});
+
+test('the arrows of the axis cross point to where the axes are in the drawing', () => {
+  const cross = (group: 'mmm' | '6mm') => {
+    const svg = drawStereogram(viewOf({ ...DEFAULT_STATE, group }, col).scene);
+    const part = svg.slice(svg.indexOf('<g class="cross"'));
+    return {
+      names: [...part.matchAll(/>([^<>]+)<\/text>/g)].map((m) => m[1]),
+      tips: [...part.matchAll(/<polygon points="([^ ]+)/g)].map((m) => m[1]),
+    };
+  };
+  // a down, b right; with hexagonal axes a₁ to the lower left and a₂ right
+  assert.deepEqual(cross('mmm'), { names: ['a', 'b', 'c'], tips: ['32,82', '82,32'] });
+  assert.deepEqual(cross('6mm'), { names: ['a₁', 'a₂', 'c'], tips: ['21,75.3', '96,32'] });
+  assert.deepEqual(viewOf(DEFAULT_STATE, col).plane.cross, []);
+});
+
+test('the axis cross stays at the upper left of what is visible', () => {
+  assert.equal(crossTransform('0 0 520 520'), 'translate(0 0) scale(1)');
+  assert.equal(crossTransform('130 130 260 260'), 'translate(130 130) scale(0.5)');
+  // twice as wide as high: half a view box more on each side
+  assert.equal(crossTransform('0 0 520 520', 1000, 500), 'translate(-260 0) scale(1)');
+  assert.equal(crossTransform('0 0 65 65', 500, 1000), 'translate(0 -32.5) scale(0.125)');
 });
