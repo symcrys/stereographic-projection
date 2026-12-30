@@ -1,7 +1,7 @@
 # Delivery via Cloudflare
 
-The app is delivered as static files by a Cloudflare worker. Every state of `main` that has passed CI goes to the test
-address; GitHub builds and uploads, and the repository is **not** connected in Cloudflare (Workers Builds stays off).
+The app is delivered as static files by a Cloudflare worker. The newest state of `main` that has passed CI goes to the
+test address; GitHub builds and uploads, and the repository is **not** connected in Cloudflare (Workers Builds stays off).
 There is no live site yet: the upload on a release tag is still to come
 ([issue #2](https://github.com/symcrys/stereographic-projection/issues/2)).
 
@@ -19,10 +19,13 @@ know the path: `assets.base_path` puts it there, `public/_redirects` leads the f
 
 ### Set up once
 
-1. Protect `main` first: [rulesets](https://github.com/symcrys/stereographic-projection/settings/rules), **New
-   ruleset**, **Import a ruleset**, the file
-   [`rulesets/app.json`](https://github.com/symcrys/.github/blob/main/rulesets/app.json) of the organisation. Otherwise
-   anyone with write access can change the workflow on `main` and read the key.
+Needed beforehand: the test address of the plane groups app is set up, which brings the DNS record.
+
+1. Protect `main` first: download
+   [`rulesets/app.json`](https://github.com/symcrys/.github/blob/main/rulesets/app.json) of the organisation, then
+   [rulesets](https://github.com/symcrys/stereographic-projection/settings/rules), **New ruleset**, **Import a ruleset**.
+   A change of the workflow that reads the key then has to go through a pull request and pass the checks. It does not
+   keep the key from people with write access, who can merge their own pull request.
 2. Create the worker: [Cloudflare, Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages),
    **Create application**, **Start with Hello World!**, **Get started**, name `stereographic-projection-test`,
    **Deploy**. The first upload switches the `workers.dev` address of the example off and replaces the example.
@@ -52,7 +55,7 @@ warning.
   `Cache-Control: … no-transform` (`public/_headers`) prevents this. It also stops compression, so the built files
   under `assets/`, which hold no page, are served without it.
 - A browser that still runs the service worker of the plane groups app from the time that app lived at the root of the
-  test address may show a wrong page once: open the address again.
+  test address may land on `/plane-groups/stereographic-projection/` once: type the address of this app again.
 - On the iPad open it in Safari, **Share**, **Add to Home Screen**. Checking offline: open once with a network, then in
   airplane mode.
 
