@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you mention the app in teaching or publications, please cite it with these details."
+title: "Stereographic Projection"
+type: software
+authors:
+  - family-names: Lottermoser
+    given-names: Thomas
+    affiliation: "ETH Zürich"
+license: MIT
+repository-code: "https://github.com/symcrys/stereographic-projection"

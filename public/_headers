@@ -1,0 +1,8 @@
+# Cloudflare. no-transform: otherwise Cloudflare inserts the web analytics script into every page (data to third parties).
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+# no-transform also stops Cloudflare from compressing. The built files hold no page, so they go without it: WASM and
+# scripts are several times smaller compressed
+/stereographic-projection/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

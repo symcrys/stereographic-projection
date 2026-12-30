@@ -1,0 +1,19 @@
+{
+  // Type check: npm run typecheck
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "skipLibCheck": true,
+    // Node runs tests and tools directly (types only stripped): .ts in imports, type imports marked as such
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true
+  },
+  "include": ["src", "sw.ts", "vite.config.ts", "tools", "tests"]
+}

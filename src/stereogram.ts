@@ -1,0 +1,247 @@
+// The stereogram as SVG, following the International Tables, Vol. A: view along c, a points down, b to the right.
+// Poles of the upper hemisphere are dots, those of the lower one circles. Mirror planes are bold lines (great circles).
+// Without DOM, so that the tests run in Node and the export needs no page.
+
+import { cross, normalize, scale } from './vectors.ts';
+
+import type { AxisSymbol } from './core.ts';
+import type { Vec3 } from './vectors.ts';
+
+export const SIZE = 520;
+export const CENTRE = SIZE / 2;
+export const RADIUS = 210;
+/** Size of the axis symbols. */
+const SYM = 17;
+
+export type Colors = {
+  paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, dir: string[],
+};
+
+export type ScenePole = {
+  p: Vec3,
+  color?: string,
+  /** the starting pole: dashed ring */
+  start?: boolean,
+};
+
+export type Scene = {
+  col: Colors,
+  wulff?: { rot: number },
+  mirrors: { normal: Vec3, color?: string }[],
+  axes: { dir: Vec3, symbol: AxisSymbol, centre: boolean, color?: string }[],
+  /** thin great circles (cubic: the zones of the cube and rhombic dodecahedron) */
+  circles: Vec3[],
+  /** inversion centre without an axis along the view */
+  centreAtOrigin: boolean,
+  poles: ScenePole[],
+  axisLabels: { name: string, dir: Vec3 }[],
+};
+
+const f = (x: number) => String(Math.round(x * 100) / 100);
+
+/** Stereographic projection of a unit vector onto the screen. */
+export function project(p: Vec3): { x: number, y: number, upper: boolean, onPrimitive: boolean } {
+  const upper = p[2] >= -1e-9;
+  const d = upper ? 1 + p[2] : 1 - p[2];
+  return { x: CENTRE + (RADIUS * p[1]) / d, y: CENTRE + (RADIUS * p[0]) / d, upper, onPrimitive: Math.abs(p[2]) < 1e-6 };
+}
+
+/** Inverse: a screen point as unit vector of the upper or lower hemisphere; outside of the circle: onto it. */
+export function unproject(sx: number, sy: number, lower = false): Vec3 {
+  let px = (sy - CENTRE) / RADIUS, py = (sx - CENTRE) / RADIUS;
+  let r2 = px * px + py * py;
+  if (r2 > 1) { const r = Math.sqrt(r2); px /= r; py /= r; r2 = 1; }
+  const z = (1 - r2) / (1 + r2);
+  return [px * (1 + z), py * (1 + z), lower ? -z : z];
+}
+
+/** Path of the upper half of the great circle with normal n; null for the primitive circle itself. */
+function greatCircle(normal: Vec3): string | null {
+  const n = normalize(normal);
+  if (Math.abs(n[2]) > 1 - 1e-9) return null;
+  const u = normalize(cross(n, [0, 0, 1]));
+  let w = cross(n, u);
+  if (w[2] < 0) w = scale(w, -1);
+  const points: string[] = [];
+  const steps = 160;
+  for (let i = 0; i <= steps; i++) {
+    const t = (Math.PI * i) / steps;
+    const q = project([u[0] * Math.cos(t) + w[0] * Math.sin(t), u[1] * Math.cos(t) + w[1] * Math.sin(t), u[2] * Math.cos(t) + w[2] * Math.sin(t)]);
+    points.push(`${f(q.x)},${f(q.y)}`);
+  }
+  return `M ${points.join(' L ')}`;
+}
+
+/** Path of the small circle of angle rho around the axis, upper hemisphere. */
+function smallCircle(axis: Vec3, rho: number): string {
+  const a = normalize(axis);
+  const u = normalize(Math.abs(a[2]) < 0.9 ? cross(a, [0, 0, 1]) : cross(a, [1, 0, 0]));
+  const w = cross(a, u);
+  const parts: string[][] = [[]];
+  const steps = 180;
+  for (let i = 0; i <= steps; i++) {
+    const t = (2 * Math.PI * i) / steps;
+    const p = [0, 1, 2].map((k) => a[k] * Math.cos(rho) + Math.sin(rho) * (u[k] * Math.cos(t) + w[k] * Math.sin(t))) as Vec3;
+    if (p[2] >= -1e-9) { const q = project(p); parts[parts.length - 1].push(`${f(q.x)},${f(q.y)}`); }
+    else if (parts[parts.length - 1].length) parts.push([]);
+  }
+  return parts.filter((s) => s.length).map((s) => `M ${s.join(' L ')}`).join(' ');
+}
+
+/** Wulff net: great and small circles through the poles north and south of the projection plane, turned by rot°. */
+function wulffNet(rot: number, col: Colors): string {
+  const turn = (p: Vec3): Vec3 => {
+    const a = (rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    return [c * p[0] - s * p[1], s * p[0] + c * p[1], p[2]];
+  };
+  let main = '', fine = '';
+  for (let deg = 2; deg < 180; deg += 2) {
+    if (deg === 90) continue;
+    const psi = (deg * Math.PI) / 180;
+    const d = `${greatCircle(turn([0, Math.cos(psi), Math.sin(psi)]))} ${smallCircle(turn([1, 0, 0]), psi)} `;
+    if (deg % 10 === 0) main += d; else fine += d;
+  }
+  for (const axis of [turn([1, 0, 0]), turn([0, 1, 0])]) {
+    const a = project(axis), b = project(scale(axis, -1));
+    main += `M ${f(a.x)},${f(a.y)} L ${f(b.x)},${f(b.y)} `;
+  }
+  return `<g fill="none" stroke-linecap="round"><path d="${fine}" stroke="${col.net}" stroke-width="0.35" opacity="0.55"/>`
+    + `<path d="${main}" stroke="${col.net}" stroke-width="0.8"/></g>`;
+}
+
+const polygon = (n: number, r: number, startDeg: number) => Array.from({ length: n }, (_, i) => {
+  const a = ((startDeg + (360 * i) / n) * Math.PI) / 180;
+  return `${f(r * Math.cos(a))},${f(r * Math.sin(a))}`;
+}).join(' ');
+
+const lens = (s: number, ratio = 0.62) => {
+  const h = s * ratio;
+  return `M ${f(-s)} 0 Q 0 ${f(-h * 2)} ${f(s)} 0 Q 0 ${f(h * 2)} ${f(-s)} 0 Z`;
+};
+
+/**
+ * Symbol of an axis (ITA Vol. A, 2006, sec. 1.4.5) around the origin: lens with the long axis along x, polygons with a
+ * corner on x. centre: dot for the inversion centre (2/m, 4/m, 6/m seen from above). halo: paper-coloured underlay
+ * that interrupts the lines around the symbol, as in ITA.
+ */
+export function axisSymbol(symbol: AxisSymbol, centre: boolean, ink: string, paper: string, halo = false): string {
+  const filled = halo ? `fill="${paper}" stroke="${paper}" stroke-width="7" stroke-linejoin="round"` : `fill="${ink}" stroke="${ink}" stroke-width="0.8"`;
+  const open = halo ? filled : `fill="${paper}" stroke="${ink}" stroke-width="1.6"`;
+  const dot = (r: number) => (halo ? '' : `<circle r="${f(r)}" fill="${paper}" stroke="${ink}" stroke-width="1.2"/>`);
+  const s = SYM;
+  switch (symbol) {
+    case '2': return `<path d="${lens(s * 0.95)}" ${filled}/>${centre ? dot(s * 0.27) : ''}`;
+    case '3': return `<polygon points="${polygon(3, s, 0)}" ${filled}/>`;
+    case '4': return `<polygon points="${polygon(4, s * 1.05, 0)}" ${filled}/>${centre ? dot(s * 0.3) : ''}`;
+    case '6': return `<polygon points="${polygon(6, s, 0)}" ${filled}/>${centre ? dot(s * 0.32) : ''}`;
+    case '-3': return `<polygon points="${polygon(3, s * 1.05, 0)}" ${filled}/>${dot(s * 0.27)}`;
+    // open square on its corner with a lens between two opposite corners
+    case '-4': return `<polygon points="${polygon(4, s * 1.1, 0)}" ${open}/>${halo ? '' : `<path d="${lens(s * 0.88, 0.36)}" ${filled}/>`}`;
+    // open hexagon with a filled triangle inside
+    case '-6': return `<polygon points="${polygon(6, s * 1.1, 0)}" ${open}/>${halo ? '' : `<polygon points="${polygon(3, s * 0.98, 0)}" ${filled}/>`}`;
+  }
+}
+
+/**
+ * Turn of an axis symbol (ITA Vol. A, 2006, ch. 10.1). Axis along the view: lens vertical, triangle with the tip up,
+ * hexagon with corners up and down. Inclined axes: lens tangential, tip of the triangle radially outwards.
+ */
+function symbolAngle(symbol: AxisSymbol, q: { x: number, y: number }, alongView: boolean): number {
+  const radial = alongView ? 0 : (Math.atan2(q.y - CENTRE, q.x - CENTRE) * 180) / Math.PI;
+  switch (symbol) {
+    case '2': return alongView ? 90 : radial + 90;
+    case '3': case '-3': return alongView ? -90 : radial;
+    case '-6': return -90;
+    default: return 90;
+  }
+}
+
+/** A small SVG of an axis symbol for the key data. */
+export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size = 22): string {
+  const a = symbolAngle(symbol, { x: CENTRE, y: CENTRE }, true);
+  return `<svg viewBox="-21 -21 42 42" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${a})">${axisSymbol(symbol, false, ink, paper)}</g></svg>`;
+}
+
+const cross_ = (x: number, y: number, r: number) =>
+  `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
+
+/** Inner part of the stereogram (viewBox 0 0 SIZE SIZE). */
+export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, Arial, sans-serif'): string {
+  const col = scene.col;
+  const out: string[] = [];
+  out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="${col.paper}"/>`);
+  if (scene.wulff) out.push(wulffNet(scene.wulff.rot, col));
+
+  // thin lines: axes in the plane as diameters, and the circles of the cubic system
+  const thin = new Map<string, string>();
+  const add = (color: string, d: string) => thin.set(color, `${thin.get(color) ?? ''}${d} `);
+  for (const axis of scene.axes) {
+    if (Math.abs(axis.dir[2]) >= 1e-6) continue;
+    const a = project(axis.dir), b = project(scale(axis.dir, -1));
+    add(axis.color ?? col.ink, `M ${f(a.x)},${f(a.y)} L ${f(b.x)},${f(b.y)}`);
+  }
+  for (const n of scene.circles) {
+    const d = greatCircle(n);
+    if (d) add(col.ink, d);
+  }
+  for (const [color, d] of thin) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.1"/>`);
+
+  // the primitive circle below the mirror planes, so that a mirror plane in the projection plane keeps its colour
+  out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`);
+
+  // mirror planes
+  const bold = new Map<string, string>();
+  let primitive: string | undefined;
+  for (const m of scene.mirrors) {
+    const color = m.color ?? col.ink;
+    const d = greatCircle(m.normal);
+    if (d) bold.set(color, `${bold.get(color) ?? ''}${d} `);
+    else primitive = color;
+  }
+  for (const [color, d] of bold) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`);
+  if (primitive) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${primitive}" stroke-width="2.8"/>`);
+  if (!scene.centreAtOrigin && !scene.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6)) {
+    out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
+  }
+
+  // crystal axes
+  for (const { name, dir } of scene.axisLabels) {
+    if (dir[2] < -1e-6) continue;
+    const q = project(dir);
+    const label = `font-family="${font}" font-style="italic" fill="${col.muted}"`;
+    if (q.onPrimitive) {
+      const ux = (q.x - CENTRE) / RADIUS, uy = (q.y - CENTRE) / RADIUS;
+      out.push(`<line x1="${f(CENTRE + ux * (RADIUS + 3))}" y1="${f(CENTRE + uy * (RADIUS + 3))}" x2="${f(CENTRE + ux * (RADIUS + 11))}" y2="${f(CENTRE + uy * (RADIUS + 11))}" stroke="${col.muted}" stroke-width="1.4"/>`);
+      out.push(`<text x="${f(CENTRE + ux * (RADIUS + 24) - uy * 14)}" y="${f(CENTRE + uy * (RADIUS + 24) + ux * 14 + 5)}" ${label} font-size="16" text-anchor="middle">${name}</text>`);
+    } else {
+      out.push(`<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`);
+      out.push(`<text x="${f(q.x + 8)}" y="${f(q.y - 7)}" ${label} font-size="15">${name}</text>`);
+    }
+  }
+
+  // axis symbols: first all halos, then the symbols
+  const placed: { axis: Scene['axes'][number], q: { x: number, y: number }, angle: number, centre: boolean }[] = [];
+  for (const axis of scene.axes) {
+    const inPlane = Math.abs(axis.dir[2]) < 1e-6;
+    const alongView = Math.abs(axis.dir[2]) > 1 - 1e-6;
+    for (const d of inPlane ? [axis.dir, scale(axis.dir, -1)] : [axis.dir]) {
+      const q = project(d);
+      placed.push({ axis, q, angle: symbolAngle(axis.symbol, q, alongView), centre: axis.centre && alongView });
+    }
+  }
+  const at = (s: (typeof placed)[number]) => `translate(${f(s.q.x)},${f(s.q.y)}) rotate(${f(s.angle)})`;
+  for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, false, col.ink, col.paper, true)}</g>`);
+  for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
+  if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
+
+  // poles
+  for (const pole of scene.poles) {
+    const q = project(pole.p);
+    const color = pole.color ?? col.ink;
+    out.push(q.upper
+      ? `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="${color}"/>`
+      : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"/>`);
+    if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
+  }
+  return out.join('\n');
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-app="stereographic-projection">
+<head>
+<meta charset="utf-8">
+<script>try { const v = localStorage.getItem(document.documentElement.dataset.app + '-theme'); if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; } catch {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-de="Stereographische Projektion – die 32 Punktgruppen interaktiv">Stereographic Projection – the 32 point groups, interactive</title>
+<meta name="description" content="Stereograms of the 32 crystallographic point groups with symmetry elements and face poles." data-de-content="Stereogramme der 32 kristallographischen Punktgruppen mit Symmetrieelementen und Flächenpolen.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151c23" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+<header class="header">
+  <div class="appName">
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <h1 data-de="Stereographische Projektion">Stereographic Projection</h1>
+  </div>
+  <div class="modeSlot"></div>
+  <div class="headtools">
+    <button type="button" class="linkcopy theme" data-theme-switch data-tip="Dark mode" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
+    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English." aria-label="Deutsch" data-de-aria-label="English">DE</button>
+  </div>
+</header>
+
+<main>
+<div class="work">
+  <div class="line modes">
+    <div class="choice">
+      <h2 data-de="Punktgruppe">Point group</h2>
+      <button type="button" class="button step" id="group-back" aria-label="Previous point group" data-de-aria-label="Vorige Punktgruppe">‹</button>
+      <details class="expand groupChoice" id="m-group">
+        <summary><span id="group-now"></span></summary>
+        <div class="menu card"><div id="picker" role="group" aria-label="Point group" data-de-aria-label="Punktgruppe"></div></div>
+      </details>
+      <button type="button" class="button step" id="group-forward" aria-label="Next point group" data-de-aria-label="Nächste Punktgruppe">›</button>
+    </div>
+    <div class="right">
+      <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
+      <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
+      <details class="expand" id="m-view">
+        <summary data-de="Darstellung">View</summary>
+        <div class="menu card"><div class="stack">
+          <label class="check"><input type="checkbox" id="opt-poles"><span data-de="Flächenpole">Face poles</span></label>
+          <label class="check"><input type="checkbox" id="opt-hands"><span data-de="Pole nach Händigkeit färben">Colour poles by handedness</span></label>
+          <label class="check"><input type="checkbox" id="opt-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
+          <label class="check"><input type="checkbox" id="opt-axes"><span data-de="Kristallachsen">Crystal axes</span></label>
+          <label class="check"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
+          <div class="range"><label for="wulff-rot" data-de="Netz drehen">Turn the net</label><output id="wulff-rot-out" for="wulff-rot"></output><input type="range" id="wulff-rot" min="0" max="180" step="1"></div>
+          <p class="group-title" data-de="3D-Konstruktion">3D construction</p>
+          <label class="check"><input type="checkbox" id="opt-sphere"><span data-de="Umkugel">Sphere</span></label>
+          <label class="check"><input type="checkbox" id="opt-globe"><span data-de="Nord- und Südpol, Äquator">North and south pole, equator</span></label>
+          <label class="check"><input type="checkbox" id="opt-plane"><span data-de="Stereogramm in der Äquatorebene">Stereogram in the equator plane</span></label>
+          <label class="check"><input type="checkbox" id="opt-rays"><span data-de="Projektionsstrahlen">Projection rays</span></label>
+          <button type="button" class="resetbtn" id="reset" data-de="Zurücksetzen">Reset</button>
+        </div></div>
+      </details>
+    </div>
+  </div>
+  <div class="workspace">
+    <div class="links">
+      <div class="figs">
+        <figure class="panel p-a">
+          <figcaption class="panel-head">
+            <span class="t" data-de="Stereogramm">Stereogram</span>
+            <div class="tools export headerButtons"><button type="button" class="export-button" id="export-a">Export</button></div>
+          </figcaption>
+          <svg id="image-a" class="image" viewBox="0 0 520 520" role="img" aria-label="Stereogram"></svg>
+        </figure>
+        <figure class="panel p-b">
+          <figcaption class="panel-head">
+            <span class="t" data-de="3D-Konstruktion">3D construction</span>
+            <div class="tools export headerButtons"><button type="button" class="export-button" id="export-b">Export</button></div>
+          </figcaption>
+          <div class="stage">
+            <div id="image-b" class="image" role="img" aria-label="3D construction" data-de-aria-label="3D-Konstruktion"></div>
+            <p class="no3d" id="no3d" hidden data-de="Dieser Browser zeigt keine 3D-Grafik (WebGL).">This browser shows no 3D graphics (WebGL).</p>
+            <div class="chips3d top3d" id="dir-chips" role="group" aria-label="Viewing directions shown" data-de-aria-label="Gezeigte Blickrichtungen"></div>
+            <div class="chips3d bottom3d">
+              <div class="viewbar" role="group" aria-label="View of the 3D construction" data-de-aria-label="Ansicht der 3D-Konstruktion"><button type="button" id="view-oblique" aria-pressed="true" data-de="Schräg">Oblique</button><span id="view-dirs"></span></div>
+              <div class="viewbar zoom" role="group" aria-label="Zoom" data-de-aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out" data-de-aria-label="Verkleinern">−</button><button type="button" id="zoom-in" aria-label="Zoom in" data-de-aria-label="Vergrössern">+</button></div>
+            </div>
+          </div>
+        </figure>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="controls card">
+        <div class="range"><label for="pole-rho" data-de="Poldistanz ρ">Pole distance ρ</label><output id="pole-rho-out" for="pole-rho"></output><input type="range" id="pole-rho" min="0" max="180" step="0.5"></div>
+        <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
+      </div>
+    </div>
+    <section class="info card" id="info" aria-label="Key data" data-de-aria-label="Kenndaten" tabindex="0"></section>
+  </div>
+</div>
+</main>
+<footer><span data-de="Konventionen nach International Tables for Crystallography, Vol. A:">Conventions as in International Tables for Crystallography, Vol. A:</span> <i>a</i> <span data-de="zeigt nach unten,">points down,</span> <i>b</i> <span data-de="nach rechts.">to the right.</span> Version <span data-version></span></footer>
+
+<script type="module" src="src/main.ts"></script>
+</body>
+</html>
