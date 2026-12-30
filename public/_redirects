@@ -1,0 +1,3 @@
+# Cloudflare: paths as the visitor sees them. Without the slash the relative addresses of the app would miss the path.
+/stereographic-projection /stereographic-projection/ 301
+/stereographic-projection/ /stereographic-projection/index.html 200

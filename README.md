@@ -4,7 +4,8 @@ Learning app on the stereographic projection and the 32 crystallographic point g
 introduction to crystallography. It grew out of the crystallography lecture at ETH Zurich. In English and
 German; runs in the browser and offline.
 
-**In development, not published yet.** The app in use is
+**In development, not published yet**; the state of `main` goes to a test address
+([`docs/cloudflare.md`](docs/cloudflare.md)). The app in use is
 [manganite/stereography](https://github.com/manganite/stereography). Link addresses and storage are not
 yet stable.
 
@@ -38,6 +39,7 @@ npm run build && node tools/check-build.ts
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
 | `src/text.ts`, `src/help-texts.ts` | symbols and tooltips |
+| `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
 
 Shared fonts, styles and controls come from
 [`@symcrys/app-kit`](https://github.com/symcrys/app-kit).

@@ -33,3 +33,62 @@ jobs:
         run: npm run build
       - name: Offline list
         run: node tools/check-build.ts
+      - name: Built app for the test address
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          overwrite: true
+
+  # Every checked state of main goes to the test address (docs/cloudflare.md). The keys live in the GitHub environment
+  # “test”, which only main may use.
+  test-site:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: test
+      url: https://test.symcrys.org/stereographic-projection/
+    concurrency:
+      group: test-site
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the built app
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # Fixed versions from tools/wrangler/package-lock.json, without install scripts and without access to the keys;
+      # only the step after this one gets them
+      - name: Fetch Wrangler
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrangler"
+          cp tools/wrangler/package.json tools/wrangler/package-lock.json "$RUNNER_TEMP/wrangler/"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler"
+      - name: Upload to test.symcrys.org
+        # bash with pipefail: a failure of git ls-remote aborts the job instead of counting as “main has moved on”
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing, the test address is not updated (docs/cloudflare.md)."
+            exit 0
+          fi
+          # A restarted older run must not overwrite a newer state
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now at $head, this state is not uploaded."
+            exit 0
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env=""

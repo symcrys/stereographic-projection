@@ -1,0 +1,21 @@
+// Cloudflare: serves only the static files from dist/, without code of its own (instructions: docs/cloudflare.md).
+// This is the test address, uploaded from GitHub (job “test-site” in .github/workflows/ci.yml). There is no
+// environment for the live site yet (issue #2).
+{
+  "name": "stereographic-projection-test",
+  "compatibility_date": "2026-12-26",
+  // the workers.dev address stays off
+  "workers_dev": false,
+  "preview_urls": false,
+  // a route, not a custom domain: test.symcrys.org and its DNS record belong to the worker of the plane groups app
+  // one pattern with a trailing *: only that also matches the address without slash when it has a query string
+  "routes": [{ "pattern": "test.symcrys.org/stereographic-projection*", "zone_name": "symcrys.org" }],
+  "assets": {
+    "directory": "./dist",
+    // The app lives under a path of the domain, not at its root; the build itself does not know the path
+    "base_path": "/stereographic-projection",
+    // Addresses stay as in the repository. The default would redirect index.html to the folder, and the service
+    // worker cannot use redirected responses offline for a page request.
+    "html_handling": "none"
+  }
+}
