@@ -13,79 +13,143 @@
 <meta name="theme-color" content="#151c23" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="css/index.css">
 </head>
-<body>
+<body data-fig="a">
 <header class="header">
   <div class="appName">
     <img src="icons/favicon.svg" alt="" width="32" height="32">
     <h1 data-de="Stereographische Projektion">Stereographic Projection</h1>
   </div>
-  <div class="modeSlot">
+  <div class="modeSlot" id="mode-slot">
+    <details class="expand" id="m-mode" hidden><summary></summary><div class="menu card"></div></details>
     <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
       <button type="button" id="tab-group" role="tab" aria-selected="true" data-de="Punktgruppen">Point groups</button>
       <button type="button" id="tab-forms" role="tab" aria-selected="false" data-de="Kristallformen">Crystal forms</button>
     </div>
   </div>
+  <div class="headerEnd">
+  <button type="button" class="button" id="menu-button" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
   <div class="headtools">
     <button type="button" class="linkcopy theme" data-theme-switch data-tip="Dark mode" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English." aria-label="Deutsch" data-de-aria-label="English">DE</button>
   </div>
+  <a class="portal-link" data-portal-link href="https://symcrys.org/"></a>
+  </div>
 </header>
 
 <main>
-<div class="work">
+<div class="work" id="content">
+  <div class="bars card">
   <div class="line modes">
-    <div class="choice forms-only">
-      <h2 data-de="Kristallsystem">Crystal system</h2>
+    <div class="line choice only-forms" id="ctl-system">
       <details class="expand groupChoice" id="m-system">
-        <summary><span id="system-now"></span></summary>
-        <div class="menu card"><div id="systems" class="stack" role="group" aria-label="Crystal system" data-de-aria-label="Kristallsystem"></div></div>
+        <summary data-tip="Choose a crystal system." data-de-data-tip="Kristallsystem wählen."><span id="system-now"></span></summary>
+        <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-system" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+          <h2 data-de="Kristallsystem">Crystal system</h2>
+          <div id="systems" class="stack" role="group" aria-label="Crystal system" data-de-aria-label="Kristallsystem"></div>
+        </div>
       </details>
     </div>
-    <div class="choice forms-only" id="form-choice">
-      <h2 data-de="Form">Form</h2>
+    <div class="line choice only-forms" id="ctl-form">
       <button type="button" class="button step" id="form-back" aria-label="Previous form" data-de-aria-label="Vorige Form">‹</button>
       <details class="expand groupChoice" id="m-form">
-        <summary><span id="form-now"></span></summary>
-        <div class="menu card"><div id="form-picker" role="group" aria-label="Form" data-de-aria-label="Form"></div></div>
+        <summary data-tip="Choose a form." data-de-data-tip="Form wählen."><span id="form-now"></span></summary>
+        <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-form" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+          <h2 data-de="Form">Form</h2>
+          <div id="form-picker" role="group" aria-label="Form" data-de-aria-label="Form"></div>
+        </div>
       </details>
       <button type="button" class="button step" id="form-forward" aria-label="Next form" data-de-aria-label="Nächste Form">›</button>
     </div>
-    <div class="choice group-only">
-      <h2 data-de="Punktgruppe">Point group</h2>
+    <div class="line choice only-group" id="ctl-group">
       <button type="button" class="button step" id="group-back" aria-label="Previous point group" data-de-aria-label="Vorige Punktgruppe">‹</button>
       <details class="expand groupChoice" id="m-group">
-        <summary><span id="group-now"></span></summary>
-        <div class="menu card"><div id="picker" role="group" aria-label="Point group" data-de-aria-label="Punktgruppe"></div></div>
+        <summary data-tip="Choose a point group." data-de-data-tip="Punktgruppe wählen."><span class="symbol" id="group-now"></span></summary>
+        <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-group" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+          <h2 data-de="Punktgruppe">Point group</h2>
+          <div id="picker" role="group" aria-label="Point group" data-de-aria-label="Punktgruppe"></div>
+        </div>
       </details>
       <button type="button" class="button step" id="group-forward" aria-label="Next point group" data-de-aria-label="Nächste Punktgruppe">›</button>
     </div>
-    <div class="choice" id="setting-choice" hidden>
-      <h2 data-de="Aufstellung">Setting</h2>
+    <div class="line choice" id="setting-choice" hidden>
       <div class="seg" id="settings" role="group" aria-label="Setting" data-de-aria-label="Aufstellung"></div>
     </div>
     <div class="right">
-      <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
-      <label class="chip check group-only"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
-      <details class="expand" id="m-view">
-        <summary data-de="Darstellung">View</summary>
-        <div class="menu card"><div class="stack">
-          <label class="check"><input type="checkbox" id="opt-poles"><span data-de="Flächenpole">Face poles</span></label>
-          <label class="check forms-only"><input type="checkbox" id="opt-indices"><span data-de="Indizes (hkl)">Indices (hkl)</span></label>
-          <label class="check group-only"><input type="checkbox" id="opt-hands"><span data-de="Pole nach Händigkeit färben">Colour poles by handedness</span></label>
-          <label class="check"><input type="checkbox" id="opt-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
-          <label class="check"><input type="checkbox" id="opt-axes"><span data-de="Kristallachsen">Crystal axes</span></label>
-          <label class="check"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
-          <div class="range"><label for="wulff-rot" data-de="Netz drehen">Turn the net</label><output id="wulff-rot-out" for="wulff-rot"></output><input type="range" id="wulff-rot" min="0" max="180" step="1"></div>
-          <p class="group-title" data-de="3D-Konstruktion">3D construction</p>
-          <label class="check"><input type="checkbox" id="opt-sphere"><span data-de="Umkugel">Sphere</span></label>
-          <label class="check"><input type="checkbox" id="opt-globe"><span data-de="Nord- und Südpol, Äquator">North and south pole, equator</span></label>
-          <label class="check"><input type="checkbox" id="opt-plane"><span data-de="Stereogramm in der Äquatorebene">Stereogram in the equator plane</span></label>
-          <label class="check"><input type="checkbox" id="opt-rays"><span data-de="Projektionsstrahlen">Projection rays</span></label>
-          <button type="button" class="resetbtn" id="reset" data-de="Zurücksetzen">Reset</button>
-        </div></div>
+      <div class="chips">
+        <div class="split">
+          <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
+          <details class="expand options" id="m-elements">
+            <summary aria-label="Options: elements" data-de-aria-label="Optionen: Elemente" data-tip="Options for the symmetry elements." data-de-data-tip="Optionen zu den Symmetrieelementen."></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-elements" open>
+                <summary><span data-de="Elemente">Elements</span></summary>
+                <div class="stack">
+                  <label class="check"><input type="checkbox" id="opt-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <div class="split only-group">
+          <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
+          <details class="expand options" id="m-object">
+            <summary aria-label="Options: object" data-de-aria-label="Optionen: Objekt" data-tip="Options for the starting pole and its copies." data-de-data-tip="Optionen zum Ausgangspol und seinen Bildern."></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-object" open>
+                <summary><span data-de="Objekt">Object</span></summary>
+                <div class="stack">
+                  <label class="check"><input type="checkbox" id="opt-hands"><span data-de="Pole nach Händigkeit färben">Colour poles by handedness</span></label>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <div class="split">
+          <label class="chip check"><input type="checkbox" id="opt-poles"><span data-de="Flächenpole">Face poles</span></label>
+          <details class="expand options" id="m-poles">
+            <summary aria-label="Options: face poles" data-de-aria-label="Optionen: Flächenpole" data-tip="Options for the face poles." data-de-data-tip="Optionen zu den Flächenpolen."></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-poles" open>
+                <summary><span data-de="Flächenpole">Face poles</span></summary>
+                <div class="stack">
+                  <label class="check only-forms"><input type="checkbox" id="opt-indices"><span data-de="Indizes (hkl)">Indices (hkl)</span></label>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+      </div>
+      <details class="expand" id="m-display">
+        <summary data-tip="Axes, Wulff net and parts of the 3D construction." data-de-data-tip="Achsen, Wulffsches Netz und Teile der 3D-Konstruktion."><span data-de="Darstellung">View</span></summary>
+        <div class="menu card">
+          <details class="sect" id="sec-display" open>
+            <summary><span data-de="Darstellung">View</span></summary>
+            <div class="stack">
+              <label class="check"><input type="checkbox" id="opt-axes"><span data-de="Kristallachsen">Crystal axes</span></label>
+              <label class="check"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
+              <div class="range"><label for="wulff-rot" data-de="Netz drehen">Turn the net</label><output id="wulff-rot-out" for="wulff-rot"></output><input type="range" id="wulff-rot" min="0" max="180" step="1"></div>
+              <p class="group-title" data-de="3D-Konstruktion">3D construction</p>
+              <label class="check"><input type="checkbox" id="opt-sphere"><span data-de="Umkugel">Sphere</span></label>
+              <label class="check"><input type="checkbox" id="opt-globe"><span data-de="Nord- und Südpol, Äquator">North and south pole, equator</span></label>
+              <label class="check"><input type="checkbox" id="opt-plane"><span data-de="Stereogramm in der Äquatorebene">Stereogram in the equator plane</span></label>
+              <label class="check"><input type="checkbox" id="opt-rays"><span data-de="Projektionsstrahlen">Projection rays</span></label>
+            </div>
+          </details>
+        </div>
       </details>
+      <details class="expand" id="m-view" hidden>
+        <summary aria-label="View" data-de-aria-label="Ansicht" data-tip="Switches and options of the drawings." data-de-data-tip="Schalter und Optionen der Zeichnungen."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-view" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+          <div id="view-list" class="stack"></div>
+        </div>
+      </details>
+      <span class="resetSlot" id="reset-slot"><button type="button" class="button" id="reset-all" data-de="Zurücksetzen">Reset</button></span>
       <details class="expand" id="m-share">
-        <summary data-de="Teilen">Share</summary>
+        <summary aria-label="Share" data-de-aria-label="Teilen" data-tip="Copy a link or save a drawing as an image." data-de-data-tip="Link kopieren oder eine Zeichnung als Bild speichern."><span class="wide" data-de="Teilen">Share</span><svg class="narrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg></summary>
         <div class="menu card"><div class="stack">
           <button type="button" class="button" id="copy-link" data-de="Link kopieren">Copy link</button>
           <span class="sr" role="status" id="copy-status"></span>
@@ -93,25 +157,27 @@
           <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="3D-Konstruktion als Bild">3D construction as image</button></div>
         </div></div>
       </details>
-      <button type="button" class="button" id="fullscreen-on" data-de="Vollbild">Full screen</button>
-      <button type="button" class="button back" id="fullscreen-off" data-de="‹ Zurück">‹ Back</button>
+      <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen"><span class="wide" data-de="Vollbild">Full screen</span><span class="narrow" aria-hidden="true">⛶</span></button>
+      <button type="button" class="button back" id="fullscreen-off" aria-label="Back" data-de-aria-label="Zurück" data-de="‹ Zurück">‹ Back</button>
     </div>
+  </div>
   </div>
   <div class="workspace">
     <div class="links">
       <div class="figs">
-        <figure class="panel p-a">
+        <div class="figswitch" role="group" aria-label="View" data-de-aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true" data-de="Stereogramm">Stereogram</button><button type="button" data-fig="b" aria-pressed="false" data-de="3D-Konstruktion">3D construction</button></div>
+        <figure class="panel card p-a" style="padding:0">
           <figcaption class="panel-head">
             <span class="t" data-de="Stereogramm">Stereogram</span>
             <div class="headerButtons">
-              <button type="button" class="button sym group-only" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="button sym only-group" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg><span class="only-phone" data-de="Einrasten">Snap</span></button>
               <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the stereogram only" data-de-aria-label="Stereogramm allein zeigen" data-tip="Show the stereogram only; again for both." data-de-data-tip="Nur das Stereogramm zeigen; nochmals für beide.">⤢</button>
             </div>
           </figcaption>
           <svg id="image-a" class="image" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Stereogram"></svg>
           <div class="tools zoomtools" role="group" aria-label="Zoom of the stereogram" data-de-aria-label="Zoom des Stereogramms"><button type="button" class="sym" id="zoom-a-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-a-value">100 %</output><button type="button" class="sym" id="zoom-a-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-fit" aria-label="Fit" data-de-aria-label="Einpassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
         </figure>
-        <figure class="panel p-b">
+        <figure class="panel card p-b" style="padding:0">
           <figcaption class="panel-head">
             <span class="t" data-de="3D-Konstruktion">3D construction</span>
             <div class="headerButtons"><button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
@@ -128,7 +194,7 @@
         </figure>
         <div class="legend" id="legend"></div>
       </div>
-      <div class="controls card group-only">
+      <div class="controls card only-group">
         <div class="range"><label for="pole-rho" data-de="Poldistanz ρ">Pole distance ρ</label><output id="pole-rho-out" for="pole-rho"></output><input type="range" id="pole-rho" min="0" max="180" step="0.5"></div>
         <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
       </div>

@@ -1,46 +1,84 @@
-/* Styles of index.html: first the shared ones, then its own (they override). The layout follows the plane-groups app. */
+/* Styles of index.html: first the shared ones, then its own (they override). Header, toolbar, menus, drawings and the
+   layout by size and orientation are the rules of the plane-groups app (css/index.css there), with the same class names;
+   a change here goes there too, until they are shared in @symcrys/app-kit. */
 @import '@symcrys/app-kit/fonts/fonts.css';
 @import '@symcrys/app-kit/css/base.css';
 @import '@symcrys/app-kit/css/app.css';
 @import './family.css';
+:root { --header: 53px; }
 body { margin: 0; padding: 0; font-size: 14px; }
 h1, h2, h3 { text-wrap: balance; }
 
-/* Header, one line: name | modes | language and theme */
-.header { display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; column-gap: 14px; min-height: 53px;
+/* Header, one line: name | modes, centred in the space in between | menus */
+.header { display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; column-gap: 14px; min-height: var(--header);
   padding: 4px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
 .appName { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .appName img { display: block; width: 32px; height: 32px; }
 .appName h1 { font: 600 18px/1.1 var(--font-ui); margin: 0; white-space: nowrap; }
+.modeSlot { justify-self: center; min-width: 0; }
+.modeSlot .tabs button { white-space: nowrap; padding-inline: 10px; }
+.headerEnd { display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
 .header .headtools { display: flex; align-items: center; gap: 6px; }
 .header .theme { display: inline-flex; }
-.modeSlot .tabs button { white-space: nowrap; }
-@media (max-width: 719px) {
+@media (min-width: 1000px) and (max-width: 1279px) {
   .header { column-gap: 8px; }
-  /* as in the plane-groups app: the name stays for screen readers, the two modes need its place */
+  .header .headtools { gap: 4px; }
+  .appName h1 { font-size: 16px; }
+}
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .header .headtools :is(.linkcopy, .expand > summary) { padding-inline: 7px; }
+}
+/* A phone (the device, phone.js of @symcrys/app-kit) only shows: switches and options are one menu “View”
+   (phone-view.ts) */
+html:not([data-phone]) .only-phone, html[data-phone] .not-phone { display: none; }
+html[data-phone] :is(#m-elements, #m-object, #m-poles, #m-display, #fullscreen-on, #m-share, .large) { display: none !important; }
+/* wraps also above 720 px: a foldable opened after loading stays a phone */
+html[data-phone] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; column-gap: 4px; }
+html[data-phone] .modes .groupChoice > summary { min-width: 72px; padding-inline: 8px; }
+/* one line for the mode, the group and “View”, from 360 px width in both languages */
+html[data-phone] .modes :is(#m-mode, #m-view) > summary { padding-inline: 8px; }
+html[data-phone] #m-view { margin-left: auto; }
+html[data-phone] #m-view > summary { min-width: var(--target, 40px); }
+html[data-phone] #m-view > summary::after { display: none; }
+html[data-phone] #m-view > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* crystal system and form take a line of their own below the mode and “View” */
+html[data-phone] body[data-mode="forms"] .bars > .line.modes::after { content: ''; order: 1; flex: 1 0 100%; }
+html[data-phone] body[data-mode="forms"] .bars > .line.modes { row-gap: 3px; }
+html[data-phone] body[data-mode="forms"] #ctl-system { order: 2; flex: 0 0 auto; }
+html[data-phone] body[data-mode="forms"] #ctl-form { order: 3; flex: 1 1 0; }
+html[data-phone] body[data-mode="forms"] #setting-choice { order: 4; }
+/* as the preset in the plane-groups app: the setting takes a line of its own below the mode and “View” */
+html[data-phone] #setting-choice { order: 2; flex: 1 0 100%; }
+html[data-phone] #ctl-form .groupChoice { flex: 1 1 0; min-width: 0; }
+html[data-phone] #ctl-form .groupChoice > summary { width: 100%; }
+html[data-phone] #view-list .chips { order: 0; flex: none; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+html[data-phone] #view-list .chip.check { border-radius: 7px; min-height: var(--target, 40px); font-size: 13px; padding-inline: 10px; }
+html[data-phone] #view-list #tool-snap { display: inline-flex; align-items: center; gap: 6px; }
+html[data-phone] #view-list #tool-snap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-phone] #view-list #tool-snap[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 719px) and (orientation: portrait) {
+  html[data-phone] body:has(#m-view[open]) .image { width: min(100%, 36svh); }
+}
+/* narrow lines: the name stays for screen readers only */
+@media (max-width: 1099px) {
   .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+@media (max-width: 719px) {
+  .appName { gap: 6px; }
+}
+/* narrow phones: name and “Menu” in one line, the mode below them */
 @media (max-width: 479px) {
-  .header { column-gap: 6px; padding-inline: 8px; }
-  .appName img { width: 28px; height: 28px; }
-  .modeSlot .tabs button { padding-inline: 7px; font-size: 12px; }
-  .headtools .linkcopy { padding-inline: 7px; }
+  .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
+  .header .headerEnd { margin-left: auto; }
+  .header .modeSlot { order: 1; flex: 1 0 100%; display: flex; justify-content: center; }
 }
-@media (max-width: 379px) {
-  .appName img { display: none; }
-  .modeSlot .tabs button { padding-inline: 5px; font-size: 11px; }
-}
-/* a long name of a form is cut off instead of widening the page; the key data name it in full */
-.choice { min-width: 0; max-width: 100%; }
-#m-form { min-width: 0; }
-#m-form > summary { max-width: 100%; }
-#form-now { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Buttons and menus */
 .button, .expand > summary, .header button.linkcopy {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--target, 32px); padding: 4px 11px;
   border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer;
-  font: 500 13px var(--font-ui); white-space: nowrap;
+  font: 500 13px var(--font-ui); text-decoration: none; white-space: nowrap;
 }
 .expand { position: relative; }
 .expand > summary { list-style: none; -webkit-user-select: none; user-select: none; }
@@ -49,52 +87,115 @@ h1, h2, h3 { text-wrap: balance; }
 .expand[open] > summary { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 .menu {
   position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; max-width: calc(100vw - 24px);
-  max-height: 70dvh; overflow: auto; overscroll-behavior: contain; padding: 10px 12px; text-align: left;
+  max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain; padding: 10px 12px; text-align: left;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
 }
+.menu.free { overflow: visible; }
 .menu .stack { gap: 10px; }
-/* the menus of the image export hang out of the share menu */
-#m-share > .menu { width: 250px; overflow: visible; max-height: none; }
+/* the sections of a menu have a plain heading (the menu is what opens and closes); only “View” on a phone folds them */
+html:not([data-phone]) .menu .sect > summary { pointer-events: none; }
+html:not([data-phone]) .menu .sect > summary::after { display: none; }
+.menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+.menu .group-title { margin: 4px 0 0; }
+.sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.groupChoice .sheet-to { display: none; } /* only where the menu covers the screen */
+#m-share > .menu { width: 250px; }
 #m-share .export-button { width: 100%; }
 
-/* Toolbar: choice of the group on the left, switches on the right */
+/* Workspace */
 .work { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; max-width: 1600px; margin-inline: auto; box-sizing: border-box; width: 100%; }
 .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .modes .right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip.check { display: inline-flex; gap: 0; min-height: var(--target, 32px); padding: 4px 11px; border: 1px solid var(--line); border-radius: 7px;
-  background: var(--card); font: 500 13px var(--font-ui); box-sizing: border-box; }
+  background: var(--card); font: 500 13px var(--font-ui); -webkit-user-select: none; user-select: none; }
 .chip.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .chip.check:has(input:checked) { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 .chip.check:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
-.choice { display: flex; align-items: center; gap: 4px; }
-.choice h2 { margin: 0 4px 0 0; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.chip.check:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+.seg button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+
+/* Split switches: the name switches on and off, ▾ opens the options that belong to it */
+.split { display: inline-flex; position: relative; }
+.split > .chip.check { border-radius: 7px 0 0 7px; }
+.split > .options { position: static; display: flex; }
+.split .options > summary { justify-content: center; min-width: 30px; padding: 0; border-left-width: 0; border-radius: 0 7px 7px 0; }
+.split .options > summary::after { font-size: 12px; }
+.split .options > .menu { width: 270px; }
+/* “Reset” asks before it resets (frame.ts, confirmTwice) */
+.resetSlot { display: inline-flex; }
+.button.armed { border-color: var(--accent2); color: var(--accent2); font-weight: 600; }
+
+/* One toolbar line: choice of the group or form on the left, switches and menus on the right */
+.bars.card { display: flex; flex-wrap: wrap; gap: 8px; background: transparent; border: 0; border-radius: 0; padding: 0; }
+.bars > .line { flex: 1 0 100%; }
+.bars > .line.modes { flex-wrap: nowrap; min-height: 44px; }
+.modes .right { flex-wrap: nowrap; }
+.choice { position: relative; flex: none; flex-wrap: nowrap; gap: 4px; }
+.choice[hidden] { display: none; }
 .step { min-width: 34px; font-size: 17px; }
-.groupChoice > summary { justify-content: space-between; gap: 8px; min-width: 96px; font: 600 17px var(--font-display); }
+.groupChoice > summary { justify-content: space-between; gap: 8px; min-width: 96px; height: var(--target, 34px); font: 600 17px var(--font-display); }
 .groupChoice > .menu { left: -40px; right: auto; width: 470px; }
+.groupChoice .menu h2 { margin-bottom: 8px; }
 #picker { display: grid; gap: 10px; }
 #picker .sysrow { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
 #picker .sys { font: 600 10.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 #picker .btns { display: flex; flex-wrap: wrap; gap: 5px; }
 #picker .pgb { min-width: 46px; padding: 4px 8px; }
-@media (max-width: 719px) {
-  .groupChoice { position: static; }
-  .choice { position: relative; }
-  .groupChoice > .menu { left: 0; width: calc(100vw - 28px); }
-  .choice h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #picker .sysrow { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+/* the name of a form gives way first when the line gets narrow; the key data name it in full */
+#ctl-form { flex: 0 1 auto; min-width: 0; }
+#ctl-form .step { flex: none; }
+#m-form { min-width: 0; flex: 0 1 340px; }
+#m-form > summary { max-width: 100%; box-sizing: border-box; width: 100%; }
+#form-now { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#m-form > .menu { left: -170px; }
+#m-system > .menu { left: 0; width: 220px; }
+#form-picker .sysrow .sys { min-width: 3.5em; }
+#systems button { justify-content: flex-start; }
+.modes .right .chips { flex-wrap: nowrap; }
+.modes .chip.check, .modes .button { white-space: nowrap; }
+/* the same height as the menus beside it; group symbols in the serif of the menus */
+#settings button { white-space: nowrap; height: var(--target, 34px); }
+#settings:not(.seg-text) button { font: 600 15px var(--font-display); }
+/* short labels where the line gets narrow */
+.button .narrow, .expand > summary .narrow { display: none; }
+.expand > summary svg.narrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1099px) {
+  .button .narrow { display: inline; font-size: 17px; line-height: 1; }
+  .button .wide, .expand > summary .wide, #m-share > summary::after { display: none; }
+  .expand > summary svg.narrow { display: block; }
+}
+@media (min-width: 720px) and (max-width: 999px) {
+  .modes .right, .modes .chips { gap: 4px; }
+  .modes .button, .modes .chip.check, .modes .expand > summary { padding-inline: 8px; }
+  .modes .split .options > summary { padding-inline: 0; }
+}
+@media (min-width: 720px) and (max-width: 819px) {
+  .modes .button, .modes .chip.check, .modes .expand > summary { padding-inline: 5px; font-size: 12px; }
+  .groupChoice > summary { min-width: 66px; }
+  .step { min-width: 28px; }
+  .bars > .line.modes, .modes .right, .modes .chips { gap: 3px; }
 }
 
-/* Workspace: drawing with its legend and controls on the left, key data on the right */
+/* Drawings */
 .p-a, .p-b, .info { grid-area: auto; } /* app.css puts named areas of its own layout */
-.card { background: var(--card); border-radius: 12px; padding: 8px 12px; min-width: 0; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.figs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 8px; }
-.figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; margin: 0; }
-.figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; justify-content: center; gap: 2px 12px; font-size: 12px; color: var(--muted); min-height: 18px; }
+.figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
+.figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; gap: 2px 12px; font-size: 12px; color: var(--muted); }
+.figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
+body.large-a .p-b, body.large-b .p-a { display: none; }
+body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
+.figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
 .panel-head { position: relative; min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
-.panel-head .t { font-size: 13px; margin-right: auto; }
-.panel-head .tools button { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
+.panel-head .t { font-size: 13px; line-height: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
+.panel-head .button { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
+.panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
+.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 /* one finger on the drawing scrolls the page, two zoom; zoomed, one finger moves the drawing */
 #image-a { cursor: crosshair; touch-action: pan-x pan-y; }
@@ -104,11 +205,6 @@ h1, h2, h3 { text-wrap: balance; }
 body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 #image-a.moving { cursor: grabbing; }
 #image-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-.button.sym { min-width: var(--target, 32px); padding: 4px; }
-.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
-.panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
-.headerButtons { display: flex; align-items: center; gap: 4px; }
 /* Zoom without buttons: two fingers or mouse wheel. “Fit” only appears when zoomed; the other buttons remain for the
    keyboard and show as soon as one of them has the focus. */
 .zoomtools { position: absolute; right: 6px; bottom: 6px; z-index: 2; gap: 4px; align-items: center; flex-wrap: nowrap; }
@@ -116,17 +212,6 @@ body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 .zoomtools:not(:focus-within) > :is(.sym, output):not([id$="-fit"]) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .zoomtools:not(:focus-within) > [id$="-fit"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .zoomValue { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; background: var(--card); }
-@media (min-width: 720px) { .figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-/* one drawing alone */
-body.large-a .p-b, body.large-b .p-a { display: none; }
-body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
-/* a low window: the drawing alone stays within it */
-body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 130px)); }
-/* phone: only looking. The bar over a drawing would be empty; export, “Copy link” and full screen are dropped
-   (shared guide §5.1) */
-@media (max-width: 719px) { .panel-head, #m-share, #fullscreen-on { display: none; } }
-/* a phone lying flat: no export and “Copy link” either */
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) { #m-share { display: none; } }
 
 /* 3D construction: the canvas fills the panel; switches lie over its upper and lower edge */
 .stage { position: relative; display: flex; flex-direction: column; }
@@ -149,16 +234,18 @@ body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 
 .viewbar button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 .viewbar button:disabled { opacity: 0.45; cursor: not-allowed; }
 .offscreen { position: fixed; top: 0; visibility: hidden; pointer-events: none; }
-.menu .group-title { margin: 4px 0 0; }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 24px; }
 
-/* Key data */
+/* Controls below the drawings, and key data */
+.card { background: var(--card); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.card h2, .info h3 { margin: 0 0 4px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 24px; }
 .info { overflow: auto; padding: 10px 12px; }
-.info h3 { margin: 12px 0 6px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.info h3 { margin: 12px 0 6px; }
 .info .hm-meta { display: grid; color: var(--muted); font-size: 0.9rem; }
 .info .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .info .facts .wide { grid-column: 1 / -1; }
 .info .facts dd { margin: 0; }
+@media (min-width: 720px) and (max-width: 999px) { .info .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dirlist { display: grid; gap: 8px; }
 .dirrow { border-left: 4px solid var(--dc, var(--line)); padding: 2px 0 2px 10px; }
 .dirhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; font-size: 0.86rem; }
@@ -169,10 +256,49 @@ body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 
 .dirrow li svg { flex: none; }
 .info .muted { color: var(--muted); }
 footer { padding: 0 14px 10px; font-size: 12px; }
-
-/* Full screen: only the drawings with their legend and controls, and the toolbar */
 .back { display: none; }
-body.fullscreen > .header, body.fullscreen .info, body.fullscreen footer, body.fullscreen #fullscreen-on { display: none !important; }
+/* the two modes: each shows only its own controls */
+body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { display: none !important; }
+
+/* The legend has room for two lines and takes a further one if it needs it. While a pointer is down it keeps its
+   height (frame.ts), so nothing moves under the finger during a drag */
+@media (min-width: 720px) {
+  .figs > .legend { min-height: 33px; overflow: auto; align-content: flex-start; gap: 1px 7px; padding: 1px 2px; font-size: 10.5px; line-height: 1.3; }
+  .figs > .legend .lg { gap: 3px; }
+  .figs > .legend svg { width: 13px; height: 13px; }
+  .figs > .figswitch { display: none; }
+}
+
+/* iPad landscape and laptop: everything on one screen; only the key data scroll inside themselves */
+@media (min-width: 1000px) and (min-height: 620px) {
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  body > main { flex: 1; min-height: 0; display: flex; width: 100%; }
+  .work { height: 100%; }
+  .workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
+  .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+  .figs > .panel { min-height: 0; grid-row: 1; }
+  .figs > .panel > .image, .stage > .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+  .stage { flex: 1; min-height: 0; }
+  footer { display: none; }
+}
+@media (min-width: 1180px) and (min-height: 620px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; } }
+/* Portrait and narrow: the page scrolls */
+@media not all and (min-width: 1000px) and (min-height: 620px) {
+  .menu { max-height: 70dvh; }
+  /* a low window: the drawing alone stays within it */
+  body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 130px)); }
+}
+@media (max-width: 719px) {
+  .figs { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
+  .figs > .figswitch { display: flex; justify-content: center; width: max-content; margin: 0 auto 4px; }
+  body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
+  .image { width: min(100%, 46svh); margin-inline: auto; }
+  .large { display: none; }
+}
+
+/* Full screen: only the drawings with their legend, and the toolbar */
+body.fullscreen > .header, body.fullscreen .controls, body.fullscreen .info, body.fullscreen footer,
+body.fullscreen .resetSlot, body.fullscreen #fullscreen-on { display: none !important; }
 body.fullscreen .back { display: inline-flex; flex: none; }
 body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 body.fullscreen > main { flex: 1; min-height: 0; display: flex; width: 100%; }
@@ -181,69 +307,143 @@ body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-templat
 body.fullscreen .links { min-height: 0; }
 body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
-body.fullscreen .figs > .legend { grid-row: 2; max-height: 72px; overflow: auto; }
+body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
 body.fullscreen .stage { flex: 1; min-height: 0; }
 body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
 @media (orientation: portrait) and (min-width: 720px) {
   body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
   body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .legend { grid-row: 3; }
 }
-
-/* iPad in landscape and laptop: everything on one screen; only the key data scroll inside themselves */
-@media (min-width: 1000px) and (min-height: 620px) {
-  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  body > main { flex: 1; min-height: 0; display: flex; width: 100%; }
-  .work { height: 100%; }
-  .workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
-  .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
-  .figs > .panel { min-height: 0; }
-  .figs > .panel > .image { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
-  .stage { flex: 1; min-height: 0; }
-  .stage > .image { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
-  footer { flex: none; padding-bottom: 4px; }
-}
-
-/* the two modes: each shows only its own controls */
-body[data-mode="group"] .forms-only, body[data-mode="forms"] .group-only { display: none !important; }
-#form-picker .sysrow .sys { min-width: 3.5em; }
-.forms-only .menu .stack button { text-align: left; }
-@media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
-
-.choice[hidden] { display: none; }
-/* two lines for the legend from the start: snapping or another group must not change the height of the drawings */
-@media (min-width: 720px) { .figs > .legend { min-height: calc(2lh + 2px); align-content: flex-start; } }
-
-/* The toolbar keeps its height whatever is chosen, so that the drawings never move: one line where there is room
-   (the name of a form gives way first), otherwise the switches always on a line of their own */
-.groupChoice > summary { height: var(--target, 34px); }
-#setting-choice { flex: none; }
-/* the same height as the menus beside it; group symbols in the serif of the menus */
-#settings button { white-space: nowrap; height: var(--target, 34px); }
-#settings:not(.seg-text) button { font: 600 15px var(--font-display); }
+/* narrow window in full screen: both drawings, one above the other */
 @media (max-width: 719px) {
-  .modes .right { flex-basis: 100%; }
-  #form-choice { order: 1; flex: 1 1 100%; }
-  #m-form { flex: 1 1 0; }
-  #m-form > summary { width: 100%; }
-  .modes .right { order: 2; }
+  body.fullscreen .figs { position: static; box-shadow: none; }
+  body.fullscreen .figs > .figswitch, body.fullscreen .figs > .legend { display: none; }
+  body.fullscreen:not(.large-a):not(.large-b) .figs { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  body.fullscreen:not(.large-a):not(.large-b) .figs > .panel { display: flex !important; position: relative; }
+  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
+  body.fullscreen .figs > .panel > .panel-head { top: 4px; right: 4px; bottom: auto; z-index: 3; }
+  body.fullscreen .image { width: 100%; }
+  body.fullscreen .back { min-width: 30px; justify-content: center; padding-inline: 8px; font-size: 0; }
+  body.fullscreen .back::before { content: '✕'; font-size: 16px; line-height: 1; } /* not ‹: that steps through the groups */
 }
-@media (max-width: 379px) { #settings button { padding-inline: 6px; } .step { min-width: 30px; } .groupChoice > summary { min-width: 72px; } }
-@media (max-width: 339px) { #settings button { padding-inline: 3px; } .seg#settings { gap: 2px; } .choice { gap: 2px; } }
-@media (min-width: 720px) {
-  .modes > .choice { flex: none; }
-  .modes > #form-choice { flex: 0 1 auto; }
-  #m-form { flex: 0 1 340px; width: 340px; }
-  #m-form > summary { width: 100%; }
+
+/* Phone (narrow portrait, low landscape): header in one line with “Menu”, menus as sheets. iPad and laptop stay as
+   they are. */
+#menu-button { display: none; }
+/* too narrow for all of the header: its menus fold into “Menu” */
+@media (max-width: 999px), (max-height: 500px) {
+  .header { position: relative; }
+  #menu-button { display: inline-flex; flex: none; }
+  #menu-button[aria-expanded="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+  .header .headtools { display: contents; }
+  .header:not(.opened) .headtools > * { display: none; }
+  .header.opened .headtools { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; position: absolute; z-index: 30;
+    top: calc(100% + 4px); right: 8px; width: 220px; padding: 8px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+  .header.opened .headtools button.linkcopy, .header.opened .headtools #reset-all { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; min-height: var(--target, 40px); }
+  .header.opened .headtools .themeName { display: inline; }
 }
-@media (min-width: 1000px) { .line.modes, .modes .right { flex-wrap: nowrap; } }
-/* the choices stay on one line: the menu of the forms takes what the others leave, instead of wrapping the line */
-@media (min-width: 720px) and (max-width: 999px) {
-  .modes .right { flex-basis: 100%; }
-  .modes > #form-choice { flex: 1 1 260px; max-width: 420px; }
+@media (max-width: 719px), (max-height: 500px) {
+  :root { --header: 49px; }
+  .header { padding: 4px 10px; column-gap: 8px; }
+  .appName img { width: 28px; height: 28px; }
+  .appName h1 { font-size: 16px; }
+  .menu { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 60dvh; z-index: 40;
+    border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .menu.free { overflow: auto; }
+  .split .options > .menu { width: auto; }
+  .groupChoice > .menu, #m-system > .menu, #m-form > .menu { left: 0; right: 0; width: auto; }
 }
-/* the narrowest width with the key data beside the drawings: less room for the legend, still in two lines */
-@media (min-width: 1000px) and (max-width: 1039px) { .figs > .legend { column-gap: 8px; font-size: 11.5px; } }
-@media (min-width: 720px) and (max-width: 1299px) {
-  .choice h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 719px) {
+  .work { padding-inline: 10px; }
+  /* name only for screen readers; the modes are a menu (frame.ts) */
+  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #m-mode > summary { font-weight: 600; }
+  .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+  /* toolbar: choice and menus in the first line, the switches in the second */
+  .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; }
+  .modes .right { display: contents; }
+  .modes .right .chips { order: 9; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
+  .modes .chip.check { padding-inline: 6px; font-size: 12px; }
+  .modes .split .options > summary { padding-inline: 0; }
+  #fullscreen-on, #fullscreen-off { margin-left: auto; } /* “Back” stands where “Full screen” was */
+  .step { min-width: 30px; padding-inline: 4px; }
+  .groupChoice > summary { min-width: 78px; }
+  #picker .sysrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* The buttons of the left panel sit next to the switch instead of in a row of their own */
+  .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
+  .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
+}
+@media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
+/* narrow phones: smaller switch of the drawings */
+@media (max-width: 379px) {
+  .figs > .figswitch button { padding-inline: 6px; font-size: 12px; }
+  #settings button { padding-inline: 6px; }
+}
+@media (max-width: 339px) {
+  .figs > .figswitch button { padding-inline: 4px; }
+  #settings button { padding-inline: 3px; }
+  .seg#settings { gap: 2px; }
+  .choice { gap: 2px; }
+}
+/* landscape: menus as a sheet on the right, so that the drawing stays visible; the drawing fills the height and is not
+   pinned */
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
+    border-radius: 0; border-width: 0 0 0 1px; }
+  .groupChoice > .menu, #m-system > .menu, #m-form > .menu { top: 0; left: auto; width: min(340px, 60%); }
+  .figs { position: static; }
+  .groupChoice .sheet-to { display: flex; }
+  .image { width: 100%; max-height: calc(100dvh - 20px); }
+}
+/* a phone lying flat: no export and “Copy link” either */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #m-share { display: none; }
+}
+
+/* A phone held sideways (phone.js): two columns. The drawing stands still on the left, everything else scrolls on the
+   right. */
+html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
+html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
+html[data-sideways] .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
+html[data-sideways] .header .headerEnd { margin-left: auto; }
+html[data-sideways] .work { padding: 6px 8px; }
+html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
+html[data-sideways] :is(.links, .figs) { display: contents; }
+html[data-sideways] .figs > * { order: -2; }
+html[data-sideways] .info { order: -1; }
+html[data-sideways] .figs > .figswitch { display: flex; width: max-content; margin: 0; }
+html[data-sideways] :is(.figs > .legend, .info, .controls) { flex: 1 0 100%; }
+html[data-sideways] .modes .step { min-width: 30px; }
+html[data-sideways] .info .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* the drawing: a column of the height of the screen */
+html[data-sideways] .figs > .panel { position: fixed; z-index: 5; top: 0; bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); width: var(--col); margin: 0; border-radius: 0; border-width: 0 1px 0 0; }
+html[data-sideways] body[data-fig="a"] .figs > .p-b, html[data-sideways] body[data-fig="b"] .figs > .p-a { display: none; }
+html[data-sideways] .figs > .panel > .image, html[data-sideways] .figs > .panel > .stage > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+html[data-sideways] .figs > .panel > .stage { flex: 1; min-height: 0; }
+html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
+html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
+/* sheets cover the right column only, so that the drawing stays in sight */
+html[data-sideways] :is(.menu, .groupChoice > .menu, #m-system > .menu, #m-form > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
+  padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* wider than 719 px, but still a phone: the modes under each other, as upright */
+html[data-sideways] .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+/* the header is only the right column here (from about 300 px): closer spacing, so that it stays in one line with the
+   app icon and the sign of the portal (@symcrys/app-kit) */
+html[data-sideways] .header { padding-inline: 6px; column-gap: 4px; }
+html[data-sideways] .appName { gap: 6px; }
+html[data-sideways] #menu-button { padding-inline: 8px; }
+html[data-sideways] .headerEnd { gap: 4px; }
+/* 40 px to tap, reaching into the side padding of the header */
+html[data-sideways] .portal-link { min-width: 40px; margin: 0 -6px 0 -2px; justify-content: center; }
+/* the smallest phones: header and line of controls in one line each */
+@media (max-width: 599px) {
+  html[data-sideways] .appName img { display: none; }
+  html[data-sideways] .header { padding-inline: 6px; }
+  html[data-sideways] .work { padding-inline: 4px; }
+  html[data-sideways] .bars > .line.modes { column-gap: 2px; }
+  html[data-sideways] .modes :is(#m-mode, #m-view) > summary, html[data-sideways] .modes .groupChoice > summary { padding-inline: 5px; font-size: 12px; }
+  html[data-sideways] .modes .groupChoice > summary { min-width: 58px; }
+  html[data-sideways] .modes .step { min-width: 26px; padding-inline: 2px; }
 }

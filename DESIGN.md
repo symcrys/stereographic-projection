@@ -6,19 +6,27 @@ here. This file holds only what is specific to this app.
 
 - Icon: `public/icons/favicon.svg`
 - Family colours: `css/family.css`; rules of this app: `css/index.css`
-- Layout: stereogram and 3D construction side by side (from 720 px width), controls in boxes under the
-  drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
-  1000 × 620 px the page does not scroll.
-- Two modes, as tabs in the header. “Crystal forms” has two menus in place of the point group, crystal system
-  and form (the forms of the system, one row per point group), and no boxes under the drawings yet. Below
-  720 px the name of the app is left out on screen, as in the plane-groups app.
+- Header, toolbar, menus and the rules for narrow windows and phones are those of the
+  [plane-groups app](https://github.com/symcrys/plane-groups), with the same class names and HTML structure.
+  A change of either is made for both apps; where this app differs, the content demands it.
+- Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
+  the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
+  1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
+- Two modes: tabs in the header, a menu below 720 px and on a phone. “Crystal forms” has two menus in place
+  of the point group, crystal system and form (the forms of the system, one row per point group), and no
+  boxes under the drawings yet.
+- Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
+  there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
+  switch).
+- A phone: no “Share”, full screen or “show alone”; switches and pole sliders are in the sheet “View”;
+  held sideways the drawing is at the left and the rest scrolls at the right.
 - Point groups are listed once each. A second setting of a group is not a group of its own in the menus: the
   “Setting” switch beside the menu chooses it (shown only for the eight groups that have two), and the choice
   is kept until the page is loaded again (as on a change of language) or “Reset” is used. ‹ and › step through the 32 groups.
 - Nothing above or between the drawings changes its height with the choice or with snapping: the toolbar is
-  one line from 1000 px width (the name of a form is cut off first; the labels of the menus are left out on
-  screen below 1300 px), the switches have a line of their own from 720 to 999 px, and the legend keeps two
-  lines from 720 px width. Below 720 px the toolbar has two lines (point groups) or three (crystal forms).
+  one line from 720 px width (the name of a form is cut off first), and the legend keeps two lines from
+  720 px width. Below 720 px and on a phone the toolbar takes more lines; a setting switch has a line of its
+  own on a phone.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
   lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole. The axis cross shows the lattice axes, an oblique one as its projection.

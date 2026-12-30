@@ -1,6 +1,8 @@
 // Control of the app: state, controls, drawing of the stereogram and the key data.
 
 import { initLanguage, searchWithoutLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPhone } from '@symcrys/app-kit/js/phone.js';
+import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { initHelp, setTip } from '@symcrys/app-kit/js/help.js';
 import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, toClipboard } from '@symcrys/app-kit/js/page.js';
@@ -9,12 +11,13 @@ import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import { crystalForms, formInSetting, groupSymbols, latticeOf, MAX_SNAP, pointGroup, settingsOf, snapPole, SYSTEMS } from './core.ts';
 import { formName } from './form-names.ts';
-import { setUpFrame } from './frame.ts';
+import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
+import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, crystalAxes, latticeAxes, startPole, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
-import { TIPS } from './help-texts.ts';
+import { FIG_TIPS, TIPS } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
 import { zoomDrawing, zoomScene } from './zoom.ts';
@@ -26,7 +29,9 @@ import type { Colors } from './stereogram.ts';
 import type { Colors3d } from './view3d.ts';
 
 initLanguage(); // before everything that reads or sets texts of the page
+initPortalLink();
 initTheme();
+const phone = initPhone();
 
 // ------------------------------------------------------------------ state
 function storedState(): AppState {
@@ -241,7 +246,7 @@ function bindControls() {
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
   // the initial settings include the settings of the groups not shown
-  button('reset').addEventListener('click', () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
+  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
 }
 
@@ -681,10 +686,13 @@ bindControls();
 bindPole();
 exportButtons();
 copyLinkButton();
+if (phone) setUpPhoneView();
+else plainSectionHeads();
 setUpFrame();
 start3d();
 insertVersion(VERSION);
 initHelp({ tips: TIPS });
+for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);
 elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(settingsOf(b.dataset.symbol as string)[0]).schoenflies)}`));
 render();
 onThemeChange(render);
