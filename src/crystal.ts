@@ -133,8 +133,15 @@ export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), 
   const orbit = faceOrbit(id, kind.hkl);
   const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, lattice), t: 1, closing: false }));
   // chosen at equal distances; a positive distance does not open the body again
-  const closing = close(id, lattice, own).map((p) => ({ ...p, t: distance }));
-  const body = intersect([...own, ...closing]);
+  const chosen = close(id, lattice, own);
+  const at = (t: number) => {
+    const closing = chosen.map((p) => ({ ...p, t }));
+    return { closing, body: intersect([...own, ...closing]) };
+  };
+  // in a very oblique cell near closing faces can cut away the whole form: then they move out until it shows. At the
+  // distance 1 all planes touch one sphere, so every face of the form is there
+  let t = distance, { closing, body } = at(t);
+  while (t < 1 && !body.faces.some((f) => !f.closing)) ({ closing, body } = at((t = Math.min(1, t + 0.05))));
   const centre = scale(body.verts.reduce<Vec3>(add, [0, 0, 0]), 1 / body.verts.length);
   const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
   // the size follows the volume; very long bodies must not reach far out of the sphere

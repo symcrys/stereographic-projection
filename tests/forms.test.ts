@@ -4,9 +4,11 @@ import { CrystalFormType } from 'symcrys';
 import { crystalForms, faceNormalOf, faceOrbit, formInSetting, freeParams, GROUP_IDS, groupSymbols, isCell, LATTICE_RANGE, latticeDefaults, latticeOf, latticeParams, nearestCell, pointGroup, ratioSteps, settingsOf, SYSTEMS } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
 import { dot, length, mulVec, normalize } from '../src/vectors.ts';
-import { viewDirections } from '../src/scene.ts';
+import { viewDirections, viewOf } from '../src/scene.ts';
+import { DEFAULT_STATE } from '../src/state.ts';
 
 import type { GroupId, LatticeParams } from '../src/core.ts';
+import type { Colors } from '../src/stereogram.ts';
 
 /** The link key f of every form, group by group: old links name these, so they stay as they are. */
 const FACES: Record<GroupId, string> = {
@@ -251,6 +253,17 @@ test('sliders of b/a and c/a: every step changes the shown value, and 1 is one o
     assert.ok(steps.includes(1));
     for (let i = 1; i < steps.length; i++) assert.ok(steps[i].toFixed(2) > steps[i - 1].toFixed(2), `${k} ${steps[i]}`);
   }
+});
+
+test('near closing faces never cut away the whole form', () => {
+  // a cell in which the pedion {101} of group m lies outside the closing faces at the distance 0.3
+  const lattice = latticeOf('mb', latticeParams('mb', { ba: 2.714, ca: 1.32, beta: 77 }));
+  assert.ok(crystalOf('mb', '1,0,1', { lattice, distance: 0.3 }).faces.some((f) => !f.closing));
+});
+
+test('an open form does not depend on the distance of the closing faces', () => {
+  const faces = (distance: number) => viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '4/mmm', form: '1,0,0', openForm: true, distance }, { dir: [] } as unknown as Colors).crystal!.faces;
+  assert.deepEqual(faces(0.3), faces(3));
 });
 
 test('only closing forms that show a face are named', () => {
