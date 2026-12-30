@@ -7,7 +7,7 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, GROUP_IDS, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, GROUP_IDS, latticeOf, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
 import { anglesOf, crystalAxes, latticeAxes, startPole, viewDirections, viewOf } from './scene.ts';
@@ -362,17 +362,23 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
+/** The views of the state: in the mode 'forms' along the axes of the lattice of its crystal. */
+const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), state.mode === 'forms' ? latticeOf(group).basis : undefined);
 /** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
-  const before = state.view ? viewDirections(pointGroup(state.group))[state.view - 1]?.dir : undefined;
+  const before = state.view ? viewsOf(state.group)[state.view - 1]?.dir : undefined;
   if (!before) return 0;
-  return viewDirections(pointGroup(group)).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
+  return viewsOf(group).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
 }
 
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
 
 function viewButtons(v: View, col: Colors) {
-  views = viewDirections(v.group);
+  const before = views[state.view - 1]?.dir;
+  views = viewsOf(state.group);
+  // the other mode can have this view along another direction
+  const now = views[state.view - 1]?.dir;
+  if (before && now && angleBetween(before, now) > 0.001) turnTo(state.view);
   const box = $('view-dirs');
   const html = views.map((d, k) => {
     const color = state.dirColors && d.position >= 0 ? ` style="--dc:${col.dir[d.position]}"` : '';
@@ -412,7 +418,7 @@ function start3d() {
     button('export-b').disabled = true;
     return;
   }
-  views = viewDirections(pointGroup(state.group));
+  views = viewsOf(state.group);
   turnTo(state.view);
   const sceneZoom = zoomScene(view3d);
   view3d.onCamera(() => {
@@ -620,7 +626,7 @@ render();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
   const s = stateOfHash(location.hash);
-  if (s) { state = s; writeLink = true; views = viewDirections(pointGroup(state.group)); turnTo(state.view); render(); }
+  if (s) { state = s; writeLink = true; views = viewsOf(state.group); turnTo(state.view); render(); }
 });
 limitEnterKey();
 offline({ local: true, reloadPage: true });

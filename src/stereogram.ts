@@ -192,7 +192,10 @@ export function indicesText(hkl: Vec3, x: number, y: number, size: number, ancho
   return out;
 }
 
-/** The indices beside the poles, away from the centre; poles on top of each other get theirs one below the other. */
+/**
+ * The indices beside the poles, away from the centre — towards it where the name of a crystal axis stands outside the
+ * pole. Poles on top of each other get theirs one below the other.
+ */
 function poleLabels(scene: Scene, col: Colors, font: string): string {
   const places: { x: number, y: number, items: { hkl: Vec3, upper: boolean }[] }[] = [];
   for (const pole of scene.poles) {
@@ -203,11 +206,13 @@ function poleLabels(scene: Scene, col: Colors, font: string): string {
     place.items.push({ hkl: pole.label, upper: q.upper });
   }
   const size = 14, line = size * 1.1;
+  const named = scene.axisLabels.map((a) => project(a.dir)).filter((q) => q.onPrimitive);
   return places.map(({ x, y, items }) => {
     items.sort((a, b) => Number(b.upper) - Number(a.upper));
     let dx = x - CENTRE, dy = y - CENTRE;
     const l = Math.hypot(dx, dy);
     [dx, dy] = l < 1 ? [0.6, 0.8] : [dx / l, dy / l];
+    if (named.some((q) => Math.hypot(q.x - x, q.y - y) < 2)) [dx, dy] = [-dx, -dy];
     const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
     let base = y + dy * line + size * 0.31;
     if (dy < -0.35) base -= (items.length - 1) * line;
@@ -303,7 +308,7 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }
 
-  // crystal axes
+  // crystal axes; one below the projection plane (the a axis of an oblique lattice) is marked like a lower pole
   for (const { name, dir } of scene.axisLabels) {
     const q = project(dir);
     const label = `font-family="${font}" font-style="italic" fill="${col.muted}"`;
@@ -312,7 +317,9 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
       out.push(`<line x1="${f(CENTRE + ux * (RADIUS + 3))}" y1="${f(CENTRE + uy * (RADIUS + 3))}" x2="${f(CENTRE + ux * (RADIUS + 11))}" y2="${f(CENTRE + uy * (RADIUS + 11))}" stroke="${col.muted}" stroke-width="1.4"/>`);
       out.push(`<text x="${f(CENTRE + ux * (RADIUS + 24) - uy * 14)}" y="${f(CENTRE + uy * (RADIUS + 24) + ux * 14 + 5)}" ${label} font-size="16" text-anchor="middle">${name}</text>`);
     } else {
-      out.push(`<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`);
+      out.push(q.upper
+        ? `<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`
+        : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.5" fill="none" stroke="${col.muted}" stroke-width="1.4"/>`);
       out.push(`<text x="${f(q.x + 8)}" y="${f(q.y - 7)}" ${label} font-size="15">${name}</text>`);
     }
   }
@@ -332,6 +339,9 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
 
+  // the indices lie under the pole symbols, so that they never hide a pole
+  out.push(poleLabels(scene, col, font));
+
   // poles
   for (const pole of scene.poles) {
     const q = project(pole.p);
@@ -341,7 +351,6 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
       : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"/>`);
     if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
   }
-  out.push(poleLabels(scene, col, font));
   if (scene.cross.length) out.push(axisCross(scene.cross, col, font, crossTransform(viewBox)));
   return out.join('\n');
 }

@@ -268,7 +268,7 @@ export type CrystalFormKind = {
   hkl: Vec3;
   /** type as symcrys names it, e.g. 'TetragonalScalenohedron' */
   type: CrystalFormType;
-  /** name of the type in the International Tables, Vol. A */
+  /** name of the type in ITA Vol. A, 2016 */
   name: string;
   /** the indices with the free letters, e.g. 'h,0,l' or, on hexagonal axes, 'h,0,-h,l' */
   pattern: string;
@@ -290,7 +290,7 @@ export function faceOrbit(id: GroupId, hkl: Vec3): Vec3[] {
 }
 
 const formKinds = new Map<GroupId, CrystalFormKind[]>();
-/** The crystal forms of a point group (International Tables, Vol. A, Table 3.2.3.2), the general one first. */
+/** The crystal forms of a point group (ITA Vol. A, 2016, Table 3.2.3.2), the general one first. */
 export function crystalForms(id: GroupId): CrystalFormKind[] {
   let list = formKinds.get(id);
   if (!list) {

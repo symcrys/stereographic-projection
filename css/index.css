@@ -100,6 +100,8 @@ h1, h2, h3 { text-wrap: balance; }
 #image-a { cursor: crosshair; touch-action: pan-x pan-y; }
 #image-a.zoomed { touch-action: none; }
 #image-a.spaceKey { cursor: grab; }
+/* no pole to place among the forms */
+body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 #image-a.moving { cursor: grabbing; }
 #image-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 .button.sym { min-width: var(--target, 32px); padding: 4px; }

@@ -1,7 +1,7 @@
 {
   "name": "Stereographic Projection",
   "short_name": "Stereogram",
-  "description": "Stereograms of the 32 crystallographic point groups with symmetry elements and face poles.",
+  "description": "Stereograms of the 32 crystallographic point groups and their crystal forms, with symmetry elements and face poles.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

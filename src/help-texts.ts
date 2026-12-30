@@ -12,7 +12,7 @@ export const TIPS: Record<string, string> = {
   'group-forward': t('Nächste Punktgruppe.', 'Next point group.'),
   'opt-elements': t('Symmetrieelemente im Stereogramm zeigen.', 'Show the symmetry elements in the stereogram.'),
   'opt-object': t('Objekt in allgemeiner oder spezieller Lage und seine Bilder zeigen.', 'Show an object in general or special position and its images.'),
-  'opt-poles': t('Flächenpole der Objekte zeigen.', 'Show the face poles of the objects.'),
+  'opt-poles': t('Flächenpole zeigen.', 'Show the face poles.'),
   'opt-hands': t('Pole nach der Händigkeit ihres Objekts färben.', 'Colour the poles by the handedness of their object.'),
   'opt-colors': t('Symmetrieelemente nach Blickrichtung färben.', 'Colour the symmetry elements by viewing direction.'),
   'opt-axes': t('Kristallachsen beschriften.', 'Label the crystal axes.'),

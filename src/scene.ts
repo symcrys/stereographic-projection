@@ -50,9 +50,9 @@ export type ViewDirection = {
 /**
  * The directions of view of the 3D construction: for every position of the Hermann-Mauguin symbol the direction along
  * the projection, else one perpendicular to it, else the first; the viewer sits on the upper side. Triclinic has no
- * viewing direction: there the crystal axes.
+ * viewing direction: there the crystal axes. `lattice`: the basis of the crystal of the mode 'forms'.
  */
-export function viewDirections(group: PointGroup): ViewDirection[] {
+export function viewDirections(group: PointGroup, lattice?: readonly Vec3[]): ViewDirection[] {
   const families = group.directions.length
     ? group.directions.map((d) => ({ position: d.position, members: d.indices.map((uvw, i) => ({ uvw, w: d.dirs[i] })) }))
     : crystalAxes(false).map((a) => ({ position: -1, members: [{ uvw: a.dir as number[], w: a.dir }] }));
@@ -60,7 +60,9 @@ export function viewDirections(group: PointGroup): ViewDirection[] {
     const pick = members.find((c) => Math.abs(c.w[2]) > 1 - 1e-6) ?? members.find((c) => Math.abs(c.w[2]) < 1e-6) ?? members[0];
     const flip = pick.w[2] < -1e-9;
     const uvw = flip ? pick.uvw.map((x) => (x === 0 ? 0 : -x)) : [...pick.uvw];
-    const dir = flip ? (pick.w.map((x) => -x) as Vec3) : pick.w;
+    let dir = flip ? (pick.w.map((x) => -x) as Vec3) : pick.w;
+    // along the axes of the lattice drawn: with an oblique lattice they are not those of the Cartesian frame
+    if (lattice) dir = normalize([0, 1, 2].map((k) => uvw[0] * lattice[0][k] + uvw[1] * lattice[1][k] + uvw[2] * lattice[2][k]) as Vec3);
     const along = Math.abs(dir[2]) > 1 - 1e-6 ? 'proj' : Math.abs(dir[2]) < 1e-6 ? 'side' : null;
     return { position, uvw, dir, along };
   });

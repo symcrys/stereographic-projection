@@ -1,4 +1,4 @@
-// Names of the 47 crystal forms. English: the International Tables, Vol. A, Table 3.2.1.3, as symcrys gives them.
+// Names of the 47 crystal forms. English: ITA Vol. A, 2016, Table 3.2.1.3, as symcrys gives them.
 // German: Borchardt-Ott & Sowa, Kristallographie (2018), Fig. 15.2 and Tables 9.5–9.8, with a differing name of the
 // International Tables in brackets, as in the app before.
 

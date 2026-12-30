@@ -4,12 +4,56 @@ import { CrystalFormType } from 'symcrys';
 import { crystalForms, faceNormalOf, faceOrbit, GROUP_IDS, latticeOf, pointGroup } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
 import { dot, mulVec, normalize } from '../src/vectors.ts';
+import { viewDirections } from '../src/scene.ts';
+
+import type { GroupId } from '../src/core.ts';
+
+/** The link key f of every form, group by group: old links name these, so they stay as they are. */
+const FACES: Record<GroupId, string> = {
+  '1': '1,1,1',
+  '-1': '1,1,1',
+  '2b': '1,1,1 0,1,0',
+  '2c': '1,1,1 0,0,1',
+  'mb': '1,1,1 1,0,1',
+  'mc': '1,1,1 1,1,0',
+  '2/mb': '1,1,1 1,0,1 0,1,0',
+  '2/mc': '1,1,1 1,1,0 0,0,1',
+  '222': '1,1,1 0,0,1 0,1,0 1,0,0',
+  'mm2': '1,1,1 0,1,1 1,0,1 0,0,1',
+  'mmm': '1,1,1 1,1,0 1,0,1 0,1,1 0,0,1 0,1,0 1,0,0',
+  '4': '1,1,1 0,0,1',
+  '-4': '1,1,1 0,0,1',
+  '4/m': '1,1,1 1,1,0 0,0,1',
+  '422': '2,1,1 1,0,0 1,1,0 0,0,1',
+  '4mm': '2,1,1 1,0,1 1,1,1 0,0,1',
+  '-42m': '2,1,1 1,1,1 1,0,0 0,0,1',
+  '-4m2': '2,1,1 1,0,1 1,1,0 0,0,1',
+  '4/mmm': '2,1,1 1,0,1 1,1,1 2,1,0 1,0,0 1,1,0 0,0,1',
+  '3': '1,1,1 0,0,1',
+  '-3': '1,1,1 0,0,1',
+  '321': '2,1,1 1,1,0 0,0,1',
+  '312': '2,1,1 1,0,0 0,0,1',
+  '3m1': '2,1,1 1,0,1 0,0,1',
+  '31m': '2,1,1 1,1,1 0,0,1',
+  '-3m1': '2,1,1 1,0,1 1,1,0 0,0,1',
+  '-31m': '2,1,1 1,1,1 1,0,0 0,0,1',
+  '6': '1,1,1 0,0,1',
+  '-6': '1,1,1 1,1,0 0,0,1',
+  '6/m': '1,1,1 1,1,0 0,0,1',
+  '622': '2,1,1 1,0,0 1,1,0 0,0,1',
+  '6mm': '2,1,1 1,0,1 1,1,1 0,0,1',
+  '-6m2': '2,1,1 2,1,0 1,0,1 1,0,0 0,0,1',
+  '-62m': '2,1,1 2,1,0 1,1,1 1,1,0 0,0,1',
+  '6/mmm': '2,1,1 2,1,0 1,0,1 1,1,1 1,0,0 1,1,0 0,0,1',
+  '23': '3,2,1 1,0,0 1,1,1',
+  'm-3': '3,2,1 0,1,2 1,1,1 1,0,0',
+  '432': '3,2,1 0,1,1 1,1,1 1,0,0',
+  '-43m': '3,2,1 1,1,2 2,2,1 1,0,0 1,1,1',
+  'm-3m': '3,2,1 1,1,2 2,2,1 0,1,2 0,1,1 1,1,1 1,0,0',
+};
 
 test('every form has one face that stands for it; the faces are a link key and stay as they are', () => {
-  const faces = (id: Parameters<typeof crystalForms>[0]) => crystalForms(id).map((f) => f.face).join(' ');
-  assert.equal(faces('mm2'), '1,1,1 0,1,1 1,0,1 0,0,1');
-  assert.equal(faces('4/mmm'), '2,1,1 1,0,1 1,1,1 2,1,0 1,0,0 1,1,0 0,0,1');
-  assert.equal(faces('m-3m'), '3,2,1 1,1,2 2,2,1 0,1,2 0,1,1 1,1,1 1,0,0');
+  for (const id of GROUP_IDS) assert.equal(crystalForms(id).map((f) => f.face).join(' '), FACES[id], id);
   // 134 forms of the app before (monoclinic with unique axis b) and the 7 with unique axis c
   assert.equal(GROUP_IDS.reduce((n, id) => n + crystalForms(id).length, 0), 141);
   for (const id of GROUP_IDS) {
@@ -17,7 +61,7 @@ test('every form has one face that stands for it; the faces are a link key and s
     assert.equal(new Set(list.map((f) => f.face)).size, list.length, id);
     for (const f of list) {
       assert.equal(faceOrbit(id, f.hkl).length, f.faces, `${id} ${f.face}`);
-      // the number of faces of the type, International Tables, Vol. A, Table 3.2.1.3
+      // the number of faces of the type, ITA Vol. A, 2016, Table 3.2.1.3
       assert.equal(CrystalFormType.faces(f.type), f.faces, `${id} ${f.face}`);
     }
     // the general form comes first and has as many faces as the group has operations
@@ -81,4 +125,20 @@ test('open forms are closed by forms of the same group', () => {
   assert.deepEqual(closing('1', '1,1,1').length > 0, true);
   assert.deepEqual(closing('m-3m', '1,1,1'), []);
   assert.deepEqual(closing('4/mmm', '1,0,0'), ['pinacoid 0,0,1']);
+});
+
+test('the views of a crystal look along the axes of its lattice', () => {
+  for (const id of GROUP_IDS) {
+    const g = pointGroup(id);
+    const cartesian = viewDirections(g), lattice = viewDirections(g, latticeOf(id).basis);
+    const oblique = g.system === 'triclinic' || g.system === 'monoclinic';
+    for (const [i, v] of lattice.entries()) {
+      // where the lattice is not oblique, both ways give the same direction
+      if (!oblique) assert.ok(dot(v.dir, cartesian[i].dir) > 1 - 1e-6, `${id} ${v.uvw}`);
+      const along = normalize([0, 1, 2].map((k) => v.uvw.reduce((s, x, n) => s + x * latticeOf(id).basis[n][k], 0)) as [number, number, number]);
+      assert.ok(dot(v.dir, along) > 1 - 1e-6, `${id} ${v.uvw}`);
+    }
+  }
+  // the a axis of the triclinic crystal is not the Cartesian x of the point-group mode
+  assert.ok(dot(viewDirections(pointGroup('-1'), latticeOf('-1').basis)[0].dir, [1, 0, 0]) < 0.99);
 });
