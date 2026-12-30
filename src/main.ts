@@ -404,7 +404,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
     crystal: v.crystal ? { faces: v.crystal.body.faces } : null,
     axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes) : crystalAxes(v.group.hexagonalAxes),
-    elements: state.elements, poles: state.poles, rays: state.rays, sphere: state.sphere, globe: state.globe,
+    elements: state.elements, poles: state.poles, indices: state.indices, rays: state.rays, sphere: state.sphere, globe: state.globe,
     plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
   return drawn;

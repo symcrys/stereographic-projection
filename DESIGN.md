@@ -21,7 +21,7 @@ here. This file holds only what is specific to this app.
   lines from 720 px width. Below 720 px the toolbar has two lines (point groups) or three (crystal forms).
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
-  lower. The axis cross shows the lattice axes, an oblique one as its projection.
+  lower; in 3D each stands outside the sphere at its face pole. The axis cross shows the lattice axes, an oblique one as its projection.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also

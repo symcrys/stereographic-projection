@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { det, dot, mulVec } from './vectors.ts';
 import { RADIUS, SIZE } from './stereogram.ts';
+import { hmHTML } from './text.ts';
 
 import type { PointGroup, Pole } from './core.ts';
 import type { Face } from './crystal.ts';
@@ -28,12 +29,22 @@ export type Content = {
   axisLabels: { name: string, dir: Vec3 }[],
   elements: boolean,
   poles: boolean,
+  /** indices (hkl) at the face poles of a crystal */
+  indices: boolean,
   rays: boolean,
   sphere: boolean,
   globe: boolean,
   plane: boolean,
   dirColors: boolean,
   hidden: ReadonlySet<number>,
+};
+
+/** The indices (hkl) at a face pole, the minus sign as a bar above the digit; only numbers go into the markup. */
+const indicesLabel = (hkl: Vec3, at: Vec3) => {
+  const object = label('lbl-hkl', '');
+  object.element.innerHTML = `(${hkl.map((v) => hmHTML(String(v))).join('')})`;
+  object.position.set(...at).multiplyScalar(1.13); // beyond the pole, outside the sphere
+  return object;
 };
 
 /** Direction towards the camera of the oblique view. */
@@ -398,9 +409,10 @@ export class View3D {
     }
     this.content.add(this.lines(edges, col.edge, 1));
     if (!content.poles) return;
-    const poles = crystal.faces.filter((f) => !f.closing).map((f) => f.normal);
+    const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
     this.content.add(this.lines(normals, col.muted, 0.8));
     for (const n of poles) this.content.add(this.ball(0.022, col.upper, n));
+    if (content.indices) for (const f of own) this.content.add(indicesLabel(f.hkl, f.normal));
     if (content.rays) this.addRays(poles, col);
   }
 
@@ -452,7 +464,13 @@ export class View3D {
       ctx.fillStyle = css.color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(el.textContent ?? '', (r.left - origin.left + r.width / 2) * sx, (r.top - origin.top + r.height / 2) * sy);
+      const x = (r.left - origin.left + r.width / 2) * sx;
+      ctx.fillText(el.textContent ?? '', x, (r.top - origin.top + r.height / 2) * sy);
+      // the bars above negative indices are drawn by CSS, not by the text
+      for (const bar of el.querySelectorAll<HTMLElement>('.ov')) {
+        const b = bar.getBoundingClientRect();
+        ctx.fillRect((b.left - origin.left + 0.06 * b.width) * sx, (r.top - origin.top + 0.08 * r.height) * sy, 0.88 * b.width * sx, Math.max(1, 0.08 * r.height * sy));
+      }
     }
     return new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG failed'))), 'image/png'));
   }
