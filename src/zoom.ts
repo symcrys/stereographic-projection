@@ -38,10 +38,16 @@ function zoomTools(panel: 'a' | 'b', { by, fit }: { by: (factor: number) => void
   button(`zoom-${panel}-out`).addEventListener('click', () => by(1 / ZOOM_STEP));
   button(`zoom-${panel}-fit`).addEventListener('click', fit);
   return (value: number, { closer, farther, fitted }: { closer: boolean, farther: boolean, fitted: boolean }) => {
+    const focused = document.activeElement;
     button(`zoom-${panel}-in`).disabled = !closer;
     button(`zoom-${panel}-out`).disabled = !farther;
     button(`zoom-${panel}-fit`).disabled = fitted;
     $(`zoom-${panel}-value`).textContent = `${Math.round(value * 100)} %`;
+    // a locked button would leave the focus on the page: it moves to a free neighbour
+    if (focused instanceof HTMLButtonElement && focused.disabled && focused.id.startsWith(`zoom-${panel}-`)) {
+      const next = focused.id.endsWith('-in') ? [`zoom-${panel}-out`] : [`zoom-${panel}-in`, `zoom-${panel}-out`];
+      next.map((id) => button(id)).find((b) => !b.disabled)?.focus();
+    }
   };
 }
 
@@ -90,6 +96,7 @@ export function zoomDrawing(svg: SVGSVGElement, { onGesture }: { onGesture: () =
     if (e.touches.length !== 2) return;
     e.preventDefault();
     onGesture();
+    end();
     const { x, y, d } = fingers(e);
     gesture = { d0: d, zoom0: frame.zoom, point: drawingPoint(x, y) };
     // touch events go to the element the finger landed on, even after the drawing has replaced it
@@ -123,7 +130,7 @@ export function zoomDrawing(svg: SVGSVGElement, { onGesture }: { onGesture: () =
   svg.addEventListener('pointerleave', () => { over = false; });
   const inField = (t: EventTarget | null) => t instanceof Element && !!t.closest('input, select, textarea, [contenteditable]');
   document.addEventListener('keydown', (e) => {
-    if (e.key !== ' ' || inField(e.target) || !(over || document.activeElement === svg)) return;
+    if (e.key !== ' ' || frame.zoom <= 1 || inField(e.target) || !(over || document.activeElement === svg)) return;
     e.preventDefault();
     space = true;
     svg.classList.add('spaceKey');

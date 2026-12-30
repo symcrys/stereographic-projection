@@ -180,7 +180,7 @@ export const ON_ELEMENT = 5e-5;
 /** While dragging, a pole closer than this to an element is set onto it (angle in radians). */
 export const SNAP = (3.5 * Math.PI) / 180;
 /** Largest tolerance while dragging: the general position stays reachable also where the elements lie dense (m-3m). */
-export const MAX_SNAP = (8 * Math.PI) / 180;
+export const MAX_SNAP = (6 * Math.PI) / 180;
 
 /** The direction, set onto an axis or mirror plane nearer than the tolerance (radians; symcrys chooses between several). */
 export function snapPole(id: GroupId, p: Vec3, tolerance = SNAP): Vec3 {

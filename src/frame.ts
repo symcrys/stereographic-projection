@@ -23,6 +23,12 @@ export function setUpFrame() {
   }
   button('fullscreen-on').addEventListener('click', () => fullscreen(true));
   button('fullscreen-off').addEventListener('click', () => fullscreen(false));
+  // a narrow window has neither full screen nor the buttons of the panels: both drawings, the whole app
+  window.matchMedia('(max-width: 719px)').addEventListener('change', (e) => {
+    if (!e.matches) return;
+    setLarge(null);
+    document.body.classList.remove('fullscreen');
+  });
   document.addEventListener('pointerdown', (e) => {
     for (const m of menus()) if (m.open && !m.contains(e.target as Node)) m.open = false;
   });

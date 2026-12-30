@@ -101,9 +101,13 @@ h1, h2, h3 { text-wrap: balance; }
 /* one drawing alone */
 body.large-a .p-b, body.large-b .p-a { display: none; }
 body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
+/* a low window: the drawing alone stays within it */
+body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 130px)); }
 /* phone: only looking. The bar over a drawing would be empty; export, “Copy link” and full screen are dropped
    (shared guide §5.1) */
 @media (max-width: 719px) { .panel-head, #m-share, #fullscreen-on { display: none; } }
+/* a phone lying flat: no export and “Copy link” either */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) { #m-share { display: none; } }
 
 /* 3D construction: the canvas fills the panel; switches lie over its upper and lower edge */
 .stage { position: relative; display: flex; flex-direction: column; }

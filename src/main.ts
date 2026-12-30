@@ -370,7 +370,7 @@ function render() {
   const col = colorsOf(document.body);
   current = viewOf(state, col);
   graphic('image-a').innerHTML = drawStereogram(current.scene);
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}`, `Stereogram of point group ${current.group.id}`));
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
