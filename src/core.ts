@@ -326,3 +326,16 @@ export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dom
   const dome = type === 'Sphenoid' && setting.orbit(new Hkl(...hkl)).some((o) => o.operations.some((k) => det(asMatrix(operations[k].linearPart())) < 0));
   return { type, dome, name: dome ? 'dome' : CrystalFormType.format(type) };
 }
+
+// ------------------------------------------------------------------ settings of a point group
+/** The settings of a point group, named by its symbol, the standard one first: one entry for most groups. */
+export const settingsOf = (symbol: string): GroupId[] => GROUP_IDS.filter((id) => pointGroup(id).symbol === symbol);
+/** The point groups of a crystal system, by their symbols, in the order of the picker. */
+export const groupSymbols = (system: System): string[] => [...new Set(GROUP_IDS.map(pointGroup).filter((g) => g.system === system).map((g) => g.symbol))];
+
+/** The same form in another setting of its group: the same type with the same Wyckoff letter, else the general form. */
+export function formInSetting(from: GroupId, face: string, to: GroupId): string {
+  const forms = crystalForms(to);
+  const old = crystalForms(from).find((f) => f.face === face);
+  return (forms.find((f) => f.type === old?.type && f.dome === old.dome && f.letter === old.letter) ?? forms[0]).face;
+}
