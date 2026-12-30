@@ -21,6 +21,8 @@ export type AppState = {
   axes: boolean;
   wulff: boolean;
   wulffRot: number;
+  /** A dragged pole is set onto the axes and mirror planes near it. */
+  snap: boolean;
   /** 3D construction: sphere with its grid, equator with N and S, stereogram in the equator plane, projection rays. */
   sphere: boolean;
   globe: boolean;
@@ -34,7 +36,7 @@ export type AppState = {
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   group: 'mm2', theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
-  axes: false, wulff: false, wulffRot: 0, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
+  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
 });
 
 export const RHO_STEP = 0.5;
@@ -44,11 +46,11 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 /** Inverse of rhoOf; −0 is the south pole. */
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
-const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'sphere', 'globe', 'plane', 'rays'] as const;
+const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'sphere', 'globe', 'plane', 'rays'] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
-  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff',
+  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays',
 };
 

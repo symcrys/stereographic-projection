@@ -1,13 +1,14 @@
 // Control of the app: state, controls, drawing of the stereogram and the key data.
 
-import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initLanguage, searchWithoutLanguage, t } from '@symcrys/app-kit/js/language.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { initHelp, setTip } from '@symcrys/app-kit/js/help.js';
 import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, toClipboard } from '@symcrys/app-kit/js/page.js';
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { GROUP_IDS, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { GROUP_IDS, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { setUpFrame } from './frame.ts';
 import { anglesOf, crystalAxes, startPole, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
@@ -15,6 +16,7 @@ import { hmHTML, schoenfliesHTML } from './text.ts';
 import { TIPS } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
+import { zoomDrawing, zoomScene } from './zoom.ts';
 
 import type { AxisSymbol, GroupId, PointGroup, System } from './core.ts';
 import type { View, ViewDirection } from './scene.ts';
@@ -121,16 +123,8 @@ function bindControls() {
   input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
-  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE }); turnTo(0); });
-  // menus close on a tap elsewhere and with Escape
-  const menus = () => elements('details.expand', HTMLDetailsElement);
-  document.addEventListener('pointerdown', (e) => {
-    for (const m of menus()) if (m.open && !m.contains(e.target as Node)) m.open = false;
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    for (const m of menus()) if (m.open) { m.open = false; m.querySelector('summary')?.focus(); }
-  });
+  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE }); turnTo(0); drawingZoom?.reset(); });
+  button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
 }
 
 const degrees = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}°`;
@@ -142,6 +136,8 @@ function syncControls(v: View) {
   $('wulff-rot-out').textContent = degrees(state.wulffRot);
   input_('opt-poles').disabled = !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
+  button('tool-snap').setAttribute('aria-pressed', String(state.snap));
+  button('tool-snap').disabled = !(state.object && state.poles);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
   // slider runs from the north pole over the equator to the south pole
   const shown = anglesOf(v.site.p);
@@ -222,7 +218,7 @@ function keyData(v: View, col: Colors) {
     ? t(`${v.site.stabiliser} der ${g.order} Operationen halten den Ausgangspol fest: ${n} ${n === 1 ? 'Stelle' : 'Stellen'} (${n - lower} oben, ${lower} unten).`, `${v.site.stabiliser} of the ${g.order} operations keep the starting pole in place: ${n} ${n === 1 ? 'place' : 'places'} (${n - lower} above, ${lower} below).`)
     : t(`${n} ${n === 1 ? 'Pol' : 'Pole'} (${n - lower} oben, ${lower} unten).`, `${n} ${n === 1 ? 'pole' : 'poles'} (${n - lower} above, ${lower} below).`);
   const hint = state.object && state.poles
-    ? t('Der gestrichelte Ring markiert den Ausgangspol. Ziehen verschiebt ihn, nahe einer Achse oder Spiegelebene rastet er ein; Antippen spiegelt ihn auf die andere Halbkugel.', 'The dashed ring marks the starting pole. Drag it to move it, near an axis or mirror plane it snaps; tap it to move it to the other hemisphere.')
+    ? t('Der gestrichelte Ring markiert den Ausgangspol. Ziehen verschiebt ihn, mit „Einrasten“ auf nahe Achsen und Spiegelebenen; Antippen spiegelt ihn auf die andere Halbkugel.', 'The dashed ring marks the starting pole. Drag it to move it, with “Snap” onto axes and mirror planes nearby; tap it to move it to the other hemisphere.')
     : '';
   $('info').innerHTML = `
     <div class="info-head"><div class="hm-big">${hmHTML(g.symbol)}</div>
@@ -234,7 +230,6 @@ function keyData(v: View, col: Colors) {
       ${fact(t('Zentrosymmetrisch', 'Centrosymmetric'), yesno(g.centrosymmetric))}
       ${fact(t('Enantiomorph', 'Enantiomorphic'), yesno(g.enantiomorphic))}
       ${fact(t('Polar', 'Polar'), yesno(g.polar))}
-      ${fact(t('Piezoelektrisch', 'Piezoelectric'), yesno(g.piezoelectric))}
       ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
     </dl>
     ${rows.length ? `<h3>${t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction')}</h3><div class="dirlist">${rows.join('')}</div>` : ''}
@@ -242,7 +237,7 @@ function keyData(v: View, col: Colors) {
 }
 
 // ------------------------------------------------------------------ 3D construction
-const svgFile = (content: string, size = SIZE) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${size}" height="${size}">${content}</svg>`;
+const svgFile = (content: string, size = SIZE, viewBox = `0 0 ${SIZE} ${SIZE}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${size}" height="${size}">${content}</svg>`;
 
 /** Fill a 3D view with the state; resolves when the stereogram in the equator plane is drawn. */
 function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
@@ -314,13 +309,6 @@ function directionChips(v: View, col: Colors) {
   if (focused !== undefined) box.querySelector<HTMLElement>(`[data-position="${focused}"]`)?.focus();
 }
 
-function zoomButtons() {
-  if (!view3d) return;
-  const free = view3d.canZoom();
-  button('zoom-in').disabled = !free.closer;
-  button('zoom-out').disabled = !free.farther;
-}
-
 function start3d() {
   try {
     view3d = new View3D($('image-b'));
@@ -332,8 +320,9 @@ function start3d() {
   }
   views = viewDirections(pointGroup(state.group));
   turnTo(state.view);
+  const sceneZoom = zoomScene(view3d);
   view3d.onCamera(() => {
-    zoomButtons();
+    sceneZoom.sync();
     // turned by hand: no view is marked any more
     const want = state.view ? views[state.view - 1]?.dir : OBLIQUE;
     if (view3d && want && angleBetween(view3d.viewDir(), want) > 0.01) {
@@ -352,8 +341,6 @@ function start3d() {
     const k = Number(b.dataset.position);
     change({ hidden: state.hidden.includes(k) ? state.hidden.filter((h) => h !== k) : [...state.hidden, k].sort() });
   });
-  button('zoom-in').addEventListener('click', () => { view3d?.zoom(1.25); zoomButtons(); });
-  button('zoom-out').addEventListener('click', () => { view3d?.zoom(1 / 1.25); zoomButtons(); });
 }
 
 /** The 3D view as PNG in the light colours without background: a second, invisible view of the same size and camera. */
@@ -394,6 +381,9 @@ function render() {
 }
 
 // ------------------------------------------------------------------ the starting pole in the stereogram
+const coarse = window.matchMedia('(pointer: coarse)');
+let drawingZoom: ReturnType<typeof zoomDrawing> | null = null;
+
 function bindPole() {
   const svg = graphic('image-a');
   const point = (e: { clientX: number, clientY: number }) => {
@@ -401,26 +391,38 @@ function bindPole() {
     return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : new DOMPoint();
   };
   const usable = () => state.object && state.poles;
+  /** Pixels of the screen per unit of the viewBox. */
+  const scale = () => svg.getScreenCTM()?.a || 1;
   const onStart = (e: { clientX: number, clientY: number, pointerType?: string }) => {
     const q = project(startPole(state.theta, state.az)), s = point(e);
     // at least 24 px on the screen around the pole, for a finger
-    const reach = Math.max(14, (24 * SIZE) / (svg.getBoundingClientRect().width || SIZE));
+    const reach = Math.max(14, 24 / scale());
     return Math.hypot(s.x - q.x, s.y - q.y) < reach;
   };
   const place = (e: { clientX: number, clientY: number }) => {
     const s = point(e);
-    const p = snapPole(state.group, unproject(s.x, s.y, drag?.lower ?? state.theta > 90));
+    let p = unproject(s.x, s.y, drag?.lower ?? state.theta > 90);
+    if (state.snap) {
+      // as in the plane-groups app: within 14 px of the screen for a finger, 9 px for the mouse. The projection keeps
+      // angles, so a length in the drawing is an angle of the sphere; capped, so that general positions remain
+      const length = (coarse.matches ? 14 : 9) / scale();
+      p = snapPole(state.group, p, Math.min(MAX_SNAP, (length * (1 + Math.abs(p[2]))) / RADIUS));
+    }
     change(anglesOf(p));
   };
   // lower: the hemisphere at the start; a pole dragged to the rim and back stays in it
   let drag: { x: number, y: number, moved: boolean, onStart: boolean, lower: boolean } | null = null;
   // a finger on the pole drags it; elsewhere it scrolls the page
-  svg.addEventListener('touchstart', (e) => { if (usable() && onStart(e.touches[0])) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('touchstart', (e) => { if (usable() && e.touches.length === 1 && onStart(e.touches[0])) e.preventDefault(); }, { passive: false });
+  // two fingers zoom: no drag or tap goes on
+  const zoom = zoomDrawing(svg, { onGesture: () => { drag = null; } });
+  drawingZoom = zoom;
   svg.addEventListener('pointerdown', (e) => {
-    if (!usable() || e.button !== 0) return;
-    const start = onStart(e);
+    if (e.button !== 0 || !e.isPrimary) return;
+    const start = usable() && !zoom.spaceKey() && onStart(e);
     const inside = Math.hypot(point(e).x - CENTRE, point(e).y - CENTRE) <= RADIUS + 2;
-    if (!start && !(e.pointerType === 'mouse' && inside)) return;
+    // elsewhere on a zoomed drawing: move the view; with the mouse, inside the circle places the pole
+    if (!start && (zoom.spaceKey() || !usable() || !(e.pointerType === 'mouse' && inside))) { zoom.beginMove(e); return; }
     drag = { x: e.clientX, y: e.clientY, moved: false, onStart: start, lower: state.theta > 90 };
     svg.setPointerCapture(e.pointerId);
     if (!start) place(e);
@@ -453,7 +455,7 @@ function embeddedFonts(): Promise<string> {
   return fontCss;
 }
 /** The stereogram as shown, as a file of its own in the light colours. */
-const imageSVG = () => svgFile(drawStereogram(viewOf(state, inLight(colorsOf)).scene));
+const imageSVG = () => svgFile(drawStereogram(viewOf(state, inLight(colorsOf)).scene), SIZE, drawingZoom?.viewBox());
 async function imagePNG(svgText: string): Promise<Blob> {
   const px = 2048;
   const css = await embeddedFonts();
@@ -479,11 +481,25 @@ function exportButtons() {
   ]);
 }
 
+function copyLinkButton() {
+  let back = 0;
+  button('copy-link').addEventListener('click', async () => {
+    const url = location.origin + location.pathname + searchWithoutLanguage(location.search) + hashOf(state);
+    let done = true;
+    try { await navigator.clipboard.writeText(url); } catch { done = false; } // also without a clipboard
+    button('copy-link').textContent = $('copy-status').textContent = done ? t('Kopiert', 'Copied') : t('Nicht möglich', 'Not possible');
+    window.clearTimeout(back);
+    back = window.setTimeout(() => { button('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
+  });
+}
+
 // ------------------------------------------------------------------ start
 buildPicker();
 bindControls();
 bindPole();
 exportButtons();
+copyLinkButton();
+setUpFrame();
 start3d();
 insertVersion(VERSION);
 initHelp({ tips: TIPS });

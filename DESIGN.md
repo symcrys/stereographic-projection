@@ -9,8 +9,11 @@ here. This file holds only what is specific to this app.
 - Layout: stereogram and 3D construction side by side (from 720 px width), controls in boxes under the
   drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll.
-- Switches that change only the 3D construction lie on it: viewing directions at the top, views and zoom
-  at the bottom.
+- Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
+  bottom.
+- As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
+  while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
+  full screen with the toolbar.
 - Stereogram: filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
   symbols of ITA Vol. A, optionally coloured by viewing direction (the same colours in 3D, in the
   switches and in the key data).

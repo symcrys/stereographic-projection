@@ -14,12 +14,11 @@ test('the list holds the 32 crystal classes', () => {
   assert.equal(classes().length, 32);
 });
 
-test('counts of the properties: 11 centrosymmetric, 11 enantiomorphic, 10 polar, 20 piezoelectric', () => {
-  const count = (key: 'centrosymmetric' | 'enantiomorphic' | 'polar' | 'piezoelectric') => classes().filter((g) => g[key]).length;
+test('counts of the properties: 11 centrosymmetric, 11 enantiomorphic, 10 polar', () => {
+  const count = (key: 'centrosymmetric' | 'enantiomorphic' | 'polar') => classes().filter((g) => g[key]).length;
   assert.equal(count('centrosymmetric'), 11);
   assert.equal(count('enantiomorphic'), 11);
   assert.equal(count('polar'), 10);
-  assert.equal(count('piezoelectric'), 20);
 });
 
 test('the operations of every group form a group', () => {

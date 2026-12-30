@@ -136,6 +136,16 @@ export class View3D {
     this.requestRender();
   }
 
+  /** Back to the starting distance, the direction stays. */
+  fit() {
+    this.zoom(1 / this.magnification());
+  }
+
+  /** 1 at the starting distance, larger when closer. */
+  magnification(): number {
+    return DISTANCE / this.camera.position.distanceTo(this.controls.target);
+  }
+
   canZoom(): { closer: boolean, farther: boolean } {
     const d = this.camera.position.distanceTo(this.controls.target);
     return { closer: d > MIN_DISTANCE + 1e-6, farther: d < MAX_DISTANCE - 1e-6 };
