@@ -89,7 +89,7 @@ const SYSTEM_NAMES: Record<System, string> = {
   triclinic: t('triklin', 'triclinic'), monoclinic: t('monoklin', 'monoclinic'), orthorhombic: t('orthorhombisch', 'orthorhombic'),
   tetragonal: 'tetragonal', trigonal: 'trigonal', hexagonal: 'hexagonal', cubic: t('kubisch', 'cubic'),
 };
-/** Label of a group: the symbol of the setting; monoclinic with the unique axis as index. */
+/** Label of a group: its symbol; the setting is shown by the switch beside the menu and in the key data. */
 const groupLabel = (id: GroupId) => hmHTML(pointGroup(id).symbol);
 
 // The picker names every point group once; a group with two settings keeps the one chosen last, and the monoclinic
@@ -106,7 +106,8 @@ function settingFor(symbol: string): GroupId {
   return (pointGroup(all[0]).system === 'monoclinic' ? all.find((id) => id.endsWith(uniqueAxis)) : chosen.get(symbol)) ?? all[0];
 }
 
-/** What tells the two settings of a group apart (tooltips of the switch). */
+// What tells the two settings of a group apart (tooltips of the switch). The directions are those of the positions
+// of the Hermann-Mauguin symbol, ITA Vol. A, 2016, Table 2.1.3.1; unique axis b is the standard setting there.
 const SETTING_TIPS: Partial<Record<GroupId, [string, string]>> = {
   '321': ['2-zählige Achsen entlang a₁, a₂, a₃.', '2-fold axes along a₁, a₂, a₃.'],
   '312': ['2-zählige Achsen zwischen den a-Achsen (um 30° gedreht).', '2-fold axes between the a axes (turned by 30°).'],
@@ -131,6 +132,7 @@ function syncSettings() {
   $('setting-choice').hidden = all.length < 2;
   const box = $('settings');
   const mono = g.system === 'monoclinic';
+  box.classList.toggle('seg-text', mono);
   const html = all.length < 2 ? '' : all.map((id) => `<button type="button" data-g="${id}">${mono ? t(`Achse ${id.slice(-1)}`, `axis ${id.slice(-1)}`) : hmHTML(id)}</button>`).join('');
   // rebuild only on a change, so that the focus stays
   if (box.dataset.html !== html) {
@@ -238,7 +240,8 @@ function bindControls() {
   button('form-forward').addEventListener('click', () => stepForm(1));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
-  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
+  // the initial settings include the settings of the groups not shown
+  button('reset').addEventListener('click', () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
 }
 

@@ -217,7 +217,9 @@ body[data-mode="group"] .forms-only, body[data-mode="forms"] .group-only { displ
    (the name of a form gives way first), otherwise the switches always on a line of their own */
 .groupChoice > summary { height: var(--target, 34px); }
 #setting-choice { flex: none; }
-#settings button { white-space: nowrap; }
+/* the same height as the menus beside it; group symbols in the serif of the menus */
+#settings button { white-space: nowrap; height: var(--target, 34px); }
+#settings:not(.seg-text) button { font: 600 15px var(--font-display); }
 @media (max-width: 719px) {
   .modes .right { flex-basis: 100%; }
   #form-choice { order: 1; flex: 1 1 100%; }
@@ -226,6 +228,7 @@ body[data-mode="group"] .forms-only, body[data-mode="forms"] .group-only { displ
   .modes .right { order: 2; }
 }
 @media (max-width: 379px) { #settings button { padding-inline: 6px; } .step { min-width: 30px; } .groupChoice > summary { min-width: 72px; } }
+@media (max-width: 339px) { #settings button { padding-inline: 3px; } .seg#settings { gap: 2px; } .choice { gap: 2px; } }
 @media (min-width: 720px) {
   .modes > .choice { flex: none; }
   .modes > #form-choice { flex: 0 1 auto; }
@@ -233,7 +236,13 @@ body[data-mode="group"] .forms-only, body[data-mode="forms"] .group-only { displ
   #m-form > summary { width: 100%; }
 }
 @media (min-width: 1000px) { .line.modes, .modes .right { flex-wrap: nowrap; } }
-@media (min-width: 720px) and (max-width: 999px) { .modes .right { flex-basis: 100%; } }
+/* the choices stay on one line: the menu of the forms takes what the others leave, instead of wrapping the line */
+@media (min-width: 720px) and (max-width: 999px) {
+  .modes .right { flex-basis: 100%; }
+  .modes > #form-choice { flex: 1 1 260px; max-width: 420px; }
+}
+/* the narrowest width with the key data beside the drawings: less room for the legend, still in two lines */
+@media (min-width: 1000px) and (max-width: 1039px) { .figs > .legend { column-gap: 8px; font-size: 11.5px; } }
 @media (min-width: 720px) and (max-width: 1299px) {
   .choice h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
