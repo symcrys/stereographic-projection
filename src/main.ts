@@ -366,11 +366,20 @@ async function snapshot3d(): Promise<Blob> {
 
 // ------------------------------------------------------------------ drawing
 let current: View;
+// the axis cross at the upper left of what is visible of the stereogram, also zoomed or in a wide panel
+function placeCross() {
+  const svg = graphic('image-a');
+  const { width, height } = svg.getBoundingClientRect();
+  svg.querySelector('.cross')?.setAttribute('transform', crossTransform(drawingZoom?.viewBox() ?? `0 0 ${SIZE} ${SIZE}`, width, height));
+}
+
 function render() {
   const col = colorsOf(document.body);
   current = viewOf(state, col);
-  graphic('image-a').innerHTML = drawStereogram(current.scene, undefined, drawingZoom?.viewBox());
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}; + and − zoom, when zoomed the arrow keys move the view`));
+  graphic('image-a').innerHTML = drawStereogram(current.scene);
+  placeCross();
+  const hex = current.group.hexagonalAxes;
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
@@ -417,9 +426,9 @@ function bindPole() {
   // two fingers zoom: no drag or tap goes on
   const zoom = zoomDrawing(svg, {
     onGesture: () => { drag = null; },
-    // the axis cross stays at the upper left of the view
-    onView: (viewBox) => svg.querySelector('.cross')?.setAttribute('transform', crossTransform(viewBox)),
+    onView: placeCross,
   });
+  new ResizeObserver(placeCross).observe(svg);
   drawingZoom = zoom;
   svg.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !e.isPrimary) return;

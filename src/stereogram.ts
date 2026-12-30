@@ -191,18 +191,24 @@ function axisCross(axes: Scene['cross'], col: Colors, font: string, transform: s
   }
   const towards = axes.find((a) => a.dir[2] > 1 - 1e-6);
   if (towards) {
+    halo.push(`<circle cx="${x}" cy="${y}" r="10" fill="${col.paper}"/>`);
     out.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="2" fill="${col.ink}"/>`);
     out.push(label(x - 13, y - 13, towards.name));
   }
-  if (towards) halo.push(`<circle cx="${x}" cy="${y}" r="10" fill="${col.paper}"/>`);
   return `<g class="cross" transform="${transform}">${halo.join('')}${out.join('')}</g>`;
 }
 
-/** Transform of the axis cross for a view box: at its upper left, at the same size on the screen. */
-export const crossTransform = (viewBox: string) => {
+/**
+ * Transform of the axis cross: at the upper left of what is visible, at the same size on the screen. An element
+ * that is not square shows more than the view box, evenly on both sides (preserveAspectRatio xMidYMid meet).
+ */
+export function crossTransform(viewBox: string, width = 1, height = 1): string {
   const [x, y, side] = viewBox.split(' ').map(Number);
-  return `translate(${f(x)} ${f(y)}) scale(${f(side / SIZE)})`;
-};
+  const unit = side / (Math.min(width, height) || 1); // view box units of one pixel
+  const left = width && height ? x - (width * unit - side) / 2 : x;
+  const top = width && height ? y - (height * unit - side) / 2 : y;
+  return `translate(${f(left)} ${f(top)}) scale(${side / SIZE})`;
+}
 
 /** Inner part of the stereogram (viewBox 0 0 SIZE SIZE, or `viewBox` when zoomed). */
 export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, Arial, sans-serif', viewBox = `0 0 ${SIZE} ${SIZE}`): string {
