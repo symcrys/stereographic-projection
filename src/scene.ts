@@ -7,6 +7,7 @@ import { normalize } from './vectors.ts';
 
 import type { CrystalFormKind, GroupId, Lattice, Pole, PointGroup } from './core.ts';
 import type { Crystal, Face, Shape } from './crystal.ts';
+import { DEFAULT_STATE } from './state.ts';
 import type { AppState } from './state.ts';
 import type { Colors, Scene } from './stereogram.ts';
 import type { Vec3 } from './vectors.ts';
@@ -108,7 +109,7 @@ export function viewOf(state: AppState, col: Colors): View {
   let crystal: View['crystal'] = null;
   if (state.mode === 'forms') {
     const forms = crystalForms(state.group);
-    const body = bodyOf(group, state.form, { lattice: stateLattice(state, state.group), size: state.size, distance: state.distance });
+    const body = bodyOf(group, state.form, { lattice: stateLattice(state, state.group), size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance });
     crystal = { kind: forms.find((f) => f.face === state.form) ?? forms[0], body, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
   }
   // the face poles of a form are its face normals

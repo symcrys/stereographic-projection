@@ -9,7 +9,7 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, freeParams, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, nearestCell, groupSymbols, MAX_SNAP, pointGroup, settingsOf, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, formInSetting, freeParams, LATTICE_PARAMS, latticeDefaults, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS } from './core.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
@@ -225,17 +225,20 @@ function stepForm(by: number) {
 }
 
 // ------------------------------------------------------------------ lattice and shape of the crystals
-/** b/a and c/a have logarithmic sliders, so that 1 is not squeezed to one end. */
-const isRatio = (k: LatticeParam) => k === 'ba' || k === 'ca';
+/** The sliders of b/a and c/a run over the positions of ratioSteps, so that 1 is not squeezed to one end. */
+const isRatio = (k: LatticeParam): k is 'ba' | 'ca' => k === 'ba' || k === 'ca';
+const RATIOS = { ba: ratioSteps('ba'), ca: ratioSteps('ca') };
+const nearestStep = (steps: number[], v: number) => steps.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(steps[best] - v) ? i : best), 0);
 function setParam(k: LatticeParam, value: number) {
   const system = pointGroup(state.group).system;
-  const [min, max] = LATTICE_RANGE[k];
-  const wanted = isRatio(k) ? Math.min(max, Math.max(min, Math.round(Math.exp(value) * 100) / 100)) : value;
-  const v = isRatio(k) ? wanted : nearestCell(stateParams(state, state.group), k, wanted);
+  const v = isRatio(k) ? RATIOS[k][value] : nearestCell(stateParams(state, state.group), k, value);
   change({ lattices: { ...state.lattices, [system]: { ...state.lattices[system], [k]: v } } });
 }
 function bindShape() {
-  for (const k of LATTICE_PARAMS) input_(`lat-${k}`).addEventListener('input', () => setParam(k, Number(input_(`lat-${k}`).value)));
+  for (const k of LATTICE_PARAMS) {
+    if (isRatio(k)) input_(`lat-${k}`).max = String(RATIOS[k].length - 1);
+    input_(`lat-${k}`).addEventListener('input', () => setParam(k, Number(input_(`lat-${k}`).value)));
+  }
   button('lattice-reset').addEventListener('click', () => {
     const lattices = { ...state.lattices };
     delete lattices[pointGroup(state.group).system];
@@ -245,7 +248,7 @@ function bindShape() {
   input_('distance').addEventListener('input', () => change({ distance: Number(input_('distance').value) }));
   button('shape-reset').addEventListener('click', () => change({ size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
 }
-/** What the crystal system fixes in the lattice (ITA Vol. A, 2016, Table 3.1.2.1); trigonal with hexagonal axes. */
+/** What the crystal system fixes in the lattice (ITA Vol. A, 2016, Table 3.1.2.2); trigonal with hexagonal axes. */
 function fixedText(g: PointGroup) {
   const right = 'α = β = γ = 90°';
   switch (g.system) {
@@ -263,7 +266,7 @@ function syncShape(v: View) {
   for (const k of LATTICE_PARAMS) {
     const input = input_(`lat-${k}`);
     input.disabled = !free.includes(k);
-    input.value = String(isRatio(k) ? Math.log(params[k]) : params[k]);
+    input.value = String(isRatio(k) ? nearestStep(RATIOS[k], params[k]) : params[k]);
     const text = isRatio(k) ? params[k].toFixed(2) : `${Math.round(params[k])}°`;
     $(`lat-${k}-out`).textContent = text;
     input.setAttribute('aria-valuetext', text);

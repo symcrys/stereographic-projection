@@ -1,7 +1,7 @@
 // State of the app and its two ways in from outside: the link address and the browser storage. Both pass through
 // checkState, so that every field has a valid value.
 
-import { crystalForms, freeParams, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, SYSTEMS } from './core.ts';
+import { crystalForms, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
 
@@ -98,6 +98,8 @@ export function checkState(raw: unknown): AppState {
         const v = own[k];
         if (inRange(v, ...LATTICE_RANGE[k])) kept[k] = v;
       }
+      // three angles that give no cell are dropped, so that the state holds what is drawn
+      if (system === 'triclinic' && !isCell({ ...latticeDefaults('1'), ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
       if (Object.keys(kept).length) s.lattices[system] = kept;
     }
   }

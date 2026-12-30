@@ -216,7 +216,7 @@ export function poleOrbit(id: GroupId, p: Vec3): Pole[] {
 
 /**
  * Lattice parameters of a crystal (a = 1): b/a, c/a and the angles in degrees. Which of them a crystal system leaves
- * free: the metric of its conventional cell (ITA Vol. A, 2016, Table 3.1.2.1); trigonal with hexagonal axes.
+ * free: the metric of its conventional cell (ITA Vol. A, 2016, Table 3.1.2.2); trigonal with hexagonal axes.
  */
 export const LATTICE_PARAMS = ['ba', 'ca', 'alpha', 'beta', 'gamma'] as const;
 export type LatticeParam = (typeof LATTICE_PARAMS)[number];
@@ -240,6 +240,18 @@ const FREE: Record<System, readonly LatticeParam[]> = {
 export const LATTICE_RANGE: Record<LatticeParam, readonly [number, number]> = {
   ba: [0.4, 3], ca: [0.25, 3], alpha: [60, 150], beta: [60, 150], gamma: [60, 150],
 };
+
+/**
+ * The values that the slider of b/a or c/a steps through, each shown with two decimals: from 1 in steps of one per cent,
+ * at least 0.01, so that the steps are nearly logarithmic and every one changes the shown value.
+ */
+export function ratioSteps(k: 'ba' | 'ca'): number[] {
+  const [min, max] = LATTICE_RANGE[k], two = (v: number) => Math.round(v * 100) / 100;
+  const steps = [1];
+  for (let v = 1; v < max;) steps.push((v = Math.min(max, two(Math.max(v + 0.01, v * 1.01)))));
+  for (let v = 1; v > min;) steps.unshift((v = Math.max(min, two(Math.min(v - 0.01, v / 1.01)))));
+  return steps;
+}
 
 /** Monoclinic with unique axis c: the oblique angle is γ. */
 const uniqueC = (id: GroupId) => pointGroup(id).system === 'monoclinic' && id.endsWith('c');

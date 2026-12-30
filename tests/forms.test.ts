@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CrystalFormType } from 'symcrys';
-import { crystalForms, faceNormalOf, faceOrbit, formInSetting, freeParams, GROUP_IDS, groupSymbols, isCell, LATTICE_RANGE, latticeDefaults, latticeOf, latticeParams, nearestCell, pointGroup, settingsOf, SYSTEMS } from '../src/core.ts';
+import { crystalForms, faceNormalOf, faceOrbit, formInSetting, freeParams, GROUP_IDS, groupSymbols, isCell, LATTICE_RANGE, latticeDefaults, latticeOf, latticeParams, nearestCell, pointGroup, ratioSteps, settingsOf, SYSTEMS } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
 import { dot, length, mulVec, normalize } from '../src/vectors.ts';
 import { viewDirections } from '../src/scene.ts';
@@ -182,6 +182,29 @@ test('lattice: the free parameters keep the symmetry, the faces of a form stay e
   }
 });
 
+/** Every edge of the body belongs to two faces. */
+function isClosed(faces: { verts: number[][] }[]) {
+  const edges = new Map<string, number>();
+  const key = (v: number[]) => v.map((x) => (Math.round(x * 1e5) || 0).toString()).join(',');
+  for (const f of faces) {
+    f.verts.forEach((v, k) => {
+      const edge = [key(v), key(f.verts[(k + 1) % f.verts.length])].sort().join(' ');
+      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+    });
+  }
+  return faces.length >= 4 && [...edges.values()].every((n) => n === 2);
+}
+
+test('lattice: the pedion of group 1 is closed in every cell of a grid over all parameters', () => {
+  // the group without symmetry gets one closing face at a time: the hardest case for the search
+  const ratios = (min: number) => [min, 0.5, 1, 1.9, 3], angles = [60, 75, 90, 105, 120, 135, 150];
+  for (const ba of ratios(0.4)) for (const ca of ratios(0.25)) for (const alpha of angles) for (const beta of angles) for (const gamma of angles) {
+    const params = latticeParams('1', { ba, ca, alpha, beta, gamma });
+    const body = crystalOf('1', '1,1,1', { lattice: latticeOf('1', params) });
+    assert.ok(isClosed(body.faces), JSON.stringify(params));
+  }
+});
+
 test('lattice: every form can be drawn closed and keeps faces of its own', () => {
   for (const id of GROUP_IDS) {
     for (const params of lattices(id)) {
@@ -218,4 +241,28 @@ test('open form and size: only the body changes, not the form', () => {
   assert.deepEqual(small.form, large.form);
   const reach = (b: typeof small) => Math.max(...b.faces.flatMap((f) => f.verts.map(length)));
   assert.ok(Math.abs(reach(large) - 4 * reach(small)) < 1e-9);
+});
+
+test('sliders of b/a and c/a: every step changes the shown value, and 1 is one of them', () => {
+  for (const k of ['ba', 'ca'] as const) {
+    const steps = ratioSteps(k);
+    assert.equal(steps[0], LATTICE_RANGE[k][0]);
+    assert.equal(steps.at(-1), LATTICE_RANGE[k][1]);
+    assert.ok(steps.includes(1));
+    for (let i = 1; i < steps.length; i++) assert.ok(steps[i].toFixed(2) > steps[i - 1].toFixed(2), `${k} ${steps[i]}`);
+  }
+});
+
+test('only closing forms that show a face are named', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      for (const form of crystalForms(id)) {
+        const body = crystalOf(id, form.face, { lattice: latticeOf(id, params) });
+        for (const c of body.closing) {
+          const orbit = new Set(faceOrbit(id, c.hkl).map((h) => h.join(',')));
+          assert.ok(body.faces.some((f) => f.closing && orbit.has(f.hkl.join(','))), `${id} ${form.face} ${c.hkl}`);
+        }
+      }
+    }
+  }
 });

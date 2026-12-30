@@ -60,6 +60,11 @@ test('link: the free lattice parameters of the group under their names, only whe
   assert.equal(link('4', { tetragonal: { ca: 1.3 } }).get('ca'), null);
 });
 
+test('storage: triclinic angles that give no cell are dropped, the ratios stay', () => {
+  const lattices = { triclinic: { ba: 2, alpha: 150, beta: 150, gamma: 150 } };
+  assert.deepEqual(checkState({ lattices }).lattices, { triclinic: { ba: 2 } });
+});
+
 test('storage: the lattices of several crystal systems are kept', () => {
   const lattices = { tetragonal: { ca: 2 }, orthorhombic: { ba: 0.5 } };
   assert.deepEqual(checkState(JSON.parse(JSON.stringify({ lattices }))).lattices, lattices);
