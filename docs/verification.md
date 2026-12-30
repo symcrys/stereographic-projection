@@ -21,7 +21,9 @@ Build, serve (`npm run preview`), and use what the change touches, as a user wou
 - light and dark;
 - tablet (landscape and portrait) and phone width;
 - with the keyboard;
-- the 3D construction: turning, the views, zoom, both image exports;
+- the stereogram: dragging the pole with and without “Snap”, zoom and moving the view;
+- the 3D construction: turning, the views, zoom;
+- one drawing alone, full screen, “Share” with both image exports and “Copy link”;
 - offline: load once, cut the network, reload;
 - the browser console stays free of errors.
 

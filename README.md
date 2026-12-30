@@ -13,10 +13,11 @@ yet stable.
 
 Mode **Point groups**: the stereogram of each point group (including the settings that ITA lists
 separately) next to a coupled 3D construction, with a draggable pole, its images, the symmetry elements by
-viewing direction and the key data of the group. Both drawings can be exported as images.
+viewing direction and the key data of the group. Both drawings can be zoomed, shown alone or full screen and exported
+as images.
 
 Crystal forms, zones, the learning units, notes and quiz are still to come. Also not there yet from the
-point-group mode of the app before: measuring angles between poles, “Copy link”, help and explanations.
+point-group mode of the app before: measuring angles between poles, help and explanations.
 
 ## Commands
 
@@ -38,6 +39,7 @@ npm run build && node tools/check-build.ts
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
+| `src/zoom.ts`, `src/frame.ts` | zoom of the drawings; one drawing alone and full screen |
 | `src/text.ts`, `src/help-texts.ts` | symbols and tooltips |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
 
@@ -52,7 +54,7 @@ Shared fonts, styles and controls come from
 |---|---|
 | `g` | `1`, `-1`, `2b`, `2c`, `mb`, `mc`, `2/mb`, `2/mc`, `222`, …, `m-3m` (see `GROUP_IDS` in `src/core.ts`) |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
-| `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff` | switches, `0` or `1` |
+| `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |

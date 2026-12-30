@@ -109,7 +109,6 @@ export type PointGroup = {
   centrosymmetric: boolean;
   enantiomorphic: boolean;
   polar: boolean;
-  piezoelectric: boolean;
   /** Cartesian matrices in the frame of the app, in the order of symcrys (as ITA) */
   operations: Mat3[];
   axes: Axis[];
@@ -155,7 +154,7 @@ export function pointGroup(id: GroupId): PointGroup {
     id, symbol: cls.symbol(), system, hexagonalAxes: turn !== null, full: setting.fullSymbol(),
     schoenflies: cls.schoenfliesSymbol(), laue: cls.laueClass().symbol(), order: operations.length,
     centrosymmetric, enantiomorphic: cls.isEnantiomorphic(), polar: cls.isPolar(),
-    piezoelectric: cls.allowsProperty('Piezoelectric'), operations,
+    operations,
     axes: directions.flatMap((d) => d.axes), mirrors: directions.flatMap((d) => d.mirrors), directions,
   };
   groups.set(id, g);
@@ -180,10 +179,12 @@ export const ON_ELEMENT = 5e-5;
 
 /** While dragging, a pole closer than this to an element is set onto it (angle in radians). */
 export const SNAP = (3.5 * Math.PI) / 180;
+/** Largest tolerance while dragging: the general position stays reachable also where the elements lie dense (m-3m). */
+export const MAX_SNAP = (6 * Math.PI) / 180;
 
-/** The direction, set onto an axis or mirror plane nearer than SNAP (symcrys chooses between several). */
-export function snapPole(id: GroupId, p: Vec3): Vec3 {
-  return [...cartesianGroup(id).siteSymmetry(p, { tolerance: SNAP }).site] as Vec3;
+/** The direction, set onto an axis or mirror plane nearer than the tolerance (radians; symcrys chooses between several). */
+export function snapPole(id: GroupId, p: Vec3, tolerance = SNAP): Vec3 {
+  return [...cartesianGroup(id).siteSymmetry(p, { tolerance }).site] as Vec3;
 }
 
 /**

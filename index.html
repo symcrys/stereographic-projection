@@ -58,6 +58,17 @@
           <button type="button" class="resetbtn" id="reset" data-de="Zurücksetzen">Reset</button>
         </div></div>
       </details>
+      <details class="expand" id="m-share">
+        <summary data-de="Teilen">Share</summary>
+        <div class="menu card"><div class="stack">
+          <button type="button" class="button" id="copy-link" data-de="Link kopieren">Copy link</button>
+          <span class="sr" role="status" id="copy-status"></span>
+          <div class="tools export"><button type="button" class="export-button button" id="export-a" data-de="Stereogramm als Bild">Stereogram as image</button></div>
+          <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="3D-Konstruktion als Bild">3D construction as image</button></div>
+        </div></div>
+      </details>
+      <button type="button" class="button" id="fullscreen-on" data-de="Vollbild">Full screen</button>
+      <button type="button" class="button back" id="fullscreen-off" data-de="‹ Zurück">‹ Back</button>
     </div>
   </div>
   <div class="workspace">
@@ -66,14 +77,18 @@
         <figure class="panel p-a">
           <figcaption class="panel-head">
             <span class="t" data-de="Stereogramm">Stereogram</span>
-            <div class="tools export headerButtons"><button type="button" class="export-button" id="export-a">Export</button></div>
+            <div class="headerButtons">
+              <button type="button" class="button sym" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the stereogram only" data-de-aria-label="Stereogramm allein zeigen" data-tip="Show the stereogram only; again for both." data-de-data-tip="Nur das Stereogramm zeigen; nochmals für beide.">⤢</button>
+            </div>
           </figcaption>
-          <svg id="image-a" class="image" viewBox="0 0 520 520" role="img" aria-label="Stereogram"></svg>
+          <svg id="image-a" class="image" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Stereogram"></svg>
+          <div class="tools zoomtools" role="group" aria-label="Zoom of the stereogram" data-de-aria-label="Zoom des Stereogramms"><button type="button" class="sym" id="zoom-a-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-a-value">100 %</output><button type="button" class="sym" id="zoom-a-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-fit" aria-label="Fit" data-de-aria-label="Einpassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
         </figure>
         <figure class="panel p-b">
           <figcaption class="panel-head">
             <span class="t" data-de="3D-Konstruktion">3D construction</span>
-            <div class="tools export headerButtons"><button type="button" class="export-button" id="export-b">Export</button></div>
+            <div class="headerButtons"><button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
           </figcaption>
           <div class="stage">
             <div id="image-b" class="image" role="img" aria-label="3D construction" data-de-aria-label="3D-Konstruktion"></div>
@@ -81,7 +96,7 @@
             <div class="chips3d top3d" id="dir-chips" role="group" aria-label="Viewing directions shown" data-de-aria-label="Gezeigte Blickrichtungen"></div>
             <div class="chips3d bottom3d">
               <div class="viewbar" role="group" aria-label="View of the 3D construction" data-de-aria-label="Ansicht der 3D-Konstruktion"><button type="button" id="view-oblique" aria-pressed="true" data-de="Schräg">Oblique</button><span id="view-dirs"></span></div>
-              <div class="viewbar zoom" role="group" aria-label="Zoom" data-de-aria-label="Zoom"><button type="button" id="zoom-out" aria-label="Zoom out" data-de-aria-label="Verkleinern">−</button><button type="button" id="zoom-in" aria-label="Zoom in" data-de-aria-label="Vergrössern">+</button></div>
+              <div class="tools zoomtools" role="group" aria-label="Zoom of the 3D construction" data-de-aria-label="Zoom der 3D-Konstruktion"><button type="button" class="sym" id="zoom-b-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-b-value">100 %</output><button type="button" class="sym" id="zoom-b-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-fit" aria-label="Fit" data-de-aria-label="Einpassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
             </div>
           </div>
         </figure>
@@ -96,7 +111,7 @@
   </div>
 </div>
 </main>
-<footer><span data-de="Konventionen nach International Tables for Crystallography, Vol. A:">Conventions as in International Tables for Crystallography, Vol. A:</span> <i>a</i> <span data-de="zeigt nach unten,">points down,</span> <i>b</i> <span data-de="nach rechts.">to the right.</span> Version <span data-version></span></footer>
+<footer>Version <span data-version></span></footer>
 
 <script type="module" src="src/main.ts"></script>
 </body>

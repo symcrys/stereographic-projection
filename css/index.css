@@ -36,6 +36,9 @@ h1, h2, h3 { text-wrap: balance; }
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
 }
 .menu .stack { gap: 10px; }
+/* the menus of the image export hang out of the share menu */
+#m-share > .menu { width: 250px; overflow: visible; max-height: none; }
+#m-share .export-button { width: 100%; }
 
 /* Toolbar: choice of the group on the left, switches on the right */
 .work { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; max-width: 1600px; margin-inline: auto; box-sizing: border-box; width: 100%; }
@@ -76,10 +79,35 @@ h1, h2, h3 { text-wrap: balance; }
 .panel-head .t { font-size: 13px; margin-right: auto; }
 .panel-head .tools button { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
-#image-a { cursor: crosshair; }
-/* phone: the shared styles hide title and export, an empty bar would remain */
-@media (max-width: 719px) { .panel-head { display: none; } }
+/* one finger on the drawing scrolls the page, two zoom; zoomed, one finger moves the drawing */
+#image-a { cursor: crosshair; touch-action: pan-x pan-y; }
+#image-a.zoomed { touch-action: none; }
+#image-a.spaceKey { cursor: grab; }
+#image-a.moving { cursor: grabbing; }
+#image-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.button.sym { min-width: var(--target, 32px); padding: 4px; }
+.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
+.headerButtons { display: flex; align-items: center; gap: 4px; }
+/* Zoom without buttons: two fingers or mouse wheel. “Fit” only appears when zoomed; the other buttons remain for the
+   keyboard and show as soon as one of them has the focus. */
+.zoomtools { position: absolute; right: 6px; bottom: 6px; z-index: 2; gap: 4px; align-items: center; flex-wrap: nowrap; }
+.zoomtools button { background: var(--card); }
+.zoomtools:not(:focus-within) > :is(.sym, output):not([id$="-fit"]) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomtools:not(:focus-within) > [id$="-fit"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomValue { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; background: var(--card); }
 @media (min-width: 720px) { .figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* one drawing alone */
+body.large-a .p-b, body.large-b .p-a { display: none; }
+body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
+/* a low window: the drawing alone stays within it */
+body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 130px)); }
+/* phone: only looking. The bar over a drawing would be empty; export, “Copy link” and full screen are dropped
+   (shared guide §5.1) */
+@media (max-width: 719px) { .panel-head, #m-share, #fullscreen-on { display: none; } }
+/* a phone lying flat: no export and “Copy link” either */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) { #m-share { display: none; } }
 
 /* 3D construction: the canvas fills the panel; switches lie over its upper and lower edge */
 .stage { position: relative; display: flex; flex-direction: column; }
@@ -94,6 +122,7 @@ h1, h2, h3 { text-wrap: balance; }
 .top3d { top: 6px; }
 .bottom3d { bottom: 6px; justify-content: space-between; align-items: flex-end; }
 .viewbar, #view-dirs { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips3d .zoomtools { position: static; margin-left: auto; pointer-events: auto; }
 .chips3d button { pointer-events: auto; min-height: var(--target, 28px); min-width: var(--target, 30px); padding: 2px 9px; border: 1.5px solid var(--dc, var(--line)); border-radius: 7px;
   background: var(--card); color: var(--ink); cursor: pointer; font: 500 12px var(--font-ui); }
 .top3d button[aria-pressed="false"] { opacity: 0.6; text-decoration: line-through; border-style: dashed; }
@@ -120,6 +149,26 @@ h1, h2, h3 { text-wrap: balance; }
 .dirrow li svg { flex: none; }
 .info .muted { color: var(--muted); }
 footer { padding: 0 14px 10px; font-size: 12px; }
+
+/* Full screen: only the drawings with their legend and controls, and the toolbar */
+.back { display: none; }
+body.fullscreen > .header, body.fullscreen .info, body.fullscreen footer, body.fullscreen #fullscreen-on { display: none !important; }
+body.fullscreen .back { display: inline-flex; flex: none; }
+body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+body.fullscreen > main { flex: 1; min-height: 0; display: flex; width: 100%; }
+body.fullscreen .work { height: 100%; max-width: none; padding: 8px; }
+body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+body.fullscreen .links { min-height: 0; }
+body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
+body.fullscreen .figs > .legend { grid-row: 2; max-height: 72px; overflow: auto; }
+body.fullscreen .stage { flex: 1; min-height: 0; }
+body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+@media (orientation: portrait) and (min-width: 720px) {
+  body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
+  body.fullscreen:not(.large-a):not(.large-b) .figs > .legend { grid-row: 3; }
+}
 
 /* iPad in landscape and laptop: everything on one screen; only the key data scroll inside themselves */
 @media (min-width: 1000px) and (min-height: 620px) {

@@ -8,7 +8,7 @@ import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
   group: '-4m2', theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
-  dirColors: false, axes: true, wulff: true, wulffRot: 45, sphere: false, globe: false, plane: false, rays: false,
+  dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false,
   hidden: [0, 2], view: 2,
 };
 
