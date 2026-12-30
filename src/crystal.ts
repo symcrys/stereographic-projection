@@ -1,0 +1,135 @@
+// The crystal of one form: the planes of its faces, closed by further forms of the same point group where the form
+// is open, and the polyhedron that the planes cut out. Indices and orbits come from core.ts; here is only the
+// geometry of the drawing. Without DOM.
+
+import { crystalForms, faceNormalOf, faceOrbit, formOfFace, latticeOf } from './core.ts';
+import { add, cross, dot, length, normalize, scale, solve, sub } from './vectors.ts';
+
+import type { CrystalFormKind, GroupId } from './core.ts';
+import type { Vec3 } from './vectors.ts';
+
+type Plane = { n: Vec3, t: number, hkl: Vec3, closing: boolean };
+export type Face = {
+  hkl: Vec3,
+  /** of a form that only closes the body */
+  closing: boolean,
+  normal: Vec3,
+  verts: Vec3[],
+};
+
+/**
+ * The polyhedron n·r ≤ t: every point where three planes meet and no plane cuts it off is a corner; the corners of one
+ * plane are ordered around its normal.
+ */
+export function intersect<P extends { n: Vec3, t: number }>(planes: P[]): { verts: Vec3[], faces: (P & { normal: Vec3, verts: Vec3[] })[], volume: number } {
+  const unit = planes.map((p) => ({ u: normalize(p.n), d: p.t / length(p.n) }));
+  const verts: Vec3[] = [];
+  for (let i = 0; i < unit.length; i++) {
+    for (let j = i + 1; j < unit.length; j++) {
+      for (let k = j + 1; k < unit.length; k++) {
+        const x = solve([unit[i].u, unit[j].u, unit[k].u], [unit[i].d, unit[j].d, unit[k].d]);
+        if (!x || !unit.every((p) => dot(p.u, x) <= p.d + 1e-7)) continue;
+        if (!verts.some((v) => length(sub(v, x)) < 1e-6)) verts.push(x);
+      }
+    }
+  }
+  const faces: (P & { normal: Vec3, verts: Vec3[] })[] = [];
+  let volume = 0;
+  planes.forEach((plane, i) => {
+    const { u, d } = unit[i];
+    const on = verts.filter((v) => Math.abs(dot(u, v) - d) < 1e-6);
+    if (on.length < 3) return;
+    const c = scale(on.reduce(add, [0, 0, 0]), 1 / on.length);
+    const e1 = normalize(sub(on[0], c)), e2 = cross(u, e1);
+    const angle = (v: Vec3) => Math.atan2(dot(sub(v, c), e2), dot(sub(v, c), e1));
+    on.sort((a, b) => angle(a) - angle(b));
+    let area = 0;
+    on.forEach((v, k) => { area += dot(cross(sub(v, c), sub(on[(k + 1) % on.length], c)), u) / 2; });
+    if (area < 1e-9) return;
+    volume += (area * d) / 3;
+    faces.push({ ...plane, normal: u, verts: on });
+  });
+  return { verts, faces, volume };
+}
+
+/** Half edge of a helper cube that bounds an open form. */
+const BOX = 40;
+const BOX_PLANES = ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as Vec3[]).map((n) => ({ n, t: BOX }));
+
+/** Simple faces, from which the closing forms are chosen: those with fewer non-zero indices first. */
+const CANDIDATES: Vec3[] = [];
+for (let h = -1; h <= 1; h++) for (let k = -1; k <= 1; k++) for (let l = -1; l <= 1; l++) if (h || k || l) CANDIDATES.push([h, k, l]);
+CANDIDATES.sort((a, b) => a.filter(Boolean).length - b.filter(Boolean).length);
+
+/**
+ * Further forms of the same point group, until the body is closed: always the one that looks most towards the open
+ * side, as in the app before. All planes cut the axes at the same intercepts.
+ */
+function close(id: GroupId, planes: Plane[]): Plane[] {
+  const used = new Set(planes.map((p) => p.hkl.join(',')));
+  const closing: Plane[] = [];
+  for (let round = 0; round < 8; round++) {
+    const body = intersect([...planes, ...closing, ...BOX_PLANES]);
+    const far = body.verts.filter((v) => Math.max(...v.map(Math.abs)) > BOX * 0.9);
+    if (!far.length) return closing;
+    const sum = far.reduce<Vec3>((s, v) => add(s, normalize(v)), [0, 0, 0]);
+    const open = length(sum) < 0.3 * far.length ? normalize(far.reduce((b, v) => (length(v) > length(b) ? v : b))) : normalize(sum);
+    let best: Vec3[] | null = null, score = 0.2;
+    for (const c of CANDIDATES) {
+      if (used.has(c.join(','))) continue;
+      const orbit = faceOrbit(id, c);
+      if (orbit.some((h) => used.has(h.join(',')))) continue;
+      const s = Math.max(...orbit.map((h) => dot(normalize(faceNormalOf(id, h)), open))) - 0.08 * (c.filter(Boolean).length - 1) - 0.01 * orbit.length;
+      if (s > score + 1e-6) { score = s; best = orbit; }
+    }
+    if (!best) break;
+    for (const hkl of best) {
+      used.add(hkl.join(','));
+      closing.push({ hkl, n: faceNormalOf(id, hkl), t: 1, closing: true });
+    }
+  }
+  throw new Error(`the form of ${id} could not be closed`);
+}
+
+export type Crystal = {
+  /** the faces of the form: indices and unit normal, also of a face that the drawing would not show */
+  form: { hkl: Vec3, normal: Vec3 }[],
+  faces: Face[],
+  /** the closing forms, one face each, with their names */
+  closing: { hkl: Vec3, name: string, type: CrystalFormKind['type'], dome: boolean }[],
+  /** crystal axes (unit vectors) */
+  axes: Vec3[],
+};
+
+/** Half of the diameter of the body in the 3D construction, inside the sphere of radius 1. */
+const SIZE = 0.75;
+
+export function crystalOf(id: GroupId, face: string): Crystal {
+  const kind = crystalForms(id).find((f) => f.face === face) ?? crystalForms(id)[0];
+  const orbit = faceOrbit(id, kind.hkl);
+  const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl), t: 1, closing: false }));
+  const closing = close(id, own);
+  const body = intersect([...own, ...closing]);
+  const centre = scale(body.verts.reduce<Vec3>(add, [0, 0, 0]), 1 / body.verts.length);
+  const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
+  // the size follows the volume; very long bodies must not reach far out of the sphere
+  const size = SIZE * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
+  const placed = (v: Vec3) => scale(sub(v, centre), size);
+  const reps: Crystal['closing'] = [];
+  const seen = new Set<string>();
+  for (const p of closing) {
+    if (seen.has(p.hkl.join(','))) continue;
+    const all = faceOrbit(id, p.hkl);
+    all.forEach((h) => seen.add(h.join(',')));
+    // the face written for the form: the one with the most positive indices
+    const rep = [...all].sort((a, b) => b.filter((x) => x > 0).length - a.filter((x) => x > 0).length
+      || a.filter((x) => x < 0).length - b.filter((x) => x < 0).length || b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0];
+    reps.push({ hkl: rep, ...formOfFace(id, rep) });
+  }
+  return {
+    form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl)) })),
+    faces: body.faces.map((f) => ({ hkl: f.hkl, closing: f.closing, normal: f.normal, verts: f.verts.map(placed) })),
+    closing: reps,
+    axes: latticeOf(id).basis.map(normalize),
+  };
+}

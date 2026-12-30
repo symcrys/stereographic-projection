@@ -1,10 +1,12 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition } from './core.ts';
+import { crystalForms, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition } from './core.ts';
+import { crystalOf } from './crystal.ts';
 import { normalize } from './vectors.ts';
 
-import type { Pole, PointGroup } from './core.ts';
+import type { CrystalFormKind, Pole, PointGroup } from './core.ts';
+import type { Crystal } from './crystal.ts';
 import type { AppState } from './state.ts';
 import type { Colors, Scene } from './stereogram.ts';
 import type { Vec3 } from './vectors.ts';
@@ -69,10 +71,27 @@ export type View = {
   /** the starting pole, placed on the elements of its site */
   site: ReturnType<typeof sitePosition>,
   poles: Pole[],
+  /** mode 'forms': the form and its body; the poles are then those of its faces */
+  crystal: { kind: CrystalFormKind, body: Crystal } | null,
   scene: Scene,
   /** the stereogram in the equator plane of the 3D construction: without the ring of the starting pole */
   plane: Scene,
 };
+
+/** Axes of the lattice of a form, named as those of the point-group mode; with hexagonal axes a₃ too. */
+export function latticeAxes(hexagonalAxes: boolean, [a, b, c]: Vec3[]): { name: string, dir: Vec3 }[] {
+  return hexagonalAxes
+    ? [{ name: 'a₁', dir: a }, { name: 'a₂', dir: b }, { name: 'a₃', dir: normalize([-a[0] - b[0], -a[1] - b[1], -a[2] - b[2]]) }, { name: 'c', dir: c }]
+    : [{ name: 'a', dir: a }, { name: 'b', dir: b }, { name: 'c', dir: c }];
+}
+
+const bodies = new Map<string, Crystal>();
+function bodyOf(group: PointGroup, face: string): Crystal {
+  const key = `${group.id} ${face}`;
+  let body = bodies.get(key);
+  if (!body) bodies.set(key, body = crystalOf(group.id, face));
+  return body;
+}
 
 /** Colour of a pole by the handedness of the operations that lead there. */
 const handColor = (pole: Pole, col: Colors) => (pole.mixed ? col.muted : pole.proper ? col.upper : col.accent2);
@@ -80,9 +99,16 @@ const handColor = (pole: Pole, col: Colors) => (pole.mixed ? col.muted : pole.pr
 export function viewOf(state: AppState, col: Colors): View {
   const group = pointGroup(state.group);
   const site = sitePosition(state.group, startPole(state.theta, state.az));
-  const poles = poleOrbit(state.group, site.p);
+  let crystal: View['crystal'] = null;
+  if (state.mode === 'forms') {
+    const forms = crystalForms(state.group);
+    crystal = { kind: forms.find((f) => f.face === state.form) ?? forms[0], body: bodyOf(group, state.form) };
+  }
+  // the face poles of a form are its face normals
+  const poles: Pole[] = crystal ? crystal.body.form.map((f) => ({ p: f.normal, operations: [], proper: true, mixed: false })) : poleOrbit(state.group, site.p);
   const dirColor = (position: number) => (state.dirColors ? col.dir[position] : undefined);
-  const shown = state.object && state.poles;
+  const shown = crystal ? state.poles : state.object && state.poles;
+  const axes = crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes) : crystalAxes(group.hexagonalAxes);
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,
@@ -91,11 +117,14 @@ export function viewOf(state: AppState, col: Colors): View {
     circles: state.elements && group.system === 'cubic' ? CUBIC_CIRCLES : [],
     centreAtOrigin: state.elements && group.centrosymmetric && !group.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6),
     // the first pole of the orbit is the starting pole (identity)
-    poles: shown ? poles.map((pole) => ({ p: pole.p, color: state.hands ? handColor(pole, col) : undefined, start: pole.operations.includes(0) })) : [],
-    axisLabels: state.axes ? crystalAxes(group.hexagonalAxes) : [],
+    poles: !shown ? [] : poles.map((pole, i) => ({
+      p: pole.p, start: pole.operations.includes(0), color: !crystal && state.hands ? handColor(pole, col) : undefined,
+      label: crystal && state.indices ? crystal.body.form[i].hkl : undefined,
+    })),
+    axisLabels: state.axes ? axes : [],
     // with hexagonal axes a₃ is left out: two basis vectors in the plane and c
-    cross: crystalAxes(group.hexagonalAxes).filter((a) => a.name !== 'a₃'),
+    cross: axes.filter((a) => a.name !== 'a₃'),
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
-  return { group, site, poles, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false })) } };
+  return { group, site, poles, crystal, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }

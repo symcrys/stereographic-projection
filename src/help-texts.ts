@@ -3,6 +3,11 @@
 import { t } from '@symcrys/app-kit/js/language.js';
 
 export const TIPS: Record<string, string> = {
+  'tab-group': t('Symmetrie einer Punktgruppe an einem Objekt.', 'The symmetry of a point group on an object.'),
+  'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
+  'form-back': t('Vorige Form.', 'Previous form.'),
+  'form-forward': t('Nächste Form.', 'Next form.'),
+  'opt-indices': t('Die Flächenpole mit ihren Indizes beschriften.', 'Label the face poles with their indices.'),
   'group-back': t('Vorige Punktgruppe.', 'Previous point group.'),
   'group-forward': t('Nächste Punktgruppe.', 'Next point group.'),
   'opt-elements': t('Symmetrieelemente im Stereogramm zeigen.', 'Show the symmetry elements in the stereogram.'),

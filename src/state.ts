@@ -1,12 +1,18 @@
 // State of the app and its two ways in from outside: the link address and the browser storage. Both pass through
 // checkState, so that every field has a valid value.
 
-import { isGroupId } from './core.ts';
+import { crystalForms, isGroupId } from './core.ts';
 
 import type { GroupId } from './core.ts';
 
 export type AppState = {
+  /** 'group': the point group with an object; 'forms': a crystal form of the group. */
+  mode: 'group' | 'forms';
   group: GroupId;
+  /** The form of the mode 'forms': indices of one of its faces, one of crystalForms(group). */
+  form: string;
+  /** Face poles of a form with their indices. */
+  indices: boolean;
   /** Angle of the starting pole from the north pole, 0…180°; the interface and the link show ρ (see rhoOf). */
   theta: number;
   /** Azimuth of the starting pole from b, clockwise (towards a), 0…360°. */
@@ -35,7 +41,7 @@ export type AppState = {
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
-  group: 'mm2', theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
+  mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
 });
 
@@ -46,11 +52,11 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 /** Inverse of rhoOf; −0 is the south pole. */
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
-const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'sphere', 'globe', 'plane', 'rays'] as const;
+const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays'] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
-  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap',
+  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays',
 };
 
@@ -62,6 +68,10 @@ export function checkState(raw: unknown): AppState {
   if (!raw || typeof raw !== 'object') return s;
   const r = raw as Record<string, unknown>;
   if (isGroupId(r.group)) s.group = r.group;
+  if (r.mode === 'group' || r.mode === 'forms') s.mode = r.mode;
+  // a form of the group; otherwise its general form, the first of the list
+  const forms = crystalForms(s.group);
+  s.form = (forms.find((f) => f.face === r.form) ?? forms[0]).face;
   if (inRange(r.theta, 0, 180)) s.theta = r.theta;
   if (inRange(r.az, 0, 360)) s.az = r.az % 360;
   if (inRange(r.wulffRot, 0, 180)) s.wulffRot = r.wulffRot;
@@ -76,7 +86,9 @@ const exact = (x: number) => String(Number(x.toFixed(4)));
 
 /** Link address of a state: the mode, the group and what differs from the start state. */
 export function hashOf(s: AppState): string {
-  const q = new URLSearchParams({ m: 'group', g: s.group });
+  const q = new URLSearchParams({ m: s.mode, g: s.group });
+  // only the mode 'forms' shows a form; the other fields travel in both modes
+  if (s.mode === 'forms') q.set('f', s.form);
   if (Math.abs(s.theta - DEFAULT_STATE.theta) > 1e-6) {
     const rho = exact(rhoOf(s.theta));
     q.set('rho', s.theta > 90 && rho === '0' ? '-0' : rho);
@@ -94,12 +106,13 @@ export function hashOf(s: AppState): string {
 /** The state of a link address, or null if the address names none. */
 export function stateOfHash(hash: string): AppState | null {
   const q = new URLSearchParams(hash.replace(/^#/, ''));
-  if (q.get('m') !== 'group') return null;
+  const mode = q.get('m');
+  if (mode !== 'group' && mode !== 'forms') return null;
   const number = (key: string) => {
     const v = q.get(key);
     return v === null || v.trim() === '' ? undefined : Number(v);
   };
-  const raw: Record<string, unknown> = { group: q.get('g'), az: number('az'), wulffRot: number('rot') };
+  const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
   raw.hidden = (q.get('hide') ?? '').split(',').map((v) => Number(v) - 1);
   const rho = number('rho');

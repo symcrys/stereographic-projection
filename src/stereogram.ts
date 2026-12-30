@@ -22,6 +22,8 @@ export type ScenePole = {
   color?: string,
   /** the starting pole: dashed ring */
   start?: boolean,
+  /** Indices written beside the pole. */
+  label?: Vec3,
 };
 
 export type Scene = {
@@ -167,12 +169,64 @@ export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size 
 const cross_ = (x: number, y: number, r: number) =>
   `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
 
+/** Widths of the characters of indices in IBM Plex Sans, in em. */
+const glyphWidth = (ch: string) => (ch === '(' || ch === ')' ? 0.335 : 0.6);
+
+/**
+ * Indices (hkl) with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
+ * an SVG text-decoration would sit much too high.
+ */
+export function indicesText(hkl: Vec3, x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
+  const parts = ['(', ...hkl.map((v) => String(Math.abs(v))), ')'];
+  const widths = parts.map((p) => [...p].reduce((sum, ch) => sum + glyphWidth(ch), 0) * size);
+  const total = widths.reduce((a, b) => a + b, 0);
+  let left = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
+  let out = `<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" ${attrs}>${parts.join('')}</text>`;
+  parts.forEach((_, i) => {
+    if (i > 0 && i < parts.length - 1 && hkl[i - 1] < 0) {
+      const h = Math.max(1, 0.075 * size);
+      out += `<rect x="${f(left + 0.09 * size)}" y="${f(y - 0.82 * size - h)}" width="${f(widths[i] - 0.18 * size)}" height="${f(h)}" fill="${fill}"/>`;
+    }
+    left += widths[i];
+  });
+  return out;
+}
+
+/** The indices beside the poles, away from the centre; poles on top of each other get theirs one below the other. */
+function poleLabels(scene: Scene, col: Colors, font: string): string {
+  const places: { x: number, y: number, items: { hkl: Vec3, upper: boolean }[] }[] = [];
+  for (const pole of scene.poles) {
+    if (!pole.label) continue;
+    const q = project(pole.p);
+    let place = places.find((c) => Math.hypot(c.x - q.x, c.y - q.y) < 2);
+    if (!place) places.push(place = { x: q.x, y: q.y, items: [] });
+    place.items.push({ hkl: pole.label, upper: q.upper });
+  }
+  const size = 14, line = size * 1.1;
+  return places.map(({ x, y, items }) => {
+    items.sort((a, b) => Number(b.upper) - Number(a.upper));
+    let dx = x - CENTRE, dy = y - CENTRE;
+    const l = Math.hypot(dx, dy);
+    [dx, dy] = l < 1 ? [0.6, 0.8] : [dx / l, dy / l];
+    const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
+    let base = y + dy * line + size * 0.31;
+    if (dy < -0.35) base -= (items.length - 1) * line;
+    else if (Math.abs(dy) <= 0.35) base -= ((items.length - 1) * line) / 2;
+    return items.map((item, k) => indicesText(item.hkl, x + dx * line, base + k * line, size, anchor, item.upper ? col.ink : col.muted,
+      `font-family="${font}" paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`)).join('');
+  }).join('');
+}
+
 /**
  * The axis cross: arrows for the axes in the projection plane, ⊙ for the one towards the viewer. Its place is the
  * upper left of the drawing; `transform` keeps it at the upper left of a zoomed view (see crossTransform).
  */
 function axisCross(axes: Scene['cross'], col: Colors, font: string, transform: string): string {
-  const inPlane = axes.filter((a) => Math.abs(a.dir[2]) < 1e-6);
+  // every axis but the one towards the viewer, as its projection: the a axis of an oblique lattice leaves the plane
+  const inPlane = axes.flatMap(({ name, dir }) => {
+    const r = Math.hypot(dir[0], dir[1]);
+    return r > 1e-6 ? [{ name, dir: [dir[0] / r, dir[1] / r, 0] as Vec3 }] : [];
+  });
   // an arrow that points to the left (a₁ of the hexagonal axes) needs room there
   const x = inPlane.some((a) => a.dir[1] < -1e-6) ? 46 : 32, y = 32, length = 50;
   const label = (lx: number, ly: number, name: string) =>
@@ -251,7 +305,6 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
 
   // crystal axes
   for (const { name, dir } of scene.axisLabels) {
-    if (dir[2] < -1e-6) continue;
     const q = project(dir);
     const label = `font-family="${font}" font-style="italic" fill="${col.muted}"`;
     if (q.onPrimitive) {
@@ -288,6 +341,7 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
       : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"/>`);
     if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
   }
+  out.push(poleLabels(scene, col, font));
   if (scene.cross.length) out.push(axisCross(scene.cross, col, font, crossTransform(viewBox)));
   return out.join('\n');
 }
