@@ -1,0 +1,4 @@
+# What CodeQL does not check (reasons in the shared guide of crystallography-common, §9):
+# tests and third-party code.
+paths-ignore:
+  - tests

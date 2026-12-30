@@ -1,0 +1,74 @@
+// Scene of the stereogram: orientation of the drawing, poles and elements of a few groups against ITA Vol. A, ch. 10.1.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
+import { DEFAULT_STATE } from '../src/state.ts';
+import { drawStereogram, project, unproject, CENTRE, RADIUS } from '../src/stereogram.ts';
+import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
+
+import type { Colors } from '../src/stereogram.ts';
+
+const col: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'] };
+
+test('a points down and b to the right', () => {
+  assert.deepEqual([project([1, 0, 0]).x, project([1, 0, 0]).y], [CENTRE, CENTRE + RADIUS]);
+  assert.deepEqual([project([0, 1, 0]).x, project([0, 1, 0]).y], [CENTRE + RADIUS, CENTRE]);
+});
+
+test('projection and angles can be inverted', () => {
+  for (const [theta, az] of [[59, 75.5], [120, 200], [10, 0], [90, 359]]) {
+    const p = startPole(theta, az);
+    const q = project(p);
+    const back = anglesOf(unproject(q.x, q.y, !q.upper));
+    assert.ok(Math.abs(back.theta - theta) < 0.01 && Math.abs(back.az - az) < 0.01, `${theta} ${az}: ${back.theta} ${back.az}`);
+  }
+});
+
+test('mm2: two mirror planes, one twofold axis, four poles in general position', () => {
+  const v = viewOf({ ...DEFAULT_STATE, group: 'mm2' }, col);
+  assert.equal(v.scene.mirrors.length, 2);
+  assert.deepEqual(v.scene.axes.map((a) => a.symbol), ['2']);
+  assert.equal(v.scene.poles.length, 4);
+  assert.equal(v.scene.poles.filter((p) => p.start).length, 1);
+});
+
+test('the start flag marks the starting pole, in every group', () => {
+  for (const group of GROUP_IDS) {
+    const state = { ...DEFAULT_STATE, group };
+    const start = viewOf(state, col).scene.poles.filter((p) => p.start);
+    assert.equal(start.length, 1, group);
+    const s = startPole(state.theta, state.az);
+    start[0].p.forEach((x, i) => assert.ok(Math.abs(x - s[i]) < 1e-6, group));
+  }
+});
+
+test('the switches take their content out of the drawing', () => {
+  const bare = viewOf({ ...DEFAULT_STATE, group: 'm-3m', elements: false, object: false }, col).scene;
+  assert.deepEqual([bare.mirrors.length, bare.axes.length, bare.circles.length, bare.poles.length], [0, 0, 0, 0]);
+});
+
+test('every group draws without invalid numbers, with all options on', () => {
+  for (const group of GROUP_IDS) {
+    const svg = drawStereogram(viewOf({ ...DEFAULT_STATE, group, hands: true, axes: true, wulff: true, wulffRot: 30 }, col).scene);
+    assert.doesNotMatch(svg, /NaN|undefined|null/, group);
+  }
+});
+
+test('dragging near an element sets the pole onto it', () => {
+  const near = snapPole('mm2', startPole(2, 30));
+  assert.deepEqual(near.map((x) => Math.round(x * 1e6) / 1e6), [0, 0, 1]);
+  const free = startPole(59, 45);
+  snapPole('mm2', free).forEach((x, i) => assert.ok(Math.abs(x - free[i]) < 1e-9));
+  assert.equal(pointGroup('mm2').order, 4);
+});
+
+test('views of the 3D construction: one per position of the symbol, the crystal axes for triclinic', () => {
+  const uvw = (id: 'm-3m' | '1' | '6mm' | '2b') => viewDirections(pointGroup(id)).map((d) => `${d.uvw.join('')} ${d.along}`);
+  assert.deepEqual(uvw('1'), ['100 side', '010 side', '001 proj']);
+  assert.equal(uvw('m-3m')[0], '001 proj');
+  assert.equal(uvw('m-3m').length, 3);
+  assert.equal(uvw('6mm')[0], '001 proj');
+  for (const id of GROUP_IDS) {
+    for (const d of viewDirections(pointGroup(id))) assert.ok(d.dir[2] > -1e-9, id);
+  }
+});

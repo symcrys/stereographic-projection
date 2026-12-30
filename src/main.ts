@@ -1,0 +1,473 @@
+// Control of the app: state, controls, drawing of the stereogram and the key data.
+
+import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
+import { initHelp, setTip } from '@symcrys/app-kit/js/help.js';
+import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, toClipboard } from '@symcrys/app-kit/js/page.js';
+// for the image export: the build inserts the addresses of the built font files
+import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
+import { GROUP_IDS, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { anglesOf, crystalAxes, startPole, viewDirections, viewOf } from './scene.ts';
+import { checkState, DEFAULT_STATE, hashOf, rhoOf, RHO_STEP, stateOfHash, STORAGE_KEY, thetaOf } from './state.ts';
+import { drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
+import { hmHTML, schoenfliesHTML } from './text.ts';
+import { TIPS } from './help-texts.ts';
+import { OBLIQUE, View3D } from './view3d.ts';
+import { VERSION } from './version.ts';
+
+import type { AxisSymbol, GroupId, PointGroup, System } from './core.ts';
+import type { View, ViewDirection } from './scene.ts';
+import type { AppState } from './state.ts';
+import type { Colors } from './stereogram.ts';
+import type { Colors3d } from './view3d.ts';
+
+initLanguage(); // before everything that reads or sets texts of the page
+initTheme();
+
+// ------------------------------------------------------------------ state
+function storedState(): AppState {
+  try { return checkState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return { ...DEFAULT_STATE }; }
+}
+// the link takes precedence over the storage
+const fromLink = stateOfHash(location.hash);
+let state: AppState = fromLink ?? storedState();
+let writeLink = fromLink !== null;
+
+function store() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* go on without storage */ }
+  // opened without link: only a change writes one
+  if (!writeLink) return;
+  try { history.replaceState(null, '', location.pathname + location.search + hashOf(state)); } catch { /* embedded previews */ }
+}
+
+function change(part: Partial<AppState>) {
+  // hidden viewing directions and the chosen view belong to the group
+  if (part.group && part.group !== state.group) part = { hidden: [], view: 0, ...part };
+  state = { ...state, ...part };
+  writeLink = true;
+  schedule();
+}
+let pending = false;
+/** Draw once per frame, however many changes arrive (dragging, sliders). */
+function schedule() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; render(); });
+}
+
+// ------------------------------------------------------------------ colours
+function colorsOf(el: Element): Colors {
+  const css = getComputedStyle(el);
+  const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
+  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')] };
+}
+function colors3dOf(el: Element): Colors3d {
+  const css = getComputedStyle(el);
+  const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
+  return { ...colorsOf(el), ray: c('ray'), mirror: c('mirror') };
+}
+/** Run `read` on an element with the light colours, for the image export also in dark mode. */
+function inLight<T>(read: (el: Element) => T): T {
+  const el = document.createElement('div');
+  el.className = 'theme-light';
+  document.body.append(el);
+  const result = read(el);
+  el.remove();
+  return result;
+}
+
+// ------------------------------------------------------------------ choice of the group
+const SYSTEM_NAMES: Record<System, string> = {
+  triclinic: t('triklin', 'triclinic'), monoclinic: t('monoklin', 'monoclinic'), orthorhombic: t('orthorhombisch', 'orthorhombic'),
+  tetragonal: 'tetragonal', trigonal: 'trigonal', hexagonal: 'hexagonal', cubic: t('kubisch', 'cubic'),
+};
+/** Label of a group: the symbol of the setting; monoclinic with the unique axis as index. */
+function groupLabel(id: GroupId) {
+  const g = pointGroup(id);
+  return g.system === 'monoclinic' ? `${hmHTML(g.symbol)}<sub>${id.slice(-1)}</sub>` : hmHTML(id);
+}
+/** Setting, where the class has more than one. */
+function settingText(g: PointGroup) {
+  if (g.system === 'monoclinic') return t(`Achse ${g.id.slice(-1)}`, `unique axis ${g.id.slice(-1)}`);
+  return g.id !== g.symbol ? `${t('Aufstellung', 'setting')} ${hmHTML(g.id)}` : '';
+}
+
+function buildPicker() {
+  $('picker').innerHTML = SYSTEMS.map((system) => `<div class="sysrow"><span class="sys">${SYSTEM_NAMES[system]}</span><div class="btns">${
+    GROUP_IDS.filter((id) => pointGroup(id).system === system).map((id) => `<button class="pgb" type="button" data-g="${id}" aria-pressed="false">${groupLabel(id)}</button>`).join('')
+  }</div></div>`).join('');
+  elements('#picker .pgb').forEach((b) => b.addEventListener('click', () => {
+    section('m-group').open = false;
+    change({ group: b.dataset.g as GroupId });
+  }));
+}
+function step(by: number) {
+  const n = GROUP_IDS.length;
+  change({ group: GROUP_IDS[(GROUP_IDS.indexOf(state.group) + by + n) % n] });
+}
+
+// ------------------------------------------------------------------ controls
+const SWITCHES = {
+  'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
+  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+} as const;
+
+function bindControls() {
+  for (const [id, field] of Object.entries(SWITCHES)) input_(id).addEventListener('change', () => change({ [field]: input_(id).checked }));
+  input_('wulff-rot').addEventListener('input', () => change({ wulffRot: Number(input_('wulff-rot').value) }));
+  input_('pole-rho').addEventListener('input', () => change({ theta: thetaOf(Number(input_('pole-rho').value)) }));
+  input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
+  button('group-back').addEventListener('click', () => step(-1));
+  button('group-forward').addEventListener('click', () => step(1));
+  button('reset').addEventListener('click', () => change({ ...DEFAULT_STATE }));
+  // menus close on a tap elsewhere and with Escape
+  const menus = () => elements('details.expand', HTMLDetailsElement);
+  document.addEventListener('pointerdown', (e) => {
+    for (const m of menus()) if (m.open && !m.contains(e.target as Node)) m.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const m of menus()) if (m.open) { m.open = false; m.querySelector('summary')?.focus(); }
+  });
+}
+
+const degrees = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}°`;
+
+function syncControls(v: View) {
+  for (const [id, field] of Object.entries(SWITCHES)) input_(id).checked = state[field];
+  input_('wulff-rot').value = String(state.wulffRot);
+  input_('wulff-rot').disabled = !state.wulff;
+  $('wulff-rot-out').textContent = degrees(state.wulffRot);
+  input_('opt-poles').disabled = !state.object;
+  input_('opt-hands').disabled = !(state.object && state.poles);
+  // the starting pole as placed on its elements
+  const shown = anglesOf(v.site.p);
+  const rho = state.theta > 90 + 1e-9 ? shown.theta - 180 : shown.theta;
+  input_('pole-rho').value = String(Math.round(rhoOf(state.theta) / RHO_STEP) * RHO_STEP);
+  input_('pole-az').value = String(Math.round(state.az * 2) / 2);
+  $('pole-rho-out').textContent = degrees(rho);
+  $('pole-az-out').textContent = degrees(shown.az);
+  elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
+  $('group-now').innerHTML = groupLabel(state.group);
+}
+
+// ------------------------------------------------------------------ legend and key data
+const dot = (color: string, open = false) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="${open ? 4.5 : 3.5}" fill="${open ? 'none' : color}" stroke="${color}" stroke-width="1.5"/></svg>`;
+
+function legend(v: View, col: Colors) {
+  const items: string[] = [];
+  if (state.object && state.poles) {
+    items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
+    if (state.hands) {
+      items.push(`${dot(col.upper)}${t('Ausgangshändigkeit', 'original handedness')}`, `${dot(col.accent2)}${t('gespiegelt', 'mirrored')}`);
+      if (v.poles.some((p) => p.mixed)) items.push(`${dot(col.muted)}${t('beide übereinander', 'both on top of each other')}`);
+    }
+  }
+  if (state.elements && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
+}
+
+const yesno = (v: boolean) => (v ? t('ja', 'yes') : t('nein', 'no'));
+function axisText(symbol: AxisSymbol, n: number) {
+  const order = Math.abs(Number(symbol));
+  const inversion = symbol.startsWith('-');
+  return inversion
+    ? `${n} ${t(`Inversionsachse${n > 1 ? 'n' : ''}`, `rotoinversion ${n > 1 ? 'axes' : 'axis'}`)} ${hmHTML(symbol)}`
+    : `${n} × ${t(`${order}-zählige Drehachse`, `${order}-fold rotation axis`)}`;
+}
+const mirrorIcon = (color: string) => `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19L19 3" stroke="${color}" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+function keyData(v: View, col: Colors) {
+  const g = v.group;
+  const color = (position: number) => (state.dirColors ? col.dir[position] : col.ink);
+  const full = g.full.split(' ').map((part, i) => (state.dirColors && part !== '1' && g.directions[i]
+    ? `<span style="color:${col.dir[i]}">${hmHTML(part)}</span>` : hmHTML(part))).join('&#8239;');
+  const rows = g.directions.map((d) => {
+    const items: string[] = [];
+    const counts = new Map<AxisSymbol, number>();
+    for (const a of d.axes) counts.set(a.symbol, (counts.get(a.symbol) ?? 0) + 1);
+    for (const [symbol, n] of counts) items.push(`<li>${symbolIcon(symbol, color(d.position), col.paper)}<span>${axisText(symbol, n)}</span></li>`);
+    const m = d.mirrors.length;
+    if (m) items.push(`<li>${mirrorIcon(color(d.position))}<span>${m} ${t(`Spiegelebene${m > 1 ? 'n ⊥ zu diesen Richtungen' : ' ⊥ zu dieser Richtung'}`, `mirror plane${m > 1 ? 's ⊥ these directions' : ' ⊥ this direction'}`)}</span></li>`);
+    if (!items.length) items.push(`<li class="muted">${t('keine Symmetrieelemente', 'no symmetry elements')}</li>`);
+    const n = d.dirs.length;
+    return `<div class="dirrow" style="--dc:${color(d.position)}"><div class="dirhead"><span class="dirlab">${d.label}</span>${d.symbol ? `<span class="dirhm">${hmHTML(d.symbol)}</span>` : ''}<span class="muted">${n > 1 ? t(`${n} äquivalente Richtungen`, `${n} equivalent directions`) : t('1 Richtung', '1 direction')}</span></div><ul>${items.join('')}</ul></div>`;
+  });
+  if (g.centrosymmetric) rows.push(`<div class="dirrow"><ul><li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="4.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/></svg><span>${t('Inversionszentrum', 'inversion centre')} ${hmHTML('-1')}</span></li></ul></div>`);
+  const special = v.site.stabiliser > 1;
+  const n = v.site.multiplicity;
+  const position = `${special ? t('speziell', 'special') : t('allgemein', 'general')} (${n} <i>${v.site.letter}</i>, ${t('Lagesymmetrie', 'site symmetry')} ${hmHTML(v.site.symbol)})`;
+  const lower = v.poles.filter((p) => p.p[2] < -1e-9).length;
+  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
+  const note = !state.object ? '' : special
+    ? t(`${v.site.stabiliser} der ${g.order} Operationen halten den Ausgangspol fest: ${n} Stellen (${n - lower} oben, ${lower} unten).`, `${v.site.stabiliser} of the ${g.order} operations keep the starting pole in place: ${n} places (${n - lower} above, ${lower} below).`)
+    : t(`${n} Pole (${n - lower} oben, ${lower} unten).`, `${n} poles (${n - lower} above, ${lower} below).`);
+  const hint = state.object && state.poles
+    ? t('Der gestrichelte Ring markiert den Ausgangspol. Ziehen verschiebt ihn, nahe einer Achse oder Spiegelebene rastet er ein; Antippen spiegelt ihn auf die andere Halbkugel.', 'The dashed ring marks the starting pole. Drag it to move it, near an axis or mirror plane it snaps; tap it to move it to the other hemisphere.')
+    : '';
+  $('info').innerHTML = `
+    <div class="info-head"><div class="hm-big">${hmHTML(g.symbol)}</div>
+      <div class="hm-meta"><span>${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span><span>Schoenflies ${schoenfliesHTML(g.schoenflies)}</span></div></div>
+    <dl class="facts">
+      ${fact(t('Volles Symbol', 'Full symbol'), full)}
+      ${fact(t('Ordnung', 'Order'), String(g.order))}
+      ${fact(t('Laue-Klasse', 'Laue class'), hmHTML(g.laue))}
+      ${fact(t('Zentrosymmetrisch', 'Centrosymmetric'), yesno(g.centrosymmetric))}
+      ${fact(t('Enantiomorph', 'Enantiomorphic'), yesno(g.enantiomorphic))}
+      ${fact(t('Polar', 'Polar'), yesno(g.polar))}
+      ${fact(t('Piezoelektrisch', 'Piezoelectric'), yesno(g.piezoelectric))}
+      ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
+    </dl>
+    ${g.directions.length || g.centrosymmetric ? `<h3>${t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction')}</h3><div class="dirlist">${rows.join('')}</div>` : ''}
+    ${note ? `<p class="note">${note} ${hint}</p>` : ''}`;
+}
+
+// ------------------------------------------------------------------ 3D construction
+const svgFile = (content: string, size = SIZE) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SIZE} ${SIZE}" width="${size}" height="${size}">${content}</svg>`;
+
+/** Fill a 3D view with the state; resolves when the stereogram in the equator plane is drawn. */
+function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
+  const drawn = view.setStereogram(svgFile(drawStereogram(v.plane)));
+  view.show({
+    group: v.group,
+    orbit: state.object ? { start: v.site.p, poles: v.poles } : null,
+    axisLabels: state.axes ? crystalAxes(v.group.hexagonalAxes) : [],
+    elements: state.elements, poles: state.poles, rays: state.rays, sphere: state.sphere, globe: state.globe,
+    plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
+  }, col);
+  return drawn;
+}
+
+let view3d: View3D | null = null;
+let views: ViewDirection[] = [];
+
+const angleBetween = (a: number[], b: number[]) => {
+  const dot = a.reduce((s, x, i) => s + x * b[i], 0);
+  return Math.acos(Math.max(-1, Math.min(1, dot / Math.hypot(...a) / Math.hypot(...b))));
+};
+
+/** Turn the camera to the view of the state (0: the oblique one). */
+function turnTo(view: number) {
+  view3d?.setViewDir(view ? views[view - 1]?.dir ?? OBLIQUE : OBLIQUE);
+}
+function selectView(view: number, oblique: boolean) {
+  change({ view });
+  turnTo(view);
+  button('view-oblique').setAttribute('aria-pressed', String(oblique));
+}
+
+const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
+
+function viewButtons(v: View, col: Colors) {
+  views = viewDirections(v.group);
+  const box = $('view-dirs');
+  const html = views.map((d, k) => {
+    const color = state.dirColors && d.position >= 0 ? ` style="--dc:${col.dir[d.position]}"` : '';
+    return `<button type="button" data-view="${k + 1}" aria-pressed="false"${color}>${uvwText(d.uvw)}</button>`;
+  }).join('');
+  // rebuild only on a change, so that the focus stays
+  if (box.dataset.html !== html) {
+    box.innerHTML = html;
+    box.dataset.html = html;
+    elements('#view-dirs button').forEach((b, k) => setTip(b, t(`Blick entlang ${uvwText(views[k].uvw)}.`, `View along ${uvwText(views[k].uvw)}.`)));
+  }
+  elements('#view-dirs button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.view) === state.view)));
+  if (state.view) button('view-oblique').setAttribute('aria-pressed', 'false');
+}
+
+/** Switches above the 3D view: the symmetry elements of single viewing directions. */
+function directionChips(v: View, col: Colors) {
+  const box = $('dir-chips');
+  const used = v.group.directions.filter((d) => d.axes.length || d.mirrors.length);
+  box.hidden = !state.elements || used.length < 2;
+  const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.position : undefined;
+  box.innerHTML = used.map((d) => {
+    const on = !state.hidden.includes(d.position);
+    const color = state.dirColors ? ` style="--dc:${col.dir[d.position]}"` : '';
+    return `<button type="button" data-position="${d.position}" aria-pressed="${on}"${color}>${d.label}</button>`;
+  }).join('');
+  if (focused !== undefined) box.querySelector<HTMLElement>(`[data-position="${focused}"]`)?.focus();
+}
+
+function zoomButtons() {
+  if (!view3d) return;
+  const free = view3d.canZoom();
+  button('zoom-in').disabled = !free.closer;
+  button('zoom-out').disabled = !free.farther;
+}
+
+function start3d() {
+  try {
+    view3d = new View3D($('image-b'));
+  } catch {
+    $('no3d').hidden = false;
+    element('.p-b .chips3d.bottom3d').hidden = true;
+    button('export-b').disabled = true;
+    return;
+  }
+  views = viewDirections(pointGroup(state.group));
+  turnTo(state.view);
+  view3d.onCamera(() => {
+    zoomButtons();
+    // turned by hand: no view is marked any more
+    const want = state.view ? views[state.view - 1]?.dir : OBLIQUE;
+    if (view3d && want && angleBetween(view3d.viewDir(), want) > 0.01) {
+      button('view-oblique').setAttribute('aria-pressed', 'false');
+      if (state.view) change({ view: 0 });
+    }
+  });
+  button('view-oblique').addEventListener('click', () => selectView(0, true));
+  $('view-dirs').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button[data-view]');
+    if (b) selectView(Number(b.dataset.view), false);
+  });
+  $('dir-chips').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button[data-position]');
+    if (!b) return;
+    const k = Number(b.dataset.position);
+    change({ hidden: state.hidden.includes(k) ? state.hidden.filter((h) => h !== k) : [...state.hidden, k].sort() });
+  });
+  button('zoom-in').addEventListener('click', () => { view3d?.zoom(1.25); zoomButtons(); });
+  button('zoom-out').addEventListener('click', () => { view3d?.zoom(1 / 1.25); zoomButtons(); });
+}
+
+/** The 3D view as PNG in the light colours without background: a second, invisible view of the same size and camera. */
+async function snapshot3d(): Promise<Blob> {
+  const source = $('image-b');
+  const w = source.clientWidth || 600, h = source.clientHeight || 600;
+  const box = document.createElement('div');
+  box.className = 'theme-light offscreen';
+  box.setAttribute('aria-hidden', 'true');
+  Object.assign(box.style, { left: `-${w + 100}px`, width: `${w}px`, height: `${h}px` });
+  document.body.append(box);
+  const v = new View3D(box, { transparent: true });
+  try {
+    if (view3d) v.copyCamera(view3d);
+    const col = colors3dOf(box);
+    await show3d(v, viewOf(state, col), col);
+    return await v.snapshot();
+  } finally {
+    v.destroy();
+    box.remove();
+  }
+}
+
+// ------------------------------------------------------------------ drawing
+let current: View;
+function render() {
+  const col = colorsOf(document.body);
+  current = viewOf(state, col);
+  graphic('image-a').innerHTML = drawStereogram(current.scene);
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}`, `Stereogram of point group ${current.group.id}`));
+  syncControls(current);
+  legend(current, col);
+  keyData(current, col);
+  viewButtons(current, col);
+  directionChips(current, col);
+  if (view3d) void show3d(view3d, current, colors3dOf(document.body));
+  store();
+}
+
+// ------------------------------------------------------------------ the starting pole in the stereogram
+function bindPole() {
+  const svg = graphic('image-a');
+  const point = (e: { clientX: number, clientY: number }) => {
+    const m = svg.getScreenCTM();
+    return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : new DOMPoint();
+  };
+  const usable = () => state.object && state.poles;
+  const onStart = (e: { clientX: number, clientY: number, pointerType?: string }) => {
+    const q = project(startPole(state.theta, state.az)), s = point(e);
+    // at least 24 px on the screen around the pole, for a finger
+    const reach = Math.max(14, (24 * SIZE) / (svg.getBoundingClientRect().width || SIZE));
+    return Math.hypot(s.x - q.x, s.y - q.y) < reach;
+  };
+  const place = (e: { clientX: number, clientY: number }) => {
+    const s = point(e);
+    const p = snapPole(state.group, unproject(s.x, s.y, state.theta > 90));
+    change(anglesOf(p));
+  };
+  let drag: { x: number, y: number, moved: boolean, onStart: boolean } | null = null;
+  // a finger on the pole drags it; elsewhere it scrolls the page
+  svg.addEventListener('touchstart', (e) => { if (usable() && onStart(e.touches[0])) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => {
+    if (!usable() || e.button !== 0) return;
+    const start = onStart(e);
+    const inside = Math.hypot(point(e).x - CENTRE, point(e).y - CENTRE) <= RADIUS + 2;
+    if (!start && !(e.pointerType === 'mouse' && inside)) return;
+    drag = { x: e.clientX, y: e.clientY, moved: false, onStart: start };
+    svg.setPointerCapture(e.pointerId);
+    if (!start) place(e);
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+    drag.moved = true;
+    place(e);
+  });
+  svg.addEventListener('pointerup', () => {
+    // tapped without moving: to the other hemisphere
+    if (drag?.onStart && !drag.moved) change({ theta: 180 - state.theta });
+    drag = null;
+  });
+  svg.addEventListener('pointercancel', () => { drag = null; });
+}
+
+// ------------------------------------------------------------------ image export
+let fontCss: Promise<string> | null = null;
+/** Fonts as data: URLs, so that they take effect in the rasterised SVG (an image loads no other files). */
+function embeddedFonts(): Promise<string> {
+  fontCss ??= Promise.all([['normal', sans400], ['italic', sans400italic]].map(async ([style, file]) => {
+    const answer = await fetch(file);
+    if (!answer.ok) throw new Error(`font: ${answer.status}`);
+    const blob = await answer.blob();
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+    return `@font-face{font-family:'IBM Plex Sans';font-style:${style};font-weight:400;src:url(${url}) format('woff2');}`;
+  })).then((x) => x.join('')).catch(() => { fontCss = null; return ''; }); // with fallback fonts, a new attempt next time
+  return fontCss;
+}
+/** The stereogram as shown, as a file of its own in the light colours. */
+const imageSVG = () => svgFile(drawStereogram(viewOf(state, inLight(colorsOf)).scene));
+async function imagePNG(svgText: string): Promise<Blob> {
+  const px = 2048;
+  const css = await embeddedFonts();
+  const text = svgText.replace(`width="${SIZE}" height="${SIZE}">`, `width="${px}" height="${px}"><style>${css}</style>`);
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`; });
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = px;
+  (canvas.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, px, px);
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
+}
+function exportButtons() {
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}.${ending}`;
+  const name = (ending: string) => file('stereogram', ending);
+  exportMenu(button('export-a'), [
+    { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },
+    { text: t('SVG-Datei speichern', 'Save SVG file'), run: () => download(new Blob([imageSVG()], { type: 'image/svg+xml' }), name('svg')) },
+    { text: t('PNG-Datei speichern', 'Save PNG file'), run: async () => { const svg = imageSVG(); const to = name('png'); download(await imagePNG(svg), to); } },
+  ]);
+  exportMenu(button('export-b'), [
+    { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => toClipboard(snapshot3d), success: t('Kopiert', 'Copied') },
+    { text: t('PNG-Datei speichern', 'Save PNG file'), run: async () => { const to = file('construction', 'png'); download(await snapshot3d(), to); } },
+  ]);
+}
+
+// ------------------------------------------------------------------ start
+buildPicker();
+bindControls();
+bindPole();
+exportButtons();
+start3d();
+insertVersion(VERSION);
+initHelp({ tips: TIPS });
+elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(b.dataset.g as GroupId).schoenflies)}`));
+render();
+onThemeChange(render);
+window.addEventListener('hashchange', () => {
+  const s = stateOfHash(location.hash);
+  if (s) { state = s; writeLink = true; views = viewDirections(pointGroup(state.group)); turnTo(state.view); render(); }
+});
+limitEnterKey();
+offline({ local: true, reloadPage: true });

@@ -1,0 +1,3 @@
+# Cloudflare. no-transform: otherwise Cloudflare inserts the web analytics script into every page (data to third parties).
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

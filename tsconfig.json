@@ -1,0 +1,19 @@
+{
+  // Typprüfung (LEITFADEN.md, Abschn. 9): npm run typecheck
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "skipLibCheck": true,
+    // Node führt die Tests und Werkzeuge direkt aus (Typen nur entfernt): .ts in Importen, Typimporte als solche
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true
+  },
+  "include": ["src", "sw.ts", "vite.config.ts", "tools", "tests"]
+}
