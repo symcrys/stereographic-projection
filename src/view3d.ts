@@ -4,22 +4,27 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { det, mulVec } from './vectors.ts';
+import { det, dot, mulVec } from './vectors.ts';
 import { RADIUS, SIZE } from './stereogram.ts';
 
 import type { PointGroup, Pole } from './core.ts';
+import type { Face } from './crystal.ts';
 import type { Vec3 } from './vectors.ts';
 
 /** Colours of the 3D construction (CSS variables of the shared styles). */
 export type Colors3d = {
   paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, ray: string,
   mirror: string, dir: string[],
+  /** faces of a crystal form, faces that only close it, edges */
+  crystal: string, crystal2: string, edge: string,
 };
 
 export type Content = {
   group: PointGroup,
   /** starting pole and its images; null: no objects */
   orbit: { start: Vec3, poles: Pole[] } | null,
+  /** the body of a crystal form and the normals of its faces; null: no crystal */
+  crystal: { faces: Face[] } | null,
   axisLabels: { name: string, dir: Vec3 }[],
   elements: boolean,
   poles: boolean,
@@ -236,9 +241,11 @@ export class View3D {
     this.clear(this.base);
     this.clear(this.content);
     this.renderer.setClearColor(new THREE.Color(col.paper), this.transparent ? 0 : 1);
+    this.planeMaterial.opacity = content.crystal ? 0.55 : 0.9; // a crystal lies half below the plane
     this.buildSphere(content, col);
     if (content.elements) this.addElements(content, col);
     if (content.orbit) this.addObjects(content, content.orbit, col);
+    if (content.crystal) this.addCrystal(content, content.crystal, col);
     this.addAxisLabels(content.axisLabels, col);
     this.requestRender();
   }
@@ -367,6 +374,34 @@ export class View3D {
       this.content.add(this.ball(0.022, dot, pole.p));
     }
     if (content.rays && content.poles) this.addRays(orbit.poles.map((pole) => pole.p), col);
+  }
+
+  /** The crystal: faces of the form, faces that only close it in grey, edges, face normals, poles and rays. */
+  private addCrystal(content: Content, crystal: NonNullable<Content['crystal']>, col: Colors3d) {
+    const edges: number[] = [], normals: number[] = [];
+    for (const { verts, closing, normal } of crystal.faces) {
+      const triangles: number[] = [];
+      for (let i = 1; i < verts.length - 1; i++) triangles.push(...verts[0], ...verts[i], ...verts[i + 1]);
+      verts.forEach((a, i) => edges.push(...a, ...verts[(i + 1) % verts.length]));
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(triangles, 3));
+      g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+        color: new THREE.Color(closing ? col.crystal2 : col.crystal), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      }));
+      mesh.renderOrder = 2; // after the equator plane, which it pierces
+      this.content.add(mesh);
+      // the normal from the foot of the perpendicular on the face to the face pole
+      const d = dot(normal, verts[0]);
+      if (!closing) normals.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
+    }
+    this.content.add(this.lines(edges, col.edge, 1));
+    if (!content.poles) return;
+    const poles = crystal.faces.filter((f) => !f.closing).map((f) => f.normal);
+    this.content.add(this.lines(normals, col.muted, 0.8));
+    for (const n of poles) this.content.add(this.ball(0.022, col.upper, n));
+    if (content.rays) this.addRays(poles, col);
   }
 
   /** Projection rays: upper poles to the south pole, lower ones to the north pole; their points in the equator plane. */

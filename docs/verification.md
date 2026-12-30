@@ -17,6 +17,7 @@ node tools/check-build.ts
 
 Build, serve (`npm run preview`), and use what the change touches, as a user would:
 
+- both modes, with a point group, a crystal system and a form chosen, an open and a closed form;
 - English and German, switching in both directions;
 - light and dark;
 - tablet (landscape and portrait) and phone width;

@@ -22,6 +22,8 @@ export type ScenePole = {
   color?: string,
   /** the starting pole: dashed ring */
   start?: boolean,
+  /** Indices written beside the pole. */
+  label?: Vec3,
 };
 
 export type Scene = {
@@ -167,12 +169,69 @@ export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size 
 const cross_ = (x: number, y: number, r: number) =>
   `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
 
+/** Widths of the characters of indices in IBM Plex Sans, in em. */
+const glyphWidth = (ch: string) => (ch === '(' || ch === ')' ? 0.335 : 0.6);
+
+/**
+ * Indices (hkl) with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
+ * an SVG text-decoration would sit much too high.
+ */
+export function indicesText(hkl: Vec3, x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
+  const parts = ['(', ...hkl.map((v) => String(Math.abs(v))), ')'];
+  const widths = parts.map((p) => [...p].reduce((sum, ch) => sum + glyphWidth(ch), 0) * size);
+  const total = widths.reduce((a, b) => a + b, 0);
+  let left = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
+  let out = `<text x="${f(x)}" y="${f(y)}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" ${attrs}>${parts.join('')}</text>`;
+  parts.forEach((_, i) => {
+    if (i > 0 && i < parts.length - 1 && hkl[i - 1] < 0) {
+      const h = Math.max(1, 0.075 * size);
+      out += `<rect x="${f(left + 0.09 * size)}" y="${f(y - 0.82 * size - h)}" width="${f(widths[i] - 0.18 * size)}" height="${f(h)}" fill="${fill}"/>`;
+    }
+    left += widths[i];
+  });
+  return out;
+}
+
+/**
+ * The indices beside the poles, away from the centre — towards it where the name of a crystal axis stands outside the
+ * pole. Poles on top of each other get theirs one below the other.
+ */
+function poleLabels(scene: Scene, col: Colors, font: string): string {
+  const places: { x: number, y: number, items: { hkl: Vec3, upper: boolean }[] }[] = [];
+  for (const pole of scene.poles) {
+    if (!pole.label) continue;
+    const q = project(pole.p);
+    let place = places.find((c) => Math.hypot(c.x - q.x, c.y - q.y) < 2);
+    if (!place) places.push(place = { x: q.x, y: q.y, items: [] });
+    place.items.push({ hkl: pole.label, upper: q.upper });
+  }
+  const size = 14, line = size * 1.1;
+  const named = scene.axisLabels.map((a) => project(a.dir)).filter((q) => q.onPrimitive);
+  return places.map(({ x, y, items }) => {
+    items.sort((a, b) => Number(b.upper) - Number(a.upper));
+    let dx = x - CENTRE, dy = y - CENTRE;
+    const l = Math.hypot(dx, dy);
+    [dx, dy] = l < 1 ? [0.6, 0.8] : [dx / l, dy / l];
+    if (named.some((q) => Math.hypot(q.x - x, q.y - y) < 2)) [dx, dy] = [-dx, -dy];
+    const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
+    let base = y + dy * line + size * 0.31;
+    if (dy < -0.35) base -= (items.length - 1) * line;
+    else if (Math.abs(dy) <= 0.35) base -= ((items.length - 1) * line) / 2;
+    return items.map((item, k) => indicesText(item.hkl, x + dx * line, base + k * line, size, anchor, item.upper ? col.ink : col.muted,
+      `font-family="${font}" paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`)).join('');
+  }).join('');
+}
+
 /**
  * The axis cross: arrows for the axes in the projection plane, ⊙ for the one towards the viewer. Its place is the
  * upper left of the drawing; `transform` keeps it at the upper left of a zoomed view (see crossTransform).
  */
 function axisCross(axes: Scene['cross'], col: Colors, font: string, transform: string): string {
-  const inPlane = axes.filter((a) => Math.abs(a.dir[2]) < 1e-6);
+  // every axis but the one towards the viewer, as its projection: the a axis of an oblique lattice leaves the plane
+  const inPlane = axes.flatMap(({ name, dir }) => {
+    const r = Math.hypot(dir[0], dir[1]);
+    return r > 1e-6 ? [{ name, dir: [dir[0] / r, dir[1] / r, 0] as Vec3 }] : [];
+  });
   // an arrow that points to the left (a₁ of the hexagonal axes) needs room there
   const x = inPlane.some((a) => a.dir[1] < -1e-6) ? 46 : 32, y = 32, length = 50;
   const label = (lx: number, ly: number, name: string) =>
@@ -249,9 +308,8 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }
 
-  // crystal axes
+  // crystal axes; one below the projection plane (the a axis of an oblique lattice) is marked like a lower pole
   for (const { name, dir } of scene.axisLabels) {
-    if (dir[2] < -1e-6) continue;
     const q = project(dir);
     const label = `font-family="${font}" font-style="italic" fill="${col.muted}"`;
     if (q.onPrimitive) {
@@ -259,7 +317,9 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
       out.push(`<line x1="${f(CENTRE + ux * (RADIUS + 3))}" y1="${f(CENTRE + uy * (RADIUS + 3))}" x2="${f(CENTRE + ux * (RADIUS + 11))}" y2="${f(CENTRE + uy * (RADIUS + 11))}" stroke="${col.muted}" stroke-width="1.4"/>`);
       out.push(`<text x="${f(CENTRE + ux * (RADIUS + 24) - uy * 14)}" y="${f(CENTRE + uy * (RADIUS + 24) + ux * 14 + 5)}" ${label} font-size="16" text-anchor="middle">${name}</text>`);
     } else {
-      out.push(`<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`);
+      out.push(q.upper
+        ? `<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`
+        : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.5" fill="none" stroke="${col.muted}" stroke-width="1.4"/>`);
       out.push(`<text x="${f(q.x + 8)}" y="${f(q.y - 7)}" ${label} font-size="15">${name}</text>`);
     }
   }
@@ -278,6 +338,9 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, false, col.ink, col.paper, true)}</g>`);
   for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
+
+  // the indices lie under the pole symbols, so that they never hide a pole
+  out.push(poleLabels(scene, col, font));
 
   // poles
   for (const pole of scene.poles) {

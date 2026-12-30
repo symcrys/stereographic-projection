@@ -12,3 +12,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing
   alone, full screen, an axis cross (a, b, c) at the upper left of the stereogram, in
   English and German, usable offline.
+- Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
+  poles and their indices, the body with face normals in 3D (open forms closed by grey faces), key data,
+  link addresses and image export.

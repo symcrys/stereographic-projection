@@ -6,8 +6,8 @@
 // in the International Tables, Vol. A. The turn between the two follows from the two lattice bases. In all other
 // systems the frames are the same.
 
-import { CartesianGroup, CartesianOp, CrystalClass, CrystalSystem, Uvw } from 'symcrys';
-import { det, mulMat, mulVec, normalize, scale, transpose } from './vectors.ts';
+import { CartesianGroup, CartesianOp, CellParameters, CrystalClass, CrystalFormType, CrystalSystem, Eigensymmetry, Hkl, Uvw } from 'symcrys';
+import { cross, det, dot, mulMat, mulVec, normalize, scale, sub, transpose } from './vectors.ts';
 
 import type { Setting } from 'symcrys';
 import type { Mat3, Vec3 } from './vectors.ts';
@@ -210,4 +210,119 @@ export function poleOrbit(id: GroupId, p: Vec3): Pole[] {
     const signs = e.operations.map((k) => det(operations[k]) > 0);
     return { p: [...e.image] as Vec3, operations: [...e.operations], proper: signs[0], mixed: signs.some((v) => v !== signs[0]) };
   });
+}
+
+// ------------------------------------------------------------------ crystal forms
+
+/** Lattice parameters of the example crystals, a = 1: those of the app before. */
+const LATTICES: Record<System, [number, number, number, number, number]> = {
+  triclinic: [1.15, 0.9, 82, 104, 96],
+  monoclinic: [1.2, 0.85, 90, 105, 90],
+  orthorhombic: [1.25, 0.8, 90, 90, 90],
+  tetragonal: [1, 1.3, 90, 90, 90],
+  trigonal: [1, 1.1, 90, 90, 120],
+  hexagonal: [1, 1.1, 90, 90, 120],
+  cubic: [1, 1, 90, 90, 90],
+};
+
+export type Lattice = {
+  /** basis vectors a, b, c and reciprocal basis, Cartesian in the frame of the app: c towards the viewer, b to the right */
+  basis: [Vec3, Vec3, Vec3],
+  reciprocal: [Vec3, Vec3, Vec3],
+};
+
+const lattices = new Map<GroupId, Lattice>();
+/** The lattice of the crystal drawn for a point group. */
+export function latticeOf(id: GroupId): Lattice {
+  let l = lattices.get(id);
+  if (!l) {
+    const system = pointGroup(id).system;
+    const [b, c, alpha, freeBeta, freeGamma] = LATTICES[system];
+    // unique axis c: the free angle is γ instead of β
+    const uniqueC = system === 'monoclinic' && id.endsWith('c');
+    const beta = uniqueC ? freeGamma : freeBeta, gamma = uniqueC ? freeBeta : freeGamma;
+    const cell = new CellParameters({ a: 1, b, c, alpha, beta, gamma }).latticeBasis();
+    const column = (m: readonly (readonly number[])[], k: number) => [m[0][k], m[1][k], m[2][k]] as Vec3;
+    const columns = (m: readonly (readonly number[])[]) => [0, 1, 2].map((k) => column(m, k)) as [Vec3, Vec3, Vec3];
+    const basis = columns(cell.basis());
+    // view along c with b to the right: this is also the turn of the hexagonal axes into the frame of the app
+    const z = normalize(basis[2]);
+    const y = normalize(sub(basis[1], scale(z, dot(basis[1], z))));
+    const x = cross(y, z);
+    const turned = (v: Vec3): Vec3 => [dot(x, v), dot(y, v), dot(z, v)];
+    l = { basis: basis.map(turned) as Lattice['basis'], reciprocal: columns(cell.reciprocal()).map(turned) as Lattice['basis'] };
+    lattices.set(id, l);
+  }
+  return l;
+}
+
+/** Normal of the face (hkl), not normalised: its length is the inverse of the lattice plane spacing. */
+export function faceNormalOf(id: GroupId, [h, k, l]: Vec3): Vec3 {
+  const [a, b, c] = latticeOf(id).reciprocal;
+  return [0, 1, 2].map((i) => h * a[i] + k * b[i] + l * c[i]) as Vec3;
+}
+
+export type CrystalFormKind = {
+  /** indices of one face, e.g. '1,0,1': the id of the form within its group (link key `f`) */
+  face: string;
+  hkl: Vec3;
+  /** type as symcrys names it, e.g. 'TetragonalScalenohedron' */
+  type: CrystalFormType;
+  /** name of the type in ITA Vol. A, 2016 */
+  name: string;
+  /** the indices with the free letters, e.g. 'h,0,l' or, on hexagonal axes, 'h,0,-h,l' */
+  pattern: string;
+  /** a sphenoid whose faces a mirror plane maps onto each other */
+  dome: boolean;
+  faces: number;
+  faceSymmetry: string;
+  eigensymmetry: string;
+  letter: string;
+  general: boolean;
+};
+
+/** Values tried for the free indices, small ones first. */
+const INDEX_VALUES: Vec3[] = [[1, 1, 1], [2, 1, 1], [1, 1, 2], [2, 2, 1], [3, 2, 1], [1, 2, 1], [1, 2, 3], [3, 1, 2]];
+
+/** The faces of the form of (hkl): indices of every face. */
+export function faceOrbit(id: GroupId, hkl: Vec3): Vec3[] {
+  return entry(id).setting.orbit(new Hkl(...hkl)).map((o) => [...o.image.indices] as unknown as Vec3);
+}
+
+const formKinds = new Map<GroupId, CrystalFormKind[]>();
+/** The crystal forms of a point group (ITA Vol. A, 2016, Table 3.2.3.2), the general one first. */
+export function crystalForms(id: GroupId): CrystalFormKind[] {
+  let list = formKinds.get(id);
+  if (!list) {
+    const { setting } = entry(id);
+    const operations = setting.operations();
+    const basic = setting.crystalForms().filter((f) => f.isBasic());
+    list = basic.map((f, i) => {
+      const type = f.formType();
+      // a face with these indices that is not a limiting case of the form
+      const hkl = INDEX_VALUES.map((v) => [...f.millerIndices().substitute(new Hkl(...v)).indices] as unknown as Vec3)
+        .find((face) => {
+          const g = setting.crystalForm(new Hkl(...face));
+          return g.formType() === type && g.letter() === f.letter() && g.isBasic();
+        });
+      if (!hkl) throw new Error(`no face for the form ${type} of ${id}`);
+      const dome = type === 'Sphenoid' && setting.orbit(new Hkl(...hkl)).some((o) => o.operations.some((k) => det(asMatrix(operations[k].linearPart())) < 0));
+      return {
+        face: hkl.join(','), hkl, type, name: dome ? 'dome' : CrystalFormType.format(type), dome,
+        pattern: f.millerIndices().toString(), faces: f.multiplicity(), faceSymmetry: f.faceSymmetrySymbol(),
+        eigensymmetry: Eigensymmetry.format(CrystalFormType.eigensymmetry(type)), letter: f.letter(), general: i === 0,
+      };
+    });
+    formKinds.set(id, list);
+  }
+  return list;
+}
+
+/** Name of the form that a face makes, also for a limiting form. */
+export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dome: boolean, name: string } {
+  const { setting } = entry(id);
+  const type = setting.crystalForm(new Hkl(...hkl)).formType();
+  const operations = setting.operations();
+  const dome = type === 'Sphenoid' && setting.orbit(new Hkl(...hkl)).some((o) => o.operations.some((k) => det(asMatrix(operations[k].linearPart())) < 0));
+  return { type, dome, name: dome ? 'dome' : CrystalFormType.format(type) };
 }

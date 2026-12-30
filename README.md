@@ -16,8 +16,13 @@ separately) next to a coupled 3D construction, with a draggable pole, its images
 viewing direction and the key data of the group. Both drawings can be zoomed, shown alone or full screen and exported
 as images.
 
-Crystal forms, zones, the learning units, notes and quiz are still to come. Also not there yet from the
-point-group mode of the app before: measuring angles between poles, help and explanations.
+Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
+poles and their indices in the stereogram, the body with its face normals in 3D, and the key data of the
+form. An open form is closed in the drawing by further faces, shown in grey.
+
+Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
+measuring angles between poles, help and explanations; for crystal forms the shape and lattice controls,
+combinations and example crystals, face symmetry patterns, distortions, four indices (hkil).
 
 ## Commands
 
@@ -34,7 +39,8 @@ npm run build && node tools/check-build.ts
 
 | Where | What |
 |---|---|
-| `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits |
+| `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits, lattices, crystal forms |
+| `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form; the German and English names of the forms |
 | `src/state.ts` | the state, its link address and browser storage |
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
@@ -48,11 +54,14 @@ Shared fonts, styles and controls come from
 
 ## Link addresses
 
-`#m=group&g=<group>` and, only where they differ from the start state:
+`#m=group&g=<group>` for a point group, `#m=forms&g=<group>&f=<h,k,l>` for a crystal form, and, only where they differ
+from the start state:
 
 | Key | Meaning |
 |---|---|
 | `g` | `1`, `-1`, `2b`, `2c`, `mb`, `mc`, `2/mb`, `2/mc`, `222`, …, `m-3m` (see `GROUP_IDS` in `src/core.ts`) |
+| `f` | crystal form, by the indices of one of its faces (as `crystalForms` in `src/core.ts` lists them); an unknown value gives the general form |
+| `indices` | indices at the face poles, `0` or `1` |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |

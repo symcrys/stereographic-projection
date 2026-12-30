@@ -5,7 +5,7 @@
 <script>try { const v = localStorage.getItem(document.documentElement.dataset.app + '-theme'); if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; } catch {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-de="Stereographische Projektion – die 32 Punktgruppen interaktiv">Stereographic Projection – the 32 point groups, interactive</title>
-<meta name="description" content="Stereograms of the 32 crystallographic point groups with symmetry elements and face poles." data-de-content="Stereogramme der 32 kristallographischen Punktgruppen mit Symmetrieelementen und Flächenpolen.">
+<meta name="description" content="Stereograms of the 32 crystallographic point groups and their crystal forms, with symmetry elements and face poles." data-de-content="Stereogramme der 32 kristallographischen Punktgruppen und ihrer Kristallformen, mit Symmetrieelementen und Flächenpolen.">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,12 @@
     <img src="icons/favicon.svg" alt="" width="32" height="32">
     <h1 data-de="Stereographische Projektion">Stereographic Projection</h1>
   </div>
-  <div class="modeSlot"></div>
+  <div class="modeSlot">
+    <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
+      <button type="button" id="tab-group" role="tab" aria-selected="true" data-de="Punktgruppen">Point groups</button>
+      <button type="button" id="tab-forms" role="tab" aria-selected="false" data-de="Kristallformen">Crystal forms</button>
+    </div>
+  </div>
   <div class="headtools">
     <button type="button" class="linkcopy theme" data-theme-switch data-tip="Dark mode" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English." aria-label="Deutsch" data-de-aria-label="English">DE</button>
@@ -29,7 +34,23 @@
 <main>
 <div class="work">
   <div class="line modes">
-    <div class="choice">
+    <div class="choice forms-only">
+      <h2 data-de="Kristallsystem">Crystal system</h2>
+      <details class="expand groupChoice" id="m-system">
+        <summary><span id="system-now"></span></summary>
+        <div class="menu card"><div id="systems" class="stack" role="group" aria-label="Crystal system" data-de-aria-label="Kristallsystem"></div></div>
+      </details>
+    </div>
+    <div class="choice forms-only">
+      <h2 data-de="Form">Form</h2>
+      <button type="button" class="button step" id="form-back" aria-label="Previous form" data-de-aria-label="Vorige Form">‹</button>
+      <details class="expand groupChoice" id="m-form">
+        <summary><span id="form-now"></span></summary>
+        <div class="menu card"><div id="form-picker" role="group" aria-label="Form" data-de-aria-label="Form"></div></div>
+      </details>
+      <button type="button" class="button step" id="form-forward" aria-label="Next form" data-de-aria-label="Nächste Form">›</button>
+    </div>
+    <div class="choice group-only">
       <h2 data-de="Punktgruppe">Point group</h2>
       <button type="button" class="button step" id="group-back" aria-label="Previous point group" data-de-aria-label="Vorige Punktgruppe">‹</button>
       <details class="expand groupChoice" id="m-group">
@@ -40,12 +61,13 @@
     </div>
     <div class="right">
       <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
-      <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
+      <label class="chip check group-only"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
       <details class="expand" id="m-view">
         <summary data-de="Darstellung">View</summary>
         <div class="menu card"><div class="stack">
           <label class="check"><input type="checkbox" id="opt-poles"><span data-de="Flächenpole">Face poles</span></label>
-          <label class="check"><input type="checkbox" id="opt-hands"><span data-de="Pole nach Händigkeit färben">Colour poles by handedness</span></label>
+          <label class="check forms-only"><input type="checkbox" id="opt-indices"><span data-de="Indizes (hkl)">Indices (hkl)</span></label>
+          <label class="check group-only"><input type="checkbox" id="opt-hands"><span data-de="Pole nach Händigkeit färben">Colour poles by handedness</span></label>
           <label class="check"><input type="checkbox" id="opt-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
           <label class="check"><input type="checkbox" id="opt-axes"><span data-de="Kristallachsen">Crystal axes</span></label>
           <label class="check"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
@@ -78,7 +100,7 @@
           <figcaption class="panel-head">
             <span class="t" data-de="Stereogramm">Stereogram</span>
             <div class="headerButtons">
-              <button type="button" class="button sym" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="button sym group-only" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
               <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the stereogram only" data-de-aria-label="Stereogramm allein zeigen" data-tip="Show the stereogram only; again for both." data-de-data-tip="Nur das Stereogramm zeigen; nochmals für beide.">⤢</button>
             </div>
           </figcaption>
@@ -102,7 +124,7 @@
         </figure>
         <div class="legend" id="legend"></div>
       </div>
-      <div class="controls card">
+      <div class="controls card group-only">
         <div class="range"><label for="pole-rho" data-de="Poldistanz ρ">Pole distance ρ</label><output id="pole-rho-out" for="pole-rho"></output><input type="range" id="pole-rho" min="0" max="180" step="0.5"></div>
         <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
       </div>

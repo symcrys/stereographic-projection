@@ -7,9 +7,10 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { GROUP_IDS, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, GROUP_IDS, latticeOf, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
-import { anglesOf, crystalAxes, startPole, viewDirections, viewOf } from './scene.ts';
+import { anglesOf, crystalAxes, latticeAxes, startPole, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
@@ -45,7 +46,8 @@ function store() {
 
 function change(part: Partial<AppState>) {
   // hidden viewing directions and the chosen view belong to the group
-  if (part.group && part.group !== state.group) part = { hidden: [], view: keptView(part.group), ...part };
+  // a new group starts with its general form
+  if (part.group && part.group !== state.group) part = { hidden: [], view: keptView(part.group), form: crystalForms(part.group)[0].face, ...part };
   state = { ...state, ...part };
   writeLink = true;
   schedule();
@@ -67,7 +69,7 @@ function colorsOf(el: Element): Colors {
 function colors3dOf(el: Element): Colors3d {
   const css = getComputedStyle(el);
   const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { ...colorsOf(el), ray: c('ray'), mirror: c('mirror') };
+  return { ...colorsOf(el), ray: c('ray'), mirror: c('mirror'), crystal: c('crystal'), crystal2: c('crystal2'), edge: c('edge') };
 }
 /** Run `read` on an element with the light colours, for the image export also in dark mode. */
 function inLight<T>(read: (el: Element) => T): T {
@@ -110,10 +112,60 @@ function step(by: number) {
   change({ group: GROUP_IDS[(GROUP_IDS.indexOf(state.group) + by + n) % n] });
 }
 
+// ------------------------------------------------------------------ choice of the form
+/** The form that a crystal system starts with: of its group of highest symmetry, as in the app before. */
+const SYSTEM_START: Record<System, [GroupId, string]> = {
+  triclinic: ['-1', '1,1,1'], monoclinic: ['2/mb', '1,1,1'], orthorhombic: ['mmm', '1,1,1'], tetragonal: ['4/mmm', '1,0,1'],
+  trigonal: ['-3m1', '1,0,1'], hexagonal: ['6/mmm', '1,0,1'], cubic: ['m-3m', '1,1,1'],
+};
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
+/** All forms of a crystal system, group by group. */
+const formsOf = (system: System) => GROUP_IDS.filter((id) => pointGroup(id).system === system)
+  .flatMap((group) => crystalForms(group).map((f) => ({ group, form: f.face })));
+
+function buildSystems() {
+  $('systems').innerHTML = SYSTEMS.map((system) => `<button type="button" class="button" data-system="${system}" aria-pressed="false">${capital(SYSTEM_NAMES[system])}</button>`).join('');
+  elements('#systems button').forEach((b) => b.addEventListener('click', () => {
+    section('m-system').open = false;
+    section('m-system').querySelector('summary')?.focus();
+    const [group, form] = SYSTEM_START[b.dataset.system as System];
+    change({ group, form });
+  }));
+  $('form-picker').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button[data-form]');
+    if (!b) return;
+    section('m-form').open = false;
+    section('m-form').querySelector('summary')?.focus();
+    change({ group: b.dataset.g as GroupId, form: b.dataset.form as string });
+  });
+}
+
+let formsShown = '';
+/** The forms of the crystal system, one row for each of its point groups. */
+function syncForms(v: View) {
+  const system = v.group.system;
+  if (formsShown !== system) {
+    formsShown = system;
+    $('form-picker').innerHTML = GROUP_IDS.filter((id) => pointGroup(id).system === system).map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
+      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face)}</button>`).join('')
+    }</div></div>`).join('');
+  }
+  elements('#form-picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group && b.dataset.form === state.form)));
+  elements('#systems button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.system === system)));
+  $('system-now').textContent = capital(SYSTEM_NAMES[system]);
+  if (v.crystal) $('form-now').innerHTML = `${groupLabel(state.group)} · ${formName(v.crystal.kind)}`;
+}
+function stepForm(by: number) {
+  const list = formsOf(pointGroup(state.group).system);
+  const at = list.findIndex((f) => f.group === state.group && f.form === state.form);
+  change(list[(at + by + list.length) % list.length]);
+}
+
 // ------------------------------------------------------------------ controls
 const SWITCHES = {
   'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
-  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
 } as const;
 
 function bindControls() {
@@ -121,9 +173,13 @@ function bindControls() {
   input_('wulff-rot').addEventListener('input', () => change({ wulffRot: Number(input_('wulff-rot').value) }));
   input_('pole-rho').addEventListener('input', () => change({ theta: Number(input_('pole-rho').value) }));
   input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
+  button('tab-group').addEventListener('click', () => change({ mode: 'group' }));
+  button('tab-forms').addEventListener('click', () => change({ mode: 'forms' }));
+  button('form-back').addEventListener('click', () => stepForm(-1));
+  button('form-forward').addEventListener('click', () => stepForm(1));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
-  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE }); turnTo(0); drawingZoom?.reset(); });
+  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
 }
 
@@ -134,8 +190,14 @@ function syncControls(v: View) {
   input_('wulff-rot').value = String(state.wulffRot);
   input_('wulff-rot').disabled = !state.wulff;
   $('wulff-rot-out').textContent = degrees(state.wulffRot);
-  input_('opt-poles').disabled = !state.object;
+  const forms = state.mode === 'forms';
+  document.body.dataset.mode = state.mode;
+  button('tab-group').setAttribute('aria-selected', String(!forms));
+  button('tab-forms').setAttribute('aria-selected', String(forms));
+  input_('opt-poles').disabled = !forms && !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
+  input_('opt-indices').disabled = !state.poles;
+  syncForms(v);
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
@@ -161,14 +223,17 @@ const dot = (color: string, open = false) => `<svg width="12" height="12" viewBo
 
 function legend(v: View, col: Colors) {
   const items: string[] = [];
-  if (state.object && state.poles) {
+  if (v.crystal) {
+    if (state.poles) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
+    if (v.crystal.body.closing.length) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
+  } else if (state.object && state.poles) {
     items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
     if (state.hands) {
       items.push(`${dot(col.upper)}${t('Ausgangshändigkeit', 'original handedness')}`, `${dot(col.accent2)}${t('gespiegelt', 'mirrored')}`);
       if (v.poles.some((p) => p.mixed)) items.push(`${dot(col.muted)}${t('beide übereinander', 'both on top of each other')}`);
     }
   }
-  if (state.object && state.poles) {
+  if (!v.crystal && state.object && state.poles) {
     const above = v.poles.filter((a) => a.p[2] > 1e-9);
     if (v.poles.some((a) => a.p[2] < -1e-9 && above.some((b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]) < 1e-6))) {
       items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="${col.ink}" stroke-width="1.5"/><circle cx="6" cy="6" r="2" fill="${col.ink}"/></svg>${t('oben und unten übereinander', 'upper and lower on top of each other')}`);
@@ -190,8 +255,36 @@ function axisText(symbol: AxisSymbol, n: number) {
 }
 const mirrorIcon = (color: string) => `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19L19 3" stroke="${color}" stroke-width="3" stroke-linecap="round"/></svg>`;
 
+/** Indices with bars for the key data. */
+const hklHTML = (hkl: number[]) => hkl.map((x) => hmHTML(String(x))).join('');
+/** The pattern of symcrys, e.g. 'h,0,-h,l'; with hexagonal axes without the redundant third index, as the faces are named. */
+function patternHTML(pattern: string) {
+  const parts = pattern.split(',');
+  if (parts.length === 4) parts.splice(2, 1);
+  return parts.join('').replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
+}
+
+function formData(v: View, kind: NonNullable<View['crystal']>['kind'], body: NonNullable<View['crystal']>['body']) {
+  const g = v.group;
+  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
+  const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(f.hkl)}}`).join(', ');
+  $('info').innerHTML = `
+    <div class="info-head"><div class="hm-big">{${hklHTML(kind.hkl)}}</div>
+      <div class="hm-meta"><span>${formName(kind)}</span><span>${t('Punktgruppe', 'point group')} ${hmHTML(g.symbol)} · ${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span></div></div>
+    <dl class="facts">
+      ${fact(t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern)}}`)}
+      ${fact(t('Flächen', 'Faces'), String(kind.faces))}
+      ${fact(t('Flächensymmetrie', 'Face symmetry'), hmHTML(kind.faceSymmetry))}
+      ${fact(t('Eigensymmetrie', 'Eigensymmetry'), hmHTML(kind.eigensymmetry))}
+      ${fact(t('Lage', 'Position'), `${kind.general ? t('allgemein', 'general') : t('speziell', 'special')} (${kind.faces} <i>${kind.letter}</i>)`)}
+      ${fact(t('Geschlossen', 'Closed'), yesno(!body.closing.length))}
+      ${body.closing.length ? fact(t('In der Zeichnung geschlossen durch', 'Closed in the drawing by'), closing, true) : ''}
+    </dl>`;
+}
+
 function keyData(v: View, col: Colors) {
   const g = v.group;
+  if (v.crystal) { formData(v, v.crystal.kind, v.crystal.body); return; }
   const color = (position: number) => (state.dirColors ? col.dir[position] : col.ink);
   const full = g.full.split(' ').map((part, i) => (state.dirColors && part !== '1' && g.directions[i]
     ? `<span style="color:${col.dir[i]}">${hmHTML(part)}</span>` : hmHTML(part))).join('&#8239;');
@@ -244,8 +337,9 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
   const drawn = view.setStereogram(svgFile(drawStereogram(v.plane)));
   view.show({
     group: v.group,
-    orbit: state.object ? { start: v.site.p, poles: v.poles } : null,
-    axisLabels: state.axes ? crystalAxes(v.group.hexagonalAxes) : [],
+    orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
+    crystal: v.crystal ? { faces: v.crystal.body.faces } : null,
+    axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes) : crystalAxes(v.group.hexagonalAxes),
     elements: state.elements, poles: state.poles, rays: state.rays, sphere: state.sphere, globe: state.globe,
     plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
@@ -268,17 +362,23 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
+/** The views of the state: in the mode 'forms' along the axes of the lattice of its crystal. */
+const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), state.mode === 'forms' ? latticeOf(group).basis : undefined);
 /** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
-  const before = state.view ? viewDirections(pointGroup(state.group))[state.view - 1]?.dir : undefined;
+  const before = state.view ? viewsOf(state.group)[state.view - 1]?.dir : undefined;
   if (!before) return 0;
-  return viewDirections(pointGroup(group)).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
+  return viewsOf(group).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
 }
 
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
 
 function viewButtons(v: View, col: Colors) {
-  views = viewDirections(v.group);
+  const before = views[state.view - 1]?.dir;
+  views = viewsOf(state.group);
+  // the other mode can have this view along another direction
+  const now = views[state.view - 1]?.dir;
+  if (before && now && angleBetween(before, now) > 0.001) turnTo(state.view);
   const box = $('view-dirs');
   const html = views.map((d, k) => {
     const color = state.dirColors && d.position >= 0 ? ` style="--dc:${col.dir[d.position]}"` : '';
@@ -318,7 +418,7 @@ function start3d() {
     button('export-b').disabled = true;
     return;
   }
-  views = viewDirections(pointGroup(state.group));
+  views = viewsOf(state.group);
   turnTo(state.view);
   const sceneZoom = zoomScene(view3d);
   view3d.onCamera(() => {
@@ -379,7 +479,8 @@ function render() {
   graphic('image-a').innerHTML = drawStereogram(current.scene);
   placeCross();
   const hex = current.group.hexagonalAxes;
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
+  const what = current.crystal ? t(`, Form ${formName(current.crystal.kind)}`, `, form ${formName(current.crystal.kind)}`) : '';
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
@@ -399,7 +500,7 @@ function bindPole() {
     const m = svg.getScreenCTM();
     return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : new DOMPoint();
   };
-  const usable = () => state.object && state.poles;
+  const usable = () => state.mode === 'group' && state.object && state.poles;
   /** Pixels of the screen per unit of the viewBox. */
   const scale = () => svg.getScreenCTM()?.a || 1;
   const onStart = (e: { clientX: number, clientY: number, pointerType?: string }) => {
@@ -484,7 +585,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
 }
 function exportButtons() {
-  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}.${ending}`;
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${state.form.replace(/,/g, '')}` : ''}.${ending}`;
   const name = (ending: string) => file('stereogram', ending);
   exportMenu(button('export-a'), [
     { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },
@@ -511,6 +612,7 @@ function copyLinkButton() {
 
 // ------------------------------------------------------------------ start
 buildPicker();
+buildSystems();
 bindControls();
 bindPole();
 exportButtons();
@@ -524,7 +626,7 @@ render();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
   const s = stateOfHash(location.hash);
-  if (s) { state = s; writeLink = true; views = viewDirections(pointGroup(state.group)); turnTo(state.view); render(); }
+  if (s) { state = s; writeLink = true; views = viewsOf(state.group); turnTo(state.view); render(); }
 });
 limitEnterKey();
 offline({ local: true, reloadPage: true });

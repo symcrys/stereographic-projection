@@ -14,10 +14,27 @@ h1, h2, h3 { text-wrap: balance; }
 .appName h1 { font: 600 18px/1.1 var(--font-ui); margin: 0; white-space: nowrap; }
 .header .headtools { display: flex; align-items: center; gap: 6px; }
 .header .theme { display: inline-flex; }
-@media (max-width: 479px) {
-  .header { grid-template-columns: minmax(0, max-content) 1fr max-content; column-gap: 8px; }
-  .appName h1 { font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
+.modeSlot .tabs button { white-space: nowrap; }
+@media (max-width: 719px) {
+  .header { column-gap: 8px; }
+  /* as in the plane-groups app: the name stays for screen readers, the two modes need its place */
+  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+@media (max-width: 479px) {
+  .header { column-gap: 6px; padding-inline: 8px; }
+  .appName img { width: 28px; height: 28px; }
+  .modeSlot .tabs button { padding-inline: 7px; font-size: 12px; }
+  .headtools .linkcopy { padding-inline: 7px; }
+}
+@media (max-width: 379px) {
+  .appName img { display: none; }
+  .modeSlot .tabs button { padding-inline: 5px; font-size: 11px; }
+}
+/* a long name of a form is cut off instead of widening the page; the key data name it in full */
+.choice { min-width: 0; max-width: 100%; }
+#m-form { min-width: 0; }
+#m-form > summary { max-width: 100%; }
+#form-now { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Buttons and menus */
 .button, .expand > summary, .header button.linkcopy {
@@ -83,6 +100,8 @@ h1, h2, h3 { text-wrap: balance; }
 #image-a { cursor: crosshair; touch-action: pan-x pan-y; }
 #image-a.zoomed { touch-action: none; }
 #image-a.spaceKey { cursor: grab; }
+/* no pole to place among the forms */
+body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 #image-a.moving { cursor: grabbing; }
 #image-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 .button.sym { min-width: var(--target, 32px); padding: 4px; }
@@ -183,3 +202,9 @@ body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none
   .stage > .image { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
   footer { flex: none; padding-bottom: 4px; }
 }
+
+/* the two modes: each shows only its own controls */
+body[data-mode="group"] .forms-only, body[data-mode="forms"] .group-only { display: none !important; }
+#form-picker .sysrow .sys { min-width: 3.5em; }
+.forms-only .menu .stack button { text-align: left; }
+@media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
