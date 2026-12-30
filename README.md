@@ -17,7 +17,7 @@ viewing direction and the key data of the group. Both drawings can be zoomed, sh
 as images.
 
 Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
-poles and their indices in the stereogram, the body with its face normals in 3D, and the key data of the
+poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
 form. An open form is closed in the drawing by further faces, shown in grey.
 
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:

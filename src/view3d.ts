@@ -79,6 +79,10 @@ export class View3D {
   private readonly observer: ResizeObserver;
   private frame: number | null = null;
   private textureToken = 0;
+  /** the faces of the crystal and the index labels with their poles: a label is hidden while the body hides its pole */
+  private body: THREE.Mesh[] = [];
+  private indexLabels: { object: CSS2DObject, pole: THREE.Vector3 }[] = [];
+  private readonly ray = new THREE.Raycaster();
   private destroyed = false;
 
   /** transparent: no background (image export). Throws where the browser offers no WebGL. */
@@ -200,7 +204,15 @@ export class View3D {
 
   private draw() {
     this.renderer.render(this.scene, this.camera);
+    for (const { object, pole } of this.indexLabels) object.visible = !this.hiddenByBody(pole);
     this.labels.render(this.scene, this.camera);
+  }
+
+  private hiddenByBody(point: THREE.Vector3): boolean {
+    const way = point.clone().sub(this.camera.position), distance = way.length();
+    this.ray.set(this.camera.position, way.divideScalar(distance));
+    const [hit] = this.ray.intersectObjects(this.body, false);
+    return !!hit && hit.distance < distance - 0.01;
   }
 
   destroy() {
@@ -251,6 +263,8 @@ export class View3D {
   show(content: Content, col: Colors3d) {
     this.clear(this.base);
     this.clear(this.content);
+    this.body = [];
+    this.indexLabels = [];
     this.renderer.setClearColor(new THREE.Color(col.paper), this.transparent ? 0 : 1);
     this.planeMaterial.opacity = content.crystal ? 0.55 : 0.9; // a crystal lies half below the plane
     this.buildSphere(content, col);
@@ -403,6 +417,7 @@ export class View3D {
       }));
       mesh.renderOrder = 2; // after the equator plane, which it pierces
       this.content.add(mesh);
+      this.body.push(mesh);
       // the normal from the foot of the perpendicular on the face to the face pole
       const d = dot(normal, verts[0]);
       if (!closing) normals.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
@@ -412,7 +427,11 @@ export class View3D {
     const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
     this.content.add(this.lines(normals, col.muted, 0.8));
     for (const n of poles) this.content.add(this.ball(0.022, col.upper, n));
-    if (content.indices) for (const f of own) this.content.add(indicesLabel(f.hkl, f.normal));
+    for (const f of content.indices ? own : []) {
+      const object = indicesLabel(f.hkl, f.normal);
+      this.indexLabels.push({ object, pole: vector(f.normal) });
+      this.content.add(object);
+    }
     if (content.rays) this.addRays(poles, col);
   }
 
@@ -465,6 +484,13 @@ export class View3D {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const x = (r.left - origin.left + r.width / 2) * sx;
+      // the halo of the indices, so that they stay readable over edges and symmetry elements
+      if (el.classList.contains('lbl-hkl')) {
+        ctx.strokeStyle = css.getPropertyValue('--paper');
+        ctx.lineWidth = 3 * sy;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(el.textContent ?? '', x, (r.top - origin.top + r.height / 2) * sy);
+      }
       ctx.fillText(el.textContent ?? '', x, (r.top - origin.top + r.height / 2) * sy);
       // the bars above negative indices are drawn by CSS, not by the text
       for (const bar of el.querySelectorAll<HTMLElement>('.ov')) {
