@@ -34,6 +34,8 @@ export type Content = {
 /** Direction towards the camera of the oblique view. */
 export const OBLIQUE: Vec3 = [3.4, 1.7, 2.9];
 const DISTANCE = 5.2;
+/** Field of view over the shorter side of the picture. */
+const FIELD = 32;
 const MIN_DISTANCE = 2.5;
 const MAX_DISTANCE = 12;
 
@@ -51,7 +53,7 @@ export class View3D {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly labels: CSS2DRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
+  private readonly camera = new THREE.PerspectiveCamera(FIELD, 1, 0.1, 50);
   private readonly controls: OrbitControls;
   private readonly base = new THREE.Group();
   private readonly content = new THREE.Group();
@@ -154,6 +156,8 @@ export class View3D {
     this.renderer.domElement.style.height = `${h}px`;
     this.labels.setSize(w, h);
     this.camera.aspect = w / h;
+    // a narrow picture would cut the sphere at the sides: there the field of view holds for the width
+    this.camera.fov = w >= h ? FIELD : (2 * Math.atan(Math.tan((FIELD * Math.PI) / 360) * (h / w)) * 180) / Math.PI;
     this.camera.updateProjectionMatrix();
     this.requestRender();
   }

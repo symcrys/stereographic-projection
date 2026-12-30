@@ -72,3 +72,10 @@ test('views of the 3D construction: one per position of the symbol, the crystal 
     for (const d of viewDirections(pointGroup(id))) assert.ok(d.dir[2] > -1e-9, id);
   }
 });
+
+test('a mirror plane in the projection plane lies above the primitive circle and keeps its colour', () => {
+  const svg = drawStereogram(viewOf({ ...DEFAULT_STATE, group: 'mmm' }, col).scene, 'serif');
+  const circle = (stroke: string) => svg.indexOf(`r="${RADIUS}" fill="none" stroke="${stroke}"`);
+  assert.ok(circle(col.ink) >= 0);
+  assert.ok(circle(col.dir[2]) > circle(col.ink), 'the coloured circle of the mirror ⊥ c is drawn last');
+});

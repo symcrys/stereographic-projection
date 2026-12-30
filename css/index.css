@@ -14,7 +14,10 @@ h1, h2, h3 { text-wrap: balance; }
 .appName h1 { font: 600 18px/1.1 var(--font-ui); margin: 0; white-space: nowrap; }
 .header .headtools { display: flex; align-items: center; gap: 6px; }
 .header .theme { display: inline-flex; }
-@media (max-width: 479px) { .appName h1 { font-size: 15px; white-space: normal; } }
+@media (max-width: 479px) {
+  .header { grid-template-columns: minmax(0, max-content) 1fr max-content; column-gap: 8px; }
+  .appName h1 { font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
+}
 
 /* Buttons and menus */
 .button, .expand > summary, .header button.linkcopy {
@@ -74,6 +77,8 @@ h1, h2, h3 { text-wrap: balance; }
 .panel-head .tools button { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 #image-a { cursor: crosshair; }
+/* phone: the shared styles hide title and export, an empty bar would remain */
+@media (max-width: 719px) { .panel-head { display: none; } }
 @media (min-width: 720px) { .figs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* 3D construction: the canvas fills the panel; switches lie over its upper and lower edge */
@@ -127,5 +132,5 @@ footer { padding: 0 14px 10px; font-size: 12px; }
   .figs > .panel > .image { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
   .stage { flex: 1; min-height: 0; }
   .stage > .image { flex: 1 1 0; height: 0; min-height: 0; aspect-ratio: auto; }
-  footer { display: none; }
+  footer { flex: none; padding-bottom: 4px; }
 }

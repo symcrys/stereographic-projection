@@ -9,7 +9,7 @@ import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import { GROUP_IDS, pointGroup, snapPole, SYSTEMS } from './core.ts';
 import { anglesOf, crystalAxes, startPole, viewDirections, viewOf } from './scene.ts';
-import { checkState, DEFAULT_STATE, hashOf, rhoOf, RHO_STEP, stateOfHash, STORAGE_KEY, thetaOf } from './state.ts';
+import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
 import { TIPS } from './help-texts.ts';
@@ -43,7 +43,7 @@ function store() {
 
 function change(part: Partial<AppState>) {
   // hidden viewing directions and the chosen view belong to the group
-  if (part.group && part.group !== state.group) part = { hidden: [], view: 0, ...part };
+  if (part.group && part.group !== state.group) part = { hidden: [], view: keptView(part.group), ...part };
   state = { ...state, ...part };
   writeLink = true;
   schedule();
@@ -99,6 +99,7 @@ function buildPicker() {
   }</div></div>`).join('');
   elements('#picker .pgb').forEach((b) => b.addEventListener('click', () => {
     section('m-group').open = false;
+    section('m-group').querySelector('summary')?.focus();
     change({ group: b.dataset.g as GroupId });
   }));
 }
@@ -116,11 +117,11 @@ const SWITCHES = {
 function bindControls() {
   for (const [id, field] of Object.entries(SWITCHES)) input_(id).addEventListener('change', () => change({ [field]: input_(id).checked }));
   input_('wulff-rot').addEventListener('input', () => change({ wulffRot: Number(input_('wulff-rot').value) }));
-  input_('pole-rho').addEventListener('input', () => change({ theta: thetaOf(Number(input_('pole-rho').value)) }));
+  input_('pole-rho').addEventListener('input', () => change({ theta: Number(input_('pole-rho').value) }));
   input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
-  button('reset').addEventListener('click', () => change({ ...DEFAULT_STATE }));
+  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE }); turnTo(0); });
   // menus close on a tap elsewhere and with Escape
   const menus = () => elements('details.expand', HTMLDetailsElement);
   document.addEventListener('pointerdown', (e) => {
@@ -141,13 +142,20 @@ function syncControls(v: View) {
   $('wulff-rot-out').textContent = degrees(state.wulffRot);
   input_('opt-poles').disabled = !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
-  // the starting pole as placed on its elements
+  // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
+  // slider runs from the north pole over the equator to the south pole
   const shown = anglesOf(v.site.p);
-  const rho = state.theta > 90 + 1e-9 ? shown.theta - 180 : shown.theta;
-  input_('pole-rho').value = String(Math.round(rhoOf(state.theta) / RHO_STEP) * RHO_STEP);
+  const lower = state.theta > 90 + 1e-9;
+  const atPole = shown.theta < 1e-6 || shown.theta > 180 - 1e-6;
+  input_('pole-rho').value = String(Math.round(state.theta / RHO_STEP) * RHO_STEP);
   input_('pole-az').value = String(Math.round(state.az * 2) / 2);
-  $('pole-rho-out').textContent = degrees(rho);
-  $('pole-az-out').textContent = degrees(shown.az);
+  input_('pole-rho').disabled = input_('pole-az').disabled = !state.object;
+  // “−0.0°” is the south pole
+  const rhoText = `${lower ? '−' : ''}${Math.abs(lower ? shown.theta - 180 : shown.theta).toFixed(1)}°`;
+  $('pole-rho-out').textContent = rhoText;
+  // the slider counts from the north pole; a screen reader says ρ
+  input_('pole-rho').setAttribute('aria-valuetext', rhoText);
+  $('pole-az-out').textContent = degrees(atPole ? state.az : shown.az);
   elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
   $('group-now').innerHTML = groupLabel(state.group);
 }
@@ -164,6 +172,14 @@ function legend(v: View, col: Colors) {
       if (v.poles.some((p) => p.mixed)) items.push(`${dot(col.muted)}${t('beide übereinander', 'both on top of each other')}`);
     }
   }
+  if (state.object && state.poles) {
+    const above = v.poles.filter((a) => a.p[2] > 1e-9);
+    if (v.poles.some((a) => a.p[2] < -1e-9 && above.some((b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]) < 1e-6))) {
+      items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="${col.ink}" stroke-width="1.5"/><circle cx="6" cy="6" r="2" fill="${col.ink}"/></svg>${t('oben und unten übereinander', 'upper and lower on top of each other')}`);
+    }
+    items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
+  }
+  if (state.elements && v.scene.centreAtOrigin) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
   if (state.elements && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
@@ -183,7 +199,8 @@ function keyData(v: View, col: Colors) {
   const color = (position: number) => (state.dirColors ? col.dir[position] : col.ink);
   const full = g.full.split(' ').map((part, i) => (state.dirColors && part !== '1' && g.directions[i]
     ? `<span style="color:${col.dir[i]}">${hmHTML(part)}</span>` : hmHTML(part))).join('&#8239;');
-  const rows = g.directions.map((d) => {
+  // positions without a symbol and without elements (e.g. ⟨100⟩ in 4) are left out
+  const rows = g.directions.filter((d) => d.symbol !== null || d.axes.length || d.mirrors.length).map((d) => {
     const items: string[] = [];
     const counts = new Map<AxisSymbol, number>();
     for (const a of d.axes) counts.set(a.symbol, (counts.get(a.symbol) ?? 0) + 1);
@@ -195,14 +212,15 @@ function keyData(v: View, col: Colors) {
     return `<div class="dirrow" style="--dc:${color(d.position)}"><div class="dirhead"><span class="dirlab">${d.label}</span>${d.symbol ? `<span class="dirhm">${hmHTML(d.symbol)}</span>` : ''}<span class="muted">${n > 1 ? t(`${n} äquivalente Richtungen`, `${n} equivalent directions`) : t('1 Richtung', '1 direction')}</span></div><ul>${items.join('')}</ul></div>`;
   });
   if (g.centrosymmetric) rows.push(`<div class="dirrow"><ul><li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="4.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/></svg><span>${t('Inversionszentrum', 'inversion centre')} ${hmHTML('-1')}</span></li></ul></div>`);
+  if (g.order === 1) rows.push(`<div class="dirrow"><ul><li>${t('nur die Identität', 'only the identity')} 1</li></ul></div>`);
   const special = v.site.stabiliser > 1;
   const n = v.site.multiplicity;
   const position = `${special ? t('speziell', 'special') : t('allgemein', 'general')} (${n} <i>${v.site.letter}</i>, ${t('Lagesymmetrie', 'site symmetry')} ${hmHTML(v.site.symbol)})`;
   const lower = v.poles.filter((p) => p.p[2] < -1e-9).length;
   const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const note = !state.object ? '' : special
-    ? t(`${v.site.stabiliser} der ${g.order} Operationen halten den Ausgangspol fest: ${n} Stellen (${n - lower} oben, ${lower} unten).`, `${v.site.stabiliser} of the ${g.order} operations keep the starting pole in place: ${n} places (${n - lower} above, ${lower} below).`)
-    : t(`${n} Pole (${n - lower} oben, ${lower} unten).`, `${n} poles (${n - lower} above, ${lower} below).`);
+    ? t(`${v.site.stabiliser} der ${g.order} Operationen halten den Ausgangspol fest: ${n} ${n === 1 ? 'Stelle' : 'Stellen'} (${n - lower} oben, ${lower} unten).`, `${v.site.stabiliser} of the ${g.order} operations keep the starting pole in place: ${n} ${n === 1 ? 'place' : 'places'} (${n - lower} above, ${lower} below).`)
+    : t(`${n} ${n === 1 ? 'Pol' : 'Pole'} (${n - lower} oben, ${lower} unten).`, `${n} ${n === 1 ? 'pole' : 'poles'} (${n - lower} above, ${lower} below).`);
   const hint = state.object && state.poles
     ? t('Der gestrichelte Ring markiert den Ausgangspol. Ziehen verschiebt ihn, nahe einer Achse oder Spiegelebene rastet er ein; Antippen spiegelt ihn auf die andere Halbkugel.', 'The dashed ring marks the starting pole. Drag it to move it, near an axis or mirror plane it snaps; tap it to move it to the other hemisphere.')
     : '';
@@ -219,7 +237,7 @@ function keyData(v: View, col: Colors) {
       ${fact(t('Piezoelektrisch', 'Piezoelectric'), yesno(g.piezoelectric))}
       ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
     </dl>
-    ${g.directions.length || g.centrosymmetric ? `<h3>${t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction')}</h3><div class="dirlist">${rows.join('')}</div>` : ''}
+    ${rows.length ? `<h3>${t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction')}</h3><div class="dirlist">${rows.join('')}</div>` : ''}
     ${note ? `<p class="note">${note} ${hint}</p>` : ''}`;
 }
 
@@ -251,10 +269,16 @@ const angleBetween = (a: number[], b: number[]) => {
 function turnTo(view: number) {
   view3d?.setViewDir(view ? views[view - 1]?.dir ?? OBLIQUE : OBLIQUE);
 }
-function selectView(view: number, oblique: boolean) {
+function selectView(view: number) {
   change({ view });
   turnTo(view);
-  button('view-oblique').setAttribute('aria-pressed', String(oblique));
+}
+/** The view along a viewing direction stays with another group where the direction is the same there. */
+function keptView(group: GroupId): number {
+  if (!state.view) return 0;
+  const before = viewDirections(pointGroup(state.group))[state.view - 1]?.dir;
+  const after = viewDirections(pointGroup(group))[state.view - 1]?.dir;
+  return before && after && angleBetween(before, after) < 0.01 ? state.view : 0;
 }
 
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
@@ -273,7 +297,8 @@ function viewButtons(v: View, col: Colors) {
     elements('#view-dirs button').forEach((b, k) => setTip(b, t(`Blick entlang ${uvwText(views[k].uvw)}.`, `View along ${uvwText(views[k].uvw)}.`)));
   }
   elements('#view-dirs button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.view) === state.view)));
-  if (state.view) button('view-oblique').setAttribute('aria-pressed', 'false');
+  // the oblique view is marked only while the camera is there
+  button('view-oblique').setAttribute('aria-pressed', String(!state.view && !!view3d && angleBetween(view3d.viewDir(), OBLIQUE) < 0.01));
 }
 
 /** Switches above the 3D view: the symmetry elements of single viewing directions. */
@@ -317,10 +342,10 @@ function start3d() {
       if (state.view) change({ view: 0 });
     }
   });
-  button('view-oblique').addEventListener('click', () => selectView(0, true));
+  button('view-oblique').addEventListener('click', () => selectView(0));
   $('view-dirs').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-view]');
-    if (b) selectView(Number(b.dataset.view), false);
+    if (b) selectView(Number(b.dataset.view));
   });
   $('dir-chips').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-position]');
@@ -385,10 +410,11 @@ function bindPole() {
   };
   const place = (e: { clientX: number, clientY: number }) => {
     const s = point(e);
-    const p = snapPole(state.group, unproject(s.x, s.y, state.theta > 90));
+    const p = snapPole(state.group, unproject(s.x, s.y, drag?.lower ?? state.theta > 90));
     change(anglesOf(p));
   };
-  let drag: { x: number, y: number, moved: boolean, onStart: boolean } | null = null;
+  // lower: the hemisphere at the start; a pole dragged to the rim and back stays in it
+  let drag: { x: number, y: number, moved: boolean, onStart: boolean, lower: boolean } | null = null;
   // a finger on the pole drags it; elsewhere it scrolls the page
   svg.addEventListener('touchstart', (e) => { if (usable() && onStart(e.touches[0])) e.preventDefault(); }, { passive: false });
   svg.addEventListener('pointerdown', (e) => {
@@ -396,7 +422,7 @@ function bindPole() {
     const start = onStart(e);
     const inside = Math.hypot(point(e).x - CENTRE, point(e).y - CENTRE) <= RADIUS + 2;
     if (!start && !(e.pointerType === 'mouse' && inside)) return;
-    drag = { x: e.clientX, y: e.clientY, moved: false, onStart: start };
+    drag = { x: e.clientX, y: e.clientY, moved: false, onStart: start, lower: state.theta > 90 };
     svg.setPointerCapture(e.pointerId);
     if (!start) place(e);
   });

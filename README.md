@@ -14,7 +14,8 @@ Mode **Point groups**: the stereogram of each point group (including the setting
 separately) next to a coupled 3D construction, with a draggable pole, its images, the symmetry elements by
 viewing direction and the key data of the group. Both drawings can be exported as images.
 
-Crystal forms, zones, the learning units, notes and quiz are still to come.
+Crystal forms, zones, the learning units, notes and quiz are still to come. Also not there yet from the
+point-group mode of the app before: measuring angles between poles, “Copy link”, help and explanations.
 
 ## Commands
 

@@ -13,7 +13,7 @@ export const TIPS: Record<string, string> = {
   'opt-axes': t('Kristallachsen beschriften.', 'Label the crystal axes.'),
   'opt-wulff': t('Wulffsches Netz unter das Stereogramm legen.', 'Put the Wulff net under the stereogram.'),
   'wulff-rot': t('Wulffsches Netz um die Blickrichtung drehen.', 'Turn the Wulff net about the viewing direction.'),
-  'pole-rho': t('Poldistanz ρ: oben positiv, unten negativ.', 'Pole distance ρ: positive above, negative below.'),
+  'pole-rho': t('Poldistanz ρ vom Nordpol (positiv) bzw. vom Südpol (negativ).', 'Pole distance ρ from the north pole (positive) or from the south pole (negative).'),
   'pole-az': t('Azimut φ, gemessen von b im Uhrzeigersinn.', 'Azimuth φ, measured clockwise from b.'),
   'export-a': t('Stereogramm kopieren oder speichern.', 'Copy or save the stereogram.'),
   'opt-sphere': t('Umkugel mit Gradnetz zeigen.', 'Show the sphere with its grid.'),

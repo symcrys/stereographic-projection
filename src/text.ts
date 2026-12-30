@@ -11,5 +11,3 @@ export const hmHTML = (s: string) => s
 
 /** Schoenflies symbol with subscript: “C2v” → C<sub>2v</sub>. */
 export const schoenfliesHTML = (s: string) => s.replace(/^([A-Z])(.*)$/, '$1<sub>$2</sub>');
-
-export const escapeHTML = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

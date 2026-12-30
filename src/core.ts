@@ -7,7 +7,7 @@
 // systems the frames are the same.
 
 import { CartesianGroup, CartesianOp, CrystalClass, CrystalSystem, Uvw } from 'symcrys';
-import { cross, det, dot, mulMat, mulVec, normalize, scale, transpose } from './vectors.ts';
+import { det, mulMat, mulVec, normalize, scale, transpose } from './vectors.ts';
 
 import type { Setting } from 'symcrys';
 import type { Mat3, Vec3 } from './vectors.ts';
@@ -83,8 +83,8 @@ export type Mirror = { normal: Vec3, position: number };
 export type ViewingDirection = { position: number, label: string, symbol: string | null, dirs: Vec3[], indices: number[][], axes: Axis[], mirrors: Mirror[] };
 
 /**
- * Names of the viewing directions per position. The third hexagonal one is ⟨210⟩ instead of ⟨1̄10⟩ as in ITA Table
- * 2.1.3.1 (the script names the ITA notation).
+ * Names of the viewing directions per position. The third one with hexagonal axes is written ⟨210⟩ here, as in the
+ * app before; ITA Vol. A, 2016, Table 2.1.3.1 writes the same three lines as ⟨1̄10⟩.
  */
 const DIRECTION_LABELS: Record<System, string[]> = {
   triclinic: [],
@@ -196,17 +196,8 @@ export function sitePosition(id: GroupId, p: Vec3): { p: Vec3, stabiliser: numbe
   const { cls, setting } = entry(id);
   const turn = turnOf(cls);
   const own = turn ? mulVec(transpose(turn), placed) : placed;
-  // Wyckoff position of the placed direction: coordinates in the lattice basis of the setting
-  const b = asMatrix(setting.latticeBasis().basis());
-  const w = setting.wyckoffPosition(solve(b, own), { tolerance: 1e-9 });
+  const w = setting.cartesianWyckoffPosition(own, { tolerance: ON_ELEMENT });
   return { p: placed, stabiliser: site.operations.length, letter: w.letter(), multiplicity: w.multiplicity(), symbol: w.siteSymmetrySymbol() };
-}
-
-/** x with B x = v (Cramer). */
-function solve(B: Mat3, v: Vec3): Vec3 {
-  const [a, b, c] = transpose(B);
-  const d = det(B);
-  return [dot(v, cross(b, c)) / d, dot(a, cross(v, c)) / d, dot(a, cross(b, v)) / d];
 }
 
 /** Different images of a pole: one entry per place, with the operations that lead there. */

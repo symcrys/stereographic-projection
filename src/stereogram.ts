@@ -186,6 +186,9 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   }
   for (const [color, d] of thin) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.1"/>`);
 
+  // the primitive circle below the mirror planes, so that a mirror plane in the projection plane keeps its colour
+  out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`);
+
   // mirror planes
   const bold = new Map<string, string>();
   let primitive: string | undefined;
@@ -197,7 +200,6 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   }
   for (const [color, d] of bold) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`);
   if (primitive) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${primitive}" stroke-width="2.8"/>`);
-  out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`);
   if (!scene.centreAtOrigin && !scene.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6)) {
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }

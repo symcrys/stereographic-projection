@@ -1,5 +1,5 @@
 {
-  // Typprüfung (LEITFADEN.md, Abschn. 9): npm run typecheck
+  // Type check: npm run typecheck
   "compilerOptions": {
     "noEmit": true,
     "strict": true,
@@ -9,7 +9,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "skipLibCheck": true,
-    // Node führt die Tests und Werkzeuge direkt aus (Typen nur entfernt): .ts in Importen, Typimporte als solche
+    // Node runs tests and tools directly (types only stripped): .ts in imports, type imports marked as such
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
