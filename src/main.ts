@@ -179,7 +179,7 @@ function legend(v: View, col: Colors) {
     }
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
-  if (state.elements && v.scene.centreAtOrigin) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
+  if (state.elements && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
   if (state.elements && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
@@ -273,12 +273,11 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
-/** The view along a viewing direction stays with another group where the direction is the same there. */
+/** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
-  if (!state.view) return 0;
-  const before = viewDirections(pointGroup(state.group))[state.view - 1]?.dir;
-  const after = viewDirections(pointGroup(group))[state.view - 1]?.dir;
-  return before && after && angleBetween(before, after) < 0.01 ? state.view : 0;
+  const before = state.view ? viewDirections(pointGroup(state.group))[state.view - 1]?.dir : undefined;
+  if (!before) return 0;
+  return viewDirections(pointGroup(group)).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
 }
 
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
