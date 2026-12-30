@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
 import { DEFAULT_STATE } from '../src/state.ts';
-import { drawStereogram, project, unproject, CENTRE, RADIUS } from '../src/stereogram.ts';
+import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
 import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
 
 import type { Colors } from '../src/stereogram.ts';
@@ -78,4 +78,19 @@ test('a mirror plane in the projection plane lies above the primitive circle and
   const circle = (stroke: string) => svg.indexOf(`r="${RADIUS}" fill="none" stroke="${stroke}"`);
   assert.ok(circle(col.ink) >= 0);
   assert.ok(circle(col.dir[2]) > circle(col.ink), 'the coloured circle of the mirror ⊥ c is drawn last');
+});
+
+test('the axis cross names two axes in the plane and c towards the viewer, also with hexagonal axes', () => {
+  const names = (group: 'mmm' | '6mm') => {
+    const svg = drawStereogram(viewOf({ ...DEFAULT_STATE, group }, col).scene);
+    const cross = svg.slice(svg.indexOf('<g class="cross"'));
+    return [...cross.matchAll(/>([^<>]+)<\/text>/g)].map((m) => m[1]);
+  };
+  assert.deepEqual(names('mmm'), ['a', 'b', 'c']);
+  assert.deepEqual(names('6mm'), ['a₁', 'a₂', 'c']);
+});
+
+test('the axis cross stays at the upper left of a zoomed view', () => {
+  assert.equal(crossTransform('0 0 520 520'), 'translate(0 0) scale(1)');
+  assert.equal(crossTransform('130 130 260 260'), 'translate(130 130) scale(0.5)');
 });

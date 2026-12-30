@@ -52,12 +52,13 @@ function zoomTools(panel: 'a' | 'b', { by, fit }: { by: (factor: number) => void
 }
 
 /** Zoom and pan of the stereogram. `onGesture`: two fingers took over, other pointer actions end. */
-export function zoomDrawing(svg: SVGSVGElement, { onGesture }: { onGesture: () => void }) {
+export function zoomDrawing(svg: SVGSVGElement, { onGesture, onView }: { onGesture: () => void, onView: (viewBox: string) => void }) {
   let frame = WHOLE;
   const show = zoomTools('a', { by: (f) => set(framed(frame.zoom * f, frame.centre)), fit: () => set(WHOLE) });
   function set(next: Frame) {
     frame = next;
     svg.setAttribute('viewBox', viewBoxOf(frame));
+    onView(viewBoxOf(frame));
     svg.classList.toggle('zoomed', frame.zoom > 1);
     show(frame.zoom, { closer: frame.zoom < ZOOM_RANGE[1], farther: frame.zoom > ZOOM_RANGE[0], fitted: frame.zoom === 1 });
   }

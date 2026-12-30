@@ -93,6 +93,9 @@ export function viewOf(state: AppState, col: Colors): View {
     // the first pole of the orbit is the starting pole (identity)
     poles: shown ? poles.map((pole) => ({ p: pole.p, color: state.hands ? handColor(pole, col) : undefined, start: pole.operations.includes(0) })) : [],
     axisLabels: state.axes ? crystalAxes(group.hexagonalAxes) : [],
+    // with hexagonal axes a₃ is left out: two basis vectors in the plane and c
+    cross: crystalAxes(group.hexagonalAxes).filter((a) => a.name !== 'a₃'),
   };
-  return { group, site, poles, scene, plane: { ...scene, poles: scene.poles.map((p) => ({ ...p, start: false })) } };
+  // the plane of the 3D construction has the axes of the construction itself: no cross
+  return { group, site, poles, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false })) } };
 }

@@ -35,6 +35,8 @@ export type Scene = {
   centreAtOrigin: boolean,
   poles: ScenePole[],
   axisLabels: { name: string, dir: Vec3 }[],
+  /** the axis cross at the upper left: the crystal axes by which the drawing is oriented */
+  cross: { name: string, dir: Vec3 }[],
 };
 
 const f = (x: number) => String(Math.round(x * 100) / 100);
@@ -165,8 +167,45 @@ export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size 
 const cross_ = (x: number, y: number, r: number) =>
   `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
 
-/** Inner part of the stereogram (viewBox 0 0 SIZE SIZE). */
-export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, Arial, sans-serif'): string {
+/**
+ * The axis cross: arrows for the axes in the projection plane, ⊙ for the one towards the viewer. Its place is the
+ * upper left of the drawing; `transform` keeps it at the upper left of a zoomed view (see crossTransform).
+ */
+function axisCross(axes: Scene['cross'], col: Colors, font: string, transform: string): string {
+  const inPlane = axes.filter((a) => Math.abs(a.dir[2]) < 1e-6);
+  // an arrow that points to the left (a₁ of the hexagonal axes) needs room there
+  const x = inPlane.some((a) => a.dir[1] < -1e-6) ? 46 : 32, y = 32, length = 50;
+  const label = (lx: number, ly: number, name: string) =>
+    `<text x="${f(lx)}" y="${f(ly + 6)}" font-family="${font}" font-style="italic" font-size="18" text-anchor="middle" fill="${col.ink}" stroke="${col.paper}" stroke-width="4" paint-order="stroke">${name}</text>`;
+  const out: string[] = [];
+  const halo: string[] = [];
+  for (const { name, dir } of inPlane) {
+    // the screen direction of a vector in the projection plane, as in project()
+    const ux = dir[1], uy = dir[0];
+    const tip = [x + length * ux, y + length * uy];
+    const barb = (side: number) => `${f(tip[0] - 10 * ux + 4 * side * uy)},${f(tip[1] - 10 * uy - 4 * side * ux)}`;
+    out.push(`<line x1="${f(x + 6 * ux)}" y1="${f(y + 6 * uy)}" x2="${f(tip[0] - 8 * ux)}" y2="${f(tip[1] - 8 * uy)}" stroke="${col.ink}" stroke-width="1.6"/>`);
+    halo.push(`<line x1="${x}" y1="${y}" x2="${f(tip[0])}" y2="${f(tip[1])}" stroke="${col.paper}" stroke-width="8" stroke-linecap="round"/>`);
+    out.push(`<polygon points="${f(tip[0])},${f(tip[1])} ${barb(1)} ${barb(-1)}" fill="${col.ink}"/>`);
+    out.push(label(tip[0] + 13 * ux, tip[1] + 13 * uy, name));
+  }
+  const towards = axes.find((a) => a.dir[2] > 1 - 1e-6);
+  if (towards) {
+    out.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="2" fill="${col.ink}"/>`);
+    out.push(label(x - 13, y - 13, towards.name));
+  }
+  if (towards) halo.push(`<circle cx="${x}" cy="${y}" r="10" fill="${col.paper}"/>`);
+  return `<g class="cross" transform="${transform}">${halo.join('')}${out.join('')}</g>`;
+}
+
+/** Transform of the axis cross for a view box: at its upper left, at the same size on the screen. */
+export const crossTransform = (viewBox: string) => {
+  const [x, y, side] = viewBox.split(' ').map(Number);
+  return `translate(${f(x)} ${f(y)}) scale(${f(side / SIZE)})`;
+};
+
+/** Inner part of the stereogram (viewBox 0 0 SIZE SIZE, or `viewBox` when zoomed). */
+export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, Arial, sans-serif', viewBox = `0 0 ${SIZE} ${SIZE}`): string {
   const col = scene.col;
   const out: string[] = [];
   out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="${col.paper}"/>`);
@@ -243,5 +282,6 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
       : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"/>`);
     if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
   }
+  if (scene.cross.length) out.push(axisCross(scene.cross, col, font, crossTransform(viewBox)));
   return out.join('\n');
 }

@@ -11,7 +11,7 @@ import { GROUP_IDS, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
 import { setUpFrame } from './frame.ts';
 import { anglesOf, crystalAxes, startPole, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
-import { drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
+import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
 import { TIPS } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
@@ -369,7 +369,7 @@ let current: View;
 function render() {
   const col = colorsOf(document.body);
   current = viewOf(state, col);
-  graphic('image-a').innerHTML = drawStereogram(current.scene);
+  graphic('image-a').innerHTML = drawStereogram(current.scene, undefined, drawingZoom?.viewBox());
   graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
@@ -415,7 +415,11 @@ function bindPole() {
   // a finger on the pole drags it; elsewhere it scrolls the page
   svg.addEventListener('touchstart', (e) => { if (usable() && e.touches.length === 1 && onStart(e.touches[0])) e.preventDefault(); }, { passive: false });
   // two fingers zoom: no drag or tap goes on
-  const zoom = zoomDrawing(svg, { onGesture: () => { drag = null; } });
+  const zoom = zoomDrawing(svg, {
+    onGesture: () => { drag = null; },
+    // the axis cross stays at the upper left of the view
+    onView: (viewBox) => svg.querySelector('.cross')?.setAttribute('transform', crossTransform(viewBox)),
+  });
   drawingZoom = zoom;
   svg.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || !e.isPrimary) return;
@@ -455,7 +459,10 @@ function embeddedFonts(): Promise<string> {
   return fontCss;
 }
 /** The stereogram as shown, as a file of its own in the light colours. */
-const imageSVG = () => svgFile(drawStereogram(viewOf(state, inLight(colorsOf)).scene), SIZE, drawingZoom?.viewBox());
+const imageSVG = () => {
+  const viewBox = drawingZoom?.viewBox();
+  return svgFile(drawStereogram(viewOf(state, inLight(colorsOf)).scene, undefined, viewBox), SIZE, viewBox);
+};
 async function imagePNG(svgText: string): Promise<Blob> {
   const px = 2048;
   const css = await embeddedFonts();
