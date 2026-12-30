@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CrystalFormType } from 'symcrys';
-import { crystalForms, faceNormalOf, faceOrbit, formInSetting, GROUP_IDS, groupSymbols, latticeOf, pointGroup, settingsOf, SYSTEMS } from '../src/core.ts';
+import { crystalForms, faceNormalOf, faceOrbit, formInSetting, freeParams, GROUP_IDS, groupSymbols, isCell, LATTICE_RANGE, latticeDefaults, latticeOf, latticeParams, nearestCell, pointGroup, settingsOf, SYSTEMS } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
-import { dot, mulVec, normalize } from '../src/vectors.ts';
+import { dot, length, mulVec, normalize } from '../src/vectors.ts';
 import { viewDirections } from '../src/scene.ts';
 
-import type { GroupId } from '../src/core.ts';
+import type { GroupId, LatticeParams } from '../src/core.ts';
 
 /** The link key f of every form, group by group: old links name these, so they stay as they are. */
 const FACES: Record<GroupId, string> = {
@@ -157,4 +157,65 @@ test('32 point groups; eight of them have two settings with the same forms', () 
       assert.equal(formInSetting(b, there!.face, a), f.face, `${a} ${f.face}`);
     }
   }
+});
+
+/** Some lattices of a group: every free parameter at the ends of its range and in between. */
+function lattices(id: GroupId): LatticeParams[] {
+  let sets: Partial<LatticeParams>[] = [{}];
+  for (const k of freeParams(id)) {
+    const [min, max] = LATTICE_RANGE[k];
+    sets = sets.flatMap((s) => [min, (min + max) / 2 + 1, max].map((v) => ({ ...s, [k]: v })));
+  }
+  return sets.map((own) => latticeParams(id, own));
+}
+
+test('lattice: the free parameters keep the symmetry, the faces of a form stay equivalent', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      const lattice = latticeOf(id, params);
+      // equivalent faces have equal lattice plane spacings in every lattice that the group allows
+      for (const form of crystalForms(id)) {
+        const spacings = faceOrbit(id, form.hkl).map((h) => length(faceNormalOf(id, h, lattice)));
+        assert.ok(spacings.every((d) => Math.abs(d - spacings[0]) < 1e-9), `${id} ${form.face} ${JSON.stringify(params)}`);
+      }
+    }
+  }
+});
+
+test('lattice: every form can be drawn closed and keeps faces of its own', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      for (const form of crystalForms(id)) {
+        for (const distance of [0.3, 3]) {
+          const body = crystalOf(id, form.face, { lattice: latticeOf(id, params), distance });
+          assert.ok(body.faces.some((f) => !f.closing), `${id} ${form.face} ${JSON.stringify(params)} ${distance}`);
+        }
+      }
+    }
+  }
+});
+
+test('lattice: the parameters that a crystal system fixes are not taken over', () => {
+  assert.deepEqual(latticeParams('m-3m', { ba: 2, ca: 2, alpha: 100 }), latticeDefaults('m-3m'));
+  assert.deepEqual(latticeParams('4', { ba: 2, ca: 2 }), { ...latticeDefaults('4'), ca: 2 });
+  assert.equal(latticeDefaults('2b').beta, 105);
+  assert.equal(latticeDefaults('2c').gamma, 105);
+  assert.equal(latticeDefaults('2c').beta, 90);
+});
+
+test('lattice: angles that give no cell are not taken', () => {
+  const flat = { ...latticeDefaults('1'), alpha: 60, beta: 60, gamma: 150 };
+  assert.equal(isCell(flat), false);
+  assert.deepEqual(latticeParams('1', flat), { ...latticeDefaults('1'), ba: flat.ba, ca: flat.ca });
+  const now = { ...flat, gamma: 90 };
+  const next = nearestCell(now, 'gamma', 150);
+  assert.ok(next > 90 && next < 150 && isCell({ ...now, gamma: next }) && !isCell({ ...now, gamma: next + 1 }), String(next));
+  assert.equal(nearestCell(now, 'gamma', 100), 100);
+});
+
+test('open form and size: only the body changes, not the form', () => {
+  const small = crystalOf('mm2', '1,1,1', { size: 0.3 }), large = crystalOf('mm2', '1,1,1', { size: 1.2 });
+  assert.deepEqual(small.form, large.form);
+  const reach = (b: typeof small) => Math.max(...b.faces.flatMap((f) => f.verts.map(length)));
+  assert.ok(Math.abs(reach(large) - 4 * reach(small)) < 1e-9);
 });

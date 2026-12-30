@@ -6,7 +6,7 @@
 // in the International Tables, Vol. A. The turn between the two follows from the two lattice bases. In all other
 // systems the frames are the same.
 
-import { CartesianGroup, CartesianOp, CellParameters, CrystalClass, CrystalFormType, CrystalSystem, Eigensymmetry, Hkl, Uvw } from 'symcrys';
+import { CartesianGroup, CartesianOp, CellAngles, CellParameters, CrystalClass, CrystalFormType, CrystalSystem, Eigensymmetry, Hkl, Uvw } from 'symcrys';
 import { cross, det, dot, mulMat, mulVec, normalize, scale, sub, transpose } from './vectors.ts';
 
 import type { Setting } from 'symcrys';
@@ -214,16 +214,80 @@ export function poleOrbit(id: GroupId, p: Vec3): Pole[] {
 
 // ------------------------------------------------------------------ crystal forms
 
-/** Lattice parameters of the example crystals, a = 1: those of the app before. */
-const LATTICES: Record<System, [number, number, number, number, number]> = {
-  triclinic: [1.15, 0.9, 82, 104, 96],
-  monoclinic: [1.2, 0.85, 90, 105, 90],
-  orthorhombic: [1.25, 0.8, 90, 90, 90],
-  tetragonal: [1, 1.3, 90, 90, 90],
-  trigonal: [1, 1.1, 90, 90, 120],
-  hexagonal: [1, 1.1, 90, 90, 120],
-  cubic: [1, 1, 90, 90, 90],
+/**
+ * Lattice parameters of a crystal (a = 1): b/a, c/a and the angles in degrees. Which of them a crystal system leaves
+ * free: the metric of its conventional cell (ITA Vol. A, 2016, Table 3.1.2.1); trigonal with hexagonal axes.
+ */
+export const LATTICE_PARAMS = ['ba', 'ca', 'alpha', 'beta', 'gamma'] as const;
+export type LatticeParam = (typeof LATTICE_PARAMS)[number];
+export type LatticeParams = Record<LatticeParam, number>;
+
+/** The lattices that the forms start with: those of the app before. Monoclinic with unique axis b; see latticeDefaults. */
+const DEFAULTS: Record<System, LatticeParams> = {
+  triclinic: { ba: 1.15, ca: 0.9, alpha: 82, beta: 104, gamma: 96 },
+  monoclinic: { ba: 1.2, ca: 0.85, alpha: 90, beta: 105, gamma: 90 },
+  orthorhombic: { ba: 1.25, ca: 0.8, alpha: 90, beta: 90, gamma: 90 },
+  tetragonal: { ba: 1, ca: 1.3, alpha: 90, beta: 90, gamma: 90 },
+  trigonal: { ba: 1, ca: 1.1, alpha: 90, beta: 90, gamma: 120 },
+  hexagonal: { ba: 1, ca: 1.1, alpha: 90, beta: 90, gamma: 120 },
+  cubic: { ba: 1, ca: 1, alpha: 90, beta: 90, gamma: 90 },
 };
+const FREE: Record<System, readonly LatticeParam[]> = {
+  triclinic: LATTICE_PARAMS, monoclinic: ['ba', 'ca', 'beta'], orthorhombic: ['ba', 'ca'],
+  tetragonal: ['ca'], trigonal: ['ca'], hexagonal: ['ca'], cubic: [],
+};
+/** Ranges of the free parameters: those of the app before without distortion. */
+export const LATTICE_RANGE: Record<LatticeParam, readonly [number, number]> = {
+  ba: [0.4, 3], ca: [0.25, 3], alpha: [60, 150], beta: [60, 150], gamma: [60, 150],
+};
+
+/** Monoclinic with unique axis c: the oblique angle is γ. */
+const uniqueC = (id: GroupId) => pointGroup(id).system === 'monoclinic' && id.endsWith('c');
+
+export function freeParams(id: GroupId): readonly LatticeParam[] {
+  return uniqueC(id) ? ['ba', 'ca', 'gamma'] : FREE[pointGroup(id).system];
+}
+
+export function latticeDefaults(id: GroupId): LatticeParams {
+  const d = DEFAULTS[pointGroup(id).system];
+  return uniqueC(id) ? { ...d, beta: d.gamma, gamma: d.beta } : { ...d };
+}
+
+/** Smallest V/(abc) of a cell that is drawn: flatter cells are left out. */
+const MIN_VOLUME = 0.1;
+
+/** Do the three angles give a cell that is not nearly flat? */
+export function isCell({ alpha, beta, gamma }: LatticeParams): boolean {
+  if (!new CellAngles({ alpha, beta, gamma }).isCell()) return false;
+  // with edges of length 1 the volume is V/(abc)
+  return new CellParameters({ a: 1, b: 1, c: 1, alpha, beta, gamma }).latticeBasis().volume() >= MIN_VOLUME;
+}
+
+/**
+ * The parameters of the lattice of a group: the free ones from `own` where they are in their range, the others fixed by
+ * the crystal system. Angles that give no cell are left at their start values.
+ */
+export function latticeParams(id: GroupId, own: Partial<LatticeParams> = {}): LatticeParams {
+  const p = latticeDefaults(id);
+  for (const k of freeParams(id)) {
+    const v = own[k], [min, max] = LATTICE_RANGE[k];
+    if (typeof v === 'number' && v >= min && v <= max) p[k] = v;
+  }
+  if (isCell(p)) return p;
+  const d = latticeDefaults(id);
+  return { ...p, alpha: d.alpha, beta: d.beta, gamma: d.gamma };
+}
+
+/**
+ * The value of an angle nearest to the wanted one that still gives a cell: the wanted one itself, else the first on the
+ * way back to the value now (in steps of one degree). The valid values of one angle form an interval.
+ */
+export function nearestCell(now: LatticeParams, key: LatticeParam, wanted: number): number {
+  const old = now[key], back = Math.sign(old - wanted);
+  let v = wanted;
+  while (Math.abs(v - old) > 1e-9 && !isCell({ ...now, [key]: v })) v = back * (old - v) <= 1 ? old : v + back;
+  return v;
+}
 
 export type Lattice = {
   /** basis vectors a, b, c and reciprocal basis, Cartesian in the frame of the app: c towards the viewer, b to the right */
@@ -231,17 +295,14 @@ export type Lattice = {
   reciprocal: [Vec3, Vec3, Vec3],
 };
 
-const lattices = new Map<GroupId, Lattice>();
-/** The lattice of the crystal drawn for a point group. */
-export function latticeOf(id: GroupId): Lattice {
-  let l = lattices.get(id);
+const lattices = new Map<string, Lattice>();
+/** The lattice with these parameters (see latticeParams); without them the one that a group starts with. */
+export function latticeOf(id: GroupId, params: LatticeParams = latticeDefaults(id)): Lattice {
+  const { ba, ca, alpha, beta, gamma } = params;
+  const key = `${ba} ${ca} ${alpha} ${beta} ${gamma}`;
+  let l = lattices.get(key);
   if (!l) {
-    const system = pointGroup(id).system;
-    const [b, c, alpha, freeBeta, freeGamma] = LATTICES[system];
-    // unique axis c: the free angle is γ instead of β
-    const uniqueC = system === 'monoclinic' && id.endsWith('c');
-    const beta = uniqueC ? freeGamma : freeBeta, gamma = uniqueC ? freeBeta : freeGamma;
-    const cell = new CellParameters({ a: 1, b, c, alpha, beta, gamma }).latticeBasis();
+    const cell = new CellParameters({ a: 1, b: ba, c: ca, alpha, beta, gamma }).latticeBasis();
     const column = (m: readonly (readonly number[])[], k: number) => [m[0][k], m[1][k], m[2][k]] as Vec3;
     const columns = (m: readonly (readonly number[])[]) => [0, 1, 2].map((k) => column(m, k)) as [Vec3, Vec3, Vec3];
     const basis = columns(cell.basis());
@@ -251,14 +312,16 @@ export function latticeOf(id: GroupId): Lattice {
     const x = cross(y, z);
     const turned = (v: Vec3): Vec3 => [dot(x, v), dot(y, v), dot(z, v)];
     l = { basis: basis.map(turned) as Lattice['basis'], reciprocal: columns(cell.reciprocal()).map(turned) as Lattice['basis'] };
-    lattices.set(id, l);
+    // dragging a slider makes many of them
+    if (lattices.size > 200) lattices.clear();
+    lattices.set(key, l);
   }
   return l;
 }
 
 /** Normal of the face (hkl), not normalised: its length is the inverse of the lattice plane spacing. */
-export function faceNormalOf(id: GroupId, [h, k, l]: Vec3): Vec3 {
-  const [a, b, c] = latticeOf(id).reciprocal;
+export function faceNormalOf(id: GroupId, [h, k, l]: Vec3, lattice: Lattice = latticeOf(id)): Vec3 {
+  const [a, b, c] = lattice.reciprocal;
   return [0, 1, 2].map((i) => h * a[i] + k * b[i] + l * c[i]) as Vec3;
 }
 

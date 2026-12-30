@@ -5,7 +5,7 @@
 import { crystalForms, faceNormalOf, faceOrbit, formOfFace, latticeOf } from './core.ts';
 import { add, cross, dot, length, normalize, scale, solve, sub } from './vectors.ts';
 
-import type { CrystalFormKind, GroupId } from './core.ts';
+import type { CrystalFormKind, GroupId, Lattice } from './core.ts';
 import type { Vec3 } from './vectors.ts';
 
 type Plane = { n: Vec3, t: number, hkl: Vec3, closing: boolean };
@@ -65,7 +65,7 @@ CANDIDATES.sort((a, b) => a.filter(Boolean).length - b.filter(Boolean).length);
  * Further forms of the same point group, until the body is closed: always the one that looks most towards the open
  * side, as in the app before. All planes cut the axes at the same intercepts.
  */
-function close(id: GroupId, planes: Plane[]): Plane[] {
+function close(id: GroupId, lattice: Lattice, planes: Plane[]): Plane[] {
   const used = new Set(planes.map((p) => p.hkl.join(',')));
   const closing: Plane[] = [];
   for (let round = 0; round < 8; round++) {
@@ -79,13 +79,13 @@ function close(id: GroupId, planes: Plane[]): Plane[] {
       if (used.has(c.join(','))) continue;
       const orbit = faceOrbit(id, c);
       if (orbit.some((h) => used.has(h.join(',')))) continue;
-      const s = Math.max(...orbit.map((h) => dot(normalize(faceNormalOf(id, h)), open))) - 0.08 * (c.filter(Boolean).length - 1) - 0.01 * orbit.length;
+      const s = Math.max(...orbit.map((h) => dot(normalize(faceNormalOf(id, h, lattice)), open))) - 0.08 * (c.filter(Boolean).length - 1) - 0.01 * orbit.length;
       if (s > score + 1e-6) { score = s; best = orbit; }
     }
     if (!best) break;
     for (const hkl of best) {
       used.add(hkl.join(','));
-      closing.push({ hkl, n: faceNormalOf(id, hkl), t: 1, closing: true });
+      closing.push({ hkl, n: faceNormalOf(id, hkl, lattice), t: 1, closing: true });
     }
   }
   throw new Error(`the form of ${id} could not be closed`);
@@ -102,18 +102,28 @@ export type Crystal = {
 };
 
 /** Half of the diameter of the body in the 3D construction, inside the sphere of radius 1. */
-const SIZE = 0.75;
+export const SIZE = 0.75;
 
-export function crystalOf(id: GroupId, face: string): Crystal {
+export type Shape = {
+  /** the lattice of the crystal (latticeOf) */
+  lattice?: Lattice,
+  /** half of the diameter of the body */
+  size?: number,
+  /** distance of the faces that only close the body, as a multiple of that of the faces of the form */
+  distance?: number,
+};
+
+export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1 }: Shape = {}): Crystal {
   const kind = crystalForms(id).find((f) => f.face === face) ?? crystalForms(id)[0];
   const orbit = faceOrbit(id, kind.hkl);
-  const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl), t: 1, closing: false }));
-  const closing = close(id, own);
+  const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, lattice), t: 1, closing: false }));
+  // chosen at equal distances; a positive distance does not open the body again
+  const closing = close(id, lattice, own).map((p) => ({ ...p, t: distance }));
   const body = intersect([...own, ...closing]);
   const centre = scale(body.verts.reduce<Vec3>(add, [0, 0, 0]), 1 / body.verts.length);
   const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
   // the size follows the volume; very long bodies must not reach far out of the sphere
-  const size = SIZE * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
+  const size = wanted * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
   const placed = (v: Vec3) => scale(sub(v, centre), size);
   const reps: Crystal['closing'] = [];
   const seen = new Set<string>();
@@ -127,9 +137,9 @@ export function crystalOf(id: GroupId, face: string): Crystal {
     reps.push({ hkl: rep, ...formOfFace(id, rep) });
   }
   return {
-    form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl)) })),
+    form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl, lattice)) })),
     faces: body.faces.map((f) => ({ hkl: f.hkl, closing: f.closing, normal: f.normal, verts: f.verts.map(placed) })),
     closing: reps,
-    axes: latticeOf(id).basis.map(normalize),
+    axes: lattice.basis.map(normalize),
   };
 }

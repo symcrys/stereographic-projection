@@ -10,6 +10,7 @@ const OTHER: AppState = {
   mode: 'forms', group: '-4m2', form: '1,1,0', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false,
   hidden: [0, 2], view: 2,
+  lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
@@ -42,6 +43,29 @@ test('link: lower hemisphere with negative ρ, the south pole as −0', () => {
   for (const theta of [0, 90, 90.5, 179.5, 180]) {
     assert.equal(stateOfHash(hashOf({ ...DEFAULT_STATE, theta }))?.theta, theta, String(theta));
   }
+});
+
+test('link: the free lattice parameters of the group under their names, only where they differ', () => {
+  const link = (group: AppState['group'], lattices: AppState['lattices']) => new URLSearchParams(hashOf(checkState({ mode: 'forms', group, lattices })).slice(1));
+  const own = { ba: 0.5, ca: 2, alpha: 70, beta: 80, gamma: 100 };
+  const q = link('-1', { triclinic: own });
+  for (const [k, v] of Object.entries(own)) assert.equal(q.get(k), String(v), k);
+  assert.deepEqual(stateOfHash(`#${q}`)?.lattices, { triclinic: own });
+  // monoclinic: the oblique angle is β with unique axis b and γ with unique axis c
+  assert.equal(link('2b', { monoclinic: { beta: 120, gamma: 130 } }).get('beta'), '120');
+  assert.equal(link('2b', { monoclinic: { beta: 120, gamma: 130 } }).get('gamma'), null);
+  assert.equal(link('2c', { monoclinic: { beta: 120, gamma: 130 } }).get('gamma'), '130');
+  // fixed by the crystal system or at its start value: not written
+  for (const k of ['ba', 'ca', 'beta']) assert.equal(link('m-3m', { cubic: { ba: 2, ca: 2, beta: 100 } }).get(k), null, k);
+  assert.equal(link('4', { tetragonal: { ca: 1.3 } }).get('ca'), null);
+});
+
+test('storage: the lattices of several crystal systems are kept', () => {
+  const lattices = { tetragonal: { ca: 2 }, orthorhombic: { ba: 0.5 } };
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify({ lattices }))).lattices, lattices);
+  assert.deepEqual(checkState({ lattices: { tetragonal: { ca: 100 }, nothing: { ca: 2 }, cubic: 5 } }).lattices, {});
+  assert.equal(checkState({ size: 2 }).size, DEFAULT_STATE.size);
+  assert.equal(checkState({ distance: 0 }).distance, DEFAULT_STATE.distance);
 });
 
 test('storage: round trip through JSON', () => {

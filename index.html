@@ -198,6 +198,24 @@
         <div class="range"><label for="pole-rho" data-de="Poldistanz ρ">Pole distance ρ</label><output id="pole-rho-out" for="pole-rho"></output><input type="range" id="pole-rho" min="0" max="180" step="0.5"></div>
         <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
       </div>
+      <div class="shapeboxes only-forms">
+        <div class="card latticebox" role="group" aria-labelledby="lattice-title">
+          <h2 class="boxtitle"><span id="lattice-title" data-de="Gitter">Lattice</span><span class="fixed" id="lattice-fixed"></span></h2>
+          <div class="range"><label for="lat-ba">b/a</label><output id="lat-ba-out" for="lat-ba"></output><input type="range" id="lat-ba" min="-0.917" max="1.099" step="0.005"></div>
+          <div class="range"><label for="lat-ca">c/a</label><output id="lat-ca-out" for="lat-ca"></output><input type="range" id="lat-ca" min="-1.387" max="1.099" step="0.005"></div>
+          <button type="button" class="linkbtn" id="lattice-reset" data-de="Zurücksetzen">Reset</button>
+          <div class="range"><label for="lat-alpha">α</label><output id="lat-alpha-out" for="lat-alpha"></output><input type="range" id="lat-alpha" min="60" max="150" step="1"></div>
+          <div class="range"><label for="lat-beta">β</label><output id="lat-beta-out" for="lat-beta"></output><input type="range" id="lat-beta" min="60" max="150" step="1"></div>
+          <div class="range"><label for="lat-gamma">γ</label><output id="lat-gamma-out" for="lat-gamma"></output><input type="range" id="lat-gamma" min="60" max="150" step="1"></div>
+        </div>
+        <div class="card crystalbox" role="group" aria-labelledby="shape-title">
+          <h2 class="boxtitle"><span id="shape-title" data-de="Gestalt">Shape</span></h2>
+          <div class="range"><label for="size" data-de="Grösse">Size</label><output id="size-out" for="size"></output><input type="range" id="size" min="0.3" max="1.2" step="0.01"></div>
+          <div class="range"><label for="distance" data-de="Abstand">Distance</label><output id="distance-out" for="distance"></output><input type="range" id="distance" min="0.3" max="3" step="0.05"></div>
+          <label class="check"><input type="checkbox" id="opt-open"><span data-de="Offene Form">Open form</span></label>
+          <button type="button" class="linkbtn" id="shape-reset" data-de="Zurücksetzen">Reset</button>
+        </div>
+      </div>
     </div>
     <section class="info card" id="info" aria-label="Key data" data-de-aria-label="Kenndaten" tabindex="0"></section>
   </div>

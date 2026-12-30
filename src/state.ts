@@ -1,9 +1,9 @@
 // State of the app and its two ways in from outside: the link address and the browser storage. Both pass through
 // checkState, so that every field has a valid value.
 
-import { crystalForms, isGroupId } from './core.ts';
+import { crystalForms, freeParams, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, SYSTEMS } from './core.ts';
 
-import type { GroupId } from './core.ts';
+import type { GroupId, LatticeParams, System } from './core.ts';
 
 export type AppState = {
   /** 'group': the point group with an object; 'forms': a crystal form of the group. */
@@ -11,6 +11,13 @@ export type AppState = {
   group: GroupId;
   /** The form of the mode 'forms': indices of one of its faces, one of crystalForms(group). */
   form: string;
+  /** Lattice parameters of the example crystals that differ from the start, per crystal system (see latticeParams). */
+  lattices: Partial<Record<System, Partial<LatticeParams>>>;
+  /** Shape of the crystal: half of its diameter, and the distance of the faces that only close the body. */
+  size: number;
+  distance: number;
+  /** An open form is shown open: without the faces that only close the body. */
+  openForm: boolean;
   /** Face poles of a form with their indices. */
   indices: boolean;
   /** Angle of the starting pole from the north pole, 0…180°; the interface and the link show ρ (see rhoOf). */
@@ -43,7 +50,11 @@ export type AppState = {
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
+  lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
 });
+
+export const SIZE_RANGE = [0.3, 1.2] as const;
+export const DISTANCE_RANGE = [0.3, 3] as const;
 
 export const RHO_STEP = 0.5;
 
@@ -52,12 +63,12 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 /** Inverse of rhoOf; −0 is the south pole. */
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
-const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays'] as const;
+const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm'] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
   elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
-  sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays',
+  sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open',
 };
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
@@ -75,6 +86,21 @@ export function checkState(raw: unknown): AppState {
   if (inRange(r.theta, 0, 180)) s.theta = r.theta;
   if (inRange(r.az, 0, 360)) s.az = r.az % 360;
   if (inRange(r.wulffRot, 0, 180)) s.wulffRot = r.wulffRot;
+  if (inRange(r.size, ...SIZE_RANGE)) s.size = r.size;
+  if (inRange(r.distance, ...DISTANCE_RANGE)) s.distance = r.distance;
+  s.lattices = {};
+  if (r.lattices && typeof r.lattices === 'object') {
+    for (const system of SYSTEMS) {
+      const own = (r.lattices as Record<string, unknown>)[system] as Record<string, unknown> | undefined;
+      if (!own || typeof own !== 'object') continue;
+      const kept: Partial<LatticeParams> = {};
+      for (const k of LATTICE_PARAMS) {
+        const v = own[k];
+        if (inRange(v, ...LATTICE_RANGE[k])) kept[k] = v;
+      }
+      if (Object.keys(kept).length) s.lattices[system] = kept;
+    }
+  }
   for (const k of BOOLEANS) if (typeof r[k] === 'boolean') s[k] = r[k];
   if (Array.isArray(r.hidden)) s.hidden = [0, 1, 2].filter((k) => (r.hidden as unknown[]).includes(k));
   if (r.view === 1 || r.view === 2 || r.view === 3) s.view = r.view;
@@ -95,6 +121,11 @@ export function hashOf(s: AppState): string {
   }
   if (Math.abs(s.az - DEFAULT_STATE.az) > 1e-6) q.set('az', exact(s.az));
   for (const k of BOOLEANS) if (s[k] !== DEFAULT_STATE[k]) q.set(BOOLEAN_KEYS[k], s[k] ? '1' : '0');
+  // the lattice of the crystal system of the group, under the names of the parameters
+  const lattice = latticeParams(s.group, s.lattices[pointGroup(s.group).system]), start = latticeDefaults(s.group);
+  for (const k of freeParams(s.group)) if (Math.abs(lattice[k] - start[k]) > 1e-6) q.set(k, exact(lattice[k]));
+  if (s.size !== DEFAULT_STATE.size) q.set('size', exact(s.size));
+  if (s.distance !== DEFAULT_STATE.distance) q.set('aux', exact(s.distance));
   if (s.wulffRot !== DEFAULT_STATE.wulffRot) q.set('rot', exact(s.wulffRot));
   // positions counted from 1, as in the Hermann-Mauguin symbol
   if (s.hidden.length) q.set('hide', s.hidden.map((k) => k + 1).join(','));
@@ -114,6 +145,11 @@ export function stateOfHash(hash: string): AppState | null {
   };
   const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
+  raw.size = number('size');
+  raw.distance = number('aux');
+  const group = q.get('g');
+  const system = pointGroup(isGroupId(group) ? group : DEFAULT_STATE.group).system;
+  raw.lattices = { [system]: Object.fromEntries(LATTICE_PARAMS.map((k) => [k, number(k)])) };
   raw.hidden = (q.get('hide') ?? '').split(',').map((v) => Number(v) - 1);
   const rho = number('rho');
   if (rho !== undefined && Math.abs(rho) <= 90) raw.theta = thetaOf(rho);

@@ -13,8 +13,9 @@ here. This file holds only what is specific to this app.
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
 - Two modes: tabs in the header, a menu below 720 px and on a phone. “Crystal forms” has two menus in place
-  of the point group, crystal system and form (the forms of the system, one row per point group), and no
-  boxes under the drawings yet.
+  of the point group, crystal system and form (the forms of the system, one row per point group), and two boxes
+  under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
+  fixes is shown disabled. They are left out on a phone and in full screen.
 - Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).

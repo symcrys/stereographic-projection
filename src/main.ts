@@ -9,11 +9,11 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, groupSymbols, latticeOf, MAX_SNAP, pointGroup, settingsOf, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, formInSetting, freeParams, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, nearestCell, groupSymbols, MAX_SNAP, pointGroup, settingsOf, snapPole, SYSTEMS } from './core.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, crystalAxes, latticeAxes, startPole, viewDirections, viewOf } from './scene.ts';
+import { anglesOf, crystalAxes, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
@@ -22,7 +22,7 @@ import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
 import { zoomDrawing, zoomScene } from './zoom.ts';
 
-import type { AxisSymbol, GroupId, PointGroup, System } from './core.ts';
+import type { AxisSymbol, GroupId, LatticeParam, PointGroup, System } from './core.ts';
 import type { View, ViewDirection } from './scene.ts';
 import type { AppState } from './state.ts';
 import type { Colors } from './stereogram.ts';
@@ -224,10 +224,67 @@ function stepForm(by: number) {
   change(list[(at + by + list.length) % list.length]);
 }
 
+// ------------------------------------------------------------------ lattice and shape of the crystals
+/** b/a and c/a have logarithmic sliders, so that 1 is not squeezed to one end. */
+const isRatio = (k: LatticeParam) => k === 'ba' || k === 'ca';
+function setParam(k: LatticeParam, value: number) {
+  const system = pointGroup(state.group).system;
+  const [min, max] = LATTICE_RANGE[k];
+  const wanted = isRatio(k) ? Math.min(max, Math.max(min, Math.round(Math.exp(value) * 100) / 100)) : value;
+  const v = isRatio(k) ? wanted : nearestCell(stateParams(state, state.group), k, wanted);
+  change({ lattices: { ...state.lattices, [system]: { ...state.lattices[system], [k]: v } } });
+}
+function bindShape() {
+  for (const k of LATTICE_PARAMS) input_(`lat-${k}`).addEventListener('input', () => setParam(k, Number(input_(`lat-${k}`).value)));
+  button('lattice-reset').addEventListener('click', () => {
+    const lattices = { ...state.lattices };
+    delete lattices[pointGroup(state.group).system];
+    change({ lattices });
+  });
+  input_('size').addEventListener('input', () => change({ size: Number(input_('size').value) }));
+  input_('distance').addEventListener('input', () => change({ distance: Number(input_('distance').value) }));
+  button('shape-reset').addEventListener('click', () => change({ size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
+}
+/** What the crystal system fixes in the lattice (ITA Vol. A, 2016, Table 3.1.2.1); trigonal with hexagonal axes. */
+function fixedText(g: PointGroup) {
+  const right = 'α = β = γ = 90°';
+  switch (g.system) {
+    case 'triclinic': return t('keine Einschränkung', 'no restrictions');
+    case 'monoclinic': return g.id.endsWith('c') ? 'α = β = 90°' : 'α = γ = 90°';
+    case 'orthorhombic': return right;
+    case 'tetragonal': return `a = b, ${right}`;
+    case 'trigonal':
+    case 'hexagonal': return 'a = b, α = β = 90°, γ = 120°';
+    case 'cubic': return `a = b = c, ${right}`;
+  }
+}
+function syncShape(v: View) {
+  const params = stateParams(state, state.group), free = freeParams(state.group), start = latticeDefaults(state.group);
+  for (const k of LATTICE_PARAMS) {
+    const input = input_(`lat-${k}`);
+    input.disabled = !free.includes(k);
+    input.value = String(isRatio(k) ? Math.log(params[k]) : params[k]);
+    const text = isRatio(k) ? params[k].toFixed(2) : `${Math.round(params[k])}°`;
+    $(`lat-${k}-out`).textContent = text;
+    input.setAttribute('aria-valuetext', text);
+  }
+  $('lattice-fixed').textContent = fixedText(v.group);
+  button('lattice-reset').disabled = free.every((k) => Math.abs(params[k] - start[k]) < 1e-6);
+  // only an open form is closed by further faces
+  const open = !!v.crystal?.body.closing.length;
+  input_('size').value = String(state.size);
+  $('size-out').textContent = state.size.toFixed(2);
+  input_('opt-open').disabled = !open;
+  input_('distance').disabled = !open || state.openForm;
+  input_('distance').value = String(state.distance);
+  $('distance-out').textContent = state.distance.toFixed(2);
+  button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance && state.openForm === DEFAULT_STATE.openForm;
+}
+
 // ------------------------------------------------------------------ controls
 const SWITCHES = {
   'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
-  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-open': 'openForm', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
 } as const;
 
 function bindControls() {
@@ -267,6 +324,7 @@ function syncControls(v: View) {
   remember(state.group);
   syncSettings();
   syncForms(v);
+  syncShape(v);
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
@@ -295,7 +353,7 @@ function legend(v: View, col: Colors) {
   const items: string[] = [];
   if (v.crystal) {
     if (state.poles) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
-    if (v.crystal.body.closing.length) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
+    if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
     items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
     if (state.hands) {
@@ -348,7 +406,7 @@ function formData(v: View, kind: NonNullable<View['crystal']>['kind'], body: Non
       ${fact(t('Eigensymmetrie', 'Eigensymmetry'), hmHTML(kind.eigensymmetry))}
       ${fact(t('Lage', 'Position'), `${kind.general ? t('allgemein', 'general') : t('speziell', 'special')} (${kind.faces} <i>${kind.letter}</i>)`)}
       ${fact(t('Geschlossen', 'Closed'), yesno(!body.closing.length))}
-      ${body.closing.length ? fact(t('In der Zeichnung geschlossen durch', 'Closed in the drawing by'), closing, true) : ''}
+      ${body.closing.length && !state.openForm ? fact(t('In der Zeichnung geschlossen durch', 'Closed in the drawing by'), closing, true) : ''}
     </dl>`;
 }
 
@@ -408,7 +466,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
   view.show({
     group: v.group,
     orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
-    crystal: v.crystal ? { faces: v.crystal.body.faces } : null,
+    crystal: v.crystal ? { faces: v.crystal.faces } : null,
     axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes) : crystalAxes(v.group.hexagonalAxes),
     elements: state.elements, poles: state.poles, indices: state.indices, rays: state.rays, sphere: state.sphere, globe: state.globe,
     plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
@@ -433,7 +491,7 @@ function selectView(view: number) {
   turnTo(view);
 }
 /** The views of the state: in the mode 'forms' along the axes of the lattice of its crystal. */
-const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), state.mode === 'forms' ? latticeOf(group).basis : undefined);
+const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), state.mode === 'forms' ? stateLattice(state, group).basis : undefined);
 /** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
   const before = state.view ? viewsOf(state.group)[state.view - 1]?.dir : undefined;
@@ -684,6 +742,7 @@ function copyLinkButton() {
 buildPicker();
 buildSystems();
 bindControls();
+bindShape();
 bindPole();
 exportButtons();
 copyLinkButton();
