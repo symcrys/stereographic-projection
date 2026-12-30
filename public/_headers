@@ -6,3 +6,6 @@
 /stereographic-projection/assets/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+# Only the test address: search engines should not index it
+https://test.symcrys.org/*
+  X-Robots-Tag: noindex, nofollow
