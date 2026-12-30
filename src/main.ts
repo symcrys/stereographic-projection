@@ -7,7 +7,7 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, GROUP_IDS, latticeOf, MAX_SNAP, pointGroup, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, formInSetting, groupSymbols, latticeOf, MAX_SNAP, pointGroup, settingsOf, snapPole, SYSTEMS } from './core.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
 import { anglesOf, crystalAxes, latticeAxes, startPole, viewDirections, viewOf } from './scene.ts';
@@ -46,8 +46,11 @@ function store() {
 
 function change(part: Partial<AppState>) {
   // hidden viewing directions and the chosen view belong to the group
-  // a new group starts with its general form
-  if (part.group && part.group !== state.group) part = { hidden: [], view: keptView(part.group), form: crystalForms(part.group)[0].face, ...part };
+  // a new group starts with its general form; another setting of the group keeps the form
+  if (part.group && part.group !== state.group) {
+    const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
+    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, ...part };
+  }
   state = { ...state, ...part };
   writeLink = true;
   schedule();
@@ -86,10 +89,61 @@ const SYSTEM_NAMES: Record<System, string> = {
   triclinic: t('triklin', 'triclinic'), monoclinic: t('monoklin', 'monoclinic'), orthorhombic: t('orthorhombisch', 'orthorhombic'),
   tetragonal: 'tetragonal', trigonal: 'trigonal', hexagonal: 'hexagonal', cubic: t('kubisch', 'cubic'),
 };
-/** Label of a group: the symbol of the setting; monoclinic with the unique axis as index. */
-function groupLabel(id: GroupId) {
+/** Label of a group: its symbol; the setting is shown by the switch beside the menu and in the key data. */
+const groupLabel = (id: GroupId) => hmHTML(pointGroup(id).symbol);
+
+// The picker names every point group once; a group with two settings keeps the one chosen last, and the monoclinic
+// groups share their unique axis.
+const chosen = new Map<string, GroupId>();
+let uniqueAxis = 'b';
+function remember(id: GroupId) {
   const g = pointGroup(id);
-  return g.system === 'monoclinic' ? `${hmHTML(g.symbol)}<sub>${id.slice(-1)}</sub>` : hmHTML(id);
+  if (g.system === 'monoclinic') uniqueAxis = id.slice(-1);
+  else chosen.set(g.symbol, id);
+}
+function settingFor(symbol: string): GroupId {
+  const all = settingsOf(symbol);
+  return (pointGroup(all[0]).system === 'monoclinic' ? all.find((id) => id.endsWith(uniqueAxis)) : chosen.get(symbol)) ?? all[0];
+}
+
+// What tells the two settings of a group apart (tooltips of the switch). The directions are those of the positions
+// of the Hermann-Mauguin symbol, ITA Vol. A, 2016, Table 2.1.3.1; unique axis b is the standard setting there.
+const SETTING_TIPS: Partial<Record<GroupId, [string, string]>> = {
+  '321': ['2-zählige Achsen entlang a₁, a₂, a₃.', '2-fold axes along a₁, a₂, a₃.'],
+  '312': ['2-zählige Achsen zwischen den a-Achsen (um 30° gedreht).', '2-fold axes between the a axes (turned by 30°).'],
+  '3m1': ['Spiegelebenen senkrecht zu a₁, a₂, a₃.', 'Mirror planes perpendicular to a₁, a₂, a₃.'],
+  '31m': ['Spiegelebenen enthalten die a-Achsen (um 30° gedreht).', 'Mirror planes contain the a axes (turned by 30°).'],
+  '-3m1': ['Spiegelebenen senkrecht zu a₁, a₂, a₃, 2-zählige Achsen entlang der a-Achsen.', 'Mirror planes perpendicular to a₁, a₂, a₃, 2-fold axes along the a axes.'],
+  '-31m': ['Spiegelebenen enthalten die a-Achsen, 2-zählige Achsen dazwischen.', 'Mirror planes contain the a axes, 2-fold axes between them.'],
+  '-42m': ['2-zählige Achsen entlang a und b, Spiegelebenen diagonal.', '2-fold axes along a and b, mirror planes diagonal.'],
+  '-4m2': ['Spiegelebenen senkrecht zu a und b, 2-zählige Achsen diagonal.', 'Mirror planes perpendicular to a and b, 2-fold axes diagonal.'],
+  '-6m2': ['Spiegelebenen senkrecht zu a₁, a₂, a₃.', 'Mirror planes perpendicular to a₁, a₂, a₃.'],
+  '-62m': ['2-zählige Achsen entlang a₁, a₂, a₃.', '2-fold axes along a₁, a₂, a₃.'],
+};
+const AXIS_TIPS: Record<string, [string, string]> = {
+  b: ['Eindeutige Achse b (Standard der International Tables): 2-zählige Achse bzw. Normale der Spiegelebene entlang b.', 'Unique axis b (the standard of the International Tables): 2-fold axis or normal of the mirror plane along b.'],
+  c: ['Eindeutige Achse c: 2-zählige Achse bzw. Normale der Spiegelebene entlang c.', 'Unique axis c: 2-fold axis or normal of the mirror plane along c.'],
+};
+
+/** The switch between the settings, shown for a group that has two. */
+function syncSettings() {
+  const g = pointGroup(state.group);
+  const all = settingsOf(g.symbol);
+  $('setting-choice').hidden = all.length < 2;
+  const box = $('settings');
+  const mono = g.system === 'monoclinic';
+  box.classList.toggle('seg-text', mono);
+  const html = all.length < 2 ? '' : all.map((id) => `<button type="button" data-g="${id}">${mono ? t(`Achse ${id.slice(-1)}`, `axis ${id.slice(-1)}`) : hmHTML(id)}</button>`).join('');
+  // rebuild only on a change, so that the focus stays
+  if (box.dataset.html !== html) {
+    box.innerHTML = html;
+    box.dataset.html = html;
+    elements('#settings button').forEach((b) => {
+      const tip = mono ? AXIS_TIPS[(b.dataset.g as GroupId).slice(-1)] : SETTING_TIPS[b.dataset.g as GroupId];
+      if (tip) setTip(b, t(...tip));
+    });
+  }
+  elements('#settings button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
 }
 /** Setting, where the class has more than one. */
 function settingText(g: PointGroup) {
@@ -99,17 +153,17 @@ function settingText(g: PointGroup) {
 
 function buildPicker() {
   $('picker').innerHTML = SYSTEMS.map((system) => `<div class="sysrow"><span class="sys">${SYSTEM_NAMES[system]}</span><div class="btns">${
-    GROUP_IDS.filter((id) => pointGroup(id).system === system).map((id) => `<button class="pgb" type="button" data-g="${id}" aria-pressed="false">${groupLabel(id)}</button>`).join('')
+    groupSymbols(system).map((symbol) => `<button class="pgb" type="button" data-symbol="${symbol}" aria-pressed="false">${hmHTML(symbol)}</button>`).join('')
   }</div></div>`).join('');
   elements('#picker .pgb').forEach((b) => b.addEventListener('click', () => {
     section('m-group').open = false;
     section('m-group').querySelector('summary')?.focus();
-    change({ group: b.dataset.g as GroupId });
+    change({ group: settingFor(b.dataset.symbol as string) });
   }));
 }
 function step(by: number) {
-  const n = GROUP_IDS.length;
-  change({ group: GROUP_IDS[(GROUP_IDS.indexOf(state.group) + by + n) % n] });
+  const all = SYSTEMS.flatMap(groupSymbols);
+  change({ group: settingFor(all[(all.indexOf(pointGroup(state.group).symbol) + by + all.length) % all.length]) });
 }
 
 // ------------------------------------------------------------------ choice of the form
@@ -120,8 +174,8 @@ const SYSTEM_START: Record<System, [GroupId, string]> = {
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
-/** All forms of a crystal system, group by group. */
-const formsOf = (system: System) => GROUP_IDS.filter((id) => pointGroup(id).system === system)
+/** All forms of a crystal system, group by group, each group in its chosen setting. */
+const formsOf = (system: System) => groupSymbols(system).map(settingFor)
   .flatMap((group) => crystalForms(group).map((f) => ({ group, form: f.face })));
 
 function buildSystems() {
@@ -129,8 +183,9 @@ function buildSystems() {
   elements('#systems button').forEach((b) => b.addEventListener('click', () => {
     section('m-system').open = false;
     section('m-system').querySelector('summary')?.focus();
-    const [group, form] = SYSTEM_START[b.dataset.system as System];
-    change({ group, form });
+    const [start, face] = SYSTEM_START[b.dataset.system as System];
+    const group = settingFor(pointGroup(start).symbol);
+    change({ group, form: formInSetting(start, face, group) });
   }));
   $('form-picker').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-form]');
@@ -145,16 +200,18 @@ let formsShown = '';
 /** The forms of the crystal system, one row for each of its point groups. */
 function syncForms(v: View) {
   const system = v.group.system;
-  if (formsShown !== system) {
-    formsShown = system;
-    $('form-picker').innerHTML = GROUP_IDS.filter((id) => pointGroup(id).system === system).map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
+  const shown = groupSymbols(system).map(settingFor);
+  if (formsShown !== shown.join()) {
+    formsShown = shown.join();
+    $('form-picker').innerHTML = shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
       crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face)}</button>`).join('')
     }</div></div>`).join('');
   }
   elements('#form-picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group && b.dataset.form === state.form)));
   elements('#systems button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.system === system)));
   $('system-now').textContent = capital(SYSTEM_NAMES[system]);
-  if (v.crystal) $('form-now').innerHTML = `${groupLabel(state.group)} · ${formName(v.crystal.kind)}`;
+  // without the second name in brackets, which the menu and the key data give: the label has to fit one line
+  if (v.crystal) $('form-now').innerHTML = `${groupLabel(state.group)} · ${formName(v.crystal.kind).replace(/ \(.*\)$/, '')}`;
 }
 function stepForm(by: number) {
   const list = formsOf(pointGroup(state.group).system);
@@ -173,13 +230,18 @@ function bindControls() {
   input_('wulff-rot').addEventListener('input', () => change({ wulffRot: Number(input_('wulff-rot').value) }));
   input_('pole-rho').addEventListener('input', () => change({ theta: Number(input_('pole-rho').value) }));
   input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
+  $('settings').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button[data-g]');
+    if (b) change({ group: b.dataset.g as GroupId });
+  });
   button('tab-group').addEventListener('click', () => change({ mode: 'group' }));
   button('tab-forms').addEventListener('click', () => change({ mode: 'forms' }));
   button('form-back').addEventListener('click', () => stepForm(-1));
   button('form-forward').addEventListener('click', () => stepForm(1));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
-  button('reset').addEventListener('click', () => { change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
+  // the initial settings include the settings of the groups not shown
+  button('reset').addEventListener('click', () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
 }
 
@@ -197,6 +259,8 @@ function syncControls(v: View) {
   input_('opt-poles').disabled = !forms && !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
   input_('opt-indices').disabled = !state.poles;
+  remember(state.group);
+  syncSettings();
   syncForms(v);
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
@@ -214,7 +278,7 @@ function syncControls(v: View) {
   // the slider counts from the north pole; a screen reader says ρ
   input_('pole-rho').setAttribute('aria-valuetext', rhoText);
   $('pole-az-out').textContent = degrees(atPole ? state.az : shown.az);
-  elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group)));
+  elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.symbol === pointGroup(state.group).symbol)));
   $('group-now').innerHTML = groupLabel(state.group);
 }
 
@@ -621,7 +685,7 @@ setUpFrame();
 start3d();
 insertVersion(VERSION);
 initHelp({ tips: TIPS });
-elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(b.dataset.g as GroupId).schoenflies)}`));
+elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(settingsOf(b.dataset.symbol as string)[0]).schoenflies)}`));
 render();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {

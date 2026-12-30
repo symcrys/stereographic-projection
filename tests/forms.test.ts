@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CrystalFormType } from 'symcrys';
-import { crystalForms, faceNormalOf, faceOrbit, GROUP_IDS, latticeOf, pointGroup } from '../src/core.ts';
+import { crystalForms, faceNormalOf, faceOrbit, formInSetting, GROUP_IDS, groupSymbols, latticeOf, pointGroup, settingsOf, SYSTEMS } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
 import { dot, mulVec, normalize } from '../src/vectors.ts';
 import { viewDirections } from '../src/scene.ts';
@@ -141,4 +141,20 @@ test('the views of a crystal look along the axes of its lattice', () => {
   }
   // the a axis of the triclinic crystal is not the Cartesian x of the point-group mode
   assert.ok(dot(viewDirections(pointGroup('-1'), latticeOf('-1').basis)[0].dir, [1, 0, 0]) < 0.99);
+});
+
+test('32 point groups; eight of them have two settings with the same forms', () => {
+  const symbols = SYSTEMS.flatMap(groupSymbols);
+  assert.equal(symbols.length, 32);
+  const two = symbols.filter((s) => settingsOf(s).length === 2);
+  assert.deepEqual(two, ['2', 'm', '2/m', '-42m', '32', '3m', '-3m', '-6m2']);
+  for (const symbol of two) {
+    const [a, b] = settingsOf(symbol);
+    for (const f of crystalForms(a)) {
+      const there = crystalForms(b).find((x) => x.face === formInSetting(a, f.face, b));
+      assert.equal(there?.name, f.name, `${a} ${f.face}`);
+      assert.equal(there?.faces, f.faces, `${a} ${f.face}`);
+      assert.equal(formInSetting(b, there!.face, a), f.face, `${a} ${f.face}`);
+    }
+  }
 });

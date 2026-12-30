@@ -41,7 +41,7 @@
         <div class="menu card"><div id="systems" class="stack" role="group" aria-label="Crystal system" data-de-aria-label="Kristallsystem"></div></div>
       </details>
     </div>
-    <div class="choice forms-only">
+    <div class="choice forms-only" id="form-choice">
       <h2 data-de="Form">Form</h2>
       <button type="button" class="button step" id="form-back" aria-label="Previous form" data-de-aria-label="Vorige Form">‹</button>
       <details class="expand groupChoice" id="m-form">
@@ -58,6 +58,10 @@
         <div class="menu card"><div id="picker" role="group" aria-label="Point group" data-de-aria-label="Punktgruppe"></div></div>
       </details>
       <button type="button" class="button step" id="group-forward" aria-label="Next point group" data-de-aria-label="Nächste Punktgruppe">›</button>
+    </div>
+    <div class="choice" id="setting-choice" hidden>
+      <h2 data-de="Aufstellung">Setting</h2>
+      <div class="seg" id="settings" role="group" aria-label="Setting" data-de-aria-label="Aufstellung"></div>
     </div>
     <div class="right">
       <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
