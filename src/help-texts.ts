@@ -38,7 +38,7 @@ export const TIPS: Record<string, string> = {
   'zoom-b-in': t('Vergrössern.', 'Zoom in.'),
   'zoom-b-fit': t('Wieder ganz zeigen.', 'Show the whole again.'),
   'reset-all': t('Alles auf die Anfangseinstellungen zurücksetzen (mit Rückfrage).', 'Reset everything to the initial settings (asks first).'),
-  'menu-button': t('Hell oder Dunkel und die Sprache.', 'Light or dark and the language.'),
+  'menu-button': t('Hell oder Dunkel und die Sprache; in schmalen Fenstern auch Zurücksetzen.', 'Light or dark and the language; in narrow windows also Reset.'),
 };
 
 /** Tooltips of the switch of the drawings, shown where there is room for one of them only. */

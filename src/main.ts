@@ -285,6 +285,7 @@ function syncControls(v: View) {
   $('pole-az-out').textContent = degrees(atPole ? state.az : shown.az);
   elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.symbol === pointGroup(state.group).symbol)));
   $('group-now').innerHTML = groupLabel(state.group);
+  element('#m-group > summary', HTMLElement).setAttribute('aria-label', `${t('Punktgruppe', 'Point group')} ${pointGroup(state.group).symbol}`);
 }
 
 // ------------------------------------------------------------------ legend and key data

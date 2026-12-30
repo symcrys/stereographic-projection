@@ -58,7 +58,7 @@ html[data-phone] #view-list #tool-snap svg { width: 18px; height: 18px; fill: no
 html[data-phone] #view-list #tool-snap[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding-top: 8px; }
 @media (max-width: 719px) and (orientation: portrait) {
-  html[data-phone] body:has(#m-view[open]) .image { width: min(100%, 36svh); }
+  body:has(#m-elements[open], #m-object[open], #m-poles[open], #m-display[open], #m-view[open]) .image { width: min(100%, 36svh); }
 }
 /* narrow lines: the name stays for screen readers only */
 @media (max-width: 1099px) {
@@ -123,6 +123,8 @@ html:not([data-phone]) .menu .sect > summary::after { display: none; }
 .split .options > summary { justify-content: center; min-width: 30px; padding: 0; border-left-width: 0; border-radius: 0 7px 7px 0; }
 .split .options > summary::after { font-size: 12px; }
 .split .options > .menu { width: 270px; }
+/* among the point groups the face poles have no options: the switch stands alone */
+body[data-mode="group"] .split:has(#opt-poles) > .chip { border-radius: 7px; border-right-width: 1px; }
 /* “Reset” asks before it resets (frame.ts, confirmTwice) */
 .resetSlot { display: inline-flex; }
 .button.armed { border-color: var(--accent2); color: var(--accent2); font-weight: 600; }
@@ -146,10 +148,19 @@ html:not([data-phone]) .menu .sect > summary::after { display: none; }
 /* the name of a form gives way first when the line gets narrow; the key data name it in full */
 #ctl-form { flex: 0 1 auto; min-width: 0; }
 #ctl-form .step { flex: none; }
-#m-form { min-width: 0; flex: 0 1 340px; }
+#m-form { min-width: 96px; flex: 0 1 340px; }
+/* crystal forms on a narrow window: system, form and setting do not fit beside the switches and menus, whatever form is
+   chosen; these have a line of their own (in the plane-groups app one line holds everything down to 720 px) */
+@media (min-width: 720px) and (max-width: 1049px) {
+  html:not([data-phone]) body[data-mode="forms"] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; }
+  html:not([data-phone]) body[data-mode="forms"] .modes .right { flex: 1 0 100%; }
+}
 #m-form > summary { max-width: 100%; box-sizing: border-box; width: 100%; }
 #form-now { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#m-form > .menu { left: -170px; }
+/* the menu of the forms hangs from the toolbar line, so that it starts at its left edge wherever the choice stands */
+.bars > .line.modes { position: relative; }
+#ctl-form, #m-form { position: static; }
+#m-form > .menu { left: 0; right: auto; }
 #m-system > .menu { left: 0; width: 220px; }
 #form-picker .sysrow .sys { min-width: 3.5em; }
 #systems button { justify-content: flex-start; }
@@ -296,8 +307,8 @@ body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { displ
   .large { display: none; }
 }
 
-/* Full screen: only the drawings with their legend, and the toolbar */
-body.fullscreen > .header, body.fullscreen .controls, body.fullscreen .info, body.fullscreen footer,
+/* Full screen: only the drawings with their legend and the pole sliders, and the toolbar */
+body.fullscreen > .header, body.fullscreen .info, body.fullscreen footer,
 body.fullscreen .resetSlot, body.fullscreen #fullscreen-on { display: none !important; }
 body.fullscreen .back { display: inline-flex; flex: none; }
 body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
@@ -366,7 +377,9 @@ body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none
   .modes .right .chips { order: 9; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
   .modes .chip.check { padding-inline: 6px; font-size: 12px; }
   .modes .split .options > summary { padding-inline: 0; }
+  #m-display { margin-left: auto; }
   #fullscreen-on, #fullscreen-off { margin-left: auto; } /* “Back” stands where “Full screen” was */
+  #m-display ~ #fullscreen-on, #m-display ~ #fullscreen-off { margin-left: 0; }
   .step { min-width: 30px; padding-inline: 4px; }
   .groupChoice > summary { min-width: 78px; }
   #picker .sysrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }

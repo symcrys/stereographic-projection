@@ -63,11 +63,12 @@ export function setUpFrame() {
   }
 
   // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
-  const view = element('#m-view', HTMLDetailsElement);
-  view.addEventListener('toggle', () => {
-    if (!view.open || !matchMedia('(max-width: 719px), (max-height: 500px)').matches) return;
-    elements('.figs > .panel').find((e) => e.getClientRects().length)?.scrollIntoView({ block: 'start' });
-  });
+  for (const m of elements('#m-elements, #m-object, #m-poles, #m-display, #m-view')) {
+    m.addEventListener('toggle', () => {
+      if (!(m as HTMLDetailsElement).open || !matchMedia('(max-width: 719px), (max-height: 500px)').matches) return;
+      elements('.figs > .panel').find((e) => e.getClientRects().length)?.scrollIntoView({ block: 'start' });
+    });
+  }
 
   setUpPhonePlacement();
   holdLegend();

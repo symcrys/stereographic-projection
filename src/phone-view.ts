@@ -17,7 +17,7 @@ export function setUpPhoneView() {
   element('#sec-object .stack', HTMLElement).append(...elements('.controls > .range'));
   controls.remove();
   // the options, closed; those of a single mode say so themselves (their menus did before)
-  for (const [id, only] of [['sec-elements', ''], ['sec-object', 'only-group'], ['sec-poles', ''], ['sec-display', '']]) {
+  for (const [id, only] of [['sec-elements', ''], ['sec-object', 'only-group'], ['sec-poles', 'only-forms'], ['sec-display', '']]) {
     const s = section(id as string);
     if (only) s.classList.add(only);
     s.open = false;

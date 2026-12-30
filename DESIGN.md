@@ -24,7 +24,8 @@ here. This file holds only what is specific to this app.
   “Setting” switch beside the menu chooses it (shown only for the eight groups that have two), and the choice
   is kept until the page is loaded again (as on a change of language) or “Reset” is used. ‹ and › step through the 32 groups.
 - Nothing above or between the drawings changes its height with the choice or with snapping: the toolbar is
-  one line from 720 px width (the name of a form is cut off first), and the legend keeps two lines from
+  one line from 720 px width (crystal forms: from 1050 px, below that the switches have a line of their own; the name
+  of a form is cut off first), and the legend keeps two lines from
   720 px width. Below 720 px and on a phone the toolbar takes more lines; a setting switch has a line of its
   own on a phone.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
@@ -34,7 +35,7 @@ here. This file holds only what is specific to this app.
   bottom.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
   while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
-  full screen with the toolbar.
+  full screen with the toolbar; unlike there, the pole sliders stay in full screen.
 - Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
   to the lower left and a₂ right), also
   in a zoomed view and in the exported image. Filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
