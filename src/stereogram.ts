@@ -120,7 +120,7 @@ const lens = (s: number, ratio = 0.62) => {
 };
 
 /**
- * Symbol of an axis (ITA Vol. A, chapter 1.4.5) around the origin: lens with the long axis along x, polygons with a
+ * Symbol of an axis (ITA Vol. A, 2006, sec. 1.4.5) around the origin: lens with the long axis along x, polygons with a
  * corner on x. centre: dot for the inversion centre (2/m, 4/m, 6/m seen from above). halo: paper-coloured underlay
  * that interrupts the lines around the symbol, as in ITA.
  */
@@ -143,7 +143,7 @@ export function axisSymbol(symbol: AxisSymbol, centre: boolean, ink: string, pap
 }
 
 /**
- * Turn of an axis symbol (ITA Vol. A, chapter 10.1). Axis along the view: lens vertical, triangle with the tip up,
+ * Turn of an axis symbol (ITA Vol. A, 2006, ch. 10.1). Axis along the view: lens vertical, triangle with the tip up,
  * hexagon with corners up and down. Inclined axes: lens tangential, tip of the triangle radially outwards.
  */
 function symbolAngle(symbol: AxisSymbol, q: { x: number, y: number }, alongView: boolean): number {

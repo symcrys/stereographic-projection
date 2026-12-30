@@ -79,7 +79,7 @@ export type AxisSymbol = '2' | '3' | '4' | '6' | '-3' | '-4' | '-6';
 /** Rotation or rotoinversion axis; `position` of the Hermann-Mauguin symbol (viewing direction). */
 export type Axis = { dir: Vec3, symbol: AxisSymbol, centre: boolean, position: number };
 export type Mirror = { normal: Vec3, position: number };
-/** One position of the full symbol: a class of equivalent viewing directions (ITA Vol. A, Table 2.1.3.1). */
+/** One position of the full symbol: a class of equivalent viewing directions (ITA Vol. A, 2016, Table 2.1.3.1). */
 export type ViewingDirection = { position: number, label: string, symbol: string | null, dirs: Vec3[], indices: number[][], axes: Axis[], mirrors: Mirror[] };
 
 /**

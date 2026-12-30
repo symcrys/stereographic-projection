@@ -1,4 +1,4 @@
-// Scene of the stereogram: orientation of the drawing, poles and elements of a few groups against ITA Vol. A, ch. 10.1.
+// Scene of the stereogram: orientation of the drawing, poles and elements of a few groups against ITA Vol. A, 2006, ch. 10.1.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
