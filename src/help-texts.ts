@@ -37,5 +37,9 @@ export const TIPS: Record<string, string> = {
   'zoom-b-out': t('Verkleinern.', 'Zoom out.'),
   'zoom-b-in': t('Vergrössern.', 'Zoom in.'),
   'zoom-b-fit': t('Wieder ganz zeigen.', 'Show the whole again.'),
-  'reset': t('Wieder mit den Anfangseinstellungen beginnen.', 'Start again with the initial settings.'),
+  'reset-all': t('Alles auf die Anfangseinstellungen zurücksetzen (mit Rückfrage).', 'Reset everything to the initial settings (asks first).'),
+  'menu-button': t('Hell oder Dunkel und die Sprache; in schmalen Fenstern auch Zurücksetzen.', 'Light or dark and the language; in narrow windows also Reset.'),
 };
+
+/** Tooltips of the switch of the drawings, shown where there is room for one of them only. */
+export const FIG_TIPS = { a: t('Das Stereogramm zeigen.', 'Show the stereogram.'), b: t('Die 3D-Konstruktion zeigen.', 'Show the 3D construction.') };

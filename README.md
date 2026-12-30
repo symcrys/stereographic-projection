@@ -45,7 +45,7 @@ npm run build && node tools/check-build.ts
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
-| `src/zoom.ts`, `src/frame.ts` | zoom of the drawings; one drawing alone and full screen |
+| `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; menus, one drawing alone and full screen; the sheet “View” of a phone |
 | `src/text.ts`, `src/help-texts.ts` | symbols and tooltips |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
 

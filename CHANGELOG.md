@@ -18,3 +18,5 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - The point groups are chosen by their symbol; the groups that ITA lists in two settings (2, m, 2/m, 32, 3m,
   -3m, -42m, -6m2) have a “Setting” switch beside the menu.
 - The toolbar and the legend keep their height whatever is chosen, so that the drawings do not move.
+- Header, toolbar and menus as in the plane-groups app: “Menu” on narrow windows and phones, the modes as a
+  menu there, on a phone the sheet “View” and two columns when held sideways, and a link to symcrys.org.
