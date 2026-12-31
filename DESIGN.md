@@ -48,6 +48,10 @@ here. This file holds only what is specific to this app.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
   lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
+- Crystal forms: a menu in the panel header of the stereogram turns the form inside the sphere: the projection
+  direction c, a or b (cubic: [001], [111], [110]), with c upwards for the others. Axes, elements, poles and the
+  views of the 3D construction turn with the crystal; the sphere and its equator plane stay. A change of crystal
+  system goes back to c. Below 360 px the entries show the sign ∥ without the word.
 - Distortion (not for the examples): a menu in the title row of “Lattice”, stretching along a direction of the
   crystal system or all parameters free. The factor slider stands in place of “Reset” (“No distortion” undoes it),
   and the box keeps its height. Where the point group is lowered, both drawings show the group left, a form that
@@ -66,7 +70,7 @@ here. This file holds only what is specific to this app.
   while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar; unlike there, the pole sliders stay in full screen.
 - Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
-  to the lower left and a₂ right). It shows the axes of the lattice (in “Point groups” of the lattice the group
+  to the lower left and a₂ right; with another projection direction the axes as turned). It shows the axes of the lattice (in “Point groups” of the lattice the group
   starts with), an oblique one as its projection; it stays in a zoomed view and is part of the exported image. Filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
   symbols of ITA Vol. A, optionally coloured by viewing direction (the same colours in 3D, in the
   switches and in the key data).

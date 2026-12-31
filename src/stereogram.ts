@@ -1,4 +1,5 @@
-// The stereogram as SVG, following the International Tables, Vol. A: view along c, a points down, b to the right.
+// The stereogram as SVG, following the International Tables, Vol. A: view along c, a points down, b to the right; with
+// another projection direction the scene arrives turned.
 // Poles of the upper hemisphere are dots, those of the lower one circles. Mirror planes are bold lines (great circles).
 // Without DOM, so that the tests run in Node and the export needs no page.
 
@@ -239,8 +240,11 @@ function axisCross(axes: Scene['cross'], col: Colors, font: string, transform: s
     const r = Math.hypot(dir[0], dir[1]);
     return r > 1e-6 ? [{ name, dir: [dir[0] / r, dir[1] / r, 0] as Vec3 }] : [];
   });
-  // an arrow that points to the left (a₁ of the hexagonal axes) needs room there
-  const x = inPlane.some((a) => a.dir[1] < -1e-6) ? 46 : 32, y = 32, length = 50;
+  // an arrow that points to the left (a₁ of the hexagonal axes) or upwards (another projection direction) needs room
+  // there; with an arrow upwards all are shorter, so that the cross stays clear of the circle
+  const left = Math.min(0, ...inPlane.map((a) => a.dir[1])), up = Math.min(0, ...inPlane.map((a) => a.dir[0]));
+  const length = up < -1e-6 ? 36 : 50, room = (part: number) => Math.ceil(-part * (length + 13)) + 14;
+  const x = Math.max(left < -1e-6 ? 46 : 32, room(left)), y = Math.max(32, room(up));
   const label = (lx: number, ly: number, name: string) =>
     `<text x="${f(lx)}" y="${f(ly + 6)}" font-family="${font}" font-style="italic" font-size="18" text-anchor="middle" fill="${col.ink}" stroke="${col.paper}" stroke-width="4" paint-order="stroke">${name}</text>`;
   const out: string[] = [];

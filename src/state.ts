@@ -2,6 +2,7 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
+import { projectionsOf } from './projection.ts';
 import { crystalForms, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
@@ -12,6 +13,8 @@ export type AppState = {
   group: GroupId;
   /** The form of the mode 'forms': indices of one of its faces, one of crystalForms(group). */
   form: string;
+  /** Mode 'forms': the projection direction (projectionsOf of the system); '': c, the frame of the drawing. */
+  projection: string;
   /** Lattice parameters of the example crystals that differ from the start, per crystal system (see latticeParams). */
   lattices: Partial<Record<System, Partial<LatticeParams>>>;
   /** Shape of the crystal: half of its diameter, and the distance of the faces that only close the body. */
@@ -67,7 +70,7 @@ export type AppState = {
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
-  mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
+  mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
@@ -119,6 +122,7 @@ export function checkState(raw: unknown): AppState {
   // a form of the group; otherwise its general form, the first of the list
   const forms = crystalForms(s.group);
   s.form = (forms.find((f) => f.face === r.form) ?? forms[0]).face;
+  s.projection = projectionsOf(pointGroup(s.group).system).find((p) => p.id === r.projection)?.id ?? '';
   s.mark = symmetryDirections(s.group).find((d) => d.key === r.mark)?.key ?? '';
   if (inRange(r.theta, 0, 180)) s.theta = r.theta;
   if (inRange(r.az, 0, 360)) s.az = r.az % 360;
@@ -170,6 +174,7 @@ export function hashOf(s: AppState): string {
     q.set('ex', example.id);
     if (s.factors.length) q.set('dist', s.factors.map(exact).join(','));
   } else if (s.mode === 'forms') q.set('f', s.form);
+  if (s.projection) q.set('proj', s.projection);
   if (Math.abs(s.theta - DEFAULT_STATE.theta) > 1e-6) {
     const rho = exact(rhoOf(s.theta));
     q.set('rho', s.theta > 90 && rho === '0' ? '-0' : rho);
@@ -209,6 +214,7 @@ export function stateOfHash(hash: string): AppState | null {
   const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
   raw.mark = q.get('mark');
+  raw.projection = q.get('proj');
   raw.size = number('size');
   raw.distance = number('aux');
   // an example brings its point group

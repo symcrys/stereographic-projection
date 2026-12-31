@@ -1,10 +1,11 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
+import { crystalForms, distorted, elementsOf, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
-import { dot, normalize, sameLine } from './vectors.ts';
+import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
+import { angleBetween, dot, mulVec, normalize, sameLine } from './vectors.ts';
 
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
@@ -63,6 +64,36 @@ export function viewDirections(group: PointGroup, lattice?: readonly Vec3[]): Vi
     const along = Math.abs(dir[2]) > 1 - 1e-6 ? 'proj' : Math.abs(dir[2]) < 1e-6 ? 'side' : null;
     return { position, uvw, dir, along };
   });
+}
+
+/** The turn of a state of the mode 'forms' with a projection direction; null: the frame of the drawing. */
+const turnOf = (state: AppState, group: GroupId) => (state.mode === 'forms' && state.projection
+  ? projectionMatrix(pointGroup(group).system, state.projection, stateLattice(state, group)) : null);
+
+/** The viewing directions of a group as a state draws them: along the axes of its lattice, turned with the crystal. */
+export function viewsOf(state: AppState, id: GroupId): ViewDirection[] {
+  const lattice = (state.mode === 'forms' ? stateLattice(state, id) : latticeOf(id)).basis;
+  const turn = turnOf(state, id);
+  return turn ? viewDirections(turnedGroup(pointGroup(id), turn), lattice.map((v) => mulVec(turn, v))) : viewDirections(pointGroup(id), lattice);
+}
+
+/**
+ * The change to another group, with what `part` sets: a new group starts with its general form, another setting of the
+ * group keeps the form. Hidden viewing directions, mark, example and distortion belong to the group, the projection
+ * direction to its crystal system. The view of the 3D construction along a viewing direction stays where the new state
+ * has the same direction among its views, else it is 0, the oblique one.
+ */
+export function newGroup(state: AppState, group: GroupId, part: Partial<AppState>): Partial<AppState> {
+  const from = pointGroup(state.group), to = pointGroup(group);
+  const next: Partial<AppState> = {
+    group, hidden: [], mark: '', example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {},
+    projection: to.system === from.system ? state.projection : '',
+    form: to.symbol === from.symbol ? formInSetting(state.group, state.form, group) : crystalForms(group)[0].face,
+    ...part,
+  };
+  const dir = state.view ? viewsOf(state, state.group)[state.view - 1]?.dir : undefined;
+  const view = dir ? viewsOf({ ...state, ...next }, group).findIndex((d) => angleBetween(dir, d.dir) < 0.01) + 1 : 0;
+  return { view, ...next };
 }
 
 export type View = {
@@ -157,7 +188,7 @@ function keptGroup(group: PointGroup, kept: Distorted, lattice: Lattice): PointG
 export function viewOf(state: AppState, col: Colors): View {
   const full = pointGroup(state.group);
   const distortion = isDistorted(state) ? distorted(state.group, stateParams(state, state.group)) : null;
-  const group = distortion && !distortion.keeps ? keptGroup(full, distortion, stateLattice(state, state.group)) : full;
+  let group = distortion && !distortion.keeps ? keptGroup(full, distortion, stateLattice(state, state.group)) : full;
   const site = sitePosition(state.group, startPole(state.theta, state.az));
   let crystal: View['crystal'] = null;
   const example = exampleOf(state);
@@ -175,6 +206,15 @@ export function viewOf(state: AppState, col: Colors): View {
       : latticeOf(state.group, state.distort === 'free' ? latticeDefaults(state.group) : latticeParams(state.group, state.lattices[full.system]));
     const body = bodyOf(group, state.form, { lattice, closingLattice, size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance, parts });
     crystal = { example: null, kind, body, parts, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
+  }
+  // another projection direction turns the crystal inside the sphere, with its axes and elements
+  const turn = turnOf(state, state.group);
+  if (turn) group = turnedGroup(group, turn);
+  if (turn && crystal) {
+    const body = turnedBody(crystal.body, turn);
+    // the faces drawn are those of the turned body
+    const faces = crystal.faces.map((f) => body.faces[crystal!.body.faces.indexOf(f)]);
+    crystal = { ...crystal, body, faces } as typeof crystal;
   }
   // the face poles of a form are its face normals
   const poles: Pole[] = crystal ? crystal.body.form.map((f) => ({ p: f.normal, operations: [], proper: true, mixed: false })) : poleOrbit(state.group, site.p);
@@ -196,7 +236,7 @@ export function viewOf(state: AppState, col: Colors): View {
     // the elements of the marked direction are drawn also where “Elements” is off; with a mark the others fade
     mirrors: group.mirrors.map((m) => ({ normal: m.normal, color: dirColor(m.position), ...emphasis(m.normal) })).filter((m) => state.elements || m.marked),
     axes: group.axes.map((a) => ({ dir: a.dir, symbol: a.symbol, centre: a.centre, color: dirColor(a.position), ...emphasis(a.dir) })).filter((a) => state.elements || a.marked),
-    circles: state.elements && group.system === 'cubic' && !(distortion && !distortion.keeps) ? CUBIC_CIRCLES : [],
+    circles: state.elements && group.system === 'cubic' && !(distortion && !distortion.keeps) ? CUBIC_CIRCLES.map((n) => (turn ? mulVec(turn, n) : n)) : [],
     centreAtOrigin: state.elements && group.centrosymmetric && !group.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6),
     // the first pole of the orbit is the starting pole (identity)
     poles: !shown ? [] : poles.map((pole, i) => ({

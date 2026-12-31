@@ -18,13 +18,14 @@ as images.
 
 Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
 poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
-form. An open form is closed in the drawing by further faces, shown in grey. In every crystal system also
+form. An open form is closed in the drawing by further faces, shown in grey. The projection direction turns
+the form inside the sphere. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
 distance of each form, the table of the forms, habit, an explanation and the literature.
 
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
 measuring angles between poles, help and explanations; for crystal forms
-face symmetry patterns, distortions, the projection direction, four indices (hkil).
+face symmetry patterns, four indices (hkil).
 
 ## Commands
 
@@ -45,6 +46,7 @@ npm run build && node tools/check-build.ts
 | `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
 | `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
 | `src/state.ts` | the state, its link address and browser storage |
+| `src/projection.ts` | the projection directions of the crystal forms: the turn of crystal and elements |
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
@@ -65,6 +67,7 @@ Shared fonts, styles and controls come from
 | `g` | `1`, `-1`, `2b`, `2c`, `mb`, `mc`, `2/mb`, `2/mc`, `222`, …, `m-3m` (see `GROUP_IDS` in `src/core.ts`) |
 | `f` | crystal form, by the indices of one of its faces (as `crystalForms` in `src/core.ts` lists them); an unknown value gives the general form |
 | `ex` | example crystal, by its id in `src/examples.ts` (`g` may be left out) |
+| `proj` | crystal forms: the projection direction, `111` or `110` (cubic), else `a` or `b`; left out: c, in the cubic system [001] |
 | `dist` | factors (0.5…2) on the distances of the forms of the example, in their order, e.g. `1,1.2,1` |
 | `indices` | indices at the face poles, `0` or `1` |
 | `ba`, `ca`, `alpha`, `beta`, `gamma` | lattice of the crystal (b/a, c/a and the angles in degrees), only the parameters that the crystal system leaves free |
