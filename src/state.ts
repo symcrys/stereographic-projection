@@ -2,7 +2,7 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
-import { crystalForms, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, stretchDirections, SYSTEMS } from './core.ts';
+import { crystalForms, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
 
@@ -58,6 +58,8 @@ export type AppState = {
   rays: boolean;
   /** The 3D construction with the symmetry elements only, or with the form only; the other switches stay as they are. */
   bare: boolean;
+  /** The direction whose symmetry elements both drawings pick out, as 'u,v,w' (symmetryDirections); '': none. */
+  mark: string;
   /** Viewing directions whose symmetry elements the 3D construction leaves out (positions 0…2). */
   hidden: number[];
   /** View of the 3D construction: 0 oblique or turned by hand, 1…3 along the viewing direction of that position. */
@@ -66,7 +68,7 @@ export type AppState = {
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
-  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, hidden: [], view: 0,
+  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
@@ -117,6 +119,7 @@ export function checkState(raw: unknown): AppState {
   // a form of the group; otherwise its general form, the first of the list
   const forms = crystalForms(s.group);
   s.form = (forms.find((f) => f.face === r.form) ?? forms[0]).face;
+  s.mark = symmetryDirections(s.group).find((d) => d.key === r.mark)?.key ?? '';
   if (inRange(r.theta, 0, 180)) s.theta = r.theta;
   if (inRange(r.az, 0, 360)) s.az = r.az % 360;
   if (inRange(r.wulffRot, 0, 180)) s.wulffRot = r.wulffRot;
@@ -186,6 +189,7 @@ export function hashOf(s: AppState): string {
   if (s.size !== DEFAULT_STATE.size) q.set('size', exact(s.size));
   if (s.distance !== DEFAULT_STATE.distance) q.set('aux', exact(s.distance));
   if (s.wulffRot !== DEFAULT_STATE.wulffRot) q.set('rot', exact(s.wulffRot));
+  if (s.mark) q.set('mark', s.mark);
   // positions counted from 1, as in the Hermann-Mauguin symbol
   if (s.hidden.length) q.set('hide', s.hidden.map((k) => k + 1).join(','));
   if (s.view) q.set('view', String(s.view));
@@ -204,6 +208,7 @@ export function stateOfHash(hash: string): AppState | null {
   };
   const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
+  raw.mark = q.get('mark');
   raw.size = number('size');
   raw.distance = number('aux');
   // an example brings its point group

@@ -14,6 +14,8 @@ export const mulMat = (a: Mat3, b: Mat3) => a.map((r) => [0, 1, 2].map((j) => r[
 export const transpose = (a: Mat3) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[j][i])) as Mat3;
 export const det = (m: Mat3) => dot(m[0], cross(m[1], m[2]));
 export const length = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
+/** Whether two unit vectors lie on one line. */
+export const sameLine = (a: Vec3, b: Vec3) => Math.abs(dot(a, b)) > 1 - 1e-6;
 /** The x with rows·x = d, or null where the rows do not fix one. */
 export function solve(rows: Mat3, d: Vec3): Vec3 | null {
   const n = det(rows);

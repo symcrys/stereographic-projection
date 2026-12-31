@@ -312,6 +312,24 @@ html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
 .dirrow li { display: flex; align-items: center; gap: 8px; }
 .dirrow li svg { flex: none; }
 .info .muted { color: var(--muted); }
+/* symmetry operations by direction, in several columns where the key data are wide, read column by column */
+.oplist { list-style: none; margin: 0; padding: 0; columns: 250px; column-gap: 20px; }
+.oplist li { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; break-inside: avoid; }
+.oplist .mark { flex: none; box-sizing: border-box; min-width: 62px; min-height: 28px; padding: 2px 6px; border: 1.5px solid var(--dc, var(--line)); border-radius: 7px;
+  background: var(--card); color: var(--ink); cursor: pointer; font: 500 12px var(--font-ui); text-align: center; }
+.oplist .mark[aria-pressed="true"] { background: var(--dc); color: var(--paper); }
+.oplist .nodir { display: inline-flex; align-items: center; justify-content: center; border-color: transparent; cursor: default; color: var(--muted); padding-inline: 0; }
+.oplist .ops { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; font-family: var(--font-display); font-weight: 600; }
+.oplist sup { font-size: 0.7em; line-height: 0; }
+.postab tbody tr { cursor: pointer; }
+/* long names of forms, so that the table fits a narrow phone */
+.postab td:nth-child(3) { hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .postab th, .postab td { padding-inline: 2px; font-size: 0.82rem; } }
+.postab tbody th { padding-block: 0; }
+.postab th button { min-height: 28px; min-width: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.86rem; text-align: left; white-space: nowrap; cursor: pointer; }
+.postab th button:disabled, .postab tbody tr:has(button:disabled) { cursor: default; }
+.postab tr.on > * { background: color-mix(in srgb, var(--ink) 9%, transparent); font-weight: 600; }
+@media (pointer: coarse) { .oplist .mark, .postab th button { min-height: 34px; } }
 footer { padding: 0 14px 10px; font-size: 12px; }
 .back { display: none; }
 /* the symmetry elements under the drawings, where the window has room for them (main.ts, roomForBox) */

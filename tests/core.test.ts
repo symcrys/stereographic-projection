@@ -2,8 +2,8 @@
 // sec. 3.2.2; Borchardt-Ott & Sowa, Kristallographie, 2018), the frame of the app and closure of the operations.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUP_IDS, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition } from '../src/core.ts';
-import { dot, mulMat, mulVec, normalize, det } from '../src/vectors.ts';
+import { crystalForms, faceNormalOf, formAt, GROUP_IDS, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition, symmetryDirections } from '../src/core.ts';
+import { dot, mulMat, mulVec, normalize, det, sameLine } from '../src/vectors.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -63,5 +63,44 @@ test('special positions of m-3m: {100}, {111}, {110}', () => {
     assert.equal(s.multiplicity, n);
     assert.equal(s.stabiliser, 48 / n);
     assert.equal(poleOrbit('m-3m', s.p).length, n);
+  }
+});
+
+test('operations by direction: every operation but identity and inversion lies along exactly one direction', () => {
+  for (const id of GROUP_IDS) {
+    const g = pointGroup(id);
+    const rows = symmetryDirections(id);
+    assert.equal(rows.reduce((n, d) => n + d.ops.length, 0), g.order - (g.centrosymmetric ? 2 : 1), id);
+    for (const d of rows) {
+      // the operations along a direction agree with its axis and mirror plane
+      const axis = g.axes.find((a) => sameLine(a.dir, d.dir)), mirror = g.mirrors.find((m) => sameLine(m.normal, d.dir));
+      assert.equal(d.ops.some((o) => o.symbol === 'm'), !!mirror, `${id} ${d.key}`);
+      assert.equal(d.ops.some((o) => o.symbol !== 'm'), !!axis, `${id} ${d.key}`);
+    }
+  }
+});
+
+test('operations by direction: rotations of order above 2 appear with both senses', () => {
+  for (const id of GROUP_IDS) {
+    for (const d of symmetryDirections(id)) {
+      const written = (sense: string) => d.ops.filter((o) => o.sense === sense).map((o) => o.symbol).sort();
+      assert.deepEqual(written('+'), written('-'), `${id} ${d.key}`);
+    }
+  }
+});
+
+test('positions: a limiting form belongs to the row on its side (-43m {110} with the tetragon-tritetrahedra)', () => {
+  const row = (hkl: Vec3) => formAt('-43m', sitePosition('-43m', normalize(faceNormalOf('-43m', hkl))).p).face;
+  assert.equal(row([1, 1, 0]), row([2, 2, 1]));
+  assert.notEqual(row([1, 1, 2]), row([2, 2, 1]));
+});
+
+test('positions: the face of each form places a pole into its position', () => {
+  for (const id of GROUP_IDS) {
+    for (const form of crystalForms(id)) {
+      const site = sitePosition(id, normalize(faceNormalOf(id, form.hkl)));
+      assert.equal(site.letter, form.letter, `${id} {${form.face}}`);
+      assert.equal(formAt(id, site.p).face, form.face, `${id} {${form.face}}`);
+    }
   }
 });
