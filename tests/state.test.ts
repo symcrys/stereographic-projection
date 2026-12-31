@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkState, DEFAULT_STATE, hashOf, rhoOf, stateOfHash, thetaOf } from '../src/state.ts';
-import { GROUP_IDS, latticeDefaults } from '../src/core.ts';
+import { crystalForms, GROUP_IDS, latticeDefaults } from '../src/core.ts';
 import { stateParams } from '../src/scene.ts';
 
 import type { AppState } from '../src/state.ts';
@@ -65,6 +65,14 @@ test('link and storage: a distorted form', () => {
   assert.equal(stateOfHash('#m=forms&g=m-3m&distort=111&factor=9')?.factor, 1);
   assert.equal(stateOfHash('#m=forms&g=m-3m&factor=1.5')?.factor, 1);
   assert.equal(stateOfHash('#m=forms&ex=galena&distort=111&factor=1.5')?.distort, '');
+});
+
+test('link: every form of the positions table is named by its link', () => {
+  for (const group of GROUP_IDS) {
+    for (const { face } of crystalForms(group)) {
+      assert.equal(stateOfHash(hashOf({ ...DEFAULT_STATE, mode: 'forms', group, form: face }))?.form, face, `${group} ${face}`);
+    }
+  }
 });
 
 test('link: only a direction of the group can be marked', () => {

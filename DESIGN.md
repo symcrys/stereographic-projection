@@ -21,7 +21,8 @@ here. This file holds only what is specific to this app.
   of a row marks the direction: its axis and mirror plane are drawn strong in the stereogram and in 3D, also
   if switched off, the others faded, in 3D on both sides of the equator plane; a second tap or another group ends it. “General and special positions”:
   multiplicity and letter, site symmetry, face form and {hkl}; the row of the starting pole is highlighted,
-  a tap on a row puts the pole there.
+  a tap on a row puts the pole there. The name of the form is a link to that form in “Crystal forms”, on the
+  undistorted lattice; “back” of the browser returns to the point group.
 - The 3D construction has in its panel header “Framework only” (“Form only” among the crystal forms): the
   symmetry elements alone, whatever “Elements” says (hidden viewing directions stay hidden), or the form alone.
   The stereogram and the other switches stay as they are. Without any axis or mirror plane (1, -1) the sphere

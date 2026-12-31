@@ -647,18 +647,35 @@ function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
     <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
-    <td>${hmHTML(k.faceSymmetry)}</td><td>${formName(k)}</td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
-  return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3>
+    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+  const hint = t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.');
+  return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3><p class="note">${hint}</p>
     <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-/** A tap in the key data of a point group: mark a direction, or put the starting pole into a position. */
+/** The mode 'forms' with this form of the group, on its undistorted lattice and without an example. */
+const formShown = (face: string): Partial<AppState> => ({ mode: 'forms', form: face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
+
+/** A tap in the key data of a point group: mark a direction, put the starting pole into a position, or open its form. */
 function bindKeyData() {
   $('info').addEventListener('click', (e) => {
     if (state.mode !== 'group') return;
     const target = e.target as Element;
     const mark = target.closest<HTMLElement>('button[data-mark]')?.dataset.mark;
     if (mark) { change({ mark: state.mark === mark ? '' : mark }); return; }
+    const link = target.closest<HTMLAnchorElement>('a[data-form]');
+    if (link) {
+      // a new tab or window is left to the browser; here the state is kept, with an entry to go back to
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      // where the list was, for the way back
+      history.replaceState({ info: $('info').scrollTop, y: scrollY }, '');
+      history.pushState(null, '', link.hash);
+      change(formShown(link.dataset.form!));
+      $('info').scrollTop = 0;
+      scrollTo(0, 0);
+      return;
+    }
     const row = target.closest('.postab tbody tr')?.querySelector<HTMLButtonElement>('button[data-face]');
     const form = row && !row.disabled && crystalForms(state.group).find((k) => k.face === row.dataset.face);
     if (!row || !form) return;
@@ -1023,7 +1040,10 @@ watchRoom();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
   const s = stateOfHash(location.hash);
+  // read before the redraw writes the link anew
+  const at = history.state as { info: number, y: number } | null;
   if (s) { state = s; writeLink = true; views = viewsOf(state.group); turnTo(state.view); render(); }
+  if (s && at) { $('info').scrollTop = at.info; scrollTo(0, at.y); }
 });
 limitEnterKey();
 offline({ local: true, reloadPage: true });
