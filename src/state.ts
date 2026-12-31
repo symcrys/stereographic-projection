@@ -56,6 +56,8 @@ export type AppState = {
   globe: boolean;
   plane: boolean;
   rays: boolean;
+  /** The 3D construction with the symmetry elements only, or with the form only; the other switches stay as they are. */
+  bare: boolean;
   /** Viewing directions whose symmetry elements the 3D construction leaves out (positions 0…2). */
   hidden: number[];
   /** View of the 3D construction: 0 oblique or turned by hand, 1…3 along the viewing direction of that position. */
@@ -64,7 +66,7 @@ export type AppState = {
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
-  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
+  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
@@ -82,12 +84,12 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 /** Inverse of rhoOf; −0 is the south pole. */
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
-const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm'] as const;
+const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare'] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
   elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
-  sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open',
+  sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
 };
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;

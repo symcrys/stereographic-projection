@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,
   draggable pole with optional snapping onto axes and mirror planes, symmetry elements by viewing
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing
-  alone, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
+  alone, a button for the symmetry elements alone in 3D, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
   oblique axes for the triclinic and monoclinic groups, in
   English and German, usable offline.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   two tetragonal dipyramids, rutile, an orthorhombic-pyramidal crystal, topaz, gypsum, a triclinic-pinacoidal
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form
   adjustable, table of the forms with their faces and eigensymmetry, habit, an explanation and the literature.
+  A button shows the form alone in 3D.
 - Distortion of the lattice in the mode "Crystal forms": stretching along a direction of the crystal system with
   a factor, or all lattice parameters free. The drawings show the point group that is left, and the forms into
   which the chosen form splits.

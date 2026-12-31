@@ -314,6 +314,9 @@ html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
 .info .muted { color: var(--muted); }
 footer { padding: 0 14px 10px; font-size: 12px; }
 .back { display: none; }
+/* the symmetry elements under the drawings, where the window has room for them (main.ts, roomForBox) */
+.elementsbox { display: none; }
+
 /* the two modes: each shows only its own controls */
 body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { display: none !important; }
 
@@ -337,6 +340,26 @@ body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { displ
   .figs > .panel > .image, .stage > .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
   .stage { flex: 1; min-height: 0; }
   footer { display: none; }
+  .figs > .legend { min-height: 38px; gap: 2px 14px; font-size: 13px; }
+  .figs > .legend svg { width: 14px; height: 14px; }
+  /* square drawings, and under them the symmetry elements by viewing direction. The box keeps its height with every
+     group (BOX_HEIGHT in main.ts), so that nothing moves */
+  body.boxed .links { gap: 6px; }
+  body.boxed .figs { flex: none; grid-template-rows: auto auto; }
+  body.boxed .figs > .panel > .image, body.boxed .stage > .image { flex: none; height: auto; aspect-ratio: 1; }
+  body.boxed .stage { flex: none; }
+  body.boxed .elementsbox { display: block; flex: none; height: 96px; overflow: auto; padding-block: 5px; }
+  .elementsbox .boxhead { justify-content: space-between; margin-bottom: 3px; }
+  .elementsbox h2 { margin: 0; }
+  .elementsbox .centre { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+  .elementsbox .centre svg { width: 16px; height: 16px; }
+  .elementsbox .dirlist { display: flex; align-items: start; gap: 12px; }
+  .elementsbox .dirrow { flex: 1 1 0; min-width: 0; padding-block: 0; padding-left: 8px; }
+  .elementsbox .dirhead { gap: 0 8px; line-height: 18px; }
+  .elementsbox .eq { display: none; } /* a narrow column: “3 directions” keeps the head on one line */
+  .elementsbox .dirrow ul { margin: 0; gap: 0; }
+  .elementsbox .dirrow li { gap: 5px; font-size: 12px; line-height: 18px; }
+  .elementsbox .dirrow li svg { width: 16px; height: 16px; }
 }
 @media (min-width: 1180px) and (min-height: 620px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; } }
 /* Portrait and narrow: the page scrolls */
