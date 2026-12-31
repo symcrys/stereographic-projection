@@ -102,6 +102,19 @@ body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; 
 .panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 .panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The ⓘ of the areas and their explanations (as in the plane-groups app). In a panel head and in the boxes they lie
+   over the page; in the key data between the head and the facts */
+.panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+@media (min-width: 720px) { .panel-head > .infobtn { margin-inline: -5px; } }
+.info-head { position: relative; padding-right: 40px; }
+.info-head > .infobtn { position: absolute; top: 0; right: 0; }
+/* the boxes stand under the drawings: their explanations open upwards */
+.shapeboxes .card, .elementsbox { position: relative; }
+.boxhead > .helpbox.overlay { position: absolute; bottom: calc(100% + 4px); left: 0; z-index: 25; width: min(360px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; margin: 0; line-height: 1.45; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+/* side by side, the box at the right opens towards the left, so that it does not widen the page */
+@media (min-width: 720px) { .crystalbox .boxhead > .helpbox.overlay { left: auto; right: 0; } }
+/* the button takes no height of its own, so that the boxes and with them the drawings keep their size */
+.boxhead > .infobtn { margin-block: calc(7px - var(--target, 28px) / 2); }
 .panel-head select { min-width: 0; height: var(--target, 28px); min-height: var(--target, 28px); padding: 0 4px; font: inherit; font-size: 12px; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 7px; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 /* one finger on the drawing scrolls the page, two zoom; zoomed, one finger moves the drawing */
@@ -155,7 +168,10 @@ body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 .shapeboxes .boxtitle { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: 10px; margin: 0; min-width: 0;
   font: 600 11px/1.3 var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .boxhead { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
-.boxhead .boxtitle { flex: 1 0 auto; }
+/* the title is never cut, the choice beside it gives way; the button takes little more than its circle */
+.boxhead .boxtitle { flex: 0 0 auto; }
+.boxhead > .infobtn { margin-inline: -6px auto; }
+@media (max-width: 359px) { .boxhead .boxtitle { flex-shrink: 1; } }
 /* as wide as its longest choice, and no higher than a small button on touch: the box keeps its height */
 .boxhead select { flex: 0 1 auto; width: auto; min-width: 0; height: 24px; min-height: 0; margin-block: -5px; padding: 0 2px; font: inherit; font-size: 0.76rem; line-height: 1.2; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 5px; }
 .boxtitle .fixed { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -173,7 +189,7 @@ body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 .formpick .sw { margin: 0; }
 /* the form menu takes the whole last row, so that the names fit; Reset then moves up beside the title */
 .crystalbox .formpick { grid-column: 1 / -1; }
-.crystalbox:has(.formpick:not([hidden])) .boxtitle { grid-column: 1; grid-row: 1; }
+.crystalbox:has(.formpick:not([hidden])) .boxhead { grid-column: 1; grid-row: 1; }
 .crystalbox:has(.formpick:not([hidden])) .linkbtn { grid-column: 2; grid-row: 1; min-height: 0; padding-block: 0; margin-block: -3px; line-height: 1.2; }
 @media (min-width: 720px) { .shapeboxes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 /* a phone is for looking only; full screen keeps the room for the drawings */
@@ -261,7 +277,9 @@ body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { displ
   body.boxed .figs { flex: none; grid-template-rows: auto auto; }
   body.boxed .figs > .panel > .image, body.boxed .stage > .image { flex: none; height: auto; aspect-ratio: 1; }
   body.boxed .stage { flex: none; }
-  body.boxed .elementsbox { display: block; flex: none; height: 96px; overflow: auto; padding-block: 5px; }
+  /* the list scrolls, not the box: the explanations of its title reach above it */
+  body.boxed .elementsbox { display: flex; flex-direction: column; flex: none; height: 96px; padding-block: 5px; }
+  .elementsbox .dirlist { min-height: 0; overflow: auto; }
   .elementsbox .boxhead { justify-content: space-between; margin-bottom: 3px; }
   .elementsbox h2 { margin: 0; }
   .elementsbox .centre { display: flex; align-items: center; gap: 4px; font-size: 12px; }
@@ -304,6 +322,7 @@ body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-templat
 body.fullscreen .links { min-height: 0; }
 body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
+body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
 body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
 body.fullscreen .stage { flex: 1; min-height: 0; }
 body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
@@ -337,6 +356,9 @@ body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none
   /* The buttons of the left panel sit next to the switch instead of in a row of their own */
   .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
   .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
+  body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
+  body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 @media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
@@ -383,6 +405,8 @@ html[data-sideways] .figs > .panel > .image, html[data-sideways] .figs > .panel 
 html[data-sideways] .figs > .panel > .stage { flex: 1; min-height: 0; }
 html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
 html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
+html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
+html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 html[data-sideways] .top3d { right: 112px; }
 /* the menus that the app places by id: a sheet over the right column like the others */
 html[data-sideways] :is(#m-system, #m-form, #m-share) > .menu { left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); }
