@@ -15,7 +15,7 @@ import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, exampleOf, isDistorted, startPole, stateParams, keptView, viewOf, viewsOf } from './scene.ts';
+import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
@@ -56,14 +56,7 @@ function store() {
 }
 
 function change(part: Partial<AppState>) {
-  // hidden viewing directions and the chosen view belong to the group
-  // a new group starts with its general form; another setting of the group keeps the form
-  if (part.group && part.group !== state.group) {
-    const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
-    // another crystal system has its own projection directions
-    const projection = pointGroup(part.group).system === pointGroup(state.group).system ? state.projection : '';
-    part = { projection, hidden: [], mark: '', view: keptView(state, { ...state, projection, ...part }), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
-  }
+  if (part.group && part.group !== state.group) part = newGroup(state, part.group, part);
   state = { ...state, ...part };
   writeLink = true;
   schedule();

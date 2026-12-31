@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crystalForms, GROUP_IDS, latticeOf, pointGroup, stretchDirections } from '../src/core.ts';
 import { projectionMatrix, projectionsOf } from '../src/projection.ts';
-import { keptView, viewOf, viewsOf } from '../src/scene.ts';
+import { newGroup, viewOf, viewsOf } from '../src/scene.ts';
 import { DEFAULT_STATE } from '../src/state.ts';
 import { det, dot, mulVec, normalize, sameLine, transpose, mulMat } from '../src/vectors.ts';
 
+import type { AppState } from '../src/state.ts';
 import type { Colors } from '../src/stereogram.ts';
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -60,14 +61,21 @@ test('a distorted crystal turns in the same way', () => {
   }
 });
 
-test('a view along a direction is kept only where the new state looks along it too', () => {
+test('a view along a direction is kept only where the new group looks along it too', () => {
   const mmm = { ...DEFAULT_STATE, mode: 'forms' as const, group: 'mmm' as const, form: crystalForms('mmm')[0].face, projection: 'a' };
-  const tetragonal = { ...mmm, group: '4/mmm' as const, form: crystalForms('4/mmm')[0].face, projection: '' };
-  const along = (uvw: string) => viewsOf(mmm, 'mmm').findIndex((d) => d.uvw.join('') === uvw) + 1;
+  const along = (state: AppState, uvw: string) => viewsOf(state, state.group).findIndex((d) => d.uvw.join('') === uvw) + 1;
   // the view along the projection, [100] here, is that along c of a group in the frame of the drawing
-  assert.equal(viewsOf(tetragonal, '4/mmm')[keptView({ ...mmm, view: along('100') }, tetragonal) - 1].uvw.join(''), '001');
-  assert.equal(keptView({ ...mmm, view: along('001') }, tetragonal), 0);
-  assert.equal(keptView({ ...mmm, view: 0 }, tetragonal), 0);
+  const next = { ...mmm, ...newGroup({ ...mmm, view: along(mmm, '100') }, '4/mmm', {}) };
+  assert.equal(next.projection, '');
+  assert.equal(viewsOf(next, '4/mmm')[next.view - 1].uvw.join(''), '001');
+  assert.equal(newGroup({ ...mmm, view: along(mmm, '001') }, '4/mmm', {}).view, 0);
+  assert.equal(newGroup(mmm, '4/mmm', {}).view, 0);
+  // the new group is not distorted: the stretched [111] is not its [111]
+  const stretched = { ...DEFAULT_STATE, mode: 'forms' as const, group: '23' as const, form: crystalForms('23')[0].face, distort: '001', factor: 1.6 };
+  const cubic = newGroup({ ...stretched, view: along(stretched, '111') }, 'm-3', {});
+  assert.deepEqual([cubic.view, cubic.distort, cubic.factor], [0, '', 1]);
+  // what the change sets wins
+  assert.deepEqual([newGroup(mmm, '4/mmm', { view: 2, projection: 'b' })].map((p) => [p.view, p.projection])[0], [2, 'b']);
 });
 
 test('the views of the 3D construction follow the turn; along [111] a threefold axis points to the viewer', () => {

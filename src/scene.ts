@@ -1,7 +1,7 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
+import { crystalForms, distorted, elementsOf, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
@@ -78,12 +78,22 @@ export function viewsOf(state: AppState, id: GroupId): ViewDirection[] {
 }
 
 /**
- * The view of the 3D construction after a change of the state: the view along a viewing direction stays where the new
- * state has the same direction among its views, else 0, the oblique one.
+ * The change to another group, with what `part` sets: a new group starts with its general form, another setting of the
+ * group keeps the form. Hidden viewing directions, mark, example and distortion belong to the group, the projection
+ * direction to its crystal system. The view of the 3D construction along a viewing direction stays where the new state
+ * has the same direction among its views, else it is 0, the oblique one.
  */
-export function keptView(before: AppState, after: AppState): number {
-  const dir = before.view ? viewsOf(before, before.group)[before.view - 1]?.dir : undefined;
-  return dir ? viewsOf(after, after.group).findIndex((d) => angleBetween(dir, d.dir) < 0.01) + 1 : 0;
+export function newGroup(state: AppState, group: GroupId, part: Partial<AppState>): Partial<AppState> {
+  const from = pointGroup(state.group), to = pointGroup(group);
+  const next: Partial<AppState> = {
+    group, hidden: [], mark: '', example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {},
+    projection: to.system === from.system ? state.projection : '',
+    form: to.symbol === from.symbol ? formInSetting(state.group, state.form, group) : crystalForms(group)[0].face,
+    ...part,
+  };
+  const dir = state.view ? viewsOf(state, state.group)[state.view - 1]?.dir : undefined;
+  const view = dir ? viewsOf({ ...state, ...next }, group).findIndex((d) => angleBetween(dir, d.dir) < 0.01) + 1 : 0;
+  return { view, ...next };
 }
 
 export type View = {
