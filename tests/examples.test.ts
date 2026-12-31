@@ -84,6 +84,12 @@ test('left quartz: trigonal dipyramid and trapezohedron lie to the left of the m
   }
 });
 
+test('gypsum: the upper end faces make 36° with each other, as of the usual crystal (Dana: 36° 12′)', () => {
+  const body = bodyFor(exampleById('gypsum')!);
+  const [a, b] = body.faces.filter((f) => f.form === 2 && f.normal[2] > 0);
+  assert.ok(Math.abs((Math.acos(dot(a.normal, b.normal)) * 180) / Math.PI - 36.2) < 0.5);
+});
+
 test('habit: a cube is isometric, a long prism prismatic, a flat one planar', () => {
   const box = (x: number, y: number, z: number) => {
     const corner = (i: number, j: number, k: number): Vec3 => [i * x, j * y, k * z];

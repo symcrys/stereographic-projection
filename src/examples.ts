@@ -78,7 +78,7 @@ export const EXAMPLES: readonly Example[] = [
   },
   {
     id: 'topaz', name: ['Topas', 'Topaz'], formula: 'Al₂SiO₄(F,OH)₂', group: 'mmm',
-    lattice: { ba: 1.89, ca: 1.81 },
+    lattice: { ba: 1.89, ca: 1.8 },
     forms: [
       { hkl: [1, 1, 0], r: 1 }, { hkl: [1, 2, 0], r: 1.06 }, { hkl: [0, 0, 1], r: 2.04 }, { hkl: [0, 1, 1], r: 1.83 },
       { hkl: [0, 2, 1], r: 1.49 }, { hkl: [1, 0, 1], r: 1.45 }, { hkl: [1, 1, 1], r: 1.45 }, { hkl: [1, 1, 2], r: 1.78 },
@@ -88,10 +88,11 @@ export const EXAMPLES: readonly Example[] = [
   {
     id: 'gypsum', name: ['Gips', 'Gypsum'], formula: 'CaSO₄ · 2 H₂O', group: '2/mb',
     lattice: { ba: 2.67, ca: 1.11, beta: 113.8 },
-    forms: [{ hkl: [0, 1, 0], r: 0.4 }, { hkl: [1, 2, 0], r: 1 }, { hkl: [1, 1, 1], r: 1 }],
+    // the end faces are {-111} in this cell, the prism with 36° between its upper faces (Dana: {111} of another cell)
+    forms: [{ hkl: [0, 1, 0], r: 0.4 }, { hkl: [1, 2, 0], r: 1 }, { hkl: [-1, 1, 1], r: 1 }],
     source: [
-      'Hoffmann, Abb. 3.22–3.25, S. 110–112; Formen und Gitter (A2/a: a = 5,68 Å, b = 15,18 Å, c = 6,29 Å, β = 113,8°) nach webmineral.com, auf das Hoffmann verweist',
-      'Hoffmann, Figs. 3.22–3.25, pp. 110–112; forms and lattice (A2/a: a = 5.68 Å, b = 15.18 Å, c = 6.29 Å, β = 113.8°) after webmineral.com, to which Hoffmann refers',
+      'Hoffmann, Abb. 3.22–3.25, S. 110–112; Formen und Gitter (A2/a: a = 5,68 Å, b = 15,18 Å, c = 6,29 Å, β = 113,8°) nach webmineral.com, auf das Hoffmann verweist. Abweichend von webmineral {−111} statt {111}: Nur so haben die oberen Endflächen den Winkel von 36° zueinander, den Dana angibt (Text-Book of Mineralogy, 1922, S. 633)',
+      'Hoffmann, Figs. 3.22–3.25, pp. 110–112; forms and lattice (A2/a: a = 5.68 Å, b = 15.18 Å, c = 6.29 Å, β = 113.8°) after webmineral.com, to which Hoffmann refers. Unlike webmineral {−111} instead of {111}: only then the upper end faces make the usual angle of 36° with each other that Dana gives (Text-Book of Mineralogy, 1922, p. 633)',
     ],
   },
   {

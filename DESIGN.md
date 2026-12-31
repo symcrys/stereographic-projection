@@ -36,7 +36,8 @@ here. This file holds only what is specific to this app.
 - Example crystals: one colour per form (the form colours of the family) for poles, faces, legend (swatch
   and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
   chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
-  up to eight forms. An example has no “Setting” switch.
+  up to eight forms. The menu takes the whole row, so that the form names fit; “Reset” then stands beside the
+  title of the box. An example has no “Setting” switch.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also

@@ -325,7 +325,7 @@ function syncDistance(v: View) {
     if (factorExample !== example.id) {
       factorExample = example.id;
       factorForm = 0;
-      selection('factor-form').innerHTML = example.forms.map((f, i) => `<option value="${i}">{${f.hkl.join('').replace(/-(\d)/g, '$1\u0305')}} ${formName(formOfFace(example.group, f.hkl))}</option>`).join('');
+      selection('factor-form').innerHTML = example.forms.map((f, i) => `<option value="${i}">{${f.hkl.join('').replace(/-(\d)/g, '$1\u0305')}} ${formName(formOfFace(example.group, f.hkl)).replace(/ \(.*/, '')}</option>`).join('');
     }
     selection('factor-form').value = String(factorForm);
     $('factor-swatch').style.background = formSwatch(colorsOf(document.body), factorForm);
@@ -384,7 +384,8 @@ function syncControls(v: View) {
   input_('opt-poles').disabled = !forms && !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
   input_('opt-indices').disabled = !state.poles;
-  remember(state.group);
+  // an example brings its setting, which is no choice of the user (also while the group of an example is kept)
+  if (!state.example) remember(state.group);
   syncSettings();
   syncForms(v);
   syncShape(v);
@@ -508,7 +509,7 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
     </dl>
     ${example.note ? `<p class="note">${exampleText(example.note)}</p>` : ''}
     <p class="note">${t('Quelle', 'Source')}: ${t(...example.source)}. ${t('Die Abstände der Formen und damit der Habitus sind nach den Abbildungen gewählt, nicht gemessen.', 'The distances of the forms, and with them the habit, are chosen after the figures, not measured.')}</p>
-    <p class="note">${t('Habitus nach Borchardt-Ott & Sowa, Abschn. 5.2. Die Einteilung hier: L₁ ≥ L₂ ≥ L₃ sind die Hauptausdehnungen des gezeichneten Kristalls; isometrisch, wenn L₃/L₁ mindestens ⅔ ist, sonst prismatisch (eine Richtung lang) oder planar (eine Richtung kurz).', 'Habit after Borchardt-Ott & Sowa, Sec. 5.2. The division used here: L₁ ≥ L₂ ≥ L₃ are the principal extents of the crystal drawn; isometric if L₃/L₁ is at least ⅔, else prismatic (one direction long) or planar (one direction short).')}</p>`;
+    <p class="note">${t('Habitus nach Borchardt-Ott & Sowa, Abschn. 5.2. Die Einteilung hier: L₁ ≥ L₂ ≥ L₃ sind die Hauptausdehnungen des gezeichneten Kristalls; isometrisch, wenn L₃/L₁ mindestens ⅔ ist, sonst prismatisch (eine Richtung lang, L₂/L₁ &lt; ⅔) oder planar (eine Richtung kurz, L₃/L₂ &lt; ⅔); im Zweifel entscheidet das kleinere der beiden Verhältnisse.', 'Habit after Borchardt-Ott & Sowa, Sec. 5.2. The division used here: L₁ ≥ L₂ ≥ L₃ are the principal extents of the crystal drawn; isometric if L₃/L₁ is at least ⅔, else prismatic (one direction long, L₂/L₁ &lt; ⅔) or planar (one direction short, L₃/L₂ &lt; ⅔); in doubt the smaller of the two ratios decides.')}</p>`;
 }
 
 function keyData(v: View, col: Colors) {
