@@ -301,6 +301,8 @@ html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
 .formtab .num { white-space: nowrap; }
 .formtab .gone { color: var(--muted); }
 .partlist { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 2px; font-size: 0.9rem; }
+.refs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.refs li { padding-left: 1.2em; text-indent: -1.2em; }
 .dirlist { display: grid; gap: 8px; }
 .dirrow { border-left: 4px solid var(--dc, var(--line)); padding: 2px 0 2px 10px; }
 .dirhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; font-size: 0.86rem; }
