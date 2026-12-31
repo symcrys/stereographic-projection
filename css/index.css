@@ -340,8 +340,6 @@ body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { displ
   .figs > .panel > .image, .stage > .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
   .stage { flex: 1; min-height: 0; }
   footer { display: none; }
-  .figs > .legend { min-height: 38px; gap: 2px 14px; font-size: 13px; }
-  .figs > .legend svg { width: 14px; height: 14px; }
   /* square drawings, and under them the symmetry elements by viewing direction. The box keeps its height with every
      group (BOX_HEIGHT in main.ts), so that nothing moves */
   body.boxed .links { gap: 6px; }
@@ -360,6 +358,11 @@ body[data-mode="group"] .only-forms, body[data-mode="forms"] .only-group { displ
   .elementsbox .dirrow ul { margin: 0; gap: 0; }
   .elementsbox .dirrow li { gap: 5px; font-size: 12px; line-height: 18px; }
   .elementsbox .dirrow li svg { width: 16px; height: 16px; }
+}
+/* a larger legend, from the width where it stays within its two lines */
+@media (min-width: 1100px) and (min-height: 620px) {
+  .figs > .legend { min-height: 38px; gap: 2px 14px; font-size: 13px; }
+  .figs > .legend svg { width: 14px; height: 14px; }
 }
 @media (min-width: 1180px) and (min-height: 620px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; } }
 /* Portrait and narrow: the page scrolls */
@@ -506,6 +509,7 @@ html[data-sideways] .figs > .panel > .image, html[data-sideways] .figs > .panel 
 html[data-sideways] .figs > .panel > .stage { flex: 1; min-height: 0; }
 html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
 html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
+html[data-sideways] .top3d { right: 112px; }
 /* sheets cover the right column only, so that the drawing stays in sight */
 html[data-sideways] :is(.menu, .groupChoice > .menu, #m-system > .menu, #m-form > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
   padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }

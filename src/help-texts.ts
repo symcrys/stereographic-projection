@@ -41,7 +41,7 @@ export const TIPS: Record<string, string> = {
   'opt-sphere': t('Umkugel mit Gradnetz zeigen.', 'Show the sphere with its grid.'),
   'opt-globe': t('Nord- und Südpol und den Äquator der Umkugel zeigen.', 'Show north and south pole and the equator of the sphere.'),
   'opt-plane': t('Das Stereogramm in die Äquatorebene legen.', 'Put the stereogram into the equator plane.'),
-  'tool-bare': t('In der 3D-Konstruktion nur die Symmetrieelemente bzw. nur die Form.', 'In the 3D construction only the symmetry elements, or only the form.'),
+  'tool-bare': t('In 3D nur die Symmetrieelemente bzw. nur die Form. Stereogramm und Einstellungen bleiben.', 'In 3D only the symmetry elements, or only the form. Stereogram and options stay.'),
   'opt-rays': t('Strahlen von den Flächenpolen zum Süd- bzw. Nordpol zeigen.', 'Show the rays from the face poles to the south or north pole.'),
   'export-b': t('3D-Ansicht kopieren oder speichern.', 'Copy or save the 3D view.'),
   'view-oblique': t('Schräger Blick. Ziehen dreht die Konstruktion.', 'Oblique view. Drag to turn the construction.'),

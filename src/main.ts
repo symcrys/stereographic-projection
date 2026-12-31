@@ -472,8 +472,8 @@ function legend(v: View, col: Colors) {
     }
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
-  if (state.elements && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
-  if (state.elements && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if ((state.elements || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
+  if ((state.elements || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
@@ -636,7 +636,9 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     orbit: !v.crystal && on(state.object) ? { start: v.site.p, poles: v.poles } : null,
     crystal: v.crystal ? { faces: v.crystal.faces } : null,
     axisLabels: on(state.axes) ? v.axes : [],
-    elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), sphere: on(state.sphere), globe: on(state.globe),
+    elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), globe: on(state.globe),
+    // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
+    sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
     plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
   return drawn;
@@ -784,7 +786,8 @@ const oneScreen = window.matchMedia('(min-width: 1000px) and (min-height: 620px)
  */
 function roomForBox() {
   const has = (name: string) => document.body.classList.contains(name);
-  if (state.mode !== 'group' || !oneScreen.matches || has('fullscreen') || has('large-a') || has('large-b')) return false;
+  // a phone has its sliders in a sheet, also once a foldable is unfolded
+  if (state.mode !== 'group' || !oneScreen.matches || document.documentElement.hasAttribute('data-phone') || has('fullscreen') || has('large-a') || has('large-b')) return false;
   const links = element('.links', HTMLElement);
   if (links.clientWidth < BOX_WIDTH) return false;
   const side = (links.clientWidth - 8) / 2;
