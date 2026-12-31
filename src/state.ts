@@ -92,8 +92,8 @@ const BOOLEAN_KEYS: Record<BooleanField, string> = {
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
-/** The lattice parameters in their range. */
-function keptLattice(own: unknown, system: System, range = LATTICE_RANGE): Partial<LatticeParams> {
+/** The lattice parameters in their range; `rest` are those that stand for the ones left out. */
+function keptLattice(own: unknown, system: System, range = LATTICE_RANGE, rest = latticeDefaults('1')): Partial<LatticeParams> {
   const kept: Partial<LatticeParams> = {};
   if (!own || typeof own !== 'object') return kept;
   for (const k of LATTICE_PARAMS) {
@@ -101,7 +101,7 @@ function keptLattice(own: unknown, system: System, range = LATTICE_RANGE): Parti
     if (inRange(v, ...range[k])) kept[k] = v;
   }
   // three angles that give no cell are dropped, so that the state holds what is drawn
-  if ((system === 'triclinic' || range === FREE_RANGE) && !isCell({ ...latticeDefaults('1'), ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
+  if ((system === 'triclinic' || range === FREE_RANGE) && !isCell({ ...rest, ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
   return kept;
 }
 
@@ -137,7 +137,7 @@ export function checkState(raw: unknown): AppState {
   s.freeLattice = {};
   if (!s.example && (r.distort === 'free' || stretchDirections(s.group).some((d) => d.id === r.distort))) {
     s.distort = r.distort as string;
-    if (s.distort === 'free') s.freeLattice = keptLattice(r.freeLattice, pointGroup(s.group).system, FREE_RANGE);
+    if (s.distort === 'free') s.freeLattice = keptLattice(r.freeLattice, pointGroup(s.group).system, FREE_RANGE, latticeDefaults(s.group));
     else if (inRange(r.factor, ...FACTOR_RANGE)) s.factor = r.factor;
   }
   s.lattices = {};

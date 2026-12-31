@@ -150,16 +150,23 @@ export type Shape = {
   distance?: number,
   /** the faces of the form as separate forms, as a distorted crystal has them (see distorted in core.ts) */
   parts?: readonly (readonly Vec3[])[],
+  /**
+   * the lattice in which the faces that close the body are chosen: for a distorted crystal the undistorted one, so
+   * that the body is that of the undistorted crystal, distorted, and no face of the form is lost
+   */
+  closingLattice?: Lattice,
 };
 
-export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1, parts = [] }: Shape = {}): Crystal {
+export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1, parts = [], closingLattice = lattice }: Shape = {}): Crystal {
   // the number of the part of a face of the form, where the form has more than one
   const part = new Map(parts.length > 1 ? parts.flatMap((faces, i) => faces.map((h) => [h.join(','), i] as const)) : []);
   const kind = crystalForms(id).find((f) => f.face === face) ?? crystalForms(id)[0];
   const orbit = faceOrbit(id, kind.hkl);
-  const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, lattice), t: 1, closing: false }));
-  // chosen at equal distances; a positive distance does not open the body again
-  const chosen = close(id, lattice, own);
+  const planes = (of: Lattice): Plane[] => orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, of), t: 1, closing: false }));
+  const own = planes(lattice);
+  // chosen at equal distances; a positive distance does not open the body again. The planes n·r = 1 are fixed by their
+  // indices, so a body closed in one lattice is closed in every other
+  const chosen = close(id, closingLattice, planes(closingLattice)).map((p) => ({ ...p, n: faceNormalOf(id, p.hkl, lattice) }));
   const at = (t: number) => {
     const closing = chosen.map((p) => ({ ...p, t }));
     return { closing, body: intersect([...own, ...closing]) };

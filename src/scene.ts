@@ -1,7 +1,7 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, HEX_A, HEX_B, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
+import { crystalForms, distorted, elementsOf, HEX_A, HEX_B, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { dot, normalize } from './vectors.ts';
@@ -88,11 +88,14 @@ export type View = {
   plane: Scene,
 };
 
-/** Axes of the lattice of a form, named as those of the point-group mode; with hexagonal axes a₃ too. */
-export function latticeAxes(hexagonalAxes: boolean, [a, b, c]: Vec3[]): { name: string, dir: Vec3 }[] {
-  return hexagonalAxes
+/**
+ * Axes of the lattice of a form, named as those of the point-group mode; with hexagonal axes a₃ too, unless a
+ * distortion has lowered the symmetry, so that it is no longer equivalent to the two others.
+ */
+export function latticeAxes(hexagonalAxes: boolean, [a, b, c]: Vec3[], lowered = false): { name: string, dir: Vec3 }[] {
+  return hexagonalAxes && !lowered
     ? [{ name: 'a₁', dir: a }, { name: 'a₂', dir: b }, { name: 'a₃', dir: normalize([-a[0] - b[0], -a[1] - b[1], -a[2] - b[2]]) }, { name: 'c', dir: c }]
-    : [{ name: 'a', dir: a }, { name: 'b', dir: b }, { name: 'c', dir: c }];
+    : [{ name: hexagonalAxes ? 'a₁' : 'a', dir: a }, { name: hexagonalAxes ? 'a₂' : 'b', dir: b }, { name: 'c', dir: c }];
 }
 
 /** The example crystal that a state shows. */
@@ -110,7 +113,8 @@ export function stateParams(state: AppState, group: GroupId): LatticeParams {
   if (example?.group === group) return latticeParams(group, { ...example.lattice, ...state.exampleLattice });
   const base = latticeParams(group, state.lattices[pointGroup(group).system]);
   if (!isDistorted(state) || group !== state.group) return base;
-  if (state.distort === 'free') return { ...base, ...state.freeLattice };
+  // what the free lattice leaves out is that of the start state, as in the link
+  if (state.distort === 'free') return { ...latticeDefaults(group), ...state.freeLattice };
   const direction = stretchDirections(group).find((d) => d.id === state.distort);
   return direction ? stretchedParams(group, base, direction.uvw, state.factor) : base;
 }
@@ -119,13 +123,13 @@ export const stateLattice = (state: AppState, group: GroupId): Lattice => lattic
 // the last body: drawing again with the same crystal (colours, switches) does not build it again
 let last: { key: string, body: Crystal } | null = null;
 function bodyOf(group: PointGroup, face: string, shape: Required<Shape>): Crystal {
-  const key = JSON.stringify([group.id, face, shape.lattice.basis, shape.size, shape.distance, shape.parts]);
+  const key = JSON.stringify([group.id, face, shape.lattice.basis, shape.closingLattice.basis, shape.size, shape.distance, shape.parts]);
   if (last?.key !== key) last = { key, body: crystalOf(group.id, face, shape) };
   return last.body;
 }
 
 let lastCombination: { key: string, body: Combination } | null = null;
-function combinationBody(example: Example, factors: number[], shape: Required<Omit<Shape, 'distance' | 'parts'>>): Combination {
+function combinationBody(example: Example, factors: number[], shape: Required<Omit<Shape, 'distance' | 'parts' | 'closingLattice'>>): Combination {
   const key = JSON.stringify([example.id, factors, shape.lattice.basis, shape.size]);
   if (lastCombination?.key !== key) lastCombination = { key, body: combinationOf(example.group, example.forms, factors, shape) };
   return lastCombination.body;
@@ -166,7 +170,10 @@ export function viewOf(state: AppState, col: Colors): View {
     const forms = crystalForms(state.group);
     const kind = forms.find((f) => f.face === state.form) ?? forms[0];
     const parts = distortion?.split(kind.hkl) ?? [];
-    const body = bodyOf(group, state.form, { lattice: stateLattice(state, state.group), size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance, parts });
+    // a distorted crystal is closed by the faces of the undistorted one, so that it is that body, distorted
+    const lattice = stateLattice(state, state.group);
+    const closingLattice = isDistorted(state) ? latticeOf(state.group, latticeParams(state.group, state.lattices[full.system])) : lattice;
+    const body = bodyOf(group, state.form, { lattice, closingLattice, size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance, parts });
     crystal = { example: null, kind, body, parts, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
   }
   // the face poles of a form are its face normals
@@ -178,8 +185,7 @@ export function viewOf(state: AppState, col: Colors): View {
   };
   const dirColor = (position: number) => (state.dirColors ? col.dir[position] : undefined);
   const shown = crystal ? state.poles : state.object && state.poles;
-  // a third axis a₃ only while it is equivalent to the two others
-  const axes = (crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes) : crystalAxes(group.hexagonalAxes)).filter((a) => a.name !== 'a₃' || !distortion || distortion.keeps);
+  const axes = crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes, !!distortion && !distortion.keeps) : crystalAxes(group.hexagonalAxes);
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,

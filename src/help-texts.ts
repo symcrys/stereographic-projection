@@ -27,7 +27,7 @@ export const TIPS: Record<string, string> = {
   'lat-gamma': t('Winkel γ zwischen a und b.', 'Angle γ between a and b.'),
   'distort': t('Gitter verzerren: entlang einer Richtung strecken oder alle Parameter freigeben.', 'Distort the lattice: stretch along a direction, or set all parameters free.'),
   'factor': t('Faktor der Streckung entlang der gewählten Richtung; unter 1 wird gestaucht.', 'Factor of the stretching along the chosen direction; below 1 compresses.'),
-  'lattice-reset': t('Das Anfangsgitter dieses Kristallsystems.', 'The initial lattice of this crystal system.'),
+  'lattice-reset': t('Das Anfangsgitter dieses Kristallsystems, ohne Verzerrung.', 'The initial lattice of this crystal system, without distortion.'),
   'size': t('Grösse des Kristalls in der 3D-Konstruktion.', 'Size of the crystal in the 3D construction.'),
   'opt-open': t('Die offene Form ohne die schliessenden Flächen zeigen.', 'Show the open form without the faces that close it.'),
   'distance': t('Abstand vom Zentrum: der schliessenden Flächen, beim Beispielkristall der gewählten Form (als Faktor).', 'Distance from the centre: of the closing faces, in an example crystal of the chosen form (as a factor).'),

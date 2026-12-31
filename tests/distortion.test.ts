@@ -61,3 +61,13 @@ test('the body of a split form: every face in its part, the normals of the disto
   const plain = crystalOf('m-3m', '1,0,0');
   assert.ok(plain.form.every((f) => f.group === undefined));
 });
+
+test('a distorted body keeps every face of the form, in every oblique lattice', () => {
+  for (const [group, form, freeLattice] of [['4/mmm', '0,0,1', { beta: 130 }], ['mmm', '1,0,0', { beta: 130 }], ['6/mmm', '0,0,1', { alpha: 60 }]] as const) {
+    const state = checkState({ mode: 'forms', group, form, distort: 'free', freeLattice: { ...latticeDefaults(group), ...freeLattice } });
+    const view = viewOf(state, COLORS);
+    assert.ok(view.crystal && !view.crystal.example);
+    const shown = new Set(view.crystal.body.faces.filter((f) => !f.closing).map((f) => f.hkl.join()));
+    assert.equal(shown.size, view.crystal.body.form.length, `${group} ${form}`);
+  }
+});

@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkState, DEFAULT_STATE, hashOf, rhoOf, stateOfHash, thetaOf } from '../src/state.ts';
-import { GROUP_IDS } from '../src/core.ts';
+import { GROUP_IDS, latticeDefaults } from '../src/core.ts';
+import { stateParams } from '../src/scene.ts';
 
 import type { AppState } from '../src/state.ts';
 
@@ -52,6 +53,13 @@ test('link and storage: a distorted form', () => {
   // a free lattice that is symmetric only to many digits keeps them
   const rhombohedral = checkState({ mode: 'forms', group: 'm-3m', distort: 'free', freeLattice: { alpha: 79.222715038, beta: 79.222715038, gamma: 79.222715038 } });
   assert.deepEqual(stateOfHash(hashOf(rhombohedral)), rhombohedral);
+  // angles that are those of the start state are left out of the link and still count
+  for (const group of ['m-3m', 'mmm', '2/mb', '6/mmm'] as const) {
+    const oblique = checkState({ mode: 'forms', group, distort: 'free', freeLattice: { ...latticeDefaults(group), alpha: 50, gamma: 50 } });
+    assert.deepEqual(stateParams(stateOfHash(hashOf(oblique))!, group), stateParams(oblique, group), group);
+  }
+  // angles of a hand-made link that give no cell with those of the start state are dropped
+  assert.deepEqual(stateOfHash('#m=forms&g=m-3m&distort=free&alpha=150&beta=60')?.freeLattice, {});
   // a direction only of its system, a factor only in its range, nothing on an example
   assert.equal(stateOfHash('#m=forms&g=mmm&distort=111')?.distort, '');
   assert.equal(stateOfHash('#m=forms&g=m-3m&distort=111&factor=9')?.factor, 1);

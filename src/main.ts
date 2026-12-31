@@ -622,7 +622,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     group: v.group,
     orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
     crystal: v.crystal ? { faces: v.crystal.faces } : null,
-    axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes) : crystalAxes(v.group.hexagonalAxes),
+    axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes, !!v.distortion && !v.distortion.keeps) : crystalAxes(v.group.hexagonalAxes),
     elements: state.elements, poles: state.poles, indices: state.indices, rays: state.rays, sphere: state.sphere, globe: state.globe,
     plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
@@ -681,7 +681,9 @@ function viewButtons(v: View, col: Colors) {
 /** Switches above the 3D view: the symmetry elements of single viewing directions. */
 function directionChips(v: View, col: Colors) {
   const box = $('dir-chips');
-  const used = v.group.directions.filter((d) => d.axes.length || d.mirrors.length);
+  // of a distorted crystal only the directions that still have an element
+  const left = !v.distortion || v.distortion.keeps ? null : new Set([...v.group.axes, ...v.group.mirrors].map((e) => e.position));
+  const used = v.group.directions.filter((d) => (left ? left.has(d.position) : d.axes.length || d.mirrors.length));
   box.hidden = !state.elements || used.length < 2;
   const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.position : undefined;
   box.innerHTML = used.map((d) => {
@@ -763,8 +765,9 @@ function render() {
   placeCross();
   const hex = current.group.hexagonalAxes;
   const x = current.crystal?.example;
+  const drawn = current.distortion && !current.distortion.keeps ? current.distortion.symbol : current.group.id;
   const what = x ? `, ${t(...x.name)}` : current.crystal ? t(`, Form ${formName(current.crystal.kind!)}`, `, form ${formName(current.crystal.kind!)}`) : '';
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
