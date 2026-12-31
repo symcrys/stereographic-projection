@@ -19,7 +19,7 @@ here. This file holds only what is specific to this app.
 - The key data of a point group end with two lists. “Symmetry operations”: one row per direction with every
   operation along it, the identity and the inversion in a row without direction; no coordinates. The button
   of a row marks the direction: its axis and mirror plane are drawn strong in the stereogram and in 3D, also
-  if switched off, the others faded; a second tap or another group ends it. “General and special positions”:
+  if switched off, the others faded, in 3D on both sides of the equator plane; a second tap or another group ends it. “General and special positions”:
   multiplicity and letter, site symmetry, face form and {hkl}; the row of the starting pole is highlighted,
   a tap on a row puts the pole there.
 - The 3D construction has in its panel header “Framework only” (“Form only” among the crystal forms): the
