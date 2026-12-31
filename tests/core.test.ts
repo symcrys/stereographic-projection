@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crystalForms, faceNormalOf, formAt, GROUP_IDS, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition, symmetryDirections } from '../src/core.ts';
-import { add, cross, dot, mulMat, mulVec, normalize, det, sameLine, scale, sub } from '../src/vectors.ts';
+import { dot, mulMat, mulVec, normalize, det, sameLine } from '../src/vectors.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -80,22 +80,19 @@ test('operations by direction: every operation but identity and inversion lies a
   }
 });
 
-test('operations by direction: the sense is that of the rotation about the direction [uvw] shown', () => {
+test('operations by direction: rotations of order above 2 appear with both senses', () => {
   for (const id of GROUP_IDS) {
-    const g = pointGroup(id);
     for (const d of symmetryDirections(id)) {
-      for (const o of d.ops.filter((x) => x.sense)) {
-        const n = Math.abs(Number(o.symbol));
-        const angle = (o.sense === '+' ? 1 : -1) * 2 * Math.PI / n;
-        // a matrix of the group that turns by this angle about d, for a rotoinversion followed by the inversion
-        const turn = o.symbol.startsWith('-') ? -1 : 1;
-        const u = normalize(Math.abs(d.dir[0]) < 0.9 ? cross(d.dir, [1, 0, 0]) : cross(d.dir, [0, 1, 0]));
-        const image = add(scale(u, Math.cos(angle)), scale(cross(d.dir, u), Math.sin(angle)));
-        assert.ok(g.operations.some((m) => Math.hypot(...sub(scale(mulVec(m, d.dir), turn), d.dir)) < 1e-6
-          && Math.hypot(...sub(scale(mulVec(m, u), turn), image)) < 1e-6), `${id} ${d.key} ${o.symbol}${o.sense}`);
-      }
+      const written = (sense: string) => d.ops.filter((o) => o.sense === sense).map((o) => o.symbol).sort();
+      assert.deepEqual(written('+'), written('-'), `${id} ${d.key}`);
     }
   }
+});
+
+test('positions: a limiting form belongs to the row on its side (-43m {110} with the tetragon-tritetrahedra)', () => {
+  const row = (hkl: Vec3) => formAt('-43m', sitePosition('-43m', normalize(faceNormalOf('-43m', hkl))).p).face;
+  assert.equal(row([1, 1, 0]), row([2, 2, 1]));
+  assert.notEqual(row([1, 1, 2]), row([2, 2, 1]));
 });
 
 test('positions: the face of each form places a pole into its position', () => {

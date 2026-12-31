@@ -624,7 +624,8 @@ function keyData(v: View, col: Colors) {
     ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
     ${operationList(g, color)}
     ${positionTable(v)}`;
-  if (refocus) info.querySelector<HTMLElement>(refocus)?.focus();
+  // without scrolling: a button may keep the focus while the pole is dragged elsewhere
+  if (refocus) info.querySelector<HTMLElement>(refocus)?.focus({ preventScroll: true });
 }
 
 /** The symmetry operations under the directions along which they lie; a direction can be marked in both drawings. */
@@ -633,17 +634,19 @@ function operationList(g: PointGroup, color: (position: number) => string) {
   const row = (head: string, ops: DirectionOp[]) => `<li>${head}<span class="ops">${ops.map(op).join('')}</span></li>`;
   const free: DirectionOp[] = (g.centrosymmetric ? ['1', '-1'] : ['1']).map((symbol) => ({ symbol, sense: '' }));
   const rows = symmetryDirections(state.group).map((d) => {
-    const label = t(`Elemente entlang [${d.uvw.join(' ')}] hervorheben`, `Mark the elements along [${d.uvw.join(' ')}]`);
+    const name = `[${d.uvw.join('')}]`;
+    const label = t(`${name}: Elemente dieser Richtung hervorheben`, `${name}: mark the elements of this direction`);
     return row(`<button type="button" class="mark" data-mark="${d.key}" aria-pressed="${d.key === state.mark}" aria-label="${label}" style="--dc:${color(d.position)}">${uvwText(d.uvw)}</button>`, d.ops);
   });
-  return `<h3>${t('Symmetrieoperationen', 'Symmetry operations')}</h3><ul class="oplist">${row(`<span class="mark nodir">${t('ohne Richtung', 'no direction')}</span>`, free)}${rows.join('')}</ul>`;
+  const hint = t('Eine Zeile je Richtung; eine Spiegelebene m steht bei ihrer Normalen.', 'One row per direction; a mirror plane m is listed under its normal.');
+  return `<h3>${t('Symmetrieoperationen', 'Symmetry operations')}</h3><p class="note">${hint}</p><ul class="oplist">${row(`<span class="mark nodir">${t('ohne Richtung', 'no direction')}</span>`, free)}${rows.join('')}</ul>`;
 }
 
 /** General and special positions of a face pole (ITA Vol. A, 2016, Table 3.2.3.2); a row places the starting pole. */
 function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
-    <th scope="row"><button type="button" data-face="${k.face}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
+    <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
     <td>${hmHTML(k.faceSymmetry)}</td><td>${formName(k)}</td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
   return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3>
     <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -658,7 +661,16 @@ function bindKeyData() {
     if (mark) { change({ mark: state.mark === mark ? '' : mark }); return; }
     const row = target.closest('.postab tbody tr')?.querySelector<HTMLButtonElement>('button[data-face]');
     const form = row && !row.disabled && crystalForms(state.group).find((k) => k.face === row.dataset.face);
-    if (form) change(anglesOf(normalize(faceNormalOf(state.group, form.hkl))));
+    if (!row || !form) return;
+    const top = row.getBoundingClientRect().top;
+    change(anglesOf(normalize(faceNormalOf(state.group, form.hkl))));
+    // the text above may get longer or shorter: keep the tapped row where it is (after the redraw asked for above)
+    requestAnimationFrame(() => {
+      const now = $('info').querySelector(`button[data-face="${form.face}"]`);
+      if (!now) return;
+      const moved = now.getBoundingClientRect().top - top, info = $('info');
+      if (info.scrollHeight > info.clientHeight) info.scrollTop += moved; else scrollBy(0, moved);
+    });
   });
 }
 

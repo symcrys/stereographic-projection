@@ -383,7 +383,7 @@ export class View3D {
         this.content.add(head);
       }
     }
-    if (group.centrosymmetric) {
+    if (content.elements && group.centrosymmetric) {
       this.content.add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshStandardMaterial({ color: new THREE.Color(col.paper), roughness: 0.4 })));
     }
   }

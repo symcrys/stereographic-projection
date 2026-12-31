@@ -322,6 +322,9 @@ html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
 .oplist .ops { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; font-family: var(--font-display); font-weight: 600; }
 .oplist sup { font-size: 0.7em; line-height: 0; }
 .postab tbody tr { cursor: pointer; }
+/* long names of forms, so that the table fits a narrow phone */
+.postab td:nth-child(3) { hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .postab th, .postab td { padding-inline: 2px; font-size: 0.82rem; } }
 .postab tbody th { padding-block: 0; }
 .postab th button { min-height: 28px; min-width: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 0.86rem; text-align: left; white-space: nowrap; cursor: pointer; }
 .postab th button:disabled, .postab tbody tr:has(button:disabled) { cursor: default; }

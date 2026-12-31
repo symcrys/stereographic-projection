@@ -445,14 +445,22 @@ export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dom
 
 /**
  * The row of crystalForms for a pole placed in its position (see sitePosition). One Wyckoff position may hold two
- * forms, as {hhl} with |h| < |l| and |h| > |l| in m-3m; the type of the face at the pole tells them apart.
+ * forms, as {hhl} with |h| < |l| and |h| > |l| in m-3m; the type of the face at the pole tells them apart. A limiting
+ * form between them, as {110} in -43m, belongs to the row on its side of |h| = |l|.
  */
 export function formAt(id: GroupId, p: Vec3): CrystalFormKind {
   const { letter } = sitePosition(id, p);
   // indices of the face with this normal, fine enough to stand for an irrational one; equal ones stay equal
-  const { type, dome } = formOfFace(id, latticeOf(id).basis.map((a) => Math.round(dot(a, p) * 1e6)) as Vec3);
+  const hkl = latticeOf(id).basis.map((a) => Math.round(dot(a, p) * 1e6)) as Vec3;
+  const { type, dome } = formOfFace(id, hkl);
   const rows = crystalForms(id).filter((k) => k.letter === letter);
-  return rows.find((k) => k.type === type && k.dome === dome) ?? rows[0];
+  return rows.find((k) => k.type === type && k.dome === dome) ?? rows.find((k) => longPair(k.hkl) === longPair(hkl)) ?? rows[0];
+}
+
+/** Whether two indices of equal size are larger than the third, as |h| > |l| in {hhl}. */
+function longPair(hkl: Vec3) {
+  const [a, b, c] = hkl.map(Math.abs).sort((x, y) => x - y);
+  return a < b && b === c;
 }
 
 // ------------------------------------------------------------------ settings of a point group
