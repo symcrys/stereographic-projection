@@ -20,7 +20,7 @@ Mode **Crystal forms**: every crystal form of each point group, chosen by crysta
 poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
 form. An open form is closed in the drawing by further faces, shown in grey. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
-distance of each form, the table of the forms, habit, notes and sources.
+distance of each form, the table of the forms, habit, an explanation and the literature.
 
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
 measuring angles between poles, help and explanations; for crystal forms
@@ -43,7 +43,7 @@ npm run build && node tools/check-build.ts
 |---|---|
 | `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits, lattices, crystal forms |
 | `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
-| `src/examples.ts` | the example crystals: forms, lattices, notes and sources |
+| `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
 | `src/state.ts` | the state, its link address and browser storage |
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |

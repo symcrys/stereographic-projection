@@ -20,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Example crystals in the mode "Crystal forms", listed in the menu of their crystal system: galena, pyrite,
   two tetragonal dipyramids, rutile, an orthorhombic-pyramidal crystal, topaz, gypsum, a triclinic-pinacoidal
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form
-  adjustable, table of the forms with their faces and eigensymmetry, habit, notes and sources.
+  adjustable, table of the forms with their faces and eigensymmetry, habit, an explanation and the literature.
 - Distortion of the lattice in the mode "Crystal forms": stretching along a direction of the crystal system with
   a factor, or all lattice parameters free. The drawings show the point group that is left, and the forms into
   which the chosen form splits.

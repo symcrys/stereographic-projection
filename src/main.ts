@@ -11,7 +11,7 @@ import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeOf, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
-import { exampleById, EXAMPLES } from './examples.ts';
+import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
@@ -559,9 +559,10 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
       ${fact(t('Flächen insgesamt', 'Faces in all'), String(body.faces.length))}
       ${fact(t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
     </dl>
-    ${example.note ? `<p class="note">${exampleText(example.note)}</p>` : ''}
-    <p class="note">${t('Quelle', 'Source')}: ${t(...example.source)}. ${t('Die Abstände der Formen und damit der Habitus sind nach den Abbildungen gewählt, nicht gemessen.', 'The distances of the forms, and with them the habit, are chosen after the figures, not measured.')}</p>
-    <p class="note">${t('Habitus nach Borchardt-Ott & Sowa, Abschn. 5.2. Die Einteilung hier: L₁ ≥ L₂ ≥ L₃ sind die Hauptausdehnungen des gezeichneten Kristalls; isometrisch, wenn L₃/L₁ mindestens ⅔ ist, sonst prismatisch (eine Richtung lang, L₂/L₁ &lt; ⅔) oder planar (eine Richtung kurz, L₃/L₂ &lt; ⅔); im Zweifel entscheidet das kleinere der beiden Verhältnisse.', 'Habit after Borchardt-Ott & Sowa, Sec. 5.2. The division used here: L₁ ≥ L₂ ≥ L₃ are the principal extents of the crystal drawn; isometric if L₃/L₁ is at least ⅔, else prismatic (one direction long, L₂/L₁ &lt; ⅔) or planar (one direction short, L₃/L₂ &lt; ⅔); in doubt the smaller of the two ratios decides.')}</p>`;
+    ${exampleText(example.note).split('\n\n').map((p) => `<p class="note">${p}</p>`).join('')}
+    <p class="note">${t('Der Habitus beschreibt die Gestalt nach den drei Hauptausdehnungen L₁ ≥ L₂ ≥ L₃: Sind alle ähnlich gross (L₃/L₁ mindestens ⅔), ist der Kristall isometrisch. Sonst heisst er prismatisch, wenn eine Richtung deutlich länger ist als die beiden anderen (L₂/L₁ unter ⅔), und planar, wenn eine deutlich kürzer ist (L₃/L₂ unter ⅔). Trifft beides oder keines zu, entscheidet das kleinere der beiden Verhältnisse. Angegeben ist der Habitus des gezeichneten Kristalls: Die Abstände der Formen sind, wenn nichts anderes gesagt ist, nach Lehrbuchabbildungen gewählt und nicht gemessen.', 'The habit describes the shape by its three principal extents L₁ ≥ L₂ ≥ L₃: if all are similar (L₃/L₁ at least ⅔), the crystal is isometric. Otherwise it is called prismatic if one direction is markedly longer than the other two (L₂/L₁ below ⅔), and planar if one is markedly shorter (L₃/L₂ below ⅔). If both or neither holds, the smaller of the two ratios decides. The habit given is that of the crystal drawn: unless said otherwise, the distances of the forms are chosen after textbook figures, not measured.')}</p>
+    <h3>${t('Literatur', 'References')}</h3>
+    <ul class="refs">${example.refs.map((key) => `<li>${exampleText(REFERENCES[key])}</li>`).join('')}</ul>`;
 }
 
 function keyData(v: View, col: Colors) {

@@ -43,6 +43,8 @@ here. This file holds only what is specific to this app.
   chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
   up to eight forms. The menu takes the whole row, so that the form names fit; “Reset” then stands beside the
   title of the box. An example has no “Setting” switch.
+- Under the key data of an example: a text that reads on its own, then what the habit means, then the books without
+  pages. Where a value or a figure stands is noted in `src/examples.ts`.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
