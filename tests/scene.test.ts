@@ -2,9 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
-import { DEFAULT_STATE } from '../src/state.ts';
+import { checkState, DEFAULT_STATE } from '../src/state.ts';
 import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
-import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
+import { GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
+import { dot } from '../src/vectors.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 
@@ -101,4 +102,27 @@ test('the axis cross stays at the upper left of what is visible', () => {
   // twice as wide as high: half a view box more on each side
   assert.equal(crossTransform('0 0 520 520', 1000, 500), 'translate(-260 0) scale(1)');
   assert.equal(crossTransform('0 0 65 65', 500, 1000), 'translate(0 -32.5) scale(0.125)');
+});
+
+test('point groups: oblique axes for triclinic and monoclinic, orthogonal or hexagonal else', () => {
+  const axes = (group: 'm-3m' | '-1' | '2b' | '2c' | 'mmm') => {
+    const view = viewOf(checkState({ group }), col);
+    const dir = (name: string) => view.axes.find((a) => a.name === name)!.dir;
+    const angle = (x: string, y: string) => Math.round(Math.acos(dot(dir(x), dir(y))) * 180 / Math.PI);
+    return [angle('b', 'c'), angle('a', 'c'), angle('a', 'b')];
+  };
+  assert.deepEqual(axes('-1'), [82, 104, 96]);
+  assert.deepEqual(axes('2b'), [90, 105, 90]);
+  assert.deepEqual(axes('2c'), [90, 90, 105]);
+  assert.deepEqual(axes('mmm'), [90, 90, 90]);
+  assert.deepEqual(axes('m-3m'), [90, 90, 90]);
+  // the views look along these axes; a of the triclinic lattice points slightly downwards and is seen from its end
+  const drawn = viewOf(checkState({ group: '-1' }), col).axes;
+  const views = viewDirections(pointGroup('-1'), latticeOf('-1').basis);
+  views.forEach((v, i) => assert.ok(dot(v.dir, drawn[i].dir) > 1 - 1e-9, drawn[i].name));
+  assert.ok(views[0].dir[2] < 0);
+  // the view along c stays that of ITA: c towards the viewer, b to the right
+  const { scene } = viewOf(checkState({ group: '-1' }), col);
+  assert.deepEqual(scene.cross.find((a) => a.name === 'c')!.dir.map(Math.round), [0, 0, 1]);
+  assert.ok(Math.abs(scene.cross.find((a) => a.name === 'b')!.dir[0]) < 1e-9);
 });

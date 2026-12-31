@@ -9,13 +9,13 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
+import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeOf, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
 import { exampleById, EXAMPLES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, crystalAxes, exampleOf, isDistorted, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
+import { anglesOf, exampleOf, isDistorted, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
@@ -622,7 +622,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     group: v.group,
     orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
     crystal: v.crystal ? { faces: v.crystal.faces } : null,
-    axisLabels: !state.axes ? [] : v.crystal ? latticeAxes(v.group.hexagonalAxes, v.crystal.body.axes, !!v.distortion && !v.distortion.keeps) : crystalAxes(v.group.hexagonalAxes),
+    axisLabels: state.axes ? v.axes : [],
     elements: state.elements, poles: state.poles, indices: state.indices, rays: state.rays, sphere: state.sphere, globe: state.globe,
     plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
@@ -645,8 +645,8 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
-/** The views of the state: in the mode 'forms' along the axes of the lattice of its crystal. */
-const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), state.mode === 'forms' ? stateLattice(state, group).basis : undefined);
+/** The views of the state, along the axes of the lattice: in the mode 'forms' that of its crystal. */
+const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), (state.mode === 'forms' ? stateLattice(state, group) : latticeOf(group)).basis);
 /** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
   const before = state.view ? viewsOf(state.group)[state.view - 1]?.dir : undefined;

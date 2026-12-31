@@ -1,7 +1,7 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, HEX_A, HEX_B, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
+import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { dot, normalize } from './vectors.ts';
@@ -31,13 +31,6 @@ export function anglesOf(p: Vec3): { theta: number, az: number } {
   return { theta, az: az > 360 - 1e-6 ? 0 : az };
 }
 
-/** Crystal axes for the labels of the stereogram. */
-export function crystalAxes(hexagonalAxes: boolean): { name: string, dir: Vec3 }[] {
-  return hexagonalAxes
-    ? [{ name: 'a₁', dir: HEX_A }, { name: 'a₂', dir: HEX_B }, { name: 'a₃', dir: normalize([-HEX_A[0], -HEX_A[1] - 1, 0]) }, { name: 'c', dir: [0, 0, 1] }]
-    : [{ name: 'a', dir: [1, 0, 0] }, { name: 'b', dir: [0, 1, 0] }, { name: 'c', dir: [0, 0, 1] }];
-}
-
 /** Great circles {100} and {110} of the cubic system, thin lines where they are no mirror planes. */
 const CUBIC_CIRCLES: Vec3[] = [[1, 0, 0], [0, 1, 0], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]];
 
@@ -52,13 +45,14 @@ export type ViewDirection = {
 
 /**
  * The directions of view of the 3D construction: for every position of the Hermann-Mauguin symbol the direction along
- * the projection, else one perpendicular to it, else the first; the viewer sits on the upper side. Triclinic has no
- * viewing direction: there the crystal axes. `lattice`: the basis of the crystal of the mode 'forms'.
+ * the projection, else one perpendicular to it, else the first; of symmetry-equivalent directions the one on the upper
+ * side. Triclinic has no viewing direction: there the crystal axes. `lattice`: the basis of the lattice drawn; the view
+ * is along its axis, seen from the axis' own end also where an oblique axis points slightly downwards.
  */
 export function viewDirections(group: PointGroup, lattice?: readonly Vec3[]): ViewDirection[] {
   const families = group.directions.length
     ? group.directions.map((d) => ({ position: d.position, members: d.indices.map((uvw, i) => ({ uvw, w: d.dirs[i] })) }))
-    : crystalAxes(false).map((a) => ({ position: -1, members: [{ uvw: a.dir as number[], w: a.dir }] }));
+    : ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as Vec3[]).map((w) => ({ position: -1, members: [{ uvw: w as number[], w }] }));
   return families.map(({ position, members }) => {
     const pick = members.find((c) => Math.abs(c.w[2]) > 1 - 1e-6) ?? members.find((c) => Math.abs(c.w[2]) < 1e-6) ?? members[0];
     const flip = pick.w[2] < -1e-9;
@@ -83,6 +77,8 @@ export type View = {
   crystal: ({ example: null, kind: CrystalFormKind, body: Crystal, /** see Distorted.split */ parts: Vec3[][] } | { example: Example, body: Combination }) & { faces: Face[] } | null,
   /** what is left of the symmetry of a distorted crystal */
   distortion: Distorted | null,
+  /** the axes of the lattice drawn: of the crystal, in the mode 'group' those of the lattice the group starts with */
+  axes: { name: string, dir: Vec3 }[],
   scene: Scene,
   /** the stereogram in the equator plane of the 3D construction: without the ring of the starting pole */
   plane: Scene,
@@ -187,7 +183,8 @@ export function viewOf(state: AppState, col: Colors): View {
   };
   const dirColor = (position: number) => (state.dirColors ? col.dir[position] : undefined);
   const shown = crystal ? state.poles : state.object && state.poles;
-  const axes = crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes, !!distortion && !distortion.keeps) : crystalAxes(group.hexagonalAxes);
+  // triclinic and monoclinic axes are oblique, also where only a point group is shown
+  const axes = latticeAxes(group.hexagonalAxes, crystal?.body.axes ?? latticeOf(state.group).basis.map(normalize), !!distortion && !distortion.keeps);
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,
@@ -205,5 +202,5 @@ export function viewOf(state: AppState, col: Colors): View {
     cross: axes.filter((a) => a.name !== 'a₃'),
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
-  return { group, site, poles, crystal, distortion, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
+  return { group, site, poles, crystal, distortion, axes, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }
