@@ -6,7 +6,9 @@ here. This file holds only what is specific to this app.
 
 - Icon: `public/icons/favicon.svg`
 - Family colours: `css/family.css`; rules of this app: `css/index.css`
-- Header, toolbar, menus and the rules for narrow windows and phones are those of the
+- The header comes from [`@symcrys/app-kit`](https://github.com/symcrys/app-kit) (`css/header.css`) and is
+  changed there.
+- Toolbar, menus and the rules for narrow windows and phones are those of the
   [plane-groups app](https://github.com/symcrys/plane-groups), with the same class names and HTML structure.
   A change of either is made for both apps; where this app differs, the content demands it.
 - Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
