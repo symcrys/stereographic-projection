@@ -13,6 +13,9 @@ npm run build
 node tools/check-build.ts
 ```
 
+If the change alters what the app looks like or how it is operated, make the pictures of the help page anew
+(`npm run help-images`, both languages), look at them and bring `src/help-data.ts` up to date.
+
 ## 2. Operate the app in a browser
 
 Build, serve (`npm run preview`), and use what the change touches, as a user would:
@@ -25,6 +28,7 @@ Build, serve (`npm run preview`), and use what the change touches, as a user wou
 - the stereogram: dragging the pole with and without “Snap”, zoom and moving the view;
 - the 3D construction: turning, the views, zoom;
 - one drawing alone, full screen, “Share” with both image exports and “Copy link”;
+- the help page, also from “More in Help” of an ⓘ;
 - offline: load once, cut the network, reload;
 - the browser console stays free of errors.
 

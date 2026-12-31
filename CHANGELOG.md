@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- Help page behind “?” in English and German: what the app is for, the controls of both modes with numbered
+  pictures, short instructions, the background on the subject and common questions; “More in Help” in every
+  ⓘ explanation leads to the matching place.
 - ⓘ at the areas of the app (both drawings, the box of the symmetry elements, key data, lattice and shape) with
   explanations in English and German, also of the facts of the key data (laptop: as tooltips too).
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,

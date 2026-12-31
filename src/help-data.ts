@@ -1,0 +1,278 @@
+// Data of the help page (built by @symcrys/app-kit js/help-page; shared guide §5.3): what the app is for, how to use it
+// and the background on the subject. The explanations of the subject are those of the ⓘ (help-texts.ts, sources there);
+// controls are described as the app behaves. That a stereogram keeps the angles between the face normals, whatever the
+// size of the faces: Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018), 5.4.
+
+import type { HelpData } from '@symcrys/app-kit/js/help-page.js';
+import { t } from '@symcrys/app-kit/js/language.js';
+import { CONSTRUCTION, DIRECTIONS, FACTS, FRAME, HABIT_TYPES, HEXAGONAL, LATTICE, OPERATIONS, POSITIONS, SYMBOLS, TURNED } from './help-texts.ts';
+
+const p = (...texts: string[]) => texts.map((x) => `<p>${x}</p>`).join('');
+
+const ISSUES = 'https://github.com/symcrys/stereographic-projection/issues';
+
+const GROUP = '#m=group&g=mm2';
+const SETTINGS = '#m=group&g=321';
+const FORM = '#m=forms&g=m-3m&f=1,1,1';
+const DISTORTED = '#m=forms&g=m-3m&f=1,1,1&distort=001&factor=1.4';
+const QUARTZ = '#m=forms&ex=quartz-right';
+
+/** The controls of the toolbar that both modes have. */
+const TOOLBAR = [
+  { showIt: '#m-display', name: t('Darstellung', 'View'), text: t('Kristallachsen, das Wulffsche Netz unter dem Stereogramm (auch gedreht) und die Teile der 3D-Konstruktion: Umkugel, Pole und Äquator, das Stereogramm in der Äquatorebene und die Projektionsstrahlen.', 'Crystal axes, the Wulff net under the stereogram (also turned) and the parts of the 3D construction: sphere, poles and equator, the stereogram in the equator plane and the projection rays.') },
+  { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Fragt nach und stellt beim zweiten Klick wieder den Anfang her.', 'Asks first, and a second click brings back the start.') },
+  { showIt: '#m-share', name: t('Teilen', 'Share'), text: t('Link auf genau diese Ansicht kopieren oder eine Zeichnung als Bild speichern.', 'Copy a link to exactly this view or save a drawing as an image.') },
+  { showIt: '#fullscreen-on', name: t('Vollbild', 'Full screen'), text: t('Nur die Zeichnungen mit der Werkzeugzeile, so gross wie möglich.', 'Only the drawings with the toolbar, as large as possible.') },
+];
+
+export const HELP: HelpData = {
+  images: t('help/de/', 'help/'),
+  ready: '#info .info-head',
+  modes: [
+    { id: 'group', name: t('Punktgruppen', 'Point groups'), hash: GROUP, purpose: t('Zu jeder der 32 Punktgruppen die Symmetrieelemente, ein Objekt in allgemeiner oder spezieller Lage mit seinen Bildern, die Symmetrieoperationen und alle Lagen.', 'For each of the 32 point groups the symmetry elements, an object in general or special position with its images, the symmetry operations and all positions.') },
+    { id: 'forms', name: t('Kristallformen', 'Crystal forms'), hash: FORM, purpose: t('Die Flächenformen jeder Punktgruppe mit ihren Indizes, Verzerrungen des Gitters und Beispielkristalle wie Quarz oder Topas, die mehrere Formen kombinieren.', 'The face forms of each point group with their indices, distortions of the lattice and example crystals such as quartz or topaz that combine several forms.') },
+  ],
+  purpose: t(
+    p('Mit dieser App kann man ansehen, wie die stereographische Projektion die Symmetrie eines Kristalls in eine flache Zeichnung bringt. Links steht das Stereogramm, daneben dasselbe räumlich in der Umkugel, so dass man beides immer vergleichen kann. Rechts stehen die Kenndaten zu dem, was gezeigt wird.',
+      `Behandelt werden alle 32 kristallographischen Punktgruppen und ihre Flächenformen, dazu zwölf Beispielkristalle. Gerechnet wird mit der Bibliothek <a href="https://github.com/manganite/symcrys">symcrys</a>; die App ist eine von mehreren Anwendungen im Portal <a href="https://symcrys.org/">symcrys.org</a>, die darauf aufbauen. Sie ist noch in Entwicklung. Fehler und Vorschläge kann man als <a href="${ISSUES}">Issue auf GitHub</a> melden.`),
+    p('With this app you can see how the stereographic projection puts the symmetry of a crystal into a flat drawing. The stereogram is on the left, next to it the same thing in space inside the sphere, so that you can always compare the two. The key data on the right describe what is shown.',
+      `It covers all 32 crystallographic point groups and their face forms, together with twelve example crystals. The calculations are done with the library <a href="https://github.com/manganite/symcrys">symcrys</a>; the app is one of several applications in the portal <a href="https://symcrys.org/">symcrys.org</a> that build on it. It is still in development. Mistakes and suggestions can be reported as an <a href="${ISSUES}">issue on GitHub</a>.`)),
+  overview: {
+    id: 'layout',
+    title: t('Aufbau der App', 'Layout of the app'),
+    viewport: 'body',
+    urlState: GROUP,
+    entryList: [
+      { showIt: '#mode-slot', name: t('Modus', 'Mode'), text: t('Punktgruppen oder Kristallformen.', 'Point groups or crystal forms.') },
+      { showIt: '.headtools', name: t('Kopfzeile', 'Header'), text: t('Hell oder Dunkel, Sprache und diese Hilfe.', 'Light or dark, language and this help.') },
+      { showIt: '.bars', name: t('Werkzeugzeile', 'Toolbar'), text: t('Was gezeigt wird.', 'What is shown.') },
+      { showIt: '.p-a', name: t('Stereogramm', 'Stereogram'), text: t('Die flache Zeichnung.', 'The flat drawing.') },
+      { showIt: '.p-b', name: t('3D-Konstruktion', '3D construction'), text: t('Dasselbe räumlich.', 'The same in space.') },
+      { showIt: '#legend', name: t('Legende', 'Legend'), text: t('Die Zeichen der Zeichnungen.', 'The symbols of the drawings.') },
+      { showIt: '.controls', name: t('Ausgangspol', 'Starting pole'), text: t('Seine Lage mit zwei Reglern (Punktgruppen).', 'Its position with two sliders (point groups).') },
+      { showIt: '#elements-box', name: t('Symmetrieelemente', 'Symmetry elements'), text: t('Liste nach Blickrichtungen (Punktgruppen). Bei den Kristallformen stehen hier Gitter und Gestalt.', 'List by viewing direction (point groups). In crystal forms, lattice and shape are here.') },
+      { showIt: '#info', name: t('Kenndaten', 'Key data'), text: t('Was die Zeichnungen zeigen, als Text und Tabellen.', 'What the drawings show, as text and tables.') },
+    ],
+  },
+  concepts: [
+    {
+      id: 'one-state',
+      title: t('Eine Ansicht, zwei Zeichnungen', 'One view, two drawings'),
+      text: t(p('Stereogramm und 3D-Konstruktion zeigen immer dasselbe. Was man in der Werkzeugzeile, unter den Zeichnungen oder durch Ziehen des Pols ändert, ändert beide, und die Kenndaten beschreiben es.', 'Nur das Drehen der 3D-Ansicht, ihr Zoom und „Nur Gerüst“ bzw. „Nur Form“ betreffen allein die 3D-Konstruktion.'),
+        p('The stereogram and the 3D construction always show the same thing. What you change in the toolbar, below the drawings or by dragging the pole changes both, and the key data describe it.', 'Only turning the 3D view, its zoom and “Framework only” or “Form only” affect the 3D construction alone.')),
+    },
+    {
+      id: 'frame',
+      title: t('Aufstellung und Achsen', 'Frame and axes'),
+      text: t(p(FRAME, 'Das Achsenkreuz oben links im Stereogramm zeigt die Richtungen; unter „Darstellung“ lässt es sich ausblenden. Hat eine Punktgruppe mehrere übliche Aufstellungen, etwa mit der ausgezeichneten Achse b oder c im monoklinen System oder wie 321 und 312, wählt man sie neben der Gruppe. Die Gruppe bleibt dieselbe, nur ihre Lage zu den Achsen ist eine andere.'),
+        p(FRAME, 'The axes at the top left of the stereogram show the directions; they can be hidden under “View”. If a point group has several usual settings, such as with the unique axis b or c in the monoclinic system, or 321 and 312, you choose one next to the group. The group stays the same, only its orientation to the axes differs.')),
+    },
+    {
+      id: 'zoom',
+      title: t('Vergrössern, allein zeigen, Vollbild', 'Zoom, show alone, full screen'),
+      text: t(p('Beide Zeichnungen lassen sich mit dem Mausrad oder zwei Fingern vergrössern; „Einpassen“ zeigt wieder alles. Im vergrösserten Stereogramm verschiebt Ziehen neben dem Kreis den Ausschnitt.', 'In breiteren Fenstern zeigt ⤢ im Kopf einer Zeichnung nur diese, nochmals wieder beide. „Vollbild“ zeigt nur die Zeichnungen mit der Werkzeugzeile (bei den Punktgruppen auch die Polregler); zurück mit „Zurück“ oder Esc. In schmalen Fenstern sieht man eine Zeichnung und wechselt mit dem Umschalter darüber.'),
+        p('Both drawings can be zoomed with the mouse wheel or two fingers; “Fit” shows everything again. In the zoomed stereogram, dragging beside the circle moves the view.', 'In wider windows, ⤢ in the header of a drawing shows that one only, and again both. “Full screen” shows only the drawings with the toolbar (in point groups also the pole sliders); “Back” or Esc leads back. In narrow windows one drawing is shown, and the switch above it changes to the other.')),
+    },
+  ],
+  areas: [
+    {
+      mode: 'group', id: 'toolbar', viewport: '.bars', urlState: SETTINGS,
+      title: t('Werkzeugzeile', 'Toolbar'),
+      entryList: [
+        { showIt: '#ctl-group', name: t('Punktgruppe', 'Point group'), text: t('Im Menü nach Kristallsystemen geordnet; ‹ und › gehen der Reihe nach durch.', 'In the menu ordered by crystal system; ‹ and › step through them.') },
+        { showIt: '#settings', name: t('Aufstellung', 'Setting'), text: t('Nur bei Gruppen mit mehreren Aufstellungen.', 'Only for groups with several settings.') },
+        { showIt: '.split:has(#opt-elements)', name: t('Elemente', 'Elements'), text: t('Die Symmetrieelemente in beiden Zeichnungen. Unter ▾ lassen sie sich nach Blickrichtung färben.', 'The symmetry elements in both drawings. Under ▾ they can be coloured by viewing direction.') },
+        { showIt: '.split:has(#opt-object)', name: t('Objekt', 'Object'), text: t('Der Ausgangspol, das Objekt dazu und alle ihre Bilder. Unter ▾ die Pole nach Händigkeit färben: Dann sieht man, welche Bilder gespiegelt sind.', 'The starting pole, its object and all their images. Under ▾ colour the poles by handedness: this shows which images are mirrored.') },
+        { showIt: '.split:has(#opt-poles)', name: t('Flächenpole', 'Face poles'), text: t('Die Pole zum Objekt.', 'The poles of the object.') },
+        ...TOOLBAR,
+      ],
+    },
+    {
+      mode: 'group', id: 'stereogram', viewport: '.p-a', urlState: GROUP,
+      title: t('Stereogramm', 'Stereogram'),
+      text: t(p('Die Symmetrieelemente und die Pole von oben gesehen. Punkt: Pol auf der oberen Halbkugel, Ring: auf der unteren.'),
+        p('The symmetry elements and the poles seen from above. Dot: pole on the upper hemisphere, circle: on the lower one.')),
+      entryList: [
+        { showIt: '#image-a', name: t('Ausgangspol ziehen', 'Drag the starting pole'), text: t('Der gestrichelte Ring lässt sich ziehen; Antippen setzt ihn auf die andere Halbkugel. Die anderen Pole folgen.', 'The dashed ring can be dragged; a tap puts it on the other hemisphere. The other poles follow.') },
+        { showIt: '#tool-snap', name: t('Einrasten', 'Snap'), text: t('Der gezogene Pol springt auf nahe Achsen und Spiegelebenen, so trifft man die speziellen Lagen genau.', 'The dragged pole jumps onto axes and mirror planes nearby, so you hit the special positions exactly.') },
+        { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
+        { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung und ihren Zeichen.', 'A short explanation of this drawing and its symbols.') },
+      ],
+    },
+    {
+      mode: 'group', id: 'construction', viewport: '.p-b', urlState: GROUP,
+      title: t('3D-Konstruktion', '3D construction'),
+      text: t(p('Die Umkugel mit den Symmetrieelementen und ein Objekt ohne eigene Symmetrie, das jede Operation abbildet. Die Projektionsstrahlen zeigen, wie aus einem Pol auf der Kugel der Punkt im Stereogramm wird.'),
+        p('The sphere with the symmetry elements and an object without symmetry of its own, mapped by every operation. The projection rays show how a pole on the sphere becomes the point in the stereogram.')),
+      entryList: [
+        { showIt: '#image-b', name: t('Ansicht drehen', 'Turn the view'), text: t('Ziehen dreht die Konstruktion, Mausrad oder zwei Finger vergrössern.', 'Drag to turn the construction, mouse wheel or two fingers to zoom.') },
+        { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung; entlang [001] sieht man das Bild wie im Stereogramm.', 'Oblique or exactly along a direction; along [001] you see the picture as in the stereogram.') },
+        { showIt: '#dir-chips', name: t('Blickrichtungen ausblenden', 'Hide viewing directions'), text: t('Bei mehreren Richtungen lassen sich die Elemente einzelner ausblenden.', 'With several directions, the elements of single ones can be hidden.') },
+        { showIt: '#tool-bare', name: t('Nur Gerüst', 'Framework only'), text: t('Blendet alles ausser den Symmetrieelementen aus; das Stereogramm bleibt, wie es ist.', 'Hides everything but the symmetry elements; the stereogram stays as it is.') },
+      ],
+    },
+    {
+      mode: 'group', id: 'controls', urlState: GROUP,
+      title: t('Unter den Zeichnungen', 'Below the drawings'),
+      entryList: [
+        { showIt: '#pole-rho', name: t('Poldistanz ρ', 'Pole distance ρ'), text: t('Abstand des Ausgangspols vom Nordpol (positiv) bzw. vom Südpol (negativ).', 'Distance of the starting pole from the north pole (positive) or the south pole (negative).') },
+        { showIt: '#pole-az', name: t('Azimut φ', 'Azimuth φ'), text: t('Gemessen von b im Uhrzeigersinn.', 'Measured clockwise from b.') },
+        { showIt: '#elements-box', name: t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction'), text: t('Je Richtung des Symbols die Achsen und Spiegelebenen. In schmalen Fenstern steht die Liste bei den Kenndaten.', 'Axes and mirror planes for each direction of the symbol. In narrow windows the list is with the key data.') },
+      ],
+    },
+    {
+      mode: 'group', id: 'keydata', viewport: '#info', urlState: GROUP,
+      title: t('Kenndaten', 'Key data'),
+      text: t(p('Ein ⓘ oben erklärt jede Angabe.'), p('The ⓘ at the top explains each entry.')),
+      entryList: [
+        { showIt: '#info .info-head', name: t('Symbol', 'Symbol'), text: t('Kurzes Hermann-Mauguin-Symbol, Kristallsystem und Schoenflies-Symbol.', 'Short Hermann–Mauguin symbol, crystal system and Schoenflies symbol.') },
+        { showIt: '#info .facts', name: t('Eigenschaften', 'Properties'), text: t('Volles Symbol, Ordnung, Laue-Klasse, ob die Gruppe zentrosymmetrisch, enantiomorph oder polar ist, und die Lage des Ausgangspols.', 'Full symbol, order, Laue class, whether the group is centrosymmetric, enantiomorphic or polar, and the position of the starting pole.') },
+        { showIt: '#info .oplist', name: t('Symmetrieoperationen', 'Symmetry operations'), text: t('Je Richtung alle Operationen; der Knopf mit der Richtung hebt ihre Elemente in beiden Zeichnungen hervor.', 'All operations for each direction; the button with the direction marks its elements in both drawings.') },
+        { showIt: '#info .postab', name: t('Allgemeine und spezielle Lagen', 'General and special positions'), text: t('Eine Zeile setzt den Pol in diese Lage. Der Name der Flächenform führt zu ihr bei den Kristallformen; „Zurück“ im Browser führt wieder hierher.', 'A row puts the pole into this position. The name of the face form opens it in crystal forms; “Back” in the browser leads here again.') },
+      ],
+    },
+    {
+      mode: 'forms', id: 'toolbar', viewport: '.bars', urlState: FORM,
+      title: t('Werkzeugzeile', 'Toolbar'),
+      entryList: [
+        { showIt: '#m-system', name: t('Kristallsystem', 'Crystal system'), text: t('Schränkt die Auswahl der Formen ein.', 'Restricts the choice of forms.') },
+        { showIt: '#ctl-form', name: t('Form', 'Form'), text: t('Im Menü stehen oben die Beispielkristalle des Systems, darunter die Formen je Punktgruppe; ‹ und › gehen der Reihe nach durch.', 'The menu shows the example crystals of the system at the top, below them the forms of each point group; ‹ and › step through.') },
+        { showIt: '.split:has(#opt-elements)', name: t('Elemente', 'Elements'), text: t('Die Symmetrieelemente in beiden Zeichnungen. Unter ▾ lassen sie sich nach Blickrichtung färben.', 'The symmetry elements in both drawings. Under ▾ they can be coloured by viewing direction.') },
+        { showIt: '.split:has(#opt-poles)', name: t('Flächenpole', 'Face poles'), text: t('Die Normalen der Flächen auf der Kugel und im Stereogramm. Unter ▾ die Indizes (hkl) an die Pole schreiben.', 'The normals of the faces on the sphere and in the stereogram. Under ▾ write the indices (hkl) at the poles.') },
+        ...TOOLBAR,
+      ],
+    },
+    {
+      mode: 'forms', id: 'stereogram', viewport: '.p-a', urlState: FORM,
+      title: t('Stereogramm', 'Stereogram'),
+      text: t(p('Jeder Pol ist die Normale einer Fläche. Bei einem Beispielkristall haben die Formen verschiedene Farben.'),
+        p('Each pole is the normal of a face. In an example crystal the forms have different colours.')),
+      entryList: [
+        { showIt: '#projection', name: t('Projektionsrichtung', 'Projection direction'), text: TURNED },
+        { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
+        { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung und ihren Zeichen.', 'A short explanation of this drawing and its symbols.') },
+      ],
+    },
+    {
+      mode: 'forms', id: 'construction', viewport: '.p-b', urlState: FORM,
+      title: t('3D-Konstruktion', '3D construction'),
+      text: t(p('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel. Graue Flächen gehören nicht zur Form, sie schliessen nur den Körper.'),
+        p('The crystal inside the sphere: its faces, their normals and the face poles on the sphere. Grey faces are not part of the form, they only close the body.')),
+      entryList: [
+        { showIt: '#image-b', name: t('Ansicht drehen', 'Turn the view'), text: t('Ziehen dreht die Ansicht, Mausrad oder zwei Finger vergrössern.', 'Drag to turn the view, mouse wheel or two fingers to zoom.') },
+        { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },
+        { showIt: '#tool-bare', name: t('Nur Form', 'Form only'), text: t('Blendet alles ausser dem Kristall aus.', 'Hides everything but the crystal.') },
+      ],
+    },
+    {
+      mode: 'forms', id: 'boxes', viewport: '.shapeboxes', urlState: DISTORTED,
+      title: t('Gitter und Gestalt', 'Lattice and shape'),
+      text: t(p(LATTICE, 'Die Gestalt ändert nur den Körper: Das Stereogramm hängt allein von den Richtungen der Flächennormalen ab. „Zurücksetzen“ stellt jeweils nur die Werte dieses Kastens zurück.'),
+        p(LATTICE, 'The shape changes the body only: the stereogram depends on the directions of the face normals alone. “Reset” restores only the values of its box.')),
+      entryList: [
+        { showIt: '.latticebox', name: t('Gitter', 'Lattice'), text: t('Achsenverhältnisse b/a und c/a, Winkel α, β und γ.', 'Axial ratios b/a and c/a, angles α, β and γ.') },
+        { showIt: '#distort', name: t('Verzerrung', 'Distortion'), text: t('Entlang einer Richtung strecken oder alle Parameter freigeben. Sinkt dabei die Symmetrie, nennen die Kenndaten die verbleibende Gruppe und die Formen, in die die Form zerfällt. Mit „Faktor“ wird gestreckt (über 1) oder gestaucht (unter 1).', 'Stretch along a direction, or set all parameters free. If the symmetry is lowered, the key data name the group that is left and the forms into which the form splits. “Factor” stretches (above 1) or compresses (below 1).') },
+        { showIt: '.crystalbox', name: t('Gestalt', 'Shape'), text: t('„Grösse“ ist die Grösse des Kristalls in der Kugel. „Abstand“ ist der Abstand der schliessenden Flächen vom Zentrum, beim Beispielkristall der gewählten Form. „Offene Form“ zeigt eine offene Form ohne die schliessenden Flächen.', '“Size” is the size of the crystal inside the sphere. “Distance” is the distance from the centre of the closing faces, or of the chosen form in an example crystal. “Open form” shows an open form without the faces that close it.') },
+      ],
+    },
+    {
+      mode: 'forms', id: 'keydata', viewport: '#info', urlState: FORM,
+      title: t('Kenndaten einer Form', 'Key data of a form'),
+      text: t(p('Eine Form besteht aus allen Flächen, die durch die Symmetrie der Punktgruppe auseinander hervorgehen.'),
+        p('A form consists of all faces that the symmetry of the point group maps onto one another.')),
+      entryList: [
+        { showIt: '#info .info-head', name: t('Form', 'Form'), text: t('Indizes, Name, Punktgruppe und Kristallsystem.', 'Indices, name, point group and crystal system.') },
+        { showIt: '#info .facts', name: t('Eigenschaften', 'Properties'), text: t('Zahl der Flächen, Flächensymmetrie, Eigensymmetrie, Lage und ob die Form geschlossen ist.', 'Number of faces, face symmetry, eigensymmetry, position and whether the form is closed.') },
+      ],
+    },
+    {
+      mode: 'forms', id: 'example', viewport: '#info', urlState: QUARTZ,
+      title: t('Kenndaten eines Beispielkristalls', 'Key data of an example crystal'),
+      entryList: [
+        { showIt: '#info .formtab', name: t('Tracht', 'Combination of forms'), text: t('Die Formen des Kristalls mit Symbol, Zahl der Flächen und Eigensymmetrie; die Farbe verbindet Zeile und Flächen.', 'The forms of the crystal with symbol, number of faces and eigensymmetry; the colour links row and faces.') },
+        { showIt: '#info .facts', name: t('Flächen und Habitus', 'Faces and habit'), text: t('Darunter folgen eine Beschreibung des Kristalls und die Literatur.', 'Below follow a description of the crystal and the references.') },
+      ],
+    },
+  ],
+  firstStepsList: [],
+  experiments: [],
+  guides: [
+    {
+      id: 'special-position', mode: 'group',
+      title: t('Vom allgemeinen zum speziellen Pol', 'From the general to a special pole'),
+      steps: [
+        { question: t('Die Gruppe <i>mm</i>2 wählen. Im Stereogramm stehen der Ausgangspol (gestrichelt) und seine drei Bilder: vier Pole in allgemeiner Lage.', 'Choose the group <i>mm</i>2. The stereogram shows the starting pole (dashed) and its three images: four poles in a general position.'), action: { text: t('Gruppe mm2', 'Group mm2'), hash: GROUP } },
+        { question: t('Den Ausgangspol auf eine Spiegelebene ziehen. Mit „Einrasten“ springt er genau darauf, und aus vier Polen werden zwei. Die Kenndaten nennen jetzt eine spezielle Lage.', 'Drag the starting pole onto a mirror plane. With “Snap” it jumps exactly onto it, and the four poles become two. The key data now name a special position.'), showIt: '#image-a', image: '#m=group&g=mm2&rho=59&az=0', action: { text: t('Pol auf der Spiegelebene', 'Pole on the mirror plane'), hash: '#m=group&g=mm2&rho=59&az=0' } },
+        { question: t('In der Tabelle „Allgemeine und spezielle Lagen“ auf den Namen der Flächenform tippen: Die App zeigt diese Form bei den Kristallformen.', 'In the table “General and special positions”, tap the name of the face form: the app shows this form in crystal forms.') },
+      ],
+    },
+    {
+      id: 'distortion', mode: 'forms',
+      title: t('Eine Form verzerren', 'Distorting a form'),
+      steps: [
+        { question: t('Das Oktaeder {111} in <i>m</i><span class="ov">3</span><i>m</i> wählen: acht gleichwertige Flächen.', 'Choose the octahedron {111} in <i>m</i><span class="ov">3</span><i>m</i>: eight equivalent faces.'), action: { text: t('Oktaeder', 'Octahedron'), hash: FORM } },
+        { question: t('Unter „Gitter“ die Verzerrung entlang [001] wählen und den Faktor ändern. Die Symmetrie sinkt auf 4/<i>mmm</i>, aus dem Oktaeder wird eine tetragonale Dipyramide.', 'Under “Lattice”, choose the distortion along [001] and change the factor. The symmetry drops to 4/<i>mmm</i>, and the octahedron becomes a tetragonal dipyramid.'), showIt: '#distort', image: DISTORTED, action: { text: t('Entlang [001] gestreckt', 'Stretched along [001]'), hash: DISTORTED } },
+      ],
+    },
+    {
+      id: 'quartz', mode: 'forms',
+      title: t('Rechts- und Linksquarz vergleichen', 'Comparing right and left quartz'),
+      steps: [
+        { question: t('Im Menü der Formen den Beispielkristall „Rechtsquarz“ wählen.', 'In the menu of forms, choose the example crystal “Right quartz”.'), action: { text: t('Rechtsquarz', 'Right quartz'), hash: QUARTZ } },
+        { question: t('Dann „Linksquarz“ wählen und die Stereogramme vergleichen: Das eine ist das Spiegelbild des anderen.', 'Then choose “Left quartz” and compare the stereograms: one is the mirror image of the other.'), action: { text: t('Linksquarz', 'Left quartz'), hash: '#m=forms&ex=quartz-left' } },
+      ],
+    },
+  ],
+  parts: [
+    {
+      id: 'background', urlState: GROUP,
+      title: t('Fachlicher Hintergrund', 'Background'),
+      areas: [
+        { id: 'projection', title: t('Die stereographische Projektion', 'The stereographic projection'), entryList: [], text: p(CONSTRUCTION, t('Ein Pol steht für die Normale einer Kristallfläche. Das Stereogramm zeigt so die Winkel zwischen den Flächen, unabhängig davon, wie gross die einzelnen Flächen sind.', 'A pole stands for the normal of a crystal face. The stereogram thus shows the angles between the faces, whatever the size of the single faces.')) },
+        { id: 'elements', title: t('Zeichen der Symmetrieelemente', 'Symbols of the symmetry elements'), entryList: [], text: p(SYMBOLS) },
+        { id: 'symbol', title: t('Das Symbol der Punktgruppe', 'The symbol of the point group'), entryList: [], text: p(DIRECTIONS, HEXAGONAL, FACTS.full.tip) },
+        { id: 'operations', title: t('Operationen und Lagen', 'Operations and positions'), entryList: [], text: p(OPERATIONS, POSITIONS) },
+        { id: 'classes', title: t('Laue-Klasse, Enantiomorphie, Polarität', 'Laue class, enantiomorphism, polarity'), entryList: [], text: p(FACTS.laue.more!, FACTS.centro.tip, FACTS.enantio.more!, FACTS.polar.more!) },
+        { id: 'forms', title: t('Flächenformen', 'Face forms'), entryList: [], text: p(t('Eine Form besteht aus allen Flächen, die durch die Symmetrie der Punktgruppe auseinander hervorgehen.', 'A form consists of all faces that the symmetry of the point group maps onto one another.'), FACTS.position.tip, FACTS.closed.more!, FACTS.eigen.tip) },
+        { id: 'habit', title: t('Tracht und Habitus', 'Combination of forms and habit'), entryList: [], text: p(t('Die Tracht sind die Formen, die ein Kristall kombiniert; der Habitus ist seine Gestalt nach den Ausdehnungen.', 'The combination of forms is the set of forms a crystal shows; the habit is its shape by its extents.'), HABIT_TYPES) },
+      ],
+    },
+  ],
+  questions: [
+    { id: 'fewer-poles', question: t('Warum sehe ich weniger Pole, als die Gruppe Operationen hat?', 'Why do I see fewer poles than the group has operations?'), app: '#m=group&g=mm2&rho=59&az=0', answer: t(p('Der Ausgangspol liegt dann auf einem Symmetrieelement. Mehrere Operationen lassen ihn an seinem Platz, deshalb fallen Bilder zusammen. Die Kenndaten sagen, wie viele.'), p('The starting pole then lies on a symmetry element. Several operations leave it in place, so images coincide. The key data say how many.')) },
+    { id: 'dot-in-circle', question: t('Was bedeutet ein Punkt in einem Ring?', 'What does a dot inside a circle mean?'), app: '#m=group&g=mmm', answer: t(p('Zwei Pole liegen genau übereinander, einer auf der oberen und einer auf der unteren Halbkugel.'), p('Two poles lie exactly on top of each other, one on the upper and one on the lower hemisphere.')) },
+    { id: 'greyed', question: t('Warum sind „Flächenpole“ oder „Einrasten“ grau?', 'Why are “Face poles” or “Snap” greyed out?'), answer: t(p('Bei den Punktgruppen gehören die Pole zum Objekt. Ohne „Objekt“ gibt es keine Pole, und ohne Pole nichts, das einrasten könnte.'), p('In point groups the poles belong to the object. Without “Object” there are no poles, and without poles there is nothing that could snap.')) },
+    { id: 'locked-sliders', question: t('Warum lassen sich manche Regler im Gitter nicht bewegen?', 'Why can some sliders of the lattice not be moved?'), answer: t(p('Das Kristallsystem legt diese Werte fest, zum Beispiel alle Winkel auf 90° im kubischen System. Neben „Gitter“ steht, was gilt. Bei den Formen kann man unter „Verzerrung“ alle Parameter freigeben und sehen, wie die Symmetrie sinkt.'), p('The crystal system fixes these values, for example all angles to 90° in the cubic system. Next to “Lattice” you can see what holds. For the forms you can set all parameters free under “Distortion” and watch the symmetry drop.')) },
+    { id: 'same-stereogram', question: t('Warum ändert sich das Stereogramm nicht, wenn ich Grösse oder Abstand ändere?', 'Why does the stereogram not change when I change size or distance?'), app: FORM, answer: t(p('Die Pole hängen nur von den Richtungen der Flächennormalen ab. Ändern lässt sich das Stereogramm über die Winkel und Achsenverhältnisse des Gitters. Eine Ausnahme: Wird beim Beispielkristall eine Fläche ganz weggeschnitten, verschwindet auch ihr Pol.'), p('The poles depend on the directions of the face normals only. The stereogram changes with the angles and axial ratios of the lattice. One exception: if in an example crystal a face is cut away completely, its pole disappears too.')) },
+  ],
+  replaced: {
+    'toolbar-drawings': t(
+      p('Die <b>Werkzeugzeile</b> bestimmt, was gezeigt wird. Knöpfe, die nur eine Zeichnung betreffen, stehen an dieser. Die <b>Legende</b> unter den Zeichnungen nennt die Zeichen. Darunter liegen die Regler, rechts (in schmalen Fenstern unten) die <b>Kenndaten</b>.'),
+      p('The <b>toolbar</b> determines what is shown. Buttons that concern one drawing only are at that drawing. The <b>legend</b> below the drawings names the symbols. Below are the sliders, and on the right (below in narrow windows) the <b>key data</b>.')),
+    'locked': t(
+      p('Was gerade nicht wirken kann, ist blass und gesperrt, behält aber seine Einstellung: etwa „Flächenpole“ bei den Punktgruppen ohne Objekt, „Indizes“ ohne Flächenpole, Regler im Gitter, die das Kristallsystem festlegt, oder „Offene Form“ bei einer geschlossenen Form.'),
+      p('What cannot take effect at the moment is faded and disabled but keeps its setting: for example “Face poles” in point groups without the object, “Indices” without face poles, sliders of the lattice that the crystal system fixes, or “Open form” for a closed form.')),
+    'colors': t(
+      p('Die Zeichen der Symmetrieelemente folgen den <i>International Tables for Crystallography</i>. Mit „Nach Blickrichtung färben“ hat jede Blickrichtung ihre Farbe, in den Zeichnungen wie in den Kenndaten. Die Formen eines Beispielkristalls haben eigene Farben, und die Pole lassen sich nach Händigkeit färben. Die Farbe trägt die Bedeutung nie allein: Zeichen, Linienarten und Legende sagen dasselbe.'),
+      p('The symbols of the symmetry elements follow the <i>International Tables for Crystallography</i>. With “Colour by viewing direction” each viewing direction has its colour, in the drawings as in the key data. The forms of an example crystal have their own colours, and the poles can be coloured by handedness. Colour never carries the meaning alone: symbols, line styles and legend say the same.')),
+    'storage': t(
+      p('Die App merkt sich im Browser die letzte Ansicht, die Sprache und Hell oder Dunkel. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt von vorn. Ändert sich in der Entwicklung das Format, geht die gespeicherte Ansicht verloren.'),
+      p('The app remembers the last view, the language and light or dark in the browser. None of this leaves your device; there is no account. Another browser or another device starts afresh. If the format changes during development, the saved view is lost.')),
+    'reset': t(
+      p('„Zurücksetzen“ in der Werkzeugzeile (in schmalen Fenstern im ☰-Menü) fragt nach und stellt beim zweiten Klick alle Einstellungen der Ansicht auf den Anfang. Modus, Sprache und Hell oder Dunkel bleiben. „Zurücksetzen“ unter „Gitter“ und „Gestalt“ stellt nur diese Werte zurück.'),
+      p('“Reset” in the toolbar (in narrow windows in the ☰ menu) asks first, and a second click puts all settings of the view back to the start. Mode, language and light or dark stay. “Reset” under “Lattice” and “Shape” restores only those values.')),
+    'offline': t(
+      p('Nach dem ersten Aufruf funktionieren App und Hilfe auch ohne Netz; eine neue Version wird beim nächsten Öffnen mit Netz geladen. Über das Menü des Browsers lässt sich die App auf dem Home-Bildschirm ablegen (Safari: „Zum Home-Bildschirm“) oder installieren. Sie lädt keine Schriften oder Skripte von Dritten und sendet keine Daten.'),
+      p('After the first visit, the app and this help also work without a network; a new version is loaded the next time you open the app with a network. Through the menu of the browser you can put the app on the home screen (Safari: “Add to Home Screen”) or install it. It loads no fonts or scripts from third parties and sends no data.')),
+    'export': t(
+      p('Das Menü „Teilen“ speichert das Stereogramm als PNG oder SVG oder legt es als Bild in die Zwischenablage; die 3D-Konstruktion gibt es als PNG. Exportiert wird immer in den hellen Farben mit durchsichtigem Hintergrund. Auf dem Telefon gibt es das Menü nicht.'),
+      p('The “Share” menu saves the stereogram as PNG or SVG or puts it on the clipboard as an image; the 3D construction is available as PNG. Export always uses the light colours with a transparent background. On a phone the menu is not there.')),
+    'devices': t(
+      p('Gedacht ist die App für Laptop und iPad; auf dem Telefon kann man sie ansehen. Mit der Maus erscheint ein Tooltip nach kurzem Verweilen; mit Touch steht dieselbe Erklärung im ⓘ. In schmalen oder niedrigen Fenstern liegen Sprache, Hell/Dunkel, Hilfe und „Zurücksetzen“ im Menü „☰“. Auf dem Telefon wählt man den Modus in einem Menü, sieht eine Zeichnung und findet Schalter und Polregler unter „Ansicht“.'),
+      p('The app is meant for laptop and iPad; on a phone you can look at it. With the mouse a tooltip appears after resting briefly; with touch the same explanation is in the ⓘ. In narrow or low windows, language, light or dark, help and “Reset” are in the “☰” menu. On a phone you choose the mode in a menu, one drawing is shown, and switches and pole sliders are under “View”.')),
+    'keyboard': t(
+      p('Die Tabulatortaste führt durch die Bedienelemente; das Element mit dem Fokus zeigt seinen Tooltip, Escape schliesst ihn und ein offenes Menü und verlässt das Vollbild. Liegt der Fokus auf dem Stereogramm, vergrössern + und −, 0 zeigt wieder alles, und die Pfeiltasten verschieben den vergrösserten Ausschnitt. Den Ausgangspol bewegt man mit den Reglern ρ und φ.'),
+      p('The tab key moves through the controls; the element with the focus shows its tooltip, Escape closes it and an open menu and leaves full screen. With the focus on the stereogram, + and − zoom, 0 shows everything again, and the arrow keys move the zoomed view. The starting pole is moved with the sliders ρ and φ.')),
+  },
+  without: ['parts', 'family', 'tools', 'firstSteps'],
+};

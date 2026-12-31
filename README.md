@@ -23,8 +23,11 @@ the form inside the sphere. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
 distance of each form, the table of the forms, habit, an explanation and the literature.
 
+The help page behind “?” (`help.html`) says what the app is for, how to use it, with numbered pictures of the
+controls, and gives the background on the subject.
+
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
-measuring angles between poles and a help page; for crystal forms
+measuring angles between poles; for crystal forms
 face symmetry patterns, four indices (hkil).
 
 ## Commands
@@ -36,6 +39,7 @@ npm test
 npm run typecheck
 npm run lint
 npm run build && node tools/check-build.ts
+npm run help-images   # new pictures for the help page (needs Playwright with Chromium)
 ```
 
 ## Structure
@@ -52,6 +56,7 @@ npm run build && node tools/check-build.ts
 | `src/main.ts` | the page |
 | `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; one drawing alone and full screen (menus: `@symcrys/app-kit`); the sheet “View” of a phone |
 | `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
+| `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
 
 Shared fonts, styles and controls come from
