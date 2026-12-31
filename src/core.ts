@@ -394,12 +394,12 @@ export function crystalForms(id: GroupId): CrystalFormKind[] {
 }
 
 /** Name of the form that a face makes, also for a limiting form. */
-export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dome: boolean, name: string } {
+export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dome: boolean, name: string, eigensymmetry: string } {
   const { setting } = entry(id);
   const type = setting.crystalForm(new Hkl(...hkl)).formType();
   const operations = setting.operations();
   const dome = type === 'Sphenoid' && setting.orbit(new Hkl(...hkl)).some((o) => o.operations.some((k) => det(asMatrix(operations[k].linearPart())) < 0));
-  return { type, dome, name: dome ? 'dome' : CrystalFormType.format(type) };
+  return { type, dome, name: dome ? 'dome' : CrystalFormType.format(type), eigensymmetry: Eigensymmetry.format(CrystalFormType.eigensymmetry(type)) };
 }
 
 // ------------------------------------------------------------------ settings of a point group

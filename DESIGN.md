@@ -13,7 +13,8 @@ here. This file holds only what is specific to this app.
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
 - Two modes: tabs in the header, a menu below 720 px and on a phone. “Crystal forms” has two menus in place
-  of the point group, crystal system and form (the forms of the system, one row per point group), and two boxes
+  of the point group, crystal system and form (the example crystals of the system, then its forms, one row per
+  point group), and two boxes
   under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
   fixes is shown disabled. They are left out on a phone and in full screen.
 - Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
@@ -32,6 +33,10 @@ here. This file holds only what is specific to this app.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
   lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole. The axis cross shows the lattice axes, an oblique one as its projection.
+- Example crystals: one colour per form (the form colours of the family) for poles, faces, legend (swatch
+  and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
+  chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
+  up to eight forms. An example has no “Setting” switch.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also

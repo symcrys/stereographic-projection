@@ -267,6 +267,11 @@ body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 .shapeboxes .linkbtn { justify-self: end; padding-block: 3px; }
 .shapeboxes .linkbtn:disabled { opacity: 0.45; cursor: default; }
 .shapeboxes .check { margin: 0; white-space: nowrap; }
+/* example crystals: the form whose distance the slider changes, in the place of the switch */
+.formpick { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.formpick select { flex: 1; min-width: 0; height: 26px; padding: 0 6px; font: inherit; font-size: 0.86rem; line-height: 1.2; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 6px; }
+.sw { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.formpick .sw { margin: 0; }
 @media (min-width: 720px) { .shapeboxes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
 /* a phone is for looking only; full screen keeps the room for the drawings */
 html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
@@ -279,6 +284,14 @@ html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
 .info .facts .wide { grid-column: 1 / -1; }
 .info .facts dd { margin: 0; }
 @media (min-width: 720px) and (max-width: 999px) { .info .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the forms of an example crystal */
+.info .ex-name { font-size: 1.5rem; }
+.formscroll { overflow-x: auto; }
+.formtab { border-collapse: collapse; width: 100%; font-size: 0.86rem; }
+.formtab th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.76rem; }
+.formtab th, .formtab td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.formtab .num { white-space: nowrap; }
+.formtab .gone { color: var(--muted); }
 .dirlist { display: grid; gap: 8px; }
 .dirrow { border-left: 4px solid var(--dc, var(--line)); padding: 2px 0 2px 10px; }
 .dirhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; font-size: 0.86rem; }

@@ -15,6 +15,8 @@ const SYM = 17;
 
 export type Colors = {
   paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, dir: string[],
+  /** the colours of the forms of an example crystal */
+  forms: string[],
 };
 
 export type ScenePole = {

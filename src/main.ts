@@ -5,16 +5,18 @@ import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { initHelp, setTip } from '@symcrys/app-kit/js/help.js';
-import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, toClipboard } from '@symcrys/app-kit/js/page.js';
+import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, selection, toClipboard } from '@symcrys/app-kit/js/page.js';
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, freeParams, LATTICE_PARAMS, latticeDefaults, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS } from './core.ts';
+import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS } from './core.ts';
+import { habitOf } from './crystal.ts';
+import { exampleById, EXAMPLES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, crystalAxes, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
-import { checkState, DEFAULT_STATE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
+import { anglesOf, crystalAxes, exampleOf, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
+import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
 import { FIG_TIPS, TIPS } from './help-texts.ts';
@@ -22,7 +24,9 @@ import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
 import { zoomDrawing, zoomScene } from './zoom.ts';
 
-import type { AxisSymbol, GroupId, LatticeParam, PointGroup, System } from './core.ts';
+import type { AxisSymbol, CrystalFormKind, GroupId, LatticeParam, PointGroup, System } from './core.ts';
+import type { Combination, Crystal } from './crystal.ts';
+import type { Example } from './examples.ts';
 import type { View, ViewDirection } from './scene.ts';
 import type { AppState } from './state.ts';
 import type { Colors } from './stereogram.ts';
@@ -54,7 +58,7 @@ function change(part: Partial<AppState>) {
   // a new group starts with its general form; another setting of the group keeps the form
   if (part.group && part.group !== state.group) {
     const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
-    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, ...part };
+    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, ...part };
   }
   state = { ...state, ...part };
   writeLink = true;
@@ -72,7 +76,7 @@ function schedule() {
 function colorsOf(el: Element): Colors {
   const css = getComputedStyle(el);
   const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')] };
+  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], forms: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => c(`fc${i}`)) };
 }
 function colors3dOf(el: Element): Colors3d {
   const css = getComputedStyle(el);
@@ -134,7 +138,7 @@ const AXIS_TIPS: Record<string, [string, string]> = {
 function syncSettings() {
   const g = pointGroup(state.group);
   const all = settingsOf(g.symbol);
-  $('setting-choice').hidden = all.length < 2;
+  $('setting-choice').hidden = all.length < 2 || !!exampleOf(state);
   const box = $('settings');
   const mono = g.system === 'monoclinic';
   box.classList.toggle('seg-text', mono);
@@ -179,9 +183,15 @@ const SYSTEM_START: Record<System, [GroupId, string]> = {
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
-/** All forms of a crystal system, group by group, each group in its chosen setting. */
-const formsOf = (system: System) => groupSymbols(system).map(settingFor)
-  .flatMap((group) => crystalForms(group).map((f) => ({ group, form: f.face })));
+const examplesOf = (system: System) => EXAMPLES.filter((x) => pointGroup(x.group).system === system);
+/** The state that shows an example crystal, with its own lattice and distances. */
+const showExample = (x: Example): Partial<AppState> => ({ group: x.group, example: x.id, factors: [], exampleLattice: {} });
+const showForm = (group: GroupId, form: string): Partial<AppState> => ({ group, form, example: '', factors: [], exampleLattice: {} });
+/** What the menu of a crystal system offers: its example crystals, then all forms, group by group, each group in its chosen setting. */
+const choicesOf = (system: System): Partial<AppState>[] => [
+  ...examplesOf(system).map(showExample),
+  ...groupSymbols(system).map(settingFor).flatMap((group) => crystalForms(group).map((f) => showForm(group, f.face))),
+];
 
 function buildSystems() {
   $('systems').innerHTML = SYSTEMS.map((system) => `<button type="button" class="button" data-system="${system}" aria-pressed="false">${capital(SYSTEM_NAMES[system])}</button>`).join('');
@@ -190,14 +200,15 @@ function buildSystems() {
     section('m-system').querySelector('summary')?.focus();
     const [start, face] = SYSTEM_START[b.dataset.system as System];
     const group = settingFor(pointGroup(start).symbol);
-    change({ group, form: formInSetting(start, face, group) });
+    change(showForm(group, formInSetting(start, face, group)));
   }));
   $('form-picker').addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('button[data-form]');
+    const b = (e.target as Element).closest<HTMLElement>('button[data-form], button[data-ex]');
     if (!b) return;
     section('m-form').open = false;
     section('m-form').querySelector('summary')?.focus();
-    change({ group: b.dataset.g as GroupId, form: b.dataset.form as string });
+    const example = exampleById(b.dataset.ex);
+    change(example ? showExample(example) : showForm(b.dataset.g as GroupId, b.dataset.form as string));
   });
 }
 
@@ -208,19 +219,28 @@ function syncForms(v: View) {
   const shown = groupSymbols(system).map(settingFor);
   if (formsShown !== shown.join()) {
     formsShown = shown.join();
-    $('form-picker').innerHTML = shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
+    const examples = examplesOf(system);
+    const own = examples.length ? `<div class="sysrow examples"><span class="sys">${t('Beispiele', 'Examples')}</span><div class="btns">${
+      examples.map((x) => `<button class="pgb" type="button" data-ex="${x.id}" aria-pressed="false">${t(...x.name)}</button>`).join('')
+    }</div></div>` : '';
+    $('form-picker').innerHTML = own + shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
       crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face)}</button>`).join('')
     }</div></div>`).join('');
   }
-  elements('#form-picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === state.group && b.dataset.form === state.form)));
+  const example = exampleOf(state);
+  elements('#form-picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ex ? b.dataset.ex === example?.id : !example && b.dataset.g === state.group && b.dataset.form === state.form)));
   elements('#systems button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.system === system)));
   $('system-now').textContent = capital(SYSTEM_NAMES[system]);
   // without the second name in brackets, which the menu and the key data give: the label has to fit one line
-  if (v.crystal) $('form-now').innerHTML = `${groupLabel(state.group)} · ${formName(v.crystal.kind).replace(/ \(.*\)$/, '')}`;
+  if (v.crystal) {
+    const x = v.crystal.example;
+    $('form-now').innerHTML = x ? `${t(...x.name)}${x.formula ? ` (${x.formula})` : ''}` : `${groupLabel(state.group)} · ${formName(v.crystal.kind!).replace(/ \(.*\)$/, '')}`;
+  }
 }
 function stepForm(by: number) {
-  const list = formsOf(pointGroup(state.group).system);
-  const at = list.findIndex((f) => f.group === state.group && f.form === state.form);
+  const list = choicesOf(pointGroup(state.group).system);
+  const example = exampleOf(state);
+  const at = list.findIndex((f) => (example ? f.example === example.id : !f.example && f.group === state.group && f.form === state.form));
   change(list[(at + by + list.length) % list.length]);
 }
 
@@ -232,7 +252,8 @@ const nearestStep = (steps: number[], v: number) => steps.reduce((best, s, i) =>
 function setParam(k: LatticeParam, value: number) {
   const system = pointGroup(state.group).system;
   const v = isRatio(k) ? RATIOS[k][value] : nearestCell(stateParams(state, state.group), k, value);
-  change({ lattices: { ...state.lattices, [system]: { ...state.lattices[system], [k]: v } } });
+  if (exampleOf(state)) change({ exampleLattice: { ...state.exampleLattice, [k]: v } });
+  else change({ lattices: { ...state.lattices, [system]: { ...state.lattices[system], [k]: v } } });
 }
 function bindShape() {
   for (const k of LATTICE_PARAMS) {
@@ -240,14 +261,25 @@ function bindShape() {
     input_(`lat-${k}`).addEventListener('input', () => setParam(k, Number(input_(`lat-${k}`).value)));
   }
   button('lattice-reset').addEventListener('click', () => {
+    if (exampleOf(state)) return change({ exampleLattice: {} });
     const lattices = { ...state.lattices };
     delete lattices[pointGroup(state.group).system];
     change({ lattices });
   });
   input_('size').addEventListener('input', () => change({ size: Number(input_('size').value) }));
-  input_('distance').addEventListener('input', () => change({ distance: Number(input_('distance').value) }));
-  button('shape-reset').addEventListener('click', () => change({ size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
+  input_('distance').addEventListener('input', () => {
+    const value = Number(input_('distance').value), example = exampleOf(state);
+    if (!example) return change({ distance: value });
+    const factors = example.forms.map((_, i) => (i === factorForm ? value : state.factors[i] ?? 1));
+    change({ factors: factors.some((x) => x !== 1) ? factors : [] });
+  });
+  selection('factor-form').addEventListener('change', () => { factorForm = Number(selection('factor-form').value); schedule(); });
+  button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
 }
+/** The form of an example whose distance the slider changes. */
+let factorForm = 0;
+let factorExample = '';
+const formSwatch = (col: Colors, i: number) => col.forms[i % col.forms.length];
 /** What the crystal system fixes in the lattice (ITA Vol. A, 2016, Table 3.1.2.2); trigonal with hexagonal axes. */
 function fixedText(g: PointGroup) {
   const right = 'α = β = γ = 90°';
@@ -262,7 +294,8 @@ function fixedText(g: PointGroup) {
   }
 }
 function syncShape(v: View) {
-  const params = stateParams(state, state.group), free = freeParams(state.group), start = latticeDefaults(state.group);
+  const example = v.crystal?.example;
+  const params = stateParams(state, state.group), free = freeParams(state.group), start = example ? latticeParams(state.group, example.lattice) : latticeDefaults(state.group);
   for (const k of LATTICE_PARAMS) {
     const input = input_(`lat-${k}`);
     input.disabled = !free.includes(k);
@@ -273,13 +306,40 @@ function syncShape(v: View) {
   }
   $('lattice-fixed').textContent = fixedText(v.group);
   button('lattice-reset').disabled = free.every((k) => Math.abs(params[k] - start[k]) < 1e-6);
-  // only an open form is closed by further faces
-  const open = !!v.crystal?.body.closing.length;
   input_('size').value = String(state.size);
   $('size-out').textContent = state.size.toFixed(2);
+  syncDistance(v);
+}
+/** The slider of the distance: of the faces that close an open form, or of one form of an example. */
+function syncDistance(v: View) {
+  const example = v.crystal?.example ?? null;
+  // only an open form is closed by further faces
+  const open = !example && !!v.crystal?.body.closing.length;
+  const slider = input_('distance');
+  element('.crystalbox .check', HTMLElement).hidden = !!example;
+  $('factor-pick').hidden = !example;
+  const [min, max] = example ? FACTOR_RANGE : DISTANCE_RANGE;
+  // the range before the value, which the browser would else cut to the old one
+  Object.assign(slider, { min: String(min), max: String(max), step: example ? '0.01' : '0.05' });
+  if (example) {
+    if (factorExample !== example.id) {
+      factorExample = example.id;
+      factorForm = 0;
+      selection('factor-form').innerHTML = example.forms.map((f, i) => `<option value="${i}">{${f.hkl.join('').replace(/-(\d)/g, '$1\u0305')}} ${formName(formOfFace(example.group, f.hkl))}</option>`).join('');
+    }
+    selection('factor-form').value = String(factorForm);
+    $('factor-swatch').style.background = formSwatch(colorsOf(document.body), factorForm);
+    const value = state.factors[factorForm] ?? 1;
+    slider.disabled = false;
+    slider.value = String(value);
+    $('distance-out').textContent = value.toFixed(2);
+    button('shape-reset').disabled = state.size === DEFAULT_STATE.size && !state.factors.length;
+    return;
+  }
+  factorExample = '';
   input_('opt-open').disabled = !open;
-  input_('distance').disabled = !open || state.openForm;
-  input_('distance').value = String(state.distance);
+  slider.disabled = !open || state.openForm;
+  slider.value = String(state.distance);
   $('distance-out').textContent = state.distance.toFixed(2);
   button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance && state.openForm === DEFAULT_STATE.openForm;
 }
@@ -355,6 +415,12 @@ const dot = (color: string, open = false) => `<svg width="12" height="12" viewBo
 function legend(v: View, col: Colors) {
   const items: string[] = [];
   if (v.crystal) {
+    // the forms of an example by their colours; the key data give their names
+    if (v.crystal.example) {
+      v.crystal.body.forms.forEach((f, i) => {
+        if (f.present) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="${formSwatch(col, i)}"/></svg><span>{${hklHTML(f.hkl)}}</span>`);
+      });
+    }
     if (state.poles) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
     if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
@@ -395,7 +461,7 @@ function patternHTML(pattern: string) {
   return parts.join('').replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
 }
 
-function formData(v: View, kind: NonNullable<View['crystal']>['kind'], body: NonNullable<View['crystal']>['body']) {
+function formData(v: View, kind: CrystalFormKind, body: Crystal) {
   const g = v.group;
   const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(f.hkl)}}`).join(', ');
@@ -413,9 +479,42 @@ function formData(v: View, kind: NonNullable<View['crystal']>['kind'], body: Non
     </dl>`;
 }
 
+/** A text of an example: its form symbols in braces set as such. */
+const exampleText = (text: readonly [string, string]) => t(...text).replace(/\{(-?\d+),(-?\d+),(-?\d+)\}/g, (_, h, k, l) => `{${hklHTML([+h, +k, +l])}}`);
+const HABIT_NAMES = {
+  isometric: t('isometrisch', 'isometric'), prismatic: t('prismatisch oder nadelig', 'prismatic or acicular'), planar: t('planar oder taflig', 'planar or tabular'),
+};
+
+function exampleData(v: View, example: Example, body: Combination, col: Colors) {
+  const g = v.group;
+  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
+  const rows = body.forms.map((f, i) => {
+    const kind = formOfFace(example.group, f.hkl);
+    return `<tr${f.present ? '' : ' class="gone"'}><td><i class="sw" style="background:${formSwatch(col, i)}"></i>${formName(kind)}</td><td>{${hklHTML(f.hkl)}}</td><td class="num">${
+      f.present < f.faces ? t(`${f.present} von ${f.faces}`, `${f.present} of ${f.faces}`) : f.faces}</td><td>${hmHTML(kind.eigensymmetry)}</td></tr>`;
+  }).join('');
+  const habit = habitOf(body.faces);
+  const number = (x: number) => t(x.toFixed(2).replace('.', ','), x.toFixed(2));
+  $('info').innerHTML = `
+    <div class="info-head"><div class="hm-big ex-name">${t(...example.name)}</div>
+      <div class="hm-meta"><span>${example.formula ? `${example.formula} · ` : ''}${SYSTEM_NAMES[g.system]}</span><span>${t('Punktgruppe', 'point group')} ${hmHTML(g.symbol)}${settingText(g) ? ` · ${settingText(g)}` : ''}</span></div></div>
+    <h3>${t('Kombination von Formen (Tracht)', 'Combination of forms')}</h3>
+    <div class="formscroll" tabindex="0" role="region" aria-label="${t('Formen', 'Forms')}"><table class="formtab"><thead><tr>
+      <th>${t('Form', 'Form')}</th><th>${t('Symbol', 'Symbol')}</th><th>${t('Flächen', 'Faces')}</th><th>${t('Eigen&shy;symmetrie', 'Eigen&shy;symmetry')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${body.forms.some((f) => f.present < f.faces) ? `<p class="note">${t('Grau: Die Form ist bei diesen Abständen ganz weggeschnitten; „x von y“: einzelne Flächen fehlen.', 'Grey: the form is cut away completely at these distances; “x of y”: single faces are missing.')}</p>` : ''}
+    <dl class="facts">
+      ${fact(t('Flächen insgesamt', 'Faces in all'), String(body.faces.length))}
+      ${fact(t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
+    </dl>
+    ${example.note ? `<p class="note">${exampleText(example.note)}</p>` : ''}
+    <p class="note">${t('Quelle', 'Source')}: ${t(...example.source)}. ${t('Die Abstände der Formen und damit der Habitus sind nach den Abbildungen gewählt, nicht gemessen.', 'The distances of the forms, and with them the habit, are chosen after the figures, not measured.')}</p>
+    <p class="note">${t('Habitus nach Borchardt-Ott & Sowa, Abschn. 5.2. Die Einteilung hier: L₁ ≥ L₂ ≥ L₃ sind die Hauptausdehnungen des gezeichneten Kristalls; isometrisch, wenn L₃/L₁ mindestens ⅔ ist, sonst prismatisch (eine Richtung lang) oder planar (eine Richtung kurz).', 'Habit after Borchardt-Ott & Sowa, Sec. 5.2. The division used here: L₁ ≥ L₂ ≥ L₃ are the principal extents of the crystal drawn; isometric if L₃/L₁ is at least ⅔, else prismatic (one direction long) or planar (one direction short).')}</p>`;
+}
+
 function keyData(v: View, col: Colors) {
   const g = v.group;
-  if (v.crystal) { formData(v, v.crystal.kind, v.crystal.body); return; }
+  if (v.crystal?.example) return exampleData(v, v.crystal.example, v.crystal.body, col);
+  if (v.crystal && !v.crystal.example) { formData(v, v.crystal.kind, v.crystal.body); return; }
   const color = (position: number) => (state.dirColors ? col.dir[position] : col.ink);
   const full = g.full.split(' ').map((part, i) => (state.dirColors && part !== '1' && g.directions[i]
     ? `<span style="color:${col.dir[i]}">${hmHTML(part)}</span>` : hmHTML(part))).join('&#8239;');
@@ -610,7 +709,8 @@ function render() {
   graphic('image-a').innerHTML = drawStereogram(current.scene);
   placeCross();
   const hex = current.group.hexagonalAxes;
-  const what = current.crystal ? t(`, Form ${formName(current.crystal.kind)}`, `, form ${formName(current.crystal.kind)}`) : '';
+  const x = current.crystal?.example;
+  const what = x ? `, ${t(...x.name)}` : current.crystal ? t(`, Form ${formName(current.crystal.kind!)}`, `, form ${formName(current.crystal.kind!)}`) : '';
   graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${current.group.id}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${current.group.id}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
@@ -716,7 +816,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
 }
 function exportButtons() {
-  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${state.form.replace(/,/g, '')}` : ''}.${ending}`;
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}` : ''}.${ending}`;
   const name = (ending: string) => file('stereogram', ending);
   exportMenu(button('export-a'), [
     { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },

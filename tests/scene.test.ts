@@ -8,7 +8,7 @@ import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 
-const col: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'] };
+const col: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'], forms: ['#a11', '#b22', '#c33', '#d44', '#e55', '#f66', '#a77', '#b88'] };
 
 test('a points down and b to the right', () => {
   assert.deepEqual([project([1, 0, 0]).x, project([1, 0, 0]).y], [CENTRE, CENTRE + RADIUS]);

@@ -11,10 +11,31 @@ const OTHER: AppState = {
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false,
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
+  example: '', factors: [], exampleLattice: {},
+};
+/** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
+const EXAMPLE: AppState = {
+  ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 },
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
-  for (const k of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) assert.notEqual(OTHER[k], DEFAULT_STATE[k], k);
+  for (const k of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) {
+    const sample = ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : OTHER;
+    assert.notDeepEqual(sample[k], DEFAULT_STATE[k], k);
+  }
+});
+
+test('link and storage: round trip of an example crystal', () => {
+  assert.deepEqual(stateOfHash(hashOf(EXAMPLE)), EXAMPLE);
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify(EXAMPLE))), EXAMPLE);
+  assert.equal(new URLSearchParams(hashOf({ ...DEFAULT_STATE, mode: 'forms', group: 'm-3m', example: 'galena' }).slice(1)).toString(), new URLSearchParams({ m: 'forms', g: 'm-3m', ex: 'galena' }).toString());
+  // the example brings its point group; with another one it is dropped
+  assert.equal(stateOfHash('#m=forms&ex=quartz-left')?.group, '321');
+  assert.equal(stateOfHash('#m=forms&g=mmm&ex=galena')?.example, '');
+  assert.equal(stateOfHash('#m=forms&ex=nothing&g=mm2')?.example, '');
+  // factors out of range count as 1, and factors that are all 1 as none
+  assert.deepEqual(stateOfHash('#m=forms&ex=galena&dist=9,1.5')?.factors, [1, 1.5, 1]);
+  assert.deepEqual(stateOfHash('#m=forms&ex=galena&dist=1,x,')?.factors, []);
 });
 
 test('link: round trip of every field and every group', () => {

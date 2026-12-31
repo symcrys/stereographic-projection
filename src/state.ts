@@ -1,6 +1,7 @@
 // State of the app and its two ways in from outside: the link address and the browser storage. Both pass through
 // checkState, so that every field has a valid value.
 
+import { exampleById } from './examples.ts';
 import { crystalForms, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
@@ -16,6 +17,12 @@ export type AppState = {
   /** Shape of the crystal: half of its diameter, and the distance of the faces that only close the body. */
   size: number;
   distance: number;
+  /** The example crystal of the mode 'forms' (its id), of the point group `group`; '': the single form `form`. */
+  example: string;
+  /** Factors on the distances of the forms of the example, in their order; [] while all are 1. */
+  factors: number[];
+  /** Lattice parameters of the example that differ from those of the example. */
+  exampleLattice: Partial<LatticeParams>;
   /** An open form is shown open: without the faces that only close the body. */
   openForm: boolean;
   /** Face poles of a form with their indices. */
@@ -51,10 +58,13 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   mode: 'group', group: 'mm2', form: '1,1,1', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
+  example: '', factors: [], exampleLattice: Object.freeze({}),
 });
 
 export const SIZE_RANGE = [0.3, 1.2] as const;
 export const DISTANCE_RANGE = [0.3, 3] as const;
+/** Factors on the distances of the forms of an example. */
+export const FACTOR_RANGE = [0.5, 2] as const;
 
 export const RHO_STEP = 0.5;
 
@@ -73,6 +83,19 @@ const BOOLEAN_KEYS: Record<BooleanField, string> = {
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
+/** The lattice parameters in their range. */
+function keptLattice(own: unknown, system: System): Partial<LatticeParams> {
+  const kept: Partial<LatticeParams> = {};
+  if (!own || typeof own !== 'object') return kept;
+  for (const k of LATTICE_PARAMS) {
+    const v = (own as Record<string, unknown>)[k];
+    if (inRange(v, ...LATTICE_RANGE[k])) kept[k] = v;
+  }
+  // three angles that give no cell are dropped, so that the state holds what is drawn
+  if (system === 'triclinic' && !isCell({ ...latticeDefaults('1'), ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
+  return kept;
+}
+
 /** A valid state from anything: what is missing or invalid keeps its default. */
 export function checkState(raw: unknown): AppState {
   const s: AppState = { ...DEFAULT_STATE };
@@ -88,18 +111,23 @@ export function checkState(raw: unknown): AppState {
   if (inRange(r.wulffRot, 0, 180)) s.wulffRot = r.wulffRot;
   if (inRange(r.size, ...SIZE_RANGE)) s.size = r.size;
   if (inRange(r.distance, ...DISTANCE_RANGE)) s.distance = r.distance;
+  // an example only with its own point group
+  const example = exampleById(r.example);
+  s.factors = [];
+  s.exampleLattice = {};
+  if (example && example.group === s.group) {
+    s.example = example.id;
+    if (Array.isArray(r.factors)) {
+      const given = r.factors as unknown[];
+      const factors = example.forms.map((_, i) => { const v = given[i]; return inRange(v, ...FACTOR_RANGE) ? v : 1; });
+      if (factors.some((v) => v !== 1)) s.factors = factors;
+    }
+    s.exampleLattice = keptLattice(r.exampleLattice, pointGroup(s.group).system);
+  }
   s.lattices = {};
   if (r.lattices && typeof r.lattices === 'object') {
     for (const system of SYSTEMS) {
-      const own = (r.lattices as Record<string, unknown>)[system] as Record<string, unknown> | undefined;
-      if (!own || typeof own !== 'object') continue;
-      const kept: Partial<LatticeParams> = {};
-      for (const k of LATTICE_PARAMS) {
-        const v = own[k];
-        if (inRange(v, ...LATTICE_RANGE[k])) kept[k] = v;
-      }
-      // three angles that give no cell are dropped, so that the state holds what is drawn
-      if (system === 'triclinic' && !isCell({ ...latticeDefaults('1'), ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
+      const kept = keptLattice((r.lattices as Record<string, unknown>)[system], system);
       if (Object.keys(kept).length) s.lattices[system] = kept;
     }
   }
@@ -115,16 +143,21 @@ const exact = (x: number) => String(Number(x.toFixed(4)));
 /** Link address of a state: the mode, the group and what differs from the start state. */
 export function hashOf(s: AppState): string {
   const q = new URLSearchParams({ m: s.mode, g: s.group });
-  // only the mode 'forms' shows a form; the other fields travel in both modes
-  if (s.mode === 'forms') q.set('f', s.form);
+  // only the mode 'forms' shows a form or an example; the other fields travel in both modes
+  const example = s.mode === 'forms' ? exampleById(s.example) : undefined;
+  if (example) {
+    q.set('ex', example.id);
+    if (s.factors.length) q.set('dist', s.factors.map(exact).join(','));
+  } else if (s.mode === 'forms') q.set('f', s.form);
   if (Math.abs(s.theta - DEFAULT_STATE.theta) > 1e-6) {
     const rho = exact(rhoOf(s.theta));
     q.set('rho', s.theta > 90 && rho === '0' ? '-0' : rho);
   }
   if (Math.abs(s.az - DEFAULT_STATE.az) > 1e-6) q.set('az', exact(s.az));
   for (const k of BOOLEANS) if (s[k] !== DEFAULT_STATE[k]) q.set(BOOLEAN_KEYS[k], s[k] ? '1' : '0');
-  // the lattice of the crystal system of the group, under the names of the parameters
-  const lattice = latticeParams(s.group, s.lattices[pointGroup(s.group).system]), start = latticeDefaults(s.group);
+  // the lattice of the example, else that of the crystal system of the group, under the names of the parameters
+  const lattice = latticeParams(s.group, example ? { ...example.lattice, ...s.exampleLattice } : s.lattices[pointGroup(s.group).system]);
+  const start = example ? latticeParams(s.group, example.lattice) : latticeDefaults(s.group);
   for (const k of freeParams(s.group)) if (Math.abs(lattice[k] - start[k]) > 1e-6) q.set(k, exact(lattice[k]));
   if (s.size !== DEFAULT_STATE.size) q.set('size', exact(s.size));
   if (s.distance !== DEFAULT_STATE.distance) q.set('aux', exact(s.distance));
@@ -149,9 +182,17 @@ export function stateOfHash(hash: string): AppState | null {
   raw.view = number('view');
   raw.size = number('size');
   raw.distance = number('aux');
-  const group = q.get('g');
+  // an example brings its point group
+  const example = exampleById(q.get('ex'));
+  const group = q.get('g') ?? example?.group;
+  raw.group = group;
   const system = pointGroup(isGroupId(group) ? group : DEFAULT_STATE.group).system;
-  raw.lattices = { [system]: Object.fromEntries(LATTICE_PARAMS.map((k) => [k, number(k)])) };
+  const lattice = Object.fromEntries(LATTICE_PARAMS.map((k) => [k, number(k)]));
+  if (example) {
+    raw.example = example.id;
+    raw.exampleLattice = lattice;
+    raw.factors = q.get('dist')?.split(',').map(Number);
+  } else raw.lattices = { [system]: lattice };
   raw.hidden = (q.get('hide') ?? '').split(',').map((v) => Number(v) - 1);
   const rho = number('rho');
   if (rho !== undefined && Math.abs(rho) <= 90) raw.theta = thetaOf(rho);

@@ -16,6 +16,8 @@ import type { Vec3 } from './vectors.ts';
 export type Colors3d = {
   paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, ray: string,
   mirror: string, dir: string[],
+  /** the colours of the forms of an example crystal */
+  forms: string[],
   /** faces of a crystal form, faces that only close it, edges */
   crystal: string, crystal2: string, edge: string,
 };
@@ -404,7 +406,9 @@ export class View3D {
   /** The crystal: faces of the form, faces that only close it in grey, edges, face normals, poles and rays. */
   private addCrystal(content: Content, crystal: NonNullable<Content['crystal']>, col: Colors3d) {
     const edges: number[] = [], normals: number[] = [];
-    for (const { verts, closing, normal } of crystal.faces) {
+    // the faces of an example have the colour of their form, mixed with the paper so that the edges stay visible
+    const formColor = (i: number) => col.forms[i % col.forms.length];
+    for (const { verts, closing, normal, form } of crystal.faces) {
       const triangles: number[] = [];
       for (let i = 1; i < verts.length - 1; i++) triangles.push(...verts[0], ...verts[i], ...verts[i + 1]);
       verts.forEach((a, i) => edges.push(...a, ...verts[(i + 1) % verts.length]));
@@ -412,7 +416,8 @@ export class View3D {
       g.setAttribute('position', new THREE.Float32BufferAttribute(triangles, 3));
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: new THREE.Color(closing ? col.crystal2 : col.crystal), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
+        color: form === undefined ? new THREE.Color(closing ? col.crystal2 : col.crystal)
+          : new THREE.Color(formColor(form)).lerp(new THREE.Color(col.paper), 0.38), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
         polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       }));
       mesh.renderOrder = 2; // after the equator plane, which it pierces
@@ -426,7 +431,7 @@ export class View3D {
     if (!content.poles) return;
     const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
     this.content.add(this.lines(normals, col.muted, 0.8));
-    for (const n of poles) this.content.add(this.ball(0.022, col.upper, n));
+    for (const f of own) this.content.add(this.ball(0.022, f.form === undefined ? col.upper : formColor(f.form), f.normal));
     for (const f of content.indices ? own : []) {
       const object = indicesLabel(f.hkl, f.normal);
       this.indexLabels.push({ object, pole: vector(f.normal) });
