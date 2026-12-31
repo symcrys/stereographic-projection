@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Key data of a point group: the symmetry operations, listed by the direction along which they lie, with a
   button that picks out the elements of that direction in the stereogram and in 3D; below them the general and
   special positions of a face pole with site symmetry, face form and indices, and a tap on a row moves the pole
-  there.
+  there; the name of a form leads to that form in the mode “Crystal forms”.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
   poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
   link addresses and image export. Boxes under the drawings set the free lattice parameters of the crystal system
