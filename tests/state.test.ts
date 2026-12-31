@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkState, DEFAULT_STATE, hashOf, rhoOf, stateOfHash, thetaOf } from '../src/state.ts';
-import { GROUP_IDS } from '../src/core.ts';
+import { GROUP_IDS, latticeDefaults } from '../src/core.ts';
+import { stateParams } from '../src/scene.ts';
 
 import type { AppState } from '../src/state.ts';
 
@@ -12,15 +13,18 @@ const OTHER: AppState = {
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
+  distort: '100', factor: 1.35, freeLattice: {},
 };
+/** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
+const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
 /** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
 const EXAMPLE: AppState = {
-  ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 },
+  ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
   for (const k of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) {
-    const sample = ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : OTHER;
+    const sample = ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : k === 'freeLattice' ? FREE : OTHER;
     assert.notDeepEqual(sample[k], DEFAULT_STATE[k], k);
   }
 });
@@ -41,6 +45,26 @@ test('link and storage: round trip of an example crystal', () => {
 test('link: round trip of every field and every group', () => {
   assert.deepEqual(stateOfHash(hashOf(OTHER)), OTHER);
   for (const group of GROUP_IDS) assert.equal(stateOfHash(hashOf({ ...DEFAULT_STATE, group }))?.group, group);
+});
+
+test('link and storage: a distorted form', () => {
+  assert.deepEqual(stateOfHash(hashOf(FREE)), FREE);
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify(FREE))), FREE);
+  // a free lattice that is symmetric only to many digits keeps them
+  const rhombohedral = checkState({ mode: 'forms', group: 'm-3m', distort: 'free', freeLattice: { alpha: 79.222715038, beta: 79.222715038, gamma: 79.222715038 } });
+  assert.deepEqual(stateOfHash(hashOf(rhombohedral)), rhombohedral);
+  // angles that are those of the start state are left out of the link and still count
+  for (const group of ['m-3m', 'mmm', '2/mb', '6/mmm'] as const) {
+    const oblique = checkState({ mode: 'forms', group, distort: 'free', freeLattice: { ...latticeDefaults(group), alpha: 50, gamma: 50 } });
+    assert.deepEqual(stateParams(stateOfHash(hashOf(oblique))!, group), stateParams(oblique, group), group);
+  }
+  // angles of a hand-made link that give no cell with those of the start state are dropped
+  assert.deepEqual(stateOfHash('#m=forms&g=m-3m&distort=free&alpha=150&beta=60')?.freeLattice, {});
+  // a direction only of its system, a factor only in its range, nothing on an example
+  assert.equal(stateOfHash('#m=forms&g=mmm&distort=111')?.distort, '');
+  assert.equal(stateOfHash('#m=forms&g=m-3m&distort=111&factor=9')?.factor, 1);
+  assert.equal(stateOfHash('#m=forms&g=m-3m&factor=1.5')?.factor, 1);
+  assert.equal(stateOfHash('#m=forms&ex=galena&distort=111&factor=1.5')?.distort, '');
 });
 
 test('link: the start state names only mode and group', () => {

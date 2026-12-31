@@ -200,9 +200,13 @@
       </div>
       <div class="shapeboxes only-forms">
         <div class="card latticebox" role="group" aria-labelledby="lattice-title">
-          <h2 class="boxtitle"><span id="lattice-title" data-de="Gitter">Lattice</span><span class="fixed" id="lattice-fixed"></span></h2>
+          <div class="boxhead">
+            <h2 class="boxtitle"><span id="lattice-title" data-de="Gitter">Lattice</span><span class="fixed" id="lattice-fixed"></span></h2>
+            <select id="distort" aria-label="Distortion of the lattice" data-de-aria-label="Verzerrung des Gitters"></select>
+          </div>
           <div class="range"><label for="lat-ba">b/a</label><output id="lat-ba-out" for="lat-ba"></output><input type="range" id="lat-ba" min="0" step="1"></div>
           <div class="range"><label for="lat-ca">c/a</label><output id="lat-ca-out" for="lat-ca"></output><input type="range" id="lat-ca" min="0" step="1"></div>
+          <div class="range" id="factor-range" hidden><label for="factor" data-de="Faktor">Factor</label><output id="factor-out" for="factor"></output><input type="range" id="factor" min="0.5" max="2" step="0.01"></div>
           <button type="button" class="linkbtn" id="lattice-reset" data-de="Zurücksetzen">Reset</button>
           <div class="range"><label for="lat-alpha">α</label><output id="lat-alpha-out" for="lat-alpha"></output><input type="range" id="lat-alpha" min="60" max="150" step="1"></div>
           <div class="range"><label for="lat-beta">β</label><output id="lat-beta-out" for="lat-beta"></output><input type="range" id="lat-beta" min="60" max="150" step="1"></div>

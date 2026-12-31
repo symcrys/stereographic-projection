@@ -2,7 +2,7 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
-import { crystalForms, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, SYSTEMS } from './core.ts';
+import { crystalForms, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, stretchDirections, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
 
@@ -23,6 +23,14 @@ export type AppState = {
   factors: number[];
   /** Lattice parameters of the example that differ from those of the example. */
   exampleLattice: Partial<LatticeParams>;
+  /**
+   * Distortion of the lattice of a single form, so that the point group may change: '' none, 'free' all parameters
+   * free, or a stretching direction of the system (stretchDirections) with `factor`.
+   */
+  distort: string;
+  factor: number;
+  /** With all parameters free: those that differ from the start state. */
+  freeLattice: Partial<LatticeParams>;
   /** An open form is shown open: without the faces that only close the body. */
   openForm: boolean;
   /** Face poles of a form with their indices. */
@@ -59,6 +67,7 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
+  distort: '', factor: 1, freeLattice: Object.freeze({}),
 });
 
 export const SIZE_RANGE = [0.3, 1.2] as const;
@@ -83,16 +92,16 @@ const BOOLEAN_KEYS: Record<BooleanField, string> = {
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 
-/** The lattice parameters in their range. */
-function keptLattice(own: unknown, system: System): Partial<LatticeParams> {
+/** The lattice parameters in their range; `rest` are those that stand for the ones left out. */
+function keptLattice(own: unknown, system: System, range = LATTICE_RANGE, rest = latticeDefaults('1')): Partial<LatticeParams> {
   const kept: Partial<LatticeParams> = {};
   if (!own || typeof own !== 'object') return kept;
   for (const k of LATTICE_PARAMS) {
     const v = (own as Record<string, unknown>)[k];
-    if (inRange(v, ...LATTICE_RANGE[k])) kept[k] = v;
+    if (inRange(v, ...range[k])) kept[k] = v;
   }
   // three angles that give no cell are dropped, so that the state holds what is drawn
-  if (system === 'triclinic' && !isCell({ ...latticeDefaults('1'), ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
+  if ((system === 'triclinic' || range === FREE_RANGE) && !isCell({ ...rest, ...kept })) { delete kept.alpha; delete kept.beta; delete kept.gamma; }
   return kept;
 }
 
@@ -123,6 +132,13 @@ export function checkState(raw: unknown): AppState {
       if (factors.some((v) => v !== 1)) s.factors = factors;
     }
     s.exampleLattice = keptLattice(r.exampleLattice, pointGroup(s.group).system);
+  }
+  // an example is not distorted
+  s.freeLattice = {};
+  if (!s.example && (r.distort === 'free' || stretchDirections(s.group).some((d) => d.id === r.distort))) {
+    s.distort = r.distort as string;
+    if (s.distort === 'free') s.freeLattice = keptLattice(r.freeLattice, pointGroup(s.group).system, FREE_RANGE, latticeDefaults(s.group));
+    else if (inRange(r.factor, ...FACTOR_RANGE)) s.factor = r.factor;
   }
   s.lattices = {};
   if (r.lattices && typeof r.lattices === 'object') {
@@ -155,10 +171,16 @@ export function hashOf(s: AppState): string {
   }
   if (Math.abs(s.az - DEFAULT_STATE.az) > 1e-6) q.set('az', exact(s.az));
   for (const k of BOOLEANS) if (s[k] !== DEFAULT_STATE[k]) q.set(BOOLEAN_KEYS[k], s[k] ? '1' : '0');
-  // the lattice of the example, else that of the crystal system of the group, under the names of the parameters
-  const lattice = latticeParams(s.group, example ? { ...example.lattice, ...s.exampleLattice } : s.lattices[pointGroup(s.group).system]);
+  if (s.distort) q.set('distort', s.distort);
+  if (s.factor !== 1) q.set('factor', exact(s.factor));
+  // the lattice of the example, else that of the crystal system of the group, under the names of the parameters; with
+  // all parameters free the free lattice takes their place
+  const free = s.distort === 'free';
+  const lattice = free ? { ...latticeDefaults(s.group), ...s.freeLattice }
+    : latticeParams(s.group, example ? { ...example.lattice, ...s.exampleLattice } : s.lattices[pointGroup(s.group).system]);
   const start = example ? latticeParams(s.group, example.lattice) : latticeDefaults(s.group);
-  for (const k of freeParams(s.group)) if (Math.abs(lattice[k] - start[k]) > 1e-6) q.set(k, exact(lattice[k]));
+  // a free lattice may be a symmetric one (e.g. rhombohedral): more digits, so that the link keeps the symmetry
+  for (const k of free ? LATTICE_PARAMS : freeParams(s.group)) if (Math.abs(lattice[k] - start[k]) > 1e-6) q.set(k, free ? String(Number(lattice[k].toFixed(9))) : exact(lattice[k]));
   if (s.size !== DEFAULT_STATE.size) q.set('size', exact(s.size));
   if (s.distance !== DEFAULT_STATE.distance) q.set('aux', exact(s.distance));
   if (s.wulffRot !== DEFAULT_STATE.wulffRot) q.set('rot', exact(s.wulffRot));
@@ -192,7 +214,10 @@ export function stateOfHash(hash: string): AppState | null {
     raw.example = example.id;
     raw.exampleLattice = lattice;
     raw.factors = q.get('dist')?.split(',').map(Number);
-  } else raw.lattices = { [system]: lattice };
+  } else if (q.get('distort') === 'free') raw.freeLattice = lattice;
+  else raw.lattices = { [system]: lattice };
+  raw.distort = q.get('distort');
+  raw.factor = number('factor');
   raw.hidden = (q.get('hide') ?? '').split(',').map((v) => Number(v) - 1);
   const rho = number('rho');
   if (rho !== undefined && Math.abs(rho) <= 90) raw.theta = thetaOf(rho);

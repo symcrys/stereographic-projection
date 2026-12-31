@@ -6,7 +6,7 @@
 // in the International Tables, Vol. A. The turn between the two follows from the two lattice bases. In all other
 // systems the frames are the same.
 
-import { CartesianGroup, CartesianOp, CellAngles, CellParameters, CrystalClass, CrystalFormType, CrystalSystem, Eigensymmetry, Hkl, Uvw } from 'symcrys';
+import { CartesianGroup, CartesianOp, CellAngles, CellParameters, CrystalClass, CrystalFormType, CrystalSystem, Eigensymmetry, Hkl, LatticeBasis, SymcrysError, Uvw } from 'symcrys';
 import { cross, det, dot, mulMat, mulVec, normalize, scale, sub, transpose } from './vectors.ts';
 
 import type { Setting } from 'symcrys';
@@ -241,12 +241,17 @@ export const LATTICE_RANGE: Record<LatticeParam, readonly [number, number]> = {
   ba: [0.4, 3], ca: [0.25, 3], alpha: [60, 150], beta: [60, 150], gamma: [60, 150],
 };
 
+/** Ranges with all parameters free to distort the crystal: those of the app before, wide enough for every stretching. */
+export const FREE_RANGE: Record<LatticeParam, readonly [number, number]> = {
+  ba: [0.4, 3], ca: [0.125, 6], alpha: [50, 150], beta: [50, 150], gamma: [50, 150],
+};
+
 /**
  * The values that the slider of b/a or c/a steps through, each shown with two decimals: from 1 in steps of one per cent,
  * at least 0.01, so that the steps are nearly logarithmic and every one changes the shown value.
  */
-export function ratioSteps(k: 'ba' | 'ca'): number[] {
-  const [min, max] = LATTICE_RANGE[k], two = (v: number) => Math.round(v * 100) / 100;
+export function ratioSteps(k: 'ba' | 'ca', range = LATTICE_RANGE): number[] {
+  const [min, max] = range[k], two = (v: number) => Math.round(v * 100) / 100;
   const steps = [1];
   for (let v = 1; v < max;) steps.push((v = Math.min(max, two(Math.max(v + 0.01, v * 1.01)))));
   for (let v = 1; v > min;) steps.unshift((v = Math.max(min, two(Math.min(v - 0.01, v / 1.01)))));
@@ -413,4 +418,114 @@ export function formInSetting(from: GroupId, face: string, to: GroupId): string 
   const forms = crystalForms(to);
   const old = crystalForms(from).find((f) => f.face === face);
   return (forms.find((f) => f.type === old?.type && f.dome === old.dome && f.letter === old.letter) ?? forms[0]).face;
+}
+
+// ------------------------------------------------------------------ distortion
+/** A direction along which the crystals of a system can be stretched: a lattice direction [uvw] of its family. */
+export type StretchDirection = { id: string, uvw: Vec3, family: string };
+
+/**
+ * The viewing directions of a system along which a stretching lowers the symmetry: for one of each family. Along c
+ * (tetragonal, trigonal, hexagonal) and along the axes of an orthorhombic or monoclinic cell it would only change
+ * parameters that the system leaves free. Cubic ⟨100⟩ as [001], so that the fourfold axis that stays lies along c.
+ */
+const STRETCH: Partial<Record<System, readonly StretchDirection[]>> = {
+  tetragonal: [{ id: '100', uvw: [1, 0, 0], family: '⟨100⟩' }, { id: '110', uvw: [1, 1, 0], family: '⟨110⟩' }],
+  trigonal: [{ id: '100', uvw: [1, 0, 0], family: '⟨100⟩' }, { id: '210', uvw: [2, 1, 0], family: '⟨210⟩' }],
+  hexagonal: [{ id: '100', uvw: [1, 0, 0], family: '⟨100⟩' }, { id: '210', uvw: [2, 1, 0], family: '⟨210⟩' }],
+  cubic: [{ id: '001', uvw: [0, 0, 1], family: '⟨100⟩' }, { id: '111', uvw: [1, 1, 1], family: '⟨111⟩' }, { id: '110', uvw: [1, 1, 0], family: '⟨110⟩' }],
+};
+export const stretchDirections = (id: GroupId): readonly StretchDirection[] => STRETCH[pointGroup(id).system] ?? [];
+
+/** The parameters of the lattice stretched by the factor `s` along [uvw]: r → r + (s − 1)(r·n)n. */
+export function stretchedParams(id: GroupId, params: LatticeParams, uvw: Vec3, s: number): LatticeParams {
+  if (s === 1) return params;
+  const { basis } = latticeOf(id, params);
+  const n = normalize([0, 1, 2].map((i) => uvw[0] * basis[0][i] + uvw[1] * basis[1][i] + uvw[2] * basis[2][i]) as Vec3);
+  const moved = basis.map((v) => [0, 1, 2].map((i) => v[i] + (s - 1) * dot(v, n) * n[i]));
+  const p = new LatticeBasis([0, 1, 2].map((i) => moved.map((v) => v[i]))).parameters() as CellParameters;
+  // without the rounding of the calculation, so that equal edges and right angles stay exact
+  const exact = (x: number) => Math.round(x * 1e9) / 1e9;
+  return { ba: exact(p.b / p.a), ca: exact(p.c / p.a), alpha: exact(p.alpha), beta: exact(p.beta), gamma: exact(p.gamma) };
+}
+
+/** Indices into the operations of the setting of those that the lattice still has. */
+function keptOperations(id: GroupId, { ba, ca, alpha, beta, gamma }: LatticeParams): number[] {
+  const basis = new CellParameters({ a: 1, b: ba, c: ca, alpha, beta, gamma }).latticeBasis();
+  const operations = entry(id).setting.operations();
+  // near a symmetric cell the operations within the tolerance need not form a group: then with a wider tolerance, so
+  // that the answer is one
+  for (let tolerance = 1e-6; ;) {
+    try {
+      return [...basis.operationsInBravaisGroup(operations, { tolerance })];
+    } catch (e) {
+      if (!(e instanceof SymcrysError && e.kind === 'NotClosed')) throw e;
+      tolerance = (e.data as { deviation: number }).deviation * (1 + 1e-9);
+    }
+  }
+}
+
+/** The symmetry elements of Cartesian operations: for every axis its symbol, and the normals of the mirror planes. */
+export function elementsOf(operations: readonly Mat3[]): { axes: { dir: Vec3, symbol: AxisSymbol, centre: boolean }[], mirrors: Vec3[] } {
+  const same = (a: Vec3, b: Vec3) => Math.abs(dot(a, b)) > 1 - 1e-6;
+  const found: { dir: Vec3, rotation: number, rotoinversion?: number }[] = [];
+  const mirrors: Vec3[] = [];
+  let centrosymmetric = false;
+  for (const m of operations) {
+    const d = new CartesianOp(m).describe({ tolerance: 1e-4 });
+    if (d.kind === 'Inversion') centrosymmetric = true;
+    if (!d.axis) continue;
+    const dir = canonicalDir(normalize([...d.axis] as Vec3));
+    if (d.kind === 'Reflection') { mirrors.push(dir); continue; }
+    let axis = found.find((a) => same(a.dir, dir));
+    if (!axis) found.push((axis = { dir, rotation: 1 }));
+    if (d.kind === 'Rotation') axis.rotation = Math.max(axis.rotation, d.n);
+    else axis.rotoinversion = Math.max(axis.rotoinversion ?? 0, d.n);
+  }
+  const axes = found.flatMap((a) => {
+    const symbol = axisSymbol(a.rotation, a.rotoinversion);
+    return symbol ? [{ dir: a.dir, symbol, centre: centrosymmetric && !symbol.startsWith('-') }] : [];
+  });
+  return { axes, mirrors };
+}
+
+export type Distorted = {
+  /** the point group that the crystal keeps (its class, by symbol), and its operations in the frame of the drawing */
+  symbol: string,
+  operations: Mat3[],
+  /** do all operations of the point group stay? */
+  keeps: boolean,
+  /** the faces of the form {hkl} as forms of the group kept, each with one of its faces; in the order of the orbit */
+  split: (hkl: Vec3) => Vec3[][],
+};
+
+/** What is left of the point group of `id` in a crystal with this lattice. */
+export function distorted(id: GroupId, params: LatticeParams): Distorted {
+  const { setting } = entry(id);
+  const kept = keptOperations(id, params);
+  const keeps = kept.length === pointGroup(id).order;
+  // W in the basis of the lattice, M = B W B⁻¹ in the frame of the drawing; the rows of B⁻¹ are the reciprocal basis
+  const { basis, reciprocal } = latticeOf(id, params);
+  const all = setting.operations();
+  const b: Mat3 = [0, 1, 2].map((i) => basis.map((v) => v[i])) as Mat3;
+  const inverse: Mat3 = reciprocal as unknown as Mat3;
+  const operations = kept.map((k) => mulMat(mulMat(b, asMatrix(all[k].linearPart())), inverse));
+  let symbol = pointGroup(id).symbol;
+  if (!keeps) {
+    const found = new CartesianGroup(operations.map((m) => new CartesianOp(m)), { tolerance: 1e-4 }).pointGroup();
+    if (!found) throw new Error(`no point group for the distorted ${id}`);
+    symbol = (found.key() as CrystalClass).symbol();
+  }
+  const set = new Set(kept);
+  const split = (hkl: Vec3) => {
+    const seen = new Set<string>(), forms: Vec3[][] = [];
+    for (const face of faceOrbit(id, hkl)) {
+      if (seen.has(face.join(','))) continue;
+      const form = setting.orbit(new Hkl(...face)).filter((o) => o.operations.some((k) => set.has(k))).map((o) => [...o.image.indices] as unknown as Vec3);
+      form.forEach((h) => seen.add(h.join(',')));
+      forms.push(form);
+    }
+    return forms;
+  };
+  return { symbol, operations, keeps, split };
 }

@@ -33,6 +33,11 @@ here. This file holds only what is specific to this app.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
   lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole. The axis cross shows the lattice axes, an oblique one as its projection.
+- Distortion (not for the examples): a menu in the title row of “Lattice”, stretching along a direction of the
+  crystal system or all parameters free. The factor slider stands in place of “Reset” (“No distortion” undoes it),
+  and the box keeps its height. Where the point group is lowered, both drawings show the group left, a form that
+  splits has one colour per part (with legend), and the key data say what is left of the group, above the data of
+  the undistorted form.
 - Example crystals: one colour per form (the form colours of the family) for poles, faces, legend (swatch
   and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
   chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
