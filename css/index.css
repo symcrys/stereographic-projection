@@ -250,6 +250,28 @@ body[data-mode="forms"] #image-a:not(.spaceKey) { cursor: default; }
 .card { background: var(--card); border-radius: 12px; padding: 8px 12px; min-width: 0; }
 .card h2, .info h3 { margin: 0 0 4px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 24px; }
+
+/* Crystal forms: lattice and shape under the drawings. Every box keeps its height with every group and form, so that
+   the drawings do not change their size: fixed parameters are shown disabled. */
+.shapeboxes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.shapeboxes .card { display: grid; align-content: start; align-items: center; gap: 0 18px; padding-block: 5px; }
+.latticebox { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.crystalbox { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.shapeboxes .boxtitle { grid-column: 1 / -1; display: flex; justify-content: flex-start; gap: 10px; margin: 0; min-width: 0;
+  font: 600 11px/1.3 var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.boxtitle .fixed { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shapeboxes .range { min-width: 0; row-gap: 0; }
+.shapeboxes .range label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shapeboxes .range input { min-width: 0; height: 26px; }
+.shapeboxes .check, .shapeboxes .linkbtn { min-height: 26px; }
+.shapeboxes .linkbtn { justify-self: end; padding-block: 3px; }
+.shapeboxes .linkbtn:disabled { opacity: 0.45; cursor: default; }
+.shapeboxes .check { margin: 0; white-space: nowrap; }
+@media (min-width: 720px) { .shapeboxes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* a phone is for looking only; full screen keeps the room for the drawings */
+html[data-phone] .shapeboxes, body.fullscreen .shapeboxes { display: none; }
+
+/* Key data */
 .info { overflow: auto; padding: 10px 12px; }
 .info h3 { margin: 12px 0 6px; }
 .info .hm-meta { display: grid; color: var(--muted); font-size: 0.9rem; }

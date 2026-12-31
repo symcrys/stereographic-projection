@@ -21,7 +21,7 @@ poles and their indices in both drawings, the body with its face normals in 3D, 
 form. An open form is closed in the drawing by further faces, shown in grey.
 
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
-measuring angles between poles, help and explanations; for crystal forms the shape and lattice controls,
+measuring angles between poles, help and explanations; for crystal forms
 combinations and example crystals, face symmetry patterns, distortions, four indices (hkil).
 
 ## Commands
@@ -62,6 +62,8 @@ from the start state:
 | `g` | `1`, `-1`, `2b`, `2c`, `mb`, `mc`, `2/mb`, `2/mc`, `222`, …, `m-3m` (see `GROUP_IDS` in `src/core.ts`) |
 | `f` | crystal form, by the indices of one of its faces (as `crystalForms` in `src/core.ts` lists them); an unknown value gives the general form |
 | `indices` | indices at the face poles, `0` or `1` |
+| `ba`, `ca`, `alpha`, `beta`, `gamma` | lattice of the crystal (b/a, c/a and the angles in degrees), only the parameters that the crystal system leaves free |
+| `size`, `aux`, `open` | size of the crystal, distance of the closing faces, open form shown open (`0` or `1`) |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |

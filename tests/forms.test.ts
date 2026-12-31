@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CrystalFormType } from 'symcrys';
-import { crystalForms, faceNormalOf, faceOrbit, formInSetting, GROUP_IDS, groupSymbols, latticeOf, pointGroup, settingsOf, SYSTEMS } from '../src/core.ts';
+import { crystalForms, faceNormalOf, faceOrbit, formInSetting, freeParams, GROUP_IDS, groupSymbols, isCell, LATTICE_RANGE, latticeDefaults, latticeOf, latticeParams, nearestCell, pointGroup, ratioSteps, settingsOf, SYSTEMS } from '../src/core.ts';
 import { crystalOf, intersect } from '../src/crystal.ts';
-import { dot, mulVec, normalize } from '../src/vectors.ts';
-import { viewDirections } from '../src/scene.ts';
+import { dot, length, mulVec, normalize } from '../src/vectors.ts';
+import { viewDirections, viewOf } from '../src/scene.ts';
+import { DEFAULT_STATE } from '../src/state.ts';
 
-import type { GroupId } from '../src/core.ts';
+import type { GroupId, LatticeParams } from '../src/core.ts';
+import type { Colors } from '../src/stereogram.ts';
 
 /** The link key f of every form, group by group: old links name these, so they stay as they are. */
 const FACES: Record<GroupId, string> = {
@@ -155,6 +157,125 @@ test('32 point groups; eight of them have two settings with the same forms', () 
       assert.equal(there?.name, f.name, `${a} ${f.face}`);
       assert.equal(there?.faces, f.faces, `${a} ${f.face}`);
       assert.equal(formInSetting(b, there!.face, a), f.face, `${a} ${f.face}`);
+    }
+  }
+});
+
+/** Some lattices of a group: every free parameter at the ends of its range and in between. */
+function lattices(id: GroupId): LatticeParams[] {
+  let sets: Partial<LatticeParams>[] = [{}];
+  for (const k of freeParams(id)) {
+    const [min, max] = LATTICE_RANGE[k];
+    sets = sets.flatMap((s) => [min, (min + max) / 2 + 1, max].map((v) => ({ ...s, [k]: v })));
+  }
+  return sets.map((own) => latticeParams(id, own));
+}
+
+test('lattice: the free parameters keep the symmetry, the faces of a form stay equivalent', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      const lattice = latticeOf(id, params);
+      // equivalent faces have equal lattice plane spacings in every lattice that the group allows
+      for (const form of crystalForms(id)) {
+        const spacings = faceOrbit(id, form.hkl).map((h) => length(faceNormalOf(id, h, lattice)));
+        assert.ok(spacings.every((d) => Math.abs(d - spacings[0]) < 1e-9), `${id} ${form.face} ${JSON.stringify(params)}`);
+      }
+    }
+  }
+});
+
+/** Every edge of the body belongs to two faces. */
+function isClosed(faces: { verts: number[][] }[]) {
+  const edges = new Map<string, number>();
+  const key = (v: number[]) => v.map((x) => (Math.round(x * 1e5) || 0).toString()).join(',');
+  for (const f of faces) {
+    f.verts.forEach((v, k) => {
+      const edge = [key(v), key(f.verts[(k + 1) % f.verts.length])].sort().join(' ');
+      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+    });
+  }
+  return faces.length >= 4 && [...edges.values()].every((n) => n === 2);
+}
+
+test('lattice: the pedion of group 1 is closed in every cell of a grid over all parameters', () => {
+  // the group without symmetry gets one closing face at a time: the hardest case for the search
+  const ratios = (min: number) => [min, 0.5, 1, 1.9, 3], angles = [60, 75, 90, 105, 120, 135, 150];
+  for (const ba of ratios(0.4)) for (const ca of ratios(0.25)) for (const alpha of angles) for (const beta of angles) for (const gamma of angles) {
+    const params = latticeParams('1', { ba, ca, alpha, beta, gamma });
+    const body = crystalOf('1', '1,1,1', { lattice: latticeOf('1', params) });
+    assert.ok(isClosed(body.faces), JSON.stringify(params));
+  }
+});
+
+test('lattice: every form can be drawn closed and keeps faces of its own', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      for (const form of crystalForms(id)) {
+        for (const distance of [0.3, 3]) {
+          const body = crystalOf(id, form.face, { lattice: latticeOf(id, params), distance });
+          assert.ok(body.faces.some((f) => !f.closing), `${id} ${form.face} ${JSON.stringify(params)} ${distance}`);
+        }
+      }
+    }
+  }
+});
+
+test('lattice: the parameters that a crystal system fixes are not taken over', () => {
+  assert.deepEqual(latticeParams('m-3m', { ba: 2, ca: 2, alpha: 100 }), latticeDefaults('m-3m'));
+  assert.deepEqual(latticeParams('4', { ba: 2, ca: 2 }), { ...latticeDefaults('4'), ca: 2 });
+  assert.equal(latticeDefaults('2b').beta, 105);
+  assert.equal(latticeDefaults('2c').gamma, 105);
+  assert.equal(latticeDefaults('2c').beta, 90);
+});
+
+test('lattice: angles that give no cell are not taken', () => {
+  const flat = { ...latticeDefaults('1'), alpha: 60, beta: 60, gamma: 150 };
+  assert.equal(isCell(flat), false);
+  assert.deepEqual(latticeParams('1', flat), { ...latticeDefaults('1'), ba: flat.ba, ca: flat.ca });
+  const now = { ...flat, gamma: 90 };
+  const next = nearestCell(now, 'gamma', 150);
+  assert.ok(next > 90 && next < 150 && isCell({ ...now, gamma: next }) && !isCell({ ...now, gamma: next + 1 }), String(next));
+  assert.equal(nearestCell(now, 'gamma', 100), 100);
+});
+
+test('open form and size: only the body changes, not the form', () => {
+  const small = crystalOf('mm2', '1,1,1', { size: 0.3 }), large = crystalOf('mm2', '1,1,1', { size: 1.2 });
+  assert.deepEqual(small.form, large.form);
+  const reach = (b: typeof small) => Math.max(...b.faces.flatMap((f) => f.verts.map(length)));
+  assert.ok(Math.abs(reach(large) - 4 * reach(small)) < 1e-9);
+});
+
+test('sliders of b/a and c/a: every step changes the shown value, and 1 is one of them', () => {
+  for (const k of ['ba', 'ca'] as const) {
+    const steps = ratioSteps(k);
+    assert.equal(steps[0], LATTICE_RANGE[k][0]);
+    assert.equal(steps.at(-1), LATTICE_RANGE[k][1]);
+    assert.ok(steps.includes(1));
+    for (let i = 1; i < steps.length; i++) assert.ok(steps[i].toFixed(2) > steps[i - 1].toFixed(2), `${k} ${steps[i]}`);
+  }
+});
+
+test('near closing faces never cut away the whole form', () => {
+  // a cell in which the pedion {101} of group m lies outside the closing faces at the distance 0.3
+  const lattice = latticeOf('mb', latticeParams('mb', { ba: 2.714, ca: 1.32, beta: 77 }));
+  assert.ok(crystalOf('mb', '1,0,1', { lattice, distance: 0.3 }).faces.some((f) => !f.closing));
+});
+
+test('an open form does not depend on the distance of the closing faces', () => {
+  const faces = (distance: number) => viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '4/mmm', form: '1,0,0', openForm: true, distance }, { dir: [] } as unknown as Colors).crystal!.faces;
+  assert.deepEqual(faces(0.3), faces(3));
+});
+
+test('only closing forms that show a face are named', () => {
+  for (const id of GROUP_IDS) {
+    for (const params of lattices(id)) {
+      for (const form of crystalForms(id)) {
+        const body = crystalOf(id, form.face, { lattice: latticeOf(id, params) });
+        for (const c of body.closing) {
+          const orbit = new Set(faceOrbit(id, c.hkl).map((h) => h.join(',')));
+          assert.ok(body.faces.some((f) => f.closing && orbit.has(f.hkl.join(','))), `${id} ${form.face} ${c.hkl}`);
+        }
+      }
     }
   }
 });
