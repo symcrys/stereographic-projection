@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { det, dot, mulVec } from './vectors.ts';
+import { det, dot, mulVec, sameLine } from './vectors.ts';
 import { RADIUS, SIZE } from './stereogram.ts';
 import { hmHTML } from './text.ts';
 
@@ -39,6 +39,8 @@ export type Content = {
   plane: boolean,
   dirColors: boolean,
   hidden: ReadonlySet<number>,
+  /** the direction whose elements are picked out, the others faded; null: none */
+  mark: Vec3 | null,
 };
 
 /** The indices (hkl) at a face pole, the minus sign as a bar above the digit; only numbers go into the markup. */
@@ -55,6 +57,8 @@ const DISTANCE = 5.2;
 /** Field of view over the shorter side of the picture. */
 const FIELD = 32;
 const MIN_DISTANCE = 2.5;
+/** Opacity of the elements beside a marked direction. */
+const FADED = 0.12;
 const MAX_DISTANCE = 12;
 
 const vector = (p: Vec3) => new THREE.Vector3(p[0], p[1], p[2]);
@@ -270,7 +274,7 @@ export class View3D {
     this.renderer.setClearColor(new THREE.Color(col.paper), this.transparent ? 0 : 1);
     this.planeMaterial.opacity = content.crystal ? 0.55 : 0.9; // a crystal lies half below the plane
     this.buildSphere(content, col);
-    if (content.elements) this.addElements(content, col);
+    if (content.elements || content.mark) this.addElements(content, col);
     if (content.orbit) this.addObjects(content, content.orbit, col);
     if (content.crystal) this.addCrystal(content, content.crystal, col);
     this.addAxisLabels(content.axisLabels, col);
@@ -331,25 +335,32 @@ export class View3D {
 
   /** Mirror planes as discs, rotation axes with their symbols at both ends, the inversion centre. */
   private addElements(content: Content, col: Colors3d) {
-    const { group, hidden, dirColors } = content;
+    const { group, hidden, dirColors, mark } = content;
+    const marked = (dir: Vec3) => !!mark && sameLine(dir, mark);
+    // the marked direction is drawn whatever is switched off
+    const drawn = (dir: Vec3, position: number) => marked(dir) || (content.elements && !hidden.has(position));
     for (const m of group.mirrors) {
-      if (hidden.has(m.position)) continue;
+      if (!drawn(m.normal, m.position)) continue;
+      const strong = marked(m.normal), faded = !!mark && !strong;
       const color = new THREE.Color(dirColors ? col.dir[m.position] : col.mirror);
       const disc = new THREE.Mesh(
         new THREE.CircleGeometry(1, 96),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: dirColors ? 0.14 : 0.1, side: THREE.DoubleSide, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: strong ? 0.36 : faded ? 0.02 : dirColors ? 0.14 : 0.1, side: THREE.DoubleSide, depthWrite: false }),
       );
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.008, 6, 160), new THREE.MeshBasicMaterial({ color }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1, strong ? 0.018 : 0.008, 6, 160), new THREE.MeshBasicMaterial({ color, transparent: faded, opacity: faded ? FADED : 1, depthWrite: !faded }));
       disc.lookAt(vector(m.normal));
       ring.lookAt(vector(m.normal));
       this.content.add(disc, ring);
     }
     for (const axis of group.axes) {
-      if (hidden.has(axis.position)) continue;
+      if (!drawn(axis.dir, axis.position)) continue;
+      const strong = marked(axis.dir), faded = !!mark && !strong;
+      const see = { transparent: faded, opacity: faded ? FADED : 1, depthWrite: !faded };
       const d = vector(axis.dir).normalize();
       const n = Math.abs(Number(axis.symbol));
       const color = new THREE.Color(dirColors ? col.dir[axis.position] : col.ink);
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 2.5, 8), new THREE.MeshBasicMaterial({ color }));
+      const radius = strong ? 0.022 : 0.009;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 2.5, 8), new THREE.MeshBasicMaterial({ color, ...see }));
       rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
       this.content.add(rod);
       for (const side of [1, -1]) {
@@ -364,9 +375,10 @@ export class View3D {
         const inversion = axis.symbol.startsWith('-');
         const head = new THREE.Mesh(
           new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false }),
-          new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: new THREE.Color(inversion ? '#ffffff' : '#000000'), emissiveIntensity: inversion ? 0.35 : 0 }),
+          new THREE.MeshStandardMaterial({ color, roughness: 0.6, emissive: new THREE.Color(inversion ? '#ffffff' : '#000000'), emissiveIntensity: inversion ? 0.35 : 0, ...see }),
         );
         head.position.copy(d.clone().multiplyScalar(1.25 * side));
+        if (strong) head.scale.setScalar(1.4);
         head.lookAt(d.clone().multiplyScalar(3 * side));
         this.content.add(head);
       }

@@ -16,6 +16,12 @@ here. This file holds only what is specific to this app.
   them holds the symmetry elements by viewing direction, the inversion centre beside its title; else they stay
   with the key data. This depends on the window only, never on the group, and the box keeps its height.
   On a wide screen the legend is larger than in the plane-groups app.
+- The key data of a point group end with two lists. “Symmetry operations”: one row per direction with every
+  operation along it, the identity and the inversion in a row without direction; no coordinates. The button
+  of a row marks the direction: its axis and mirror plane are drawn strong in the stereogram and in 3D, also
+  if switched off, the others faded; a second tap or another group ends it. “General and special positions”:
+  multiplicity and letter, site symmetry, face form and {hkl}; the row of the starting pole is highlighted,
+  a tap on a row puts the pole there.
 - The 3D construction has in its panel header “Framework only” (“Form only” among the crystal forms): the
   symmetry elements alone, whatever “Elements” says (hidden viewing directions stay hidden), or the form alone.
   The stereogram and the other switches stay as they are. Without any axis or mirror plane (1, -1) the sphere

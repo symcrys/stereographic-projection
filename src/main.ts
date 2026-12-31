@@ -9,7 +9,7 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeOf, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
+import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeOf, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
@@ -19,12 +19,13 @@ import { anglesOf, exampleOf, isDistorted, startPole, stateLattice, stateParams,
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
+import { normalize } from './vectors.ts';
 import { FIG_TIPS, TIPS } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
 import { zoomDrawing, zoomScene } from './zoom.ts';
 
-import type { AxisSymbol, CrystalFormKind, GroupId, LatticeParam, PointGroup, System } from './core.ts';
+import type { AxisSymbol, CrystalFormKind, DirectionOp, GroupId, LatticeParam, PointGroup, System } from './core.ts';
 import type { Combination, Crystal } from './crystal.ts';
 import type { Example } from './examples.ts';
 import type { View, ViewDirection } from './scene.ts';
@@ -58,7 +59,7 @@ function change(part: Partial<AppState>) {
   // a new group starts with its general form; another setting of the group keeps the form
   if (part.group && part.group !== state.group) {
     const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
-    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
+    part = { hidden: [], mark: '', view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
   }
   state = { ...state, ...part };
   writeLink = true;
@@ -473,7 +474,7 @@ function legend(v: View, col: Colors) {
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
   if ((state.elements || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
-  if ((state.elements || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if ((v.scene.mirrors.length || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
@@ -604,7 +605,10 @@ function keyData(v: View, col: Colors) {
   const hint = state.object && state.poles
     ? t('Der gestrichelte Ring markiert den Ausgangspol. Ziehen verschiebt ihn, mit „Einrasten“ auf nahe Achsen und Spiegelebenen; Antippen spiegelt ihn auf die andere Halbkugel.', 'The dashed ring marks the starting pole. Drag it to move it, with “Snap” onto axes and mirror planes nearby; tap it to move it to the other hemisphere.')
     : '';
-  $('info').innerHTML = `
+  const info = $('info');
+  const focused = info.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset : undefined;
+  const refocus = focused?.mark ? `[data-mark="${focused.mark}"]` : focused?.face ? `[data-face="${focused.face}"]` : '';
+  info.innerHTML = `
     <div class="info-head"><div class="hm-big">${hmHTML(g.symbol)}</div>
       <div class="hm-meta"><span>${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span><span>Schoenflies ${schoenfliesHTML(g.schoenflies)}</span></div></div>
     <dl class="facts">
@@ -616,8 +620,46 @@ function keyData(v: View, col: Colors) {
       ${fact(t('Polar', 'Polar'), yesno(g.polar))}
       ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
     </dl>
+    ${note ? `<p class="note">${note} ${hint}</p>` : ''}
     ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
-    ${note ? `<p class="note">${note} ${hint}</p>` : ''}`;
+    ${operationList(g, color)}
+    ${positionTable(v)}`;
+  if (refocus) info.querySelector<HTMLElement>(refocus)?.focus();
+}
+
+/** The symmetry operations under the directions along which they lie; a direction can be marked in both drawings. */
+function operationList(g: PointGroup, color: (position: number) => string) {
+  const op = (o: DirectionOp) => `<span>${hmHTML(o.symbol)}${o.sense ? `<sup>${o.sense === '+' ? '+' : '−'}</sup>` : ''}</span>`;
+  const row = (head: string, ops: DirectionOp[]) => `<li>${head}<span class="ops">${ops.map(op).join('')}</span></li>`;
+  const free: DirectionOp[] = (g.centrosymmetric ? ['1', '-1'] : ['1']).map((symbol) => ({ symbol, sense: '' }));
+  const rows = symmetryDirections(state.group).map((d) => {
+    const label = t(`Elemente entlang [${d.uvw.join(' ')}] hervorheben`, `Mark the elements along [${d.uvw.join(' ')}]`);
+    return row(`<button type="button" class="mark" data-mark="${d.key}" aria-pressed="${d.key === state.mark}" aria-label="${label}" style="--dc:${color(d.position)}">${uvwText(d.uvw)}</button>`, d.ops);
+  });
+  return `<h3>${t('Symmetrieoperationen', 'Symmetry operations')}</h3><ul class="oplist">${row(`<span class="mark nodir">${t('ohne Richtung', 'no direction')}</span>`, free)}${rows.join('')}</ul>`;
+}
+
+/** General and special positions of a face pole (ITA Vol. A, 2016, Table 3.2.3.2); a row places the starting pole. */
+function positionTable(v: View) {
+  const here = state.object ? formAt(state.group, v.site.p) : null;
+  const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
+    <th scope="row"><button type="button" data-face="${k.face}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
+    <td>${hmHTML(k.faceSymmetry)}</td><td>${formName(k)}</td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+  return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3>
+    <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** A tap in the key data of a point group: mark a direction, or put the starting pole into a position. */
+function bindKeyData() {
+  $('info').addEventListener('click', (e) => {
+    if (state.mode !== 'group') return;
+    const target = e.target as Element;
+    const mark = target.closest<HTMLElement>('button[data-mark]')?.dataset.mark;
+    if (mark) { change({ mark: state.mark === mark ? '' : mark }); return; }
+    const row = target.closest('.postab tbody tr')?.querySelector<HTMLButtonElement>('button[data-face]');
+    const form = row && !row.disabled && crystalForms(state.group).find((k) => k.face === row.dataset.face);
+    if (form) change(anglesOf(normalize(faceNormalOf(state.group, form.hkl))));
+  });
 }
 
 // ------------------------------------------------------------------ 3D construction
@@ -639,7 +681,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), globe: on(state.globe),
     // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
     sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
-    plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden),
+    plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden), mark: v.mark,
   }, col);
   return drawn;
 }
@@ -953,6 +995,7 @@ buildSystems();
 bindControls();
 bindShape();
 bindPole();
+bindKeyData();
 exportButtons();
 copyLinkButton();
 if (phone) setUpPhoneView();

@@ -161,6 +161,42 @@ export function pointGroup(id: GroupId): PointGroup {
   return g;
 }
 
+/** An operation along a direction: '2', '3', '4', '6', 'm', '-3', '-4' or '-6'; for n = 3, 4 and 6 with its sense. */
+export type DirectionOp = { symbol: string, sense: '' | '+' | '-' };
+/** One viewing direction [uvw] with the operations whose axis or mirror normal lies along it. */
+export type SymmetryDirection = { key: string, uvw: number[], dir: Vec3, position: number, ops: DirectionOp[] };
+
+const directionLists = new Map<GroupId, SymmetryDirection[]>();
+
+/** Rotations before the others, each by the angle of its rotation: 4+, 2, 4-. */
+const opOrder = (o: DirectionOp) => {
+  const turn = 360 / Math.abs(o.symbol === 'm' ? 2 : Number(o.symbol));
+  return (o.symbol === 'm' || o.symbol.startsWith('-') ? 360 : 0) + (o.sense === '-' ? 360 - turn : turn);
+};
+
+/**
+ * The operations of a group, but identity and inversion, under the viewing directions along which they lie, in the
+ * order of the positions of the symbol. Directions without an operation are left out.
+ */
+export function symmetryDirections(id: GroupId): SymmetryDirection[] {
+  let list = directionLists.get(id);
+  if (list) return list;
+  const described = entry(id).setting.describeOperations();
+  list = pointGroup(id).directions.flatMap((d) => d.indices.map((uvw, i) => {
+    const ops = described.flatMap((o): DirectionOp[] => {
+      const axis = o.axis?.indices;
+      // the axis of the description may be the opposite one, about which the sense is the opposite too
+      const along = axis && [1, -1].find((s) => axis.every((x, k) => x === s * uvw[k]));
+      if (!along) return [];
+      const symbol = String(o.kind) === 'Reflection' ? 'm' : `${String(o.kind) === 'Rotoinversion' ? '-' : ''}${o.n}`;
+      return [{ symbol, sense: o.sense === undefined ? '' : (String(o.sense) === 'Plus') === (along > 0) ? '+' : '-' }];
+    });
+    return { key: uvw.join(','), uvw, dir: d.dirs[i], position: d.position, ops: ops.sort((a, b) => opOrder(a) - opOrder(b)) };
+  })).filter((d) => d.ops.length);
+  directionLists.set(id, list);
+  return list;
+}
+
 const cartesianGroups = new Map<GroupId, CartesianGroup>();
 function cartesianGroup(id: GroupId): CartesianGroup {
   let g = cartesianGroups.get(id);
@@ -405,6 +441,18 @@ export function formOfFace(id: GroupId, hkl: Vec3): { type: CrystalFormType, dom
   const operations = setting.operations();
   const dome = type === 'Sphenoid' && setting.orbit(new Hkl(...hkl)).some((o) => o.operations.some((k) => det(asMatrix(operations[k].linearPart())) < 0));
   return { type, dome, name: dome ? 'dome' : CrystalFormType.format(type), eigensymmetry: Eigensymmetry.format(CrystalFormType.eigensymmetry(type)) };
+}
+
+/**
+ * The row of crystalForms for a pole placed in its position (see sitePosition). One Wyckoff position may hold two
+ * forms, as {hhl} with |h| < |l| and |h| > |l| in m-3m; the type of the face at the pole tells them apart.
+ */
+export function formAt(id: GroupId, p: Vec3): CrystalFormKind {
+  const { letter } = sitePosition(id, p);
+  // indices of the face with this normal, fine enough to stand for an irrational one; equal ones stay equal
+  const { type, dome } = formOfFace(id, latticeOf(id).basis.map((a) => Math.round(dot(a, p) * 1e6)) as Vec3);
+  const rows = crystalForms(id).filter((k) => k.letter === letter);
+  return rows.find((k) => k.type === type && k.dome === dome) ?? rows[0];
 }
 
 // ------------------------------------------------------------------ settings of a point group

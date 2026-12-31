@@ -2,8 +2,8 @@
 // sec. 3.2.2; Borchardt-Ott & Sowa, Kristallographie, 2018), the frame of the app and closure of the operations.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GROUP_IDS, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition } from '../src/core.ts';
-import { dot, mulMat, mulVec, normalize, det } from '../src/vectors.ts';
+import { crystalForms, faceNormalOf, formAt, GROUP_IDS, HEX_A, HEX_B, pointGroup, poleOrbit, sitePosition, symmetryDirections } from '../src/core.ts';
+import { add, cross, dot, mulMat, mulVec, normalize, det, sameLine, scale, sub } from '../src/vectors.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -63,5 +63,47 @@ test('special positions of m-3m: {100}, {111}, {110}', () => {
     assert.equal(s.multiplicity, n);
     assert.equal(s.stabiliser, 48 / n);
     assert.equal(poleOrbit('m-3m', s.p).length, n);
+  }
+});
+
+test('operations by direction: every operation but identity and inversion lies along exactly one direction', () => {
+  for (const id of GROUP_IDS) {
+    const g = pointGroup(id);
+    const rows = symmetryDirections(id);
+    assert.equal(rows.reduce((n, d) => n + d.ops.length, 0), g.order - (g.centrosymmetric ? 2 : 1), id);
+    for (const d of rows) {
+      // the operations along a direction agree with its axis and mirror plane
+      const axis = g.axes.find((a) => sameLine(a.dir, d.dir)), mirror = g.mirrors.find((m) => sameLine(m.normal, d.dir));
+      assert.equal(d.ops.some((o) => o.symbol === 'm'), !!mirror, `${id} ${d.key}`);
+      assert.equal(d.ops.some((o) => o.symbol !== 'm'), !!axis, `${id} ${d.key}`);
+    }
+  }
+});
+
+test('operations by direction: the sense is that of the rotation about the direction [uvw] shown', () => {
+  for (const id of GROUP_IDS) {
+    const g = pointGroup(id);
+    for (const d of symmetryDirections(id)) {
+      for (const o of d.ops.filter((x) => x.sense)) {
+        const n = Math.abs(Number(o.symbol));
+        const angle = (o.sense === '+' ? 1 : -1) * 2 * Math.PI / n;
+        // a matrix of the group that turns by this angle about d, for a rotoinversion followed by the inversion
+        const turn = o.symbol.startsWith('-') ? -1 : 1;
+        const u = normalize(Math.abs(d.dir[0]) < 0.9 ? cross(d.dir, [1, 0, 0]) : cross(d.dir, [0, 1, 0]));
+        const image = add(scale(u, Math.cos(angle)), scale(cross(d.dir, u), Math.sin(angle)));
+        assert.ok(g.operations.some((m) => Math.hypot(...sub(scale(mulVec(m, d.dir), turn), d.dir)) < 1e-6
+          && Math.hypot(...sub(scale(mulVec(m, u), turn), image)) < 1e-6), `${id} ${d.key} ${o.symbol}${o.sense}`);
+      }
+    }
+  }
+});
+
+test('positions: the face of each form places a pole into its position', () => {
+  for (const id of GROUP_IDS) {
+    for (const form of crystalForms(id)) {
+      const site = sitePosition(id, normalize(faceNormalOf(id, form.hkl)));
+      assert.equal(site.letter, form.letter, `${id} {${form.face}}`);
+      assert.equal(formAt(id, site.p).face, form.face, `${id} {${form.face}}`);
+    }
   }
 });

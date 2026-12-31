@@ -76,6 +76,7 @@ Shared fonts, styles and controls come from
 | `bare` | `1`: the 3D construction with the symmetry elements only, or with the form only |
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
+| `mark` | point groups: the direction [uvw] whose symmetry elements are picked out, e.g. `1,1,0` |
 | `view` | 3D view along viewing direction `1`, `2` or `3` |
 
 ## Licence

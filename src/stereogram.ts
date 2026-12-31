@@ -28,11 +28,14 @@ export type ScenePole = {
   label?: Vec3,
 };
 
+/** The elements of one direction can be picked out: they are marked, all others faded. */
+export type Emphasis = { marked?: boolean, faded?: boolean };
+
 export type Scene = {
   col: Colors,
   wulff?: { rot: number },
-  mirrors: { normal: Vec3, color?: string }[],
-  axes: { dir: Vec3, symbol: AxisSymbol, centre: boolean, color?: string }[],
+  mirrors: ({ normal: Vec3, color?: string } & Emphasis)[],
+  axes: ({ dir: Vec3, symbol: AxisSymbol, centre: boolean, color?: string } & Emphasis)[],
   /** thin great circles (cubic: the zones of the cube and rhombic dodecahedron) */
   circles: Vec3[],
   /** inversion centre without an axis along the view */
@@ -44,6 +47,8 @@ export type Scene = {
 };
 
 const f = (x: number) => String(Math.round(x * 100) / 100);
+/** Opacity of the elements beside a marked direction. */
+const FADED = 0.18;
 
 /** Stereographic projection of a unit vector onto the screen. */
 export function project(p: Vec3): { x: number, y: number, upper: boolean, onPrimitive: boolean } {
@@ -280,32 +285,40 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
 
   // thin lines: axes in the plane as diameters, and the circles of the cubic system
   const thin = new Map<string, string>();
-  const add = (color: string, d: string) => thin.set(color, `${thin.get(color) ?? ''}${d} `);
+  const look = (e: Emphasis, color: string) => `${color} ${e.marked ? 'marked' : e.faded ? 'faded' : ''}`;
+  const add = (key: string, d: string) => thin.set(key, `${thin.get(key) ?? ''}${d} `);
+  /** Faded strokes first, so that the marked ones lie on top; `key` as written by look. */
+  const paths = (map: Map<string, string>, width: number, strong: number, round: string) => {
+    for (const [key, d] of [...map].sort(([a], [b]) => Number(a.endsWith('marked')) - Number(b.endsWith('marked')))) {
+      const [color, how] = key.split(' ');
+      out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="${how === 'marked' ? strong : width}"${how === 'faded' ? ` opacity="${FADED}"` : ''}${round}/>`);
+    }
+  };
   for (const axis of scene.axes) {
     if (Math.abs(axis.dir[2]) >= 1e-6) continue;
     const a = project(axis.dir), b = project(scale(axis.dir, -1));
-    add(axis.color ?? col.ink, `M ${f(a.x)},${f(a.y)} L ${f(b.x)},${f(b.y)}`);
+    add(look(axis, axis.color ?? col.ink), `M ${f(a.x)},${f(a.y)} L ${f(b.x)},${f(b.y)}`);
   }
   for (const n of scene.circles) {
     const d = greatCircle(n);
-    if (d) add(col.ink, d);
+    if (d) add(look({ faded: scene.mirrors.some((m) => m.marked) || scene.axes.some((a) => a.marked) }, col.ink), d);
   }
-  for (const [color, d] of thin) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="1.1"/>`);
+  paths(thin, 1.1, 3, '');
 
   // the primitive circle below the mirror planes, so that a mirror plane in the projection plane keeps its colour
   out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${col.ink}" stroke-width="1.2"/>`);
 
   // mirror planes
   const bold = new Map<string, string>();
-  let primitive: string | undefined;
+  let primitive: (Emphasis & { color: string }) | undefined;
   for (const m of scene.mirrors) {
     const color = m.color ?? col.ink;
     const d = greatCircle(m.normal);
-    if (d) bold.set(color, `${bold.get(color) ?? ''}${d} `);
-    else primitive = color;
+    if (d) bold.set(look(m, color), `${bold.get(look(m, color)) ?? ''}${d} `);
+    else primitive = { ...m, color };
   }
-  for (const [color, d] of bold) out.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`);
-  if (primitive) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${primitive}" stroke-width="2.8"/>`);
+  paths(bold, 2.8, 5, ' stroke-linecap="round" stroke-linejoin="round"');
+  if (primitive) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${primitive.color}" stroke-width="${primitive.marked ? 5 : 2.8}"${primitive.faded ? ` opacity="${FADED}"` : ''}/>`);
   if (!scene.centreAtOrigin && !scene.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6)) {
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }
@@ -337,8 +350,12 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
     }
   }
   const at = (s: (typeof placed)[number]) => `translate(${f(s.q.x)},${f(s.q.y)}) rotate(${f(s.angle)})`;
-  for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, false, col.ink, col.paper, true)}</g>`);
-  for (const s of placed) out.push(`<g transform="${at(s)}">${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
+  // marked symbols last and larger
+  placed.sort((a, b) => Number(!!a.axis.marked) - Number(!!b.axis.marked));
+  const faded = (s: (typeof placed)[number]) => (s.axis.faded ? ` opacity="${FADED}"` : '');
+  const size = (s: (typeof placed)[number]) => (s.axis.marked ? ' scale(1.35)' : '');
+  for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, false, col.ink, col.paper, true)}</g>`);
+  for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
 
   // the indices lie under the pole symbols, so that they never hide a pole

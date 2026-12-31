@@ -1,10 +1,10 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
+import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
-import { dot, normalize } from './vectors.ts';
+import { dot, normalize, sameLine } from './vectors.ts';
 
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
@@ -79,6 +79,8 @@ export type View = {
   distortion: Distorted | null,
   /** the axes of the lattice drawn: of the crystal, in the mode 'group' those of the lattice the group starts with */
   axes: { name: string, dir: Vec3 }[],
+  /** the direction picked out in the list of operations (mode 'group'), else null */
+  mark: Vec3 | null,
   scene: Scene,
   /** the stereogram in the equator plane of the 3D construction: without the ring of the starting pole */
   plane: Scene,
@@ -185,11 +187,15 @@ export function viewOf(state: AppState, col: Colors): View {
   const shown = crystal ? state.poles : state.object && state.poles;
   // triclinic and monoclinic axes are oblique, also where only a point group is shown
   const axes = latticeAxes(group.hexagonalAxes, crystal?.body.axes ?? latticeOf(state.group).basis.map(normalize), !!distortion && !distortion.keeps);
+  // only the point group shows the list with the mark
+  const mark = state.mode === 'group' ? symmetryDirections(state.group).find((d) => d.key === state.mark)?.dir ?? null : null;
+  const emphasis = (dir: Vec3) => (mark ? (sameLine(dir, mark) ? { marked: true } : { faded: true }) : {});
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,
-    mirrors: state.elements ? group.mirrors.map((m) => ({ normal: m.normal, color: dirColor(m.position) })) : [],
-    axes: state.elements ? group.axes.map((a) => ({ dir: a.dir, symbol: a.symbol, centre: a.centre, color: dirColor(a.position) })) : [],
+    // the elements of the marked direction are drawn also where “Elements” is off; with a mark the others fade
+    mirrors: group.mirrors.map((m) => ({ normal: m.normal, color: dirColor(m.position), ...emphasis(m.normal) })).filter((m) => state.elements || m.marked),
+    axes: group.axes.map((a) => ({ dir: a.dir, symbol: a.symbol, centre: a.centre, color: dirColor(a.position), ...emphasis(a.dir) })).filter((a) => state.elements || a.marked),
     circles: state.elements && group.system === 'cubic' && !(distortion && !distortion.keeps) ? CUBIC_CIRCLES : [],
     centreAtOrigin: state.elements && group.centrosymmetric && !group.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6),
     // the first pole of the orbit is the starting pole (identity)
@@ -202,5 +208,5 @@ export function viewOf(state: AppState, col: Colors): View {
     cross: axes.filter((a) => a.name !== 'a₃'),
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
-  return { group, site, poles, crystal, distortion, axes, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
+  return { group, site, poles, crystal, distortion, axes, mark, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }

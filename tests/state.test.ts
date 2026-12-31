@@ -9,7 +9,7 @@ import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
   mode: 'forms', group: '-4m2', form: '1,1,0', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
-  dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false, bare: true,
+  dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
@@ -19,7 +19,7 @@ const OTHER: AppState = {
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
 /** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
 const EXAMPLE: AppState = {
-  ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
+  ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, mark: '0,1,0', example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
@@ -65,6 +65,12 @@ test('link and storage: a distorted form', () => {
   assert.equal(stateOfHash('#m=forms&g=m-3m&distort=111&factor=9')?.factor, 1);
   assert.equal(stateOfHash('#m=forms&g=m-3m&factor=1.5')?.factor, 1);
   assert.equal(stateOfHash('#m=forms&ex=galena&distort=111&factor=1.5')?.distort, '');
+});
+
+test('link: only a direction of the group can be marked', () => {
+  assert.equal(stateOfHash('#m=group&g=4%2Fmmm&mark=1,1,0')?.mark, '1,1,0');
+  assert.equal(stateOfHash('#m=group&g=4&mark=1,1,0')?.mark, '');
+  assert.equal(stateOfHash('#m=group&g=4%2Fmmm&mark=nothing')?.mark, '');
 });
 
 test('link: the start state names only mode and group', () => {

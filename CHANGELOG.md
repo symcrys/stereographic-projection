@@ -13,6 +13,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   alone, a button for the symmetry elements alone in 3D, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
   oblique axes for the triclinic and monoclinic groups, in
   English and German, usable offline.
+- Key data of a point group: the symmetry operations, listed by the direction along which they lie, with a
+  button that picks out the elements of that direction in the stereogram and in 3D; below them the general and
+  special positions of a face pole with site symmetry, face form and indices, and a tap on a row moves the pole
+  there.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
   poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
   link addresses and image export. Boxes under the drawings set the free lattice parameters of the crystal system
