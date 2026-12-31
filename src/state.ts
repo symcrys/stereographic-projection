@@ -29,7 +29,7 @@ export type AppState = {
    */
   distort: string;
   factor: number;
-  /** With all parameters free: those that differ from the lattice of the crystal system. */
+  /** With all parameters free: those that differ from the start state. */
   freeLattice: Partial<LatticeParams>;
   /** An open form is shown open: without the faces that only close the body. */
   openForm: boolean;

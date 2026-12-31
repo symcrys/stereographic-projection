@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { distorted, elementsOf, GROUP_IDS, latticeDefaults, pointGroup, stretchDirections, stretchedParams } from '../src/core.ts';
 import { crystalOf } from '../src/crystal.ts';
-import { checkState } from '../src/state.ts';
+import { checkState, hashOf, stateOfHash } from '../src/state.ts';
 import { stateParams, viewOf } from '../src/scene.ts';
 
 import type { GroupId } from '../src/core.ts';
@@ -70,4 +70,9 @@ test('a distorted body keeps every face of the form, in every oblique lattice', 
     const shown = new Set(view.crystal.body.faces.filter((f) => !f.closing).map((f) => f.hkl.join()));
     assert.equal(shown.size, view.crystal.body.form.length, `${group} ${form}`);
   }
+});
+
+test('with all parameters free the body does not depend on the lattice of the crystal system, which the link leaves out', () => {
+  const state = checkState({ mode: 'forms', group: '2/mb', form: '1,1,1', distort: 'free', lattices: { monoclinic: { ca: 3 } }, freeLattice: { ...latticeDefaults('2/mb'), ca: 3 } });
+  assert.deepEqual(viewOf(stateOfHash(hashOf(state))!, COLORS).crystal?.body, viewOf(state, COLORS).crystal?.body);
 });

@@ -170,9 +170,11 @@ export function viewOf(state: AppState, col: Colors): View {
     const forms = crystalForms(state.group);
     const kind = forms.find((f) => f.face === state.form) ?? forms[0];
     const parts = distortion?.split(kind.hkl) ?? [];
-    // a distorted crystal is closed by the faces of the undistorted one, so that it is that body, distorted
+    // a distorted crystal is closed by the faces of the undistorted one, so that it is that body, distorted. With all
+    // parameters free that is the crystal of the start state: the link does not carry the system's own lattice
     const lattice = stateLattice(state, state.group);
-    const closingLattice = isDistorted(state) ? latticeOf(state.group, latticeParams(state.group, state.lattices[full.system])) : lattice;
+    const closingLattice = !isDistorted(state) ? lattice
+      : latticeOf(state.group, state.distort === 'free' ? latticeDefaults(state.group) : latticeParams(state.group, state.lattices[full.system]));
     const body = bodyOf(group, state.form, { lattice, closingLattice, size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance, parts });
     crystal = { example: null, kind, body, parts, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
   }

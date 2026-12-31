@@ -684,7 +684,8 @@ function directionChips(v: View, col: Colors) {
   // of a distorted crystal only the directions that still have an element
   const left = !v.distortion || v.distortion.keeps ? null : new Set([...v.group.axes, ...v.group.mirrors].map((e) => e.position));
   const used = v.group.directions.filter((d) => (left ? left.has(d.position) : d.axes.length || d.mirrors.length));
-  box.hidden = !state.elements || used.length < 2;
+  // a single switch is not offered, unless it is off: then it is the way back
+  box.hidden = !state.elements || (used.length < 2 && !used.some((d) => state.hidden.includes(d.position)));
   const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.position : undefined;
   box.innerHTML = used.map((d) => {
     const on = !state.hidden.includes(d.position);
@@ -765,9 +766,10 @@ function render() {
   placeCross();
   const hex = current.group.hexagonalAxes;
   const x = current.crystal?.example;
-  const drawn = current.distortion && !current.distortion.keeps ? current.distortion.symbol : current.group.id;
+  const lowered = current.distortion && !current.distortion.keeps ? current.distortion.symbol : '';
+  const drawn = (de: boolean) => (lowered ? `${lowered} (${de ? 'verzerrt aus' : 'distorted from'} ${current!.group.id})` : current!.group.id);
   const what = x ? `, ${t(...x.name)}` : current.crystal ? t(`, Form ${formName(current.crystal.kind!)}`, `, form ${formName(current.crystal.kind!)}`) : '';
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
