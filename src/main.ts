@@ -9,13 +9,13 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS } from './core.ts';
-import { habitOf } from './crystal.ts';
+import { crystalForms, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
+import { faceWritten, habitOf } from './crystal.ts';
 import { exampleById, EXAMPLES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, crystalAxes, exampleOf, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
+import { anglesOf, crystalAxes, exampleOf, isDistorted, latticeAxes, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
@@ -58,7 +58,7 @@ function change(part: Partial<AppState>) {
   // a new group starts with its general form; another setting of the group keeps the form
   if (part.group && part.group !== state.group) {
     const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
-    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, ...part };
+    part = { hidden: [], view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
   }
   state = { ...state, ...part };
   writeLink = true;
@@ -185,7 +185,7 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
 const examplesOf = (system: System) => EXAMPLES.filter((x) => pointGroup(x.group).system === system);
 /** The state that shows an example crystal, with its own lattice and distances. */
-const showExample = (x: Example): Partial<AppState> => ({ group: x.group, example: x.id, factors: [], exampleLattice: {} });
+const showExample = (x: Example): Partial<AppState> => ({ group: x.group, example: x.id, factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
 const showForm = (group: GroupId, form: string): Partial<AppState> => ({ group, form, example: '', factors: [], exampleLattice: {} });
 /** What the menu of a crystal system offers: its example crystals, then all forms, group by group, each group in its chosen setting. */
 const choicesOf = (system: System): Partial<AppState>[] => [
@@ -248,24 +248,33 @@ function stepForm(by: number) {
 /** The sliders of b/a and c/a run over the positions of ratioSteps, so that 1 is not squeezed to one end. */
 const isRatio = (k: LatticeParam): k is 'ba' | 'ca' => k === 'ba' || k === 'ca';
 const RATIOS = { ba: ratioSteps('ba'), ca: ratioSteps('ca') };
+const FREE_RATIOS = { ba: ratioSteps('ba', FREE_RANGE), ca: ratioSteps('ca', FREE_RANGE) };
+/** The ratios of a distorted lattice reach further. */
+const ratios = (k: 'ba' | 'ca') => (isDistorted(state) ? FREE_RATIOS : RATIOS)[k];
 const nearestStep = (steps: number[], v: number) => steps.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(steps[best] - v) ? i : best), 0);
 function setParam(k: LatticeParam, value: number) {
   const system = pointGroup(state.group).system;
-  const v = isRatio(k) ? RATIOS[k][value] : nearestCell(stateParams(state, state.group), k, value);
+  const v = isRatio(k) ? ratios(k)[value] : nearestCell(stateParams(state, state.group), k, value);
   if (exampleOf(state)) change({ exampleLattice: { ...state.exampleLattice, [k]: v } });
+  else if (state.distort === 'free') change({ freeLattice: { ...state.freeLattice, [k]: v } });
   else change({ lattices: { ...state.lattices, [system]: { ...state.lattices[system], [k]: v } } });
 }
 function bindShape() {
   for (const k of LATTICE_PARAMS) {
-    if (isRatio(k)) input_(`lat-${k}`).max = String(RATIOS[k].length - 1);
     input_(`lat-${k}`).addEventListener('input', () => setParam(k, Number(input_(`lat-${k}`).value)));
   }
   button('lattice-reset').addEventListener('click', () => {
     if (exampleOf(state)) return change({ exampleLattice: {} });
     const lattices = { ...state.lattices };
     delete lattices[pointGroup(state.group).system];
-    change({ lattices });
+    change({ lattices, distort: '', factor: 1, freeLattice: {} });
   });
+  selection('distort').addEventListener('change', () => {
+    const distort = selection('distort').value;
+    // all parameters free starts from the lattice shown, so that the crystal does not jump
+    change({ distort, factor: 1, freeLattice: distort === 'free' ? stateParams(state, state.group) : {} });
+  });
+  input_('factor').addEventListener('input', () => change({ factor: Number(input_('factor').value) }));
   input_('size').addEventListener('input', () => change({ size: Number(input_('size').value) }));
   input_('distance').addEventListener('input', () => {
     const value = Number(input_('distance').value), example = exampleOf(state);
@@ -293,19 +302,44 @@ function fixedText(g: PointGroup) {
     case 'cubic': return `a = b = c, ${right}`;
   }
 }
+/** The choice of the distortion: none, all parameters free, or a stretching along a direction of the system. */
+let distortSystem = '';
+function syncDistortion(v: View) {
+  const example = !!v.crystal?.example;
+  if (distortSystem !== v.group.system) {
+    distortSystem = v.group.system;
+    selection('distort').innerHTML = [
+      ['', t('Keine Verzerrung', 'No distortion')],
+      ...stretchDirections(state.group).map((d) => [d.id, `${t('Strecken', 'Stretch')} ∥ [${d.id}] ${d.family}`]),
+      ['free', t('Alle Parameter frei', 'All parameters free')],
+    ].map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
+  }
+  selection('distort').hidden = example;
+  selection('distort').value = state.distort;
+  const stretching = !example && !!state.distort && state.distort !== 'free';
+  $('factor-range').hidden = !stretching;
+  button('lattice-reset').hidden = stretching;
+  input_('factor').value = String(state.factor);
+  $('factor-out').textContent = state.factor.toFixed(2);
+}
 function syncShape(v: View) {
   const example = v.crystal?.example;
+  syncDistortion(v);
   const params = stateParams(state, state.group), free = freeParams(state.group), start = example ? latticeParams(state.group, example.lattice) : latticeDefaults(state.group);
   for (const k of LATTICE_PARAMS) {
     const input = input_(`lat-${k}`);
-    input.disabled = !free.includes(k);
-    input.value = String(isRatio(k) ? nearestStep(RATIOS[k], params[k]) : params[k]);
+    const distorted = isDistorted(state);
+    input.disabled = distorted ? state.distort !== 'free' : !free.includes(k);
+    // the range before the value, which the browser would else cut to the old one
+    if (isRatio(k)) input.max = String(ratios(k).length - 1);
+    else [input.min, input.max] = (distorted ? FREE_RANGE : LATTICE_RANGE)[k].map(String);
+    input.value = String(isRatio(k) ? nearestStep(ratios(k), params[k]) : params[k]);
     const text = isRatio(k) ? params[k].toFixed(2) : `${Math.round(params[k])}°`;
     $(`lat-${k}-out`).textContent = text;
     input.setAttribute('aria-valuetext', text);
   }
-  $('lattice-fixed').textContent = fixedText(v.group);
-  button('lattice-reset').disabled = free.every((k) => Math.abs(params[k] - start[k]) < 1e-6);
+  $('lattice-fixed').textContent = isDistorted(state) ? '' : fixedText(v.group);
+  button('lattice-reset').disabled = !isDistorted(state) && free.every((k) => Math.abs(params[k] - start[k]) < 1e-6);
   input_('size').value = String(state.size);
   $('size-out').textContent = state.size.toFixed(2);
   syncDistance(v);
@@ -417,11 +451,10 @@ function legend(v: View, col: Colors) {
   const items: string[] = [];
   if (v.crystal) {
     // the forms of an example by their colours; the key data give their names
+    const swatch = (i: number, hkl: number[]) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="${formSwatch(col, i)}"/></svg><span>{${hklHTML(hkl)}}</span>`;
     if (v.crystal.example) {
-      v.crystal.body.forms.forEach((f, i) => {
-        if (f.present) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="${formSwatch(col, i)}"/></svg><span>{${hklHTML(f.hkl)}}</span>`);
-      });
-    }
+      v.crystal.body.forms.forEach((f, i) => { if (f.present) items.push(swatch(i, f.hkl)); });
+    } else if (v.crystal.parts.length > 1) v.crystal.parts.forEach((faces, i) => items.push(swatch(i, faceWritten(faces))));
     if (state.poles) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
     if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
@@ -462,13 +495,32 @@ function patternHTML(pattern: string) {
   return parts.join('').replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
 }
 
-function formData(v: View, kind: CrystalFormKind, body: Crystal) {
+/** What a distortion leaves of the point group, and the forms into which the form falls apart. */
+function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col: Colors) {
+  const d = v.distortion;
+  if (!d) return '';
+  const title = `<h3>${t('Verzerrung', 'Distortion')}</h3>`;
+  if (d.keeps) {
+    return `${title}<p class="note">${state.distort !== 'free' && state.factor === 1
+      ? t('Faktor 1: unverzerrt. Mit dem Faktor wird der Kristall entlang der gewählten Richtung gestreckt oder gestaucht.', 'Factor 1: not distorted. The factor stretches or compresses the crystal along the direction chosen.')
+      : t('Die Verzerrung erhält die Punktgruppe.', 'The distortion keeps the point group.')}</p>`;
+  }
+  const rows = parts.map((faces, i) => `<li>${parts.length > 1 ? `<i class="sw" style="background:${formSwatch(col, i)}"></i>` : ''}{${hklHTML(faceWritten(faces))}}, ${faces.length} ${faces.length > 1 ? t('Flächen', 'faces') : t('Fläche', 'face')}</li>`).join('');
+  return `${title}<p><strong>${t('Symmetrie erniedrigt', 'Symmetry lowered')}: ${hmHTML(v.group.symbol)} → ${hmHTML(d.symbol)}</strong></p>
+    <p class="note">${parts.length > 1
+    ? t(`Die Form {${hklHTML(kind.hkl)}} zerfällt in ${parts.length} Formen:`, `The form {${hklHTML(kind.hkl)}} splits into ${parts.length} forms:`)
+    : t(`Die Form {${hklHTML(kind.hkl)}} bleibt eine Form der übrigen Symmetrie:`, `The form {${hklHTML(kind.hkl)}} stays one form of the symmetry left:`)}</p><ul class="partlist">${rows}</ul>`;
+}
+
+function formData(v: View, kind: CrystalFormKind, body: Crystal, parts: number[][][], col: Colors) {
   const g = v.group;
   const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(f.hkl)}}`).join(', ');
   $('info').innerHTML = `
     <div class="info-head"><div class="hm-big">{${hklHTML(kind.hkl)}}</div>
       <div class="hm-meta"><span>${formName(kind)}</span><span>${t('Punktgruppe', 'point group')} ${hmHTML(g.symbol)} · ${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span></div></div>
+    ${distortionData(v, kind, parts, col)}
+    ${v.distortion && !v.distortion.keeps ? `<h3>${t('Unverzerrte Form', 'Form without distortion')}</h3>` : ''}
     <dl class="facts">
       ${fact(t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern)}}`)}
       ${fact(t('Flächen', 'Faces'), String(kind.faces))}
@@ -515,7 +567,7 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
 function keyData(v: View, col: Colors) {
   const g = v.group;
   if (v.crystal?.example) return exampleData(v, v.crystal.example, v.crystal.body, col);
-  if (v.crystal && !v.crystal.example) { formData(v, v.crystal.kind, v.crystal.body); return; }
+  if (v.crystal && !v.crystal.example) { formData(v, v.crystal.kind, v.crystal.body, v.crystal.parts, col); return; }
   const color = (position: number) => (state.dirColors ? col.dir[position] : col.ink);
   const full = g.full.split(' ').map((part, i) => (state.dirColors && part !== '1' && g.directions[i]
     ? `<span style="color:${col.dir[i]}">${hmHTML(part)}</span>` : hmHTML(part))).join('&#8239;');

@@ -13,7 +13,7 @@ export type Face = {
   hkl: Vec3,
   /** of a form that only closes the body */
   closing: boolean,
-  /** in a combination: the index of the form of this face */
+  /** in a combination and in a distorted crystal whose form falls apart: the index of the form of this face */
   form?: number,
   normal: Vec3,
   verts: Vec3[],
@@ -108,6 +108,12 @@ function close(id: GroupId, lattice: Lattice, planes: Plane[]): Plane[] {
   }
 }
 
+/** The face written for a form: the one with the most positive indices. */
+export function faceWritten(faces: readonly (readonly number[])[]): Vec3 {
+  return [...faces].sort((a, b) => b.filter((x) => x > 0).length - a.filter((x) => x > 0).length
+    || a.filter((x) => x < 0).length - b.filter((x) => x < 0).length || b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0] as Vec3;
+}
+
 export type Crystal = {
   /**
    * The face poles: indices and unit normal. Of one form every face, also one that the drawing would not show; of a
@@ -142,9 +148,13 @@ export type Shape = {
   size?: number,
   /** distance of the faces that only close the body, as a multiple of that of the faces of the form */
   distance?: number,
+  /** the faces of the form as separate forms, as a distorted crystal has them (see distorted in core.ts) */
+  parts?: readonly (readonly Vec3[])[],
 };
 
-export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1 }: Shape = {}): Crystal {
+export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1, parts = [] }: Shape = {}): Crystal {
+  // the number of the part of a face of the form, where the form has more than one
+  const part = new Map(parts.length > 1 ? parts.flatMap((faces, i) => faces.map((h) => [h.join(','), i] as const)) : []);
   const kind = crystalForms(id).find((f) => f.face === face) ?? crystalForms(id)[0];
   const orbit = faceOrbit(id, kind.hkl);
   const own: Plane[] = orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, lattice), t: 1, closing: false }));
@@ -168,14 +178,12 @@ export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), 
     // a form whose faces are all cut away is not named
     const keys = new Set(all.map((h) => h.join(',')));
     if (!body.faces.some((f) => f.closing && keys.has(f.hkl.join(',')))) continue;
-    // the face written for the form: the one with the most positive indices
-    const rep = [...all].sort((a, b) => b.filter((x) => x > 0).length - a.filter((x) => x > 0).length
-      || a.filter((x) => x < 0).length - b.filter((x) => x < 0).length || b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0];
+    const rep = faceWritten(all);
     reps.push({ hkl: rep, ...formOfFace(id, rep) });
   }
   return {
-    form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl, lattice)) })),
-    faces: body.faces.map((f) => ({ hkl: f.hkl, closing: f.closing, normal: f.normal, verts: f.verts.map(placed) })),
+    form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl, lattice)), group: part.get(hkl.join(',')) })),
+    faces: body.faces.map((f) => ({ hkl: f.hkl, closing: f.closing, form: f.closing ? undefined : part.get(f.hkl.join(',')), normal: f.normal, verts: f.verts.map(placed) })),
     closing: reps,
     axes: lattice.basis.map(normalize),
   };

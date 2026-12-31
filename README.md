@@ -68,6 +68,7 @@ Shared fonts, styles and controls come from
 | `dist` | factors (0.5…2) on the distances of the forms of the example, in their order, e.g. `1,1.2,1` |
 | `indices` | indices at the face poles, `0` or `1` |
 | `ba`, `ca`, `alpha`, `beta`, `gamma` | lattice of the crystal (b/a, c/a and the angles in degrees), only the parameters that the crystal system leaves free |
+| `distort`, `factor` | distortion of the lattice (crystal forms, not the examples): a stretching direction of the crystal system (`100`, `110`, `210`; cubic `001`, `111`, `110`) with its factor (0.5…2), or `free`, where `ba`, `ca`, `alpha`, `beta`, `gamma` name the free lattice |
 | `size`, `aux`, `open` | size of the crystal, distance of the closing faces, open form shown open (`0` or `1`) |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |

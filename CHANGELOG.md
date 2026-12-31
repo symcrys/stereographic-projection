@@ -20,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   two tetragonal dipyramids, rutile, an orthorhombic-pyramidal crystal, topaz, gypsum, a triclinic-pinacoidal
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form
   adjustable, table of the forms with their faces and eigensymmetry, habit, notes and sources.
+- Distortion of the lattice in the mode "Crystal forms": stretching along a direction of the crystal system with
+  a factor, or all lattice parameters free. The drawings show the point group that is left, and the forms into
+  which the chosen form splits.
 - The point groups are chosen by their symbol; the groups that ITA lists in two settings (2, m, 2/m, 32, 3m,
   -3m, -42m, -6m2) have a “Setting” switch beside the menu.
 - The toolbar and the legend keep their height whatever is chosen, so that the drawings do not move.
