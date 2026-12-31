@@ -1,6 +1,7 @@
 // Control of the app: state, controls, drawing of the stereogram and the key data.
 
 import { initLanguage, searchWithoutLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { confirmTwice, plainSectionHeads } from '@symcrys/app-kit/js/menus.js';
 import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
@@ -13,7 +14,7 @@ import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, 
 import { faceWritten, habitOf } from './crystal.ts';
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
-import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
+import { setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
