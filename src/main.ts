@@ -51,7 +51,7 @@ function store() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* go on without storage */ }
   // opened without link: only a change writes one
   if (!writeLink) return;
-  try { history.replaceState(null, '', location.pathname + location.search + hashOf(state)); } catch { /* embedded previews */ }
+  try { history.replaceState(history.state, '', location.pathname + location.search + hashOf(state)); } catch { /* embedded previews */ }
 }
 
 function change(part: Partial<AppState>) {
@@ -607,7 +607,7 @@ function keyData(v: View, col: Colors) {
     : '';
   const info = $('info');
   const focused = info.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset : undefined;
-  const refocus = focused?.mark ? `[data-mark="${focused.mark}"]` : focused?.face ? `[data-face="${focused.face}"]` : '';
+  const refocus = focused?.mark ? `[data-mark="${focused.mark}"]` : focused?.face ? `[data-face="${focused.face}"]` : focused?.form ? `[data-form="${focused.form}"]` : '';
   info.innerHTML = `
     <div class="info-head"><div class="hm-big">${hmHTML(g.symbol)}</div>
       <div class="hm-meta"><span>${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span><span>Schoenflies ${schoenfliesHTML(g.schoenflies)}</span></div></div>
@@ -647,8 +647,11 @@ function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
     <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
-    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
-  const hint = t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.');
+    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${k.pattern.replace(/,/g, '')}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+  // without the object the rows are disabled
+  const hint = state.object
+    ? t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.')
+    : t('Der Name zeigt die Form bei den Kristallformen.', 'The name shows the form in crystal forms.');
   return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3><p class="note">${hint}</p>
     <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -668,9 +671,10 @@ function bindKeyData() {
       // a new tab or window is left to the browser; here the state is kept, with an entry to go back to
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      // where the list was, for the way back
-      history.replaceState({ info: $('info').scrollTop, y: scrollY }, '');
-      history.pushState(null, '', link.hash);
+      // the entry to go back to: its link, also when the app was opened without one, and where the list was
+      history.replaceState({ info: $('info').scrollTop, y: scrollY, form: link.dataset.form }, '', location.pathname + location.search + hashOf(state));
+      history.pushState({ info: 0, y: 0, form: '' }, '', link.hash);
+      writeLink = true;
       change(formShown(link.dataset.form!));
       $('info').scrollTop = 0;
       scrollTo(0, 0);
@@ -1041,9 +1045,19 @@ onThemeChange(render);
 window.addEventListener('hashchange', () => {
   const s = stateOfHash(location.hash);
   // read before the redraw writes the link anew
-  const at = history.state as { info: number, y: number } | null;
-  if (s) { state = s; writeLink = true; views = viewsOf(state.group); turnTo(state.view); render(); }
-  if (s && at) { $('info').scrollTop = at.info; scrollTo(0, at.y); }
+  const at = history.state as { info: number, y: number, form: string } | null;
+  if (!s) return;
+  // back from a form to the point group, or forward again: the lattices of other crystal systems are not in the link
+  if (at) s.lattices = { ...state.lattices, ...s.lattices };
+  state = s;
+  writeLink = true;
+  views = viewsOf(state.group);
+  turnTo(state.view);
+  render();
+  if (!at) return;
+  $('info').querySelector<HTMLElement>(`a[data-form="${at.form}"]`)?.focus({ preventScroll: true });
+  $('info').scrollTop = at.info;
+  scrollTo(0, at.y);
 });
 limitEnterKey();
 offline({ local: true, reloadPage: true });
