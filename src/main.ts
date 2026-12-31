@@ -638,7 +638,7 @@ function operationList(g: PointGroup, color: (position: number) => string) {
     const label = t(`${name}: Elemente dieser Richtung hervorheben`, `${name}: mark the elements of this direction`);
     return row(`<button type="button" class="mark" data-mark="${d.key}" aria-pressed="${d.key === state.mark}" aria-label="${label}" style="--dc:${color(d.position)}">${uvwText(d.uvw)}</button>`, d.ops);
   });
-  const hint = t('Eine Zeile je Richtung; eine Spiegelebene m steht bei ihrer Normalen.', 'One row per direction; a mirror plane m is listed under its normal.');
+  const hint = t('Eine Zeile je Richtung; eine Spiegelebene <i>m</i> steht bei ihrer Normalen.', 'One row per direction; a mirror plane <i>m</i> is listed under its normal.');
   return `<h3>${t('Symmetrieoperationen', 'Symmetry operations')}</h3><p class="note">${hint}</p><ul class="oplist">${row(`<span class="mark nodir">${t('ohne Richtung', 'no direction')}</span>`, free)}${rows.join('')}</ul>`;
 }
 
