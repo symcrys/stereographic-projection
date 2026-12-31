@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
   link addresses and image export. Boxes under the drawings set the free lattice parameters of the crystal system
   (b/a, c/a, α, β, γ), the size of the crystal, the distance of the closing faces and show an open form open.
+  The projection direction (c, a, b; cubic [001], [111], [110]) turns the form inside the sphere.
 - Example crystals in the mode "Crystal forms", listed in the menu of their crystal system: galena, pyrite,
   two tetragonal dipyramids, rutile, an orthorhombic-pyramidal crystal, topaz, gypsum, a triclinic-pinacoidal
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form

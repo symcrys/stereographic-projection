@@ -8,7 +8,7 @@ import { stateParams } from '../src/scene.ts';
 import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
-  mode: 'forms', group: '-4m2', form: '1,1,0', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
+  mode: 'forms', group: '-4m2', form: '1,1,0', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
@@ -73,6 +73,13 @@ test('link: every form of the positions table is named by its link', () => {
       assert.equal(stateOfHash(hashOf({ ...DEFAULT_STATE, mode: 'forms', group, form: face }))?.form, face, `${group} ${face}`);
     }
   }
+});
+
+test('link: only a projection direction of the system', () => {
+  assert.equal(stateOfHash('#m=forms&g=m-3m&proj=111')?.projection, '111');
+  assert.equal(stateOfHash('#m=forms&g=mmm&proj=b')?.projection, 'b');
+  assert.equal(stateOfHash('#m=forms&g=mmm&proj=111')?.projection, '');
+  assert.equal(stateOfHash('#m=forms&g=m-3m&proj=a')?.projection, '');
 });
 
 test('link: only a direction of the group can be marked', () => {

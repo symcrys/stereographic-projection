@@ -9,13 +9,14 @@ import { $, button, download, element, elements, exportMenu, graphic, input_, in
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeOf, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
+import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, exampleOf, isDistorted, startPole, stateLattice, stateParams, viewDirections, viewOf } from './scene.ts';
+import { anglesOf, exampleOf, isDistorted, startPole, stateParams, viewOf, viewsOf } from './scene.ts';
+import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
@@ -59,7 +60,9 @@ function change(part: Partial<AppState>) {
   // a new group starts with its general form; another setting of the group keeps the form
   if (part.group && part.group !== state.group) {
     const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
-    part = { hidden: [], mark: '', view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
+    // another crystal system has its own projection directions
+    const projection = pointGroup(part.group).system === pointGroup(state.group).system ? state.projection : '';
+    part = { projection, hidden: [], mark: '', view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
   }
   state = { ...state, ...part };
   writeLink = true;
@@ -284,6 +287,7 @@ function bindShape() {
     change({ factors: factors.some((x) => x !== 1) ? factors : [] });
   });
   selection('factor-form').addEventListener('change', () => { factorForm = Number(selection('factor-form').value); schedule(); });
+  selection('projection').addEventListener('change', () => change({ projection: selection('projection').value }));
   button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
 }
 /** The form of an example whose distance the slider changes. */
@@ -322,6 +326,27 @@ function syncDistortion(v: View) {
   button('lattice-reset').hidden = stretching;
   input_('factor').value = String(state.factor);
   $('factor-out').textContent = state.factor.toFixed(2);
+}
+/** The name of the projection direction of a state: a direction of the cubic system, else a crystal axis. */
+function projectionName(g: PointGroup, id: string): string {
+  if (g.system === 'cubic') return `[${id || '001'}]`;
+  if (!id) return 'c';
+  return g.hexagonalAxes ? { a: 'a₁', b: 'a₂' }[id as 'a' | 'b'] : id;
+}
+const narrowScreen = matchMedia('(max-width: 359px)');
+narrowScreen.addEventListener('change', () => schedule());
+let projectionsShown = '';
+function syncProjection(v: View) {
+  const g = v.group, select = selection('projection');
+  // beside the switch between the two drawings the narrowest screens have room for the sign only
+  const word = narrowScreen.matches ? '' : `${t('Projektion', 'Projection')} `;
+  const key = `${g.system} ${g.hexagonalAxes} ${word}`;
+  if (projectionsShown !== key) {
+    projectionsShown = key;
+    select.innerHTML = ['', ...projectionsOf(g.system).map((p) => p.id)]
+      .map((id) => `<option value="${id}">${word}∥ ${projectionName(g, id)}</option>`).join('');
+  }
+  select.value = state.projection;
 }
 function syncShape(v: View) {
   const example = v.crystal?.example;
@@ -424,6 +449,7 @@ function syncControls(v: View) {
   syncSettings();
   syncForms(v);
   syncShape(v);
+  syncProjection(v);
   button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
@@ -658,7 +684,7 @@ function positionTable(v: View) {
 }
 
 /** The mode 'forms' with this form of the group, on its undistorted lattice and without an example. */
-const formShown = (face: string): Partial<AppState> => ({ mode: 'forms', form: face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
+const formShown = (face: string): Partial<AppState> => ({ mode: 'forms', form: face, projection: '', example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
 
 /** A tap in the key data of a point group: mark a direction, put the starting pole into a position, or open its form. */
 function bindKeyData() {
@@ -736,20 +762,18 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
-/** The views of the state, along the axes of the lattice: in the mode 'forms' that of its crystal. */
-const viewsOf = (group: GroupId) => viewDirections(pointGroup(group), (state.mode === 'forms' ? stateLattice(state, group) : latticeOf(group)).basis);
 /** The view along a viewing direction stays with another group that has the same direction among its views. */
 function keptView(group: GroupId): number {
-  const before = state.view ? viewsOf(state.group)[state.view - 1]?.dir : undefined;
+  const before = state.view ? viewsOf(state, state.group)[state.view - 1]?.dir : undefined;
   if (!before) return 0;
-  return viewsOf(group).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
+  return viewsOf(state, group).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
 }
 
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
 
 function viewButtons(v: View, col: Colors) {
   const before = views[state.view - 1]?.dir;
-  views = viewsOf(state.group);
+  views = viewsOf(state, state.group);
   // the other mode can have this view along another direction
   const now = views[state.view - 1]?.dir;
   if (before && now && angleBetween(before, now) > 0.001) turnTo(state.view);
@@ -795,7 +819,7 @@ function start3d() {
     button('export-b').disabled = true;
     return;
   }
-  views = viewsOf(state.group);
+  views = viewsOf(state, state.group);
   turnTo(state.view);
   const sceneZoom = zoomScene(view3d);
   view3d.onCamera(() => {
@@ -893,7 +917,11 @@ function render() {
   const lowered = current.distortion && !current.distortion.keeps ? current.distortion.symbol : '';
   const drawn = (de: boolean) => (lowered ? `${lowered} (${de ? 'verzerrt aus' : 'distorted from'} ${current!.group.id})` : current!.group.id);
   const what = x ? `, ${t(...x.name)}` : current.crystal ? t(`, Form ${formName(current.crystal.kind!)}`, `, form ${formName(current.crystal.kind!)}`) : '';
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}, ${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}, ${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer; + and − zoom, when zoomed the arrow keys move the view`));
+  const turned = state.mode === 'forms' && state.projection ? projectionName(current.group, state.projection) : '';
+  // with another projection direction the crystal is turned: the axes no longer lie as named
+  const frameDe = turned ? `Projektion entlang ${turned}` : `${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter`;
+  const frameEn = turned ? `projection along ${turned}` : `${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer`;
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}, ${frameDe}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}, ${frameEn}; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
@@ -1052,7 +1080,7 @@ window.addEventListener('hashchange', () => {
   if (at) s.lattices = { ...state.lattices, ...s.lattices };
   state = s;
   writeLink = true;
-  views = viewsOf(state.group);
+  views = viewsOf(state, state.group);
   turnTo(state.view);
   render();
   if (!at) return;

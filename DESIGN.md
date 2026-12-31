@@ -48,6 +48,10 @@ here. This file holds only what is specific to this app.
 - Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
   grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
   lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
+- Crystal forms: a menu in the panel header of the stereogram turns the form inside the sphere: the projection
+  direction c, a or b (cubic: [001], [111], [110]), with c upwards for the others. Axes, elements, poles and the
+  views of the 3D construction turn with the crystal; the sphere and its equator plane stay. A change of crystal
+  system goes back to c. Below 360 px the entries show the sign ∥ without the word.
 - Distortion (not for the examples): a menu in the title row of “Lattice”, stretching along a direction of the
   crystal system or all parameters free. The factor slider stands in place of “Reset” (“No distortion” undoes it),
   and the box keeps its height. Where the point group is lowered, both drawings show the group left, a form that
