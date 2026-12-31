@@ -2,11 +2,13 @@
 // content of the stereogram. Without DOM.
 
 import { crystalForms, HEX_A, HEX_B, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition } from './core.ts';
-import { crystalOf } from './crystal.ts';
+import { combinationOf, crystalOf } from './crystal.ts';
+import { exampleById } from './examples.ts';
 import { normalize } from './vectors.ts';
 
 import type { CrystalFormKind, GroupId, Lattice, Pole, PointGroup } from './core.ts';
-import type { Crystal, Face, Shape } from './crystal.ts';
+import type { Combination, Crystal, Face, Shape } from './crystal.ts';
+import type { Example } from './examples.ts';
 import { DEFAULT_STATE } from './state.ts';
 import type { AppState } from './state.ts';
 import type { Colors, Scene } from './stereogram.ts';
@@ -74,8 +76,11 @@ export type View = {
   /** the starting pole, placed on the elements of its site */
   site: ReturnType<typeof sitePosition>,
   poles: Pole[],
-  /** mode 'forms': the form, its body and the faces of the body that are drawn; the poles are those of the form */
-  crystal: { kind: CrystalFormKind, body: Crystal, faces: Face[] } | null,
+  /**
+   * mode 'forms': the form or the example crystal, its body and the faces of the body that are drawn; the poles are
+   * those of the form or of the faces of the example
+   */
+  crystal: ({ example: null, kind: CrystalFormKind, body: Crystal } | { example: Example, body: Combination }) & { faces: Face[] } | null,
   scene: Scene,
   /** the stereogram in the equator plane of the 3D construction: without the ring of the starting pole */
   plane: Scene,
@@ -88,8 +93,14 @@ export function latticeAxes(hexagonalAxes: boolean, [a, b, c]: Vec3[]): { name: 
     : [{ name: 'a', dir: a }, { name: 'b', dir: b }, { name: 'c', dir: c }];
 }
 
-/** The lattice parameters of the crystals of a group in a state. */
-export const stateParams = (state: AppState, group: GroupId) => latticeParams(group, state.lattices[pointGroup(group).system]);
+/** The example crystal that a state shows. */
+export const exampleOf = (state: AppState): Example | undefined => (state.mode === 'forms' ? exampleById(state.example) : undefined);
+
+/** The lattice parameters of the crystals of a group in a state: of the example shown, else of the crystal system. */
+export function stateParams(state: AppState, group: GroupId) {
+  const example = exampleOf(state);
+  return latticeParams(group, example?.group === group ? { ...example.lattice, ...state.exampleLattice } : state.lattices[pointGroup(group).system]);
+}
 export const stateLattice = (state: AppState, group: GroupId): Lattice => latticeOf(group, stateParams(state, group));
 
 // the last body: drawing again with the same crystal (colours, switches) does not build it again
@@ -100,6 +111,13 @@ function bodyOf(group: PointGroup, face: string, shape: Required<Shape>): Crysta
   return last.body;
 }
 
+let lastCombination: { key: string, body: Combination } | null = null;
+function combinationBody(example: Example, factors: number[], shape: Required<Omit<Shape, 'distance'>>): Combination {
+  const key = JSON.stringify([example.id, factors, shape.lattice.basis, shape.size]);
+  if (lastCombination?.key !== key) lastCombination = { key, body: combinationOf(example.group, example.forms, factors, shape) };
+  return lastCombination.body;
+}
+
 /** Colour of a pole by the handedness of the operations that lead there. */
 const handColor = (pole: Pole, col: Colors) => (pole.mixed ? col.muted : pole.proper ? col.upper : col.accent2);
 
@@ -107,13 +125,22 @@ export function viewOf(state: AppState, col: Colors): View {
   const group = pointGroup(state.group);
   const site = sitePosition(state.group, startPole(state.theta, state.az));
   let crystal: View['crystal'] = null;
-  if (state.mode === 'forms') {
+  const example = exampleOf(state);
+  if (example && example.group === state.group) {
+    const body = combinationBody(example, state.factors, { lattice: stateLattice(state, state.group), size: state.size });
+    crystal = { example, body, faces: body.faces };
+  } else if (state.mode === 'forms') {
     const forms = crystalForms(state.group);
     const body = bodyOf(group, state.form, { lattice: stateLattice(state, state.group), size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance });
-    crystal = { kind: forms.find((f) => f.face === state.form) ?? forms[0], body, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
+    crystal = { example: null, kind: forms.find((f) => f.face === state.form) ?? forms[0], body, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
   }
   // the face poles of a form are its face normals
   const poles: Pole[] = crystal ? crystal.body.form.map((f) => ({ p: f.normal, operations: [], proper: true, mixed: false })) : poleOrbit(state.group, site.p);
+  // the poles of an example have the colour of their form
+  const formColor = (i: number) => {
+    const form = crystal?.body.form[i].group;
+    return form === undefined ? undefined : col.forms[form % col.forms.length];
+  };
   const dirColor = (position: number) => (state.dirColors ? col.dir[position] : undefined);
   const shown = crystal ? state.poles : state.object && state.poles;
   const axes = crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes) : crystalAxes(group.hexagonalAxes);
@@ -126,7 +153,7 @@ export function viewOf(state: AppState, col: Colors): View {
     centreAtOrigin: state.elements && group.centrosymmetric && !group.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6),
     // the first pole of the orbit is the starting pole (identity)
     poles: !shown ? [] : poles.map((pole, i) => ({
-      p: pole.p, start: pole.operations.includes(0), color: !crystal && state.hands ? handColor(pole, col) : undefined,
+      p: pole.p, start: pole.operations.includes(0), color: crystal ? formColor(i) : state.hands ? handColor(pole, col) : undefined,
       label: crystal && state.indices ? crystal.body.form[i].hkl : undefined,
     })),
     axisLabels: state.axes ? axes : [],

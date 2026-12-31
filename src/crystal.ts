@@ -1,6 +1,6 @@
-// The crystal of one form: the planes of its faces, closed by further forms of the same point group where the form
-// is open, and the polyhedron that the planes cut out. Indices and orbits come from core.ts; here is only the
-// geometry of the drawing. Without DOM.
+// The crystal of one form (the planes of its faces, closed by further forms of the same point group where the form is
+// open) or of a combination of forms, and the polyhedron that the planes cut out. Indices and orbits come from
+// core.ts; here is only the geometry of the drawing. Without DOM.
 
 import { crystalForms, faceNormalOf, faceOrbit, formOfFace, latticeOf } from './core.ts';
 import { add, cross, dot, length, normalize, scale, solve, sub } from './vectors.ts';
@@ -13,6 +13,8 @@ export type Face = {
   hkl: Vec3,
   /** of a form that only closes the body */
   closing: boolean,
+  /** in a combination: the index of the form of this face */
+  form?: number,
   normal: Vec3,
   verts: Vec3[],
 };
@@ -107,14 +109,28 @@ function close(id: GroupId, lattice: Lattice, planes: Plane[]): Plane[] {
 }
 
 export type Crystal = {
-  /** the faces of the form: indices and unit normal, also of a face that the drawing would not show */
-  form: { hkl: Vec3, normal: Vec3 }[],
+  /**
+   * The face poles: indices and unit normal. Of one form every face, also one that the drawing would not show; of a
+   * combination the faces that the body has, with the index of their form.
+   */
+  form: { hkl: Vec3, normal: Vec3, group?: number }[],
   faces: Face[],
   /** the closing forms, one face each, with their names */
   closing: { hkl: Vec3, name: string, type: CrystalFormKind['type'], dome: boolean }[],
   /** crystal axes (unit vectors) */
   axes: Vec3[],
 };
+
+/**
+ * Centre and scale of a body in the drawing: the mean of the corners in the middle; the size follows the volume, and
+ * very long bodies must not reach far out of the sphere.
+ */
+function placement(body: { verts: Vec3[], volume: number }, wanted: number): (v: Vec3) => Vec3 {
+  const centre = scale(body.verts.reduce<Vec3>(add, [0, 0, 0]), 1 / body.verts.length);
+  const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
+  const size = wanted * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
+  return (v) => scale(sub(v, centre), size);
+}
 
 /** Half of the diameter of the body in the 3D construction, inside the sphere of radius 1. */
 export const SIZE = 0.75;
@@ -142,11 +158,7 @@ export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), 
   // distance 1 all planes touch one sphere, so every face of the form is there
   let t = distance, { closing, body } = at(t);
   while (t < 1 && !body.faces.some((f) => !f.closing)) ({ closing, body } = at((t = Math.min(1, t + 0.05))));
-  const centre = scale(body.verts.reduce<Vec3>(add, [0, 0, 0]), 1 / body.verts.length);
-  const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
-  // the size follows the volume; very long bodies must not reach far out of the sphere
-  const size = wanted * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
-  const placed = (v: Vec3) => scale(sub(v, centre), size);
+  const placed = placement(body, wanted);
   const reps: Crystal['closing'] = [];
   const seen = new Set<string>();
   for (const p of closing) {
@@ -167,4 +179,88 @@ export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), 
     closing: reps,
     axes: lattice.basis.map(normalize),
   };
+}
+
+export type Combination = Crystal & {
+  /** the forms of the combination, in their order: the indices as given, the faces of the form and those the body has */
+  forms: { hkl: Vec3, faces: number, present: number }[],
+};
+
+/**
+ * The body of several forms of a point group. Each form lies at its central distance `r` or at the intercepts `t`,
+ * times its factor. With positive distances the body contains the origin; the forms have to close it.
+ */
+export function combinationOf(id: GroupId, forms: readonly { hkl: Vec3, r?: number, t?: number }[], factors: readonly number[] = [], { lattice = latticeOf(id), size: wanted = SIZE }: Omit<Shape, 'distance'> = {}): Combination {
+  const planes = forms.flatMap((f, i) => faceOrbit(id, f.hkl).map((hkl) => {
+    const n = faceNormalOf(id, hkl, lattice);
+    return { hkl, n, t: (f.t ?? (f.r ?? 1) * length(n)) * (factors[i] ?? 1), closing: false, form: i };
+  }));
+  const body = intersect(planes);
+  const placed = placement(body, wanted);
+  return {
+    form: body.faces.map((f) => ({ hkl: f.hkl, normal: f.normal, group: f.form })),
+    faces: body.faces.map((f) => ({ hkl: f.hkl, closing: false, form: f.form, normal: f.normal, verts: f.verts.map(placed) })),
+    closing: [],
+    forms: forms.map((f, i) => ({ hkl: f.hkl, faces: planes.filter((p) => p.form === i).length, present: body.faces.filter((p) => p.form === i).length })),
+    axes: lattice.basis.map(normalize),
+  };
+}
+
+/** The habit is planar or prismatic where the body is more than this much shorter in one direction than in another. */
+export const HABIT_LIMIT = 2 / 3;
+export type Habit = { type: 'isometric' | 'prismatic' | 'planar', ratios: [number, number] };
+
+/**
+ * The habit of a convex body after the three basic types of Borchardt-Ott & Sowa, Kristallographie, 2018, Sec. 5.2.
+ * The measure is that of the drawing: the principal extents L₁ ≥ L₂ ≥ L₃ from the second moments of the body.
+ * Isometric if L₃/L₁ is at least HABIT_LIMIT, else prismatic (one direction long) or planar (one direction short);
+ * where neither ratio decides, the smaller of the two.
+ */
+export function habitOf(faces: { verts: Vec3[] }[]): Habit {
+  const all = faces.flatMap((f) => f.verts);
+  const o = scale(all.reduce<Vec3>(add, [0, 0, 0]), 1 / all.length);
+  let volume = 0;
+  const first: Vec3 = [0, 0, 0];
+  const second = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  // tetrahedra from a point inside over the triangles of the faces
+  for (const f of faces) {
+    const p = f.verts.map((v) => sub(v, o));
+    for (let j = 1; j < p.length - 1; j++) {
+      const a = p[0], b = p[j], c = p[j + 1];
+      const v = Math.abs(dot(a, cross(b, c))) / 6;
+      const sum = add(add(a, b), c);
+      volume += v;
+      for (let i = 0; i < 3; i++) {
+        first[i] += (v * sum[i]) / 4;
+        for (let k = 0; k < 3; k++) second[i][k] += (v * (a[i] * a[k] + b[i] * b[k] + c[i] * c[k] + sum[i] * sum[k])) / 20;
+      }
+    }
+  }
+  const mean = first.map((x) => x / volume);
+  const cov = second.map((row, i) => row.map((x, k) => x / volume - mean[i] * mean[k]));
+  // principal values by the Jacobi method; the extents are their roots
+  for (let step = 0; step < 50; step++) {
+    let i = 0, j = 1;
+    for (const [a, b] of [[0, 2], [1, 2]]) if (Math.abs(cov[a][b]) > Math.abs(cov[i][j])) [i, j] = [a, b];
+    if (Math.abs(cov[i][j]) < 1e-15) break;
+    const theta = 0.5 * Math.atan2(2 * cov[i][j], cov[j][j] - cov[i][i]), c = Math.cos(theta), s = Math.sin(theta);
+    for (let k = 0; k < 3; k++) {
+      const x = cov[k][i], y = cov[k][j];
+      cov[k][i] = c * x - s * y;
+      cov[k][j] = s * x + c * y;
+    }
+    for (let k = 0; k < 3; k++) {
+      const x = cov[i][k], y = cov[j][k];
+      cov[i][k] = c * x - s * y;
+      cov[j][k] = s * x + c * y;
+    }
+  }
+  const l = [0, 1, 2].map((i) => Math.sqrt(Math.max(cov[i][i], 0))).sort((a, b) => b - a);
+  const middle = l[1] / l[0], short = l[2] / l[1];
+  let type: Habit['type'];
+  if (l[2] / l[0] >= HABIT_LIMIT) type = 'isometric';
+  else if (short < HABIT_LIMIT && middle >= HABIT_LIMIT) type = 'planar';
+  else if (short >= HABIT_LIMIT && middle < HABIT_LIMIT) type = 'prismatic';
+  else type = short <= middle ? 'planar' : 'prismatic';
+  return { type, ratios: [l[1] / l[0], l[2] / l[0]] };
 }
