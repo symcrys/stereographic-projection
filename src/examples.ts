@@ -19,8 +19,8 @@ export type Text = readonly [de: string, en: string];
 /** The literature of the examples, as it is listed under their texts. */
 export const REFERENCES = {
   bos: [
-    'W. Borchardt-Ott, H. Sowa: Kristallographie. Eine Einführung für Studierende der Naturwissenschaften. 9. Auflage, Springer, Berlin/Heidelberg 2018.',
-    'W. Borchardt-Ott, H. Sowa: Kristallographie. Eine Einführung für Studierende der Naturwissenschaften. 9th ed., Springer, Berlin/Heidelberg 2018.',
+    'W. Borchardt-Ott, H. Sowa: Kristallographie. Eine Einführung für Studierende der Naturwissenschaften. 9. Auflage, Springer Spektrum, Berlin/Heidelberg 2018.',
+    'W. Borchardt-Ott, H. Sowa: Kristallographie. Eine Einführung für Studierende der Naturwissenschaften. 9th ed., Springer Spektrum, Berlin/Heidelberg 2018.',
   ],
   hoffmann: [
     'F. Hoffmann: Faszination Kristalle und Symmetrie. Einführung in die Kristallographie. Springer, Wiesbaden 2016.',
@@ -34,7 +34,7 @@ export const REFERENCES = {
     'E. S. Dana, W. E. Ford: A Text-Book of Mineralogy. 3. Auflage, Wiley, New York 1922.',
     'E. S. Dana, W. E. Ford: A Text-Book of Mineralogy. 3rd ed., Wiley, New York 1922.',
   ],
-  webmineral: ['Webmineral, Mineralogy Database (webmineral.com).', 'Webmineral, Mineralogy Database (webmineral.com).'],
+  webmineral: ['D. Barthelmy: Mineralogy Database (webmineral.com).', 'D. Barthelmy: Mineralogy Database (webmineral.com).'],
 } as const satisfies Record<string, Text>;
 
 export type Example = {
@@ -59,8 +59,8 @@ export const EXAMPLES: readonly Example[] = [
     id: 'galena', name: ['Galenit', 'Galena'], formula: 'PbS', group: 'm-3m',
     forms: [{ hkl: [1, 0, 0], r: 1 }, { hkl: [1, 1, 1], r: 1.45 }, { hkl: [1, 1, 0], r: 1.3 }],
     note: [
-      'Würfel, Oktaeder und Rhombendodekaeder in der höchsten kubischen Punktgruppe. Der Würfel herrscht vor; das Oktaeder stumpft seine Ecken ab, das Rhombendodekaeder seine Kanten.',
-      'Cube, octahedron and rhomb-dodecahedron in the highest cubic point group. The cube dominates; the octahedron truncates its corners, the rhomb-dodecahedron its edges.',
+      'Würfel, Oktaeder und Rhombendodekaeder in der höchsten kubischen Punktgruppe. Mit den voreingestellten Abständen herrscht der Würfel vor; das Oktaeder stumpft seine Ecken ab, das Rhombendodekaeder seine Kanten.',
+      'Cube, octahedron and rhomb-dodecahedron in the highest cubic point group. With the distances set at the start the cube dominates; the octahedron truncates its corners, the rhomb-dodecahedron its edges.',
     ],
     refs: ['bos'],
   },
@@ -81,8 +81,8 @@ export const EXAMPLES: readonly Example[] = [
     // unit face with the intercepts 1a, 1b, 1c; the second one with 2a, 2b, 2/3 c
     forms: [{ hkl: [1, 1, 1], t: 1 }, { hkl: [1, 1, 3], t: 2 }],
     note: [
-      'Zwei tetragonale Dipyramiden derselben Punktgruppe mit verschieden geneigten Flächen; das Achsenverhältnis c/a = 2 ist nach der Abbildung im Lehrbuch geschätzt. Die Einheitsfläche (111) schneidet die Achsen bei a, b und c. Die Fläche (113) schneidet sie bei 2a, 2b und ⅔c: Die Kehrwerte ½, ½, ³⁄₂ ergeben, auf ganze Zahlen gebracht, (113).',
-      'Two tetragonal dipyramids of the same point group with faces of different slope; the axial ratio c/a = 2 is estimated from the figure in the textbook. The unit face (111) cuts the axes at a, b and c. The face (113) cuts them at 2a, 2b and ⅔c: the reciprocals ½, ½, ³⁄₂, brought to whole numbers, give (113).',
+      'Zwei tetragonale Dipyramiden derselben Punktgruppe mit verschieden geneigten Flächen; das Achsenverhältnis c/a = 2 ist nach einer Lehrbuchabbildung geschätzt. Die Einheitsfläche (111) schneidet die Achsen bei a, b und c. Die Fläche (113) schneidet sie bei 2a, 2b und ⅔c: Die Kehrwerte ½, ½, ³⁄₂ ergeben, auf ganze Zahlen gebracht, (113).',
+      'Two tetragonal dipyramids of the same point group with faces of different slope; the axial ratio c/a = 2 is estimated from a textbook figure. The unit face (111) cuts the axes at a, b and c. The face (113) cuts them at 2a, 2b and ⅔c: the reciprocals ½, ½, ³⁄₂, brought to whole numbers, give (113).',
     ],
     refs: ['hoffmann', 'bos'],
   },
@@ -104,8 +104,8 @@ export const EXAMPLES: readonly Example[] = [
     // pedion below, two steep domes, a flatter dome, the pyramid, pedion above
     forms: [{ hkl: [0, 0, -1], r: 0.7 }, { hkl: [4, 0, 1], r: 0.6 }, { hkl: [0, 4, 1], r: 1 }, { hkl: [0, 1, 1], r: 1.35 }, { hkl: [1, 1, 1], r: 1.15 }, { hkl: [0, 0, 1], r: 1.2 }],
     note: [
-      'Ein Modellkristall mit frei gewähltem Gitter. Die 2-zählige Achse ist polar, oben und unten sind nicht symmetrieäquivalent. Deshalb sind die Pedien {0,0,1} und {0,0,-1} zwei verschiedene Formen, und oben treten andere Flächen auf als unten.',
-      'A model crystal with a freely chosen lattice. The 2-fold axis is polar: top and bottom are not equivalent by symmetry. The pedions {0,0,1} and {0,0,-1} are therefore two different forms, and other faces occur above than below.',
+      'Ein Modellkristall: Die Formen sind nach einer Lehrbuchabbildung rekonstruiert, das Gitter ist frei gewählt. Die 2-zählige Achse ist polar, oben und unten sind nicht symmetrieäquivalent. Deshalb sind die Pedien {0,0,1} und {0,0,-1} zwei verschiedene Formen, und oben treten andere Flächen auf als unten.',
+      'A model crystal: the forms are reconstructed from a textbook figure, the lattice is chosen freely. The 2-fold axis is polar: top and bottom are not equivalent by symmetry. The pedions {0,0,1} and {0,0,-1} are therefore two different forms, and other faces occur above than below.',
     ],
     refs: ['hoffmann', 'bos'],
   },
@@ -132,8 +132,8 @@ export const EXAMPLES: readonly Example[] = [
     // the end faces are {-111} in this cell, the prism with 36° between its upper faces (Dana: {111} of another cell)
     forms: [{ hkl: [0, 1, 0], r: 0.4 }, { hkl: [1, 2, 0], r: 1 }, { hkl: [-1, 1, 1], r: 1 }],
     note: [
-      'Das Pinakoid {0,1,0}, das Prisma {1,2,0} entlang der c-Achse und als Endflächen das Prisma {-1,1,1}. Weil die Flächen des Pinakoids dem Mittelpunkt am nächsten liegen, ist der Kristall taflig nach {0,1,0}.\n\nDie Indizes gelten für die Zelle A2/a mit a = 5,68 Å, b = 15,18 Å, c = 6,29 Å und β = 113,8°. In ihr schliessen die beiden oberen Endflächen rund 36° ein; in anderen Aufstellungen heisst dieselbe Form {1,1,1}.',
-      'The pinacoid {0,1,0}, the prism {1,2,0} along the c axis and, as end faces, the prism {-1,1,1}. Because the faces of the pinacoid are the closest to the centre, the crystal is tabular parallel to {0,1,0}.\n\nThe indices refer to the cell A2/a with a = 5.68 Å, b = 15.18 Å, c = 6.29 Å and β = 113.8°. In it the two upper end faces make an angle of about 36° with each other; in other settings the same form is called {1,1,1}.',
+      'Das Pinakoid {0,1,0}, das Prisma {1,2,0} entlang der c-Achse und als Endflächen das Prisma {-1,1,1}. Mit den voreingestellten Abständen liegt das Pinakoid dem Mittelpunkt viel näher als die übrigen Flächen; der Kristall ist dann taflig nach {0,1,0}.\n\nDie Indizes gelten für die Zelle A2/a mit a = 5,68 Å, b = 15,18 Å, c = 6,29 Å und β = 113,8°. Darin bilden die Flächennormalen der beiden oberen Endflächen rund 36°, wie Dana angibt; Dana schreibt die Form in einer anderen Zelle {1,1,1}. Auch Webmineral nennt {1,1,1}, für die Zelle A2/a ergibt den Winkel aber {-1,1,1}.',
+      'The pinacoid {0,1,0}, the prism {1,2,0} along the c axis and, as end faces, the prism {-1,1,1}. With the distances set at the start the pinacoid is much closer to the centre than the other faces; the crystal is then tabular parallel to {0,1,0}.\n\nThe indices refer to the cell A2/a with a = 5.68 Å, b = 15.18 Å, c = 6.29 Å and β = 113.8°. In it the normals of the two upper end faces make about 36°, as Dana gives it; Dana writes the form {1,1,1} in another cell. Webmineral names {1,1,1} too, but in the cell A2/a it is {-1,1,1} that gives the angle.',
     ],
     refs: ['hoffmann', 'dana', 'webmineral', 'bos'],
   },
@@ -142,8 +142,8 @@ export const EXAMPLES: readonly Example[] = [
     id: 'pinacoidal', name: ['Triklin-pinakoidaler Kristall', 'Triclinic-pinacoidal crystal'], group: '-1',
     forms: [{ hkl: [0, 0, 1], r: 0.55 }, { hkl: [1, 0, 0], r: 1 }, { hkl: [0, 1, 0], r: 0.8 }, { hkl: [1, -1, 0], r: 0.95 }],
     note: [
-      'Ein Modellkristall mit frei gewähltem Gitter. Alle vier Formen sind Pinakoide: Das Inversionszentrum ist das einzige Symmetrieelement, jede Fläche hat nur ihre Gegenfläche als Partner.',
-      'A model crystal with a freely chosen lattice. All four forms are pinacoids: the inversion centre is the only symmetry element, every face has only its opposite face as a partner.',
+      'Ein Modellkristall: Die Formen sind nach einer Lehrbuchabbildung rekonstruiert, das Gitter ist frei gewählt. Alle vier Formen sind Pinakoide: Das Inversionszentrum ist das einzige Symmetrieelement, jede Fläche hat nur ihre Gegenfläche als Partner.',
+      'A model crystal: the forms are reconstructed from a textbook figure, the lattice is chosen freely. All four forms are pinacoids: the inversion centre is the only symmetry element, every face has only its opposite face as a partner.',
     ],
     refs: ['hoffmann', 'bos'],
   },
@@ -153,7 +153,7 @@ export const EXAMPLES: readonly Example[] = [
     lattice: { ca: 1.62 },
     forms: [{ hkl: [0, 0, 1], r: 15 }, { hkl: [1, 0, 0], r: 8 }, { hkl: [1, 0, 1], r: 11 }],
     note: [
-      'Pinakoid, hexagonales Prisma und hexagonale Dipyramide bei c/a = 1,62. Hier sind auch die Abstände der Flächen vom Mittelpunkt vorgegeben: 15 Å für das Pinakoid, 8 Å für das Prisma und 11 Å für die Dipyramide. So entsteht die Gestalt, die Hoffmann «Nano-Weinfass» nennt.',
+      'Pinakoid, hexagonales Prisma und hexagonale Dipyramide bei c/a = 1,62. Hier sind auch die Abstände der Flächen vom Mittelpunkt vorgegeben: 15 Å für das Pinakoid, 8 Å für das Prisma und 11 Å für die Dipyramide. So entsteht die Gestalt, die Hoffmann „Nano-Weinfass“ nennt.',
       'Pinacoid, hexagonal prism and hexagonal dipyramid at c/a = 1.62. Here the distances of the faces from the centre are given too: 15 Å for the pinacoid, 8 Å for the prism and 11 Å for the dipyramid. This gives the shape that Hoffmann calls a “nano wine barrel”.',
     ],
     refs: ['hoffmann', 'bos'],
@@ -189,8 +189,8 @@ export const EXAMPLES: readonly Example[] = [
     // trigonal and hexagonal prism, two pyramids above, pedion and pyramid below
     forms: [{ hkl: [1, 0, 0], r: 1 }, { hkl: [1, 1, 0], r: 1.32 }, { hkl: [1, 0, 1], r: 1.8 }, { hkl: [0, 2, 1], r: 1.83 }, { hkl: [0, 0, -1], r: 1.84 }, { hkl: [1, 0, -1], r: 1.92 }],
     note: [
-      'Turmalin ist hemimorph: Oben und unten treten verschiedene Formen auf, weil keine Operation von 3m die Richtung c in −c überführt (keine Spiegelebene ⊥ c, keine 2-zählige Achse ⊥ c, kein Inversionszentrum). Die 3-zählige Achse ist deshalb polar, und Turmalin ist pyroelektrisch.\n\nGezeichnet mit dem Gitter von Schörl: a = 15,99 Å, c = 7,20 Å.',
-      'Tourmaline is hemimorphic: different forms occur above and below, because no operation of 3m takes the direction c to −c (no mirror plane ⊥ c, no 2-fold axis ⊥ c, no inversion centre). The 3-fold axis is therefore polar, and tourmaline is pyroelectric.\n\nDrawn with the lattice of schorl: a = 15.99 Å, c = 7.20 Å.',
+      'Turmalin ist hemimorph: Oben und unten treten verschiedene Formen auf, weil keine Operation von 3m die Richtung c in −c überführt (keine Spiegelebene ⊥ c, keine 2-zählige Achse ⊥ c, kein Inversionszentrum). Die 3-zählige Achse ist deshalb polar, und Turmalin ist pyroelektrisch.\n\nDie Formen sind nach einer Lehrbuchabbildung rekonstruiert und mit dem Gitter von Schörl gezeichnet: a = 15,99 Å, c = 7,20 Å.',
+      'Tourmaline is hemimorphic: different forms occur above and below, because no operation of 3m takes the direction c to −c (no mirror plane ⊥ c, no 2-fold axis ⊥ c, no inversion centre). The 3-fold axis is therefore polar, and tourmaline is pyroelectric.\n\nThe forms are reconstructed from a textbook figure and drawn with the lattice of schorl: a = 15.99 Å, c = 7.20 Å.',
     ],
     refs: ['bos', 'webmineral'],
   },

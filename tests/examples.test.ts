@@ -39,13 +39,13 @@ test('there are example crystals in every crystal system, with ids of their own 
   }
 });
 
-test('the text of an example says the same in both languages, and the literature names the book of the habit', () => {
+test('the text of an example has the same paragraphs in both languages, and the literature names the book of the habit', () => {
   for (const x of EXAMPLES) {
     assert.equal(x.note[0].split('\n\n').length, x.note[1].split('\n\n').length, x.id);
     assert.ok(x.refs.includes('bos'), x.id);
     assert.equal(new Set(x.refs).size, x.refs.length, x.id);
     // no pages or figures in what is read: they are noted in the code
-    assert.ok(![...x.note, ...x.refs.flatMap((key) => REFERENCES[key])].some((text) => /\b(S\.|pp?\.|Abb\.|Figs?\.|Tab\.|Table) ?\d/.test(text)), x.id);
+    assert.ok(![...x.note, ...x.refs.flatMap((key) => REFERENCES[key])].some((text) => /\b(S\.|pp?\.|Seiten?|pages?|Abb\.|Figs?\.|Tab\.|Table|Abschn\.|Sec\.) ?\d/.test(text)), x.id);
   }
 });
 
