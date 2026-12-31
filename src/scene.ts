@@ -1,7 +1,7 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, distorted, elementsOf, HEX_A, HEX_B, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
+import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams } from './core.ts';
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { dot, normalize } from './vectors.ts';
@@ -31,13 +31,6 @@ export function anglesOf(p: Vec3): { theta: number, az: number } {
   return { theta, az: az > 360 - 1e-6 ? 0 : az };
 }
 
-/** The axes of the Cartesian frame of the drawing: those of the lattice where no angle is oblique. */
-export function crystalAxes(hexagonalAxes: boolean): { name: string, dir: Vec3 }[] {
-  return hexagonalAxes
-    ? [{ name: 'a₁', dir: HEX_A }, { name: 'a₂', dir: HEX_B }, { name: 'a₃', dir: normalize([-HEX_A[0], -HEX_A[1] - 1, 0]) }, { name: 'c', dir: [0, 0, 1] }]
-    : [{ name: 'a', dir: [1, 0, 0] }, { name: 'b', dir: [0, 1, 0] }, { name: 'c', dir: [0, 0, 1] }];
-}
-
 /** Great circles {100} and {110} of the cubic system, thin lines where they are no mirror planes. */
 const CUBIC_CIRCLES: Vec3[] = [[1, 0, 0], [0, 1, 0], [1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1]];
 
@@ -52,13 +45,14 @@ export type ViewDirection = {
 
 /**
  * The directions of view of the 3D construction: for every position of the Hermann-Mauguin symbol the direction along
- * the projection, else one perpendicular to it, else the first; the viewer sits on the upper side. Triclinic has no
- * viewing direction: there the crystal axes. `lattice`: the basis of the crystal of the mode 'forms'.
+ * the projection, else one perpendicular to it, else the first; of symmetry-equivalent directions the one on the upper
+ * side. Triclinic has no viewing direction: there the crystal axes. `lattice`: the basis of the lattice drawn; the view
+ * is along its axis, seen from the axis' own end also where an oblique axis points slightly downwards.
  */
 export function viewDirections(group: PointGroup, lattice?: readonly Vec3[]): ViewDirection[] {
   const families = group.directions.length
     ? group.directions.map((d) => ({ position: d.position, members: d.indices.map((uvw, i) => ({ uvw, w: d.dirs[i] })) }))
-    : crystalAxes(false).map((a) => ({ position: -1, members: [{ uvw: a.dir as number[], w: a.dir }] }));
+    : ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as Vec3[]).map((w) => ({ position: -1, members: [{ uvw: w as number[], w }] }));
   return families.map(({ position, members }) => {
     const pick = members.find((c) => Math.abs(c.w[2]) > 1 - 1e-6) ?? members.find((c) => Math.abs(c.w[2]) < 1e-6) ?? members[0];
     const flip = pick.w[2] < -1e-9;

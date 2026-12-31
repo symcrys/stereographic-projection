@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
 import { checkState, DEFAULT_STATE } from '../src/state.ts';
 import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
-import { GROUP_IDS, pointGroup, snapPole } from '../src/core.ts';
+import { GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
 import { dot } from '../src/vectors.ts';
 
 import type { Colors } from '../src/stereogram.ts';
@@ -116,6 +116,11 @@ test('point groups: oblique axes for triclinic and monoclinic, orthogonal or hex
   assert.deepEqual(axes('2c'), [90, 90, 105]);
   assert.deepEqual(axes('mmm'), [90, 90, 90]);
   assert.deepEqual(axes('m-3m'), [90, 90, 90]);
+  // the views look along these axes; a of the triclinic lattice points slightly downwards and is seen from its end
+  const drawn = viewOf(checkState({ group: '-1' }), col).axes;
+  const views = viewDirections(pointGroup('-1'), latticeOf('-1').basis);
+  views.forEach((v, i) => assert.ok(dot(v.dir, drawn[i].dir) > 1 - 1e-9, drawn[i].name));
+  assert.ok(views[0].dir[2] < 0);
   // the view along c stays that of ITA: c towards the viewer, b to the right
   const { scene } = viewOf(checkState({ group: '-1' }), col);
   assert.deepEqual(scene.cross.find((a) => a.name === 'c')!.dir.map(Math.round), [0, 0, 1]);

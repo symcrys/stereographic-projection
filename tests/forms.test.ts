@@ -141,7 +141,7 @@ test('the views of a crystal look along the axes of its lattice', () => {
       assert.ok(dot(v.dir, along) > 1 - 1e-6, `${id} ${v.uvw}`);
     }
   }
-  // the a axis of the triclinic crystal is not the Cartesian x of the point-group mode
+  // the a axis of the triclinic lattice is not the Cartesian x
   assert.ok(dot(viewDirections(pointGroup('-1'), latticeOf('-1').basis)[0].dir, [1, 0, 0]) < 0.99);
 });
 
