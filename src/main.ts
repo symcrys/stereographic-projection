@@ -5,7 +5,7 @@ import { confirmTwice, plainSectionHeads } from '@symcrys/app-kit/js/menus.js';
 import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
-import { initHelp, setTip } from '@symcrys/app-kit/js/help.js';
+import { initHelp, placeHelp, setTip } from '@symcrys/app-kit/js/help.js';
 import { $, button, download, element, elements, exportMenu, graphic, input_, insertVersion, limitEnterKey, offline, section, selection, toClipboard } from '@symcrys/app-kit/js/page.js';
 // for the image export: the build inserts the addresses of the built font files
 import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
@@ -646,6 +646,8 @@ function keyData(v: View, col: Colors) {
     ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
     ${operationList(g, color)}
     ${positionTable(v)}`;
+  // the open explanations before the focus: without them the column is shorter and its scroll position would be lost
+  placeHelp();
   // without scrolling: a button may keep the focus while the pole is dragged elsewhere
   if (refocus) info.querySelector<HTMLElement>(refocus)?.focus({ preventScroll: true });
 }
@@ -908,6 +910,7 @@ function render() {
   syncControls(current);
   legend(current, col);
   keyData(current, col);
+  placeHelp();
   viewButtons(current, col);
   directionChips(current, col);
   if (view3d) void show3d(view3d, current, colors3dOf(document.body));

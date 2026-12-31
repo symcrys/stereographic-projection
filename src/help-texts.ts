@@ -6,7 +6,8 @@
 //   face symmetry, eigensymmetry (3.2.1.2.2, 3.2.1.2.3); open and closed forms (3.2.1.2.4); enantiomorphism, polar
 //   directions, pyroelectric classes (3.2.2.1.3, 3.2.2.1.4, 3.2.2.5); Laue classes (Table 3.2.2.1); sense of a rotation
 //   as in the general positions of the space-group tables (Part 2).
-// - Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018): construction of the stereogram (5.4), Laue groups (13.4).
+// - Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018): construction of the stereogram (5.4), Laue groups and what
+//   X-ray diffraction shows (13.4, 13.5).
 
 import type { Section } from '@symcrys/app-kit/js/help.js';
 import { t } from '@symcrys/app-kit/js/language.js';
@@ -78,7 +79,7 @@ export const FACTS: Record<FactKey, { tip: string, more?: string }> = {
   order: { tip: t('Zahl der Symmetrieoperationen; so viele Flächen hat die allgemeine Form.', 'Number of symmetry operations; the general form has that many faces.') },
   laue: {
     tip: t('Die Punktgruppe, um das Inversionszentrum ergänzt; es gibt 11 Laue-Klassen.', 'The point group with the inversion centre added; there are 11 Laue classes.'),
-    more: t('Die Punktgruppe, um das Inversionszentrum ergänzt; es gibt 11 Laue-Klassen. Gruppen derselben Klasse unterscheidet die Röntgenbeugung nicht, solange Friedels Gesetz gilt (ohne anomale Streuung).', 'The point group with the inversion centre added; there are 11 Laue classes. X-ray diffraction does not tell groups of one class apart as long as Friedel’s law holds (without anomalous scattering).'),
+    more: t('Die Punktgruppe, um das Inversionszentrum ergänzt; es gibt 11 Laue-Klassen. Solange Friedels Gesetz gilt (ohne anomale Streuung), zeigt die Symmetrie der Röntgenreflexe nur die Laue-Klasse. Auslöschungen oder die Intensitätsstatistik können manchmal trotzdem zwischen Gruppen einer Klasse entscheiden.', 'The point group with the inversion centre added; there are 11 Laue classes. As long as Friedel’s law holds (without anomalous scattering), the symmetry of the X-ray reflections shows only the Laue class. Systematic absences or intensity statistics can sometimes still decide between groups of one class.'),
   },
   centro: { tip: t('Ja, wenn die Gruppe ein Inversionszentrum enthält: 11 der 32 Punktgruppen.', 'Yes if the group contains an inversion centre: 11 of the 32 point groups.') },
   enantio: {
@@ -111,8 +112,7 @@ export const FACTS: Record<FactKey, { tip: string, more?: string }> = {
 
 const CONSTRUCTION = t('Ein Pol auf der oberen Halbkugel wird mit dem Südpol verbunden, einer auf der unteren mit dem Nordpol; wo die Gerade die Äquatorebene schneidet, liegt sein Bild. Punkt: obere Halbkugel, Ring: untere.', 'A pole on the upper hemisphere is joined to the south pole, one on the lower hemisphere to the north pole; its image lies where the line crosses the equatorial plane. Dot: upper hemisphere, circle: lower.');
 const FRAME = t('Aufstellung wie in den International Tables, Vol. A: <i>c</i> zeigt zum Betrachter, <i>a</i> nach unten, <i>b</i> nach rechts; mit hexagonalen Achsen zeigt <i>a</i>₁ nach links unten und <i>a</i>₂ nach rechts.', 'The frame is that of the International Tables, Vol. A: <i>c</i> points towards the viewer, <i>a</i> down, <i>b</i> to the right; with hexagonal axes <i>a</i>₁ points to the lower left and <i>a</i>₂ to the right.');
-const SYMBOLS = t('Dicke Linien sind Spiegelebenen. Linse, Dreieck, Quadrat und Sechseck sind 2-, 3-, 4- und 6-zählige Achsen; ein hohles Quadrat oder Sechseck ist eine Inversionsachse (<span class="ov">4</span>, <span class="ov">6</span>). Ein heller Punkt im Zeichen oder in der Mitte zeigt das Inversionszentrum.', 'Bold lines are mirror planes. Lens, triangle, square and hexagon are 2-, 3-, 4- and 6-fold axes; an open square or hexagon is a rotoinversion axis (<span class="ov">4</span>, <span class="ov">6</span>). A light dot in a symbol or at the centre marks the inversion centre.');
-
+const SYMBOLS = t('Dicke Linien sind Spiegelebenen. Linse, Dreieck, Quadrat und Sechseck sind 2-, 3-, 4- und 6-zählige Achsen; ein Dreieck mit hellem Punkt (<span class="ov">3</span>) und ein hohles Quadrat oder Sechseck (<span class="ov">4</span>, <span class="ov">6</span>) sind Inversionsachsen. Ein heller Punkt im Zeichen oder in der Mitte zeigt das Inversionszentrum. Dünne Linien sind Achsen in der Zeichenebene, bei kubischen Gruppen auch Grosskreise zur Orientierung, die keine Symmetrieelemente sind.', 'Bold lines are mirror planes. Lens, triangle, square and hexagon are 2-, 3-, 4- and 6-fold axes; a triangle with a light dot (<span class="ov">3</span>) and an open square or hexagon (<span class="ov">4</span>, <span class="ov">6</span>) are rotoinversion axes. A light dot in a symbol or at the centre marks the inversion centre. Thin lines are axes in the plane of the drawing, in cubic groups also great circles for orientation, which are not symmetry elements.');
 const DIRECTIONS = t('Die Stellen des Hermann-Mauguin-Symbols gehören zu Blickrichtungen des Kristallsystems. Eine Drehachse oder Inversionsachse liegt entlang der Richtung, eine Spiegelebene <i>m</i> steht senkrecht zu ihr; 4/<i>m</i> nennt beides. ⟨ ⟩ steht für alle gleichwertigen Richtungen.', 'The positions of the Hermann–Mauguin symbol belong to viewing directions of the crystal system. A rotation or rotoinversion axis lies along the direction, a mirror plane <i>m</i> is perpendicular to it; 4/<i>m</i> names both. ⟨ ⟩ stands for all equivalent directions.');
 const HEXAGONAL = t('Bei trigonalen und hexagonalen Gruppen: Die Richtungen ⟨210⟩ schreiben die International Tables als [1<span class="ov">1</span>0], [120] und [<span class="ov">2</span><span class="ov">1</span>0].', 'In trigonal and hexagonal groups: the International Tables write the directions ⟨210⟩ as [1<span class="ov">1</span>0], [120] and [<span class="ov">2</span><span class="ov">1</span>0].');
 const OPERATIONS = t('<b>Symmetrieoperationen:</b> je Richtung alle Drehungen, Spiegelungen und Drehinversionen. <sup>+</sup> und <sup>−</sup> geben den Drehsinn an: <sup>+</sup> ist gegen den Uhrzeigersinn, von der Spitze der Richtung aus gesehen. Ein Knopf [<i>uvw</i>] hebt die Elemente dieser Richtung in beiden Zeichnungen hervor.', '<b>Symmetry operations:</b> for each direction all rotations, reflections and rotoinversions. <sup>+</sup> and <sup>−</sup> give the sense of rotation: <sup>+</sup> is counterclockwise, seen from the tip of the direction. A button [<i>uvw</i>] marks the elements of this direction in both drawings.');
@@ -136,8 +136,17 @@ const PANEL_A = '.p-a > .panel-head';
 const PANEL_B = '.p-b > .panel-head';
 const KEY_DATA = '#info > .info-head';
 
-const ZOOM_A = ['zoom-a-in', 'zoom-a-out', 'zoom-a-fit'];
-const IDS_B = ['tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'view-oblique', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit', 'export-b'];
+const IDS_A = ['projection', 'opt-elements', 'opt-colors', 'opt-poles', 'opt-indices', 'opt-axes', 'opt-wulff', 'wulff-rot', 'export-a'];
+const IDS_B = ['tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'view-oblique', 'export-b'];
+const IDS_LATTICE = ['lat-ba', 'lat-ca', 'lat-alpha', 'lat-beta', 'lat-gamma', 'lattice-reset'];
+const IDS_SHAPE = ['size', 'distance', 'opt-open', 'factor-form', 'shape-reset'];
+
+const ZOOM_A = t('Mausrad oder zwei Finger zoomen. Vergrössert verschieben Ziehen neben dem Kreis oder die Pfeiltasten den Ausschnitt; „Einpassen“ zeigt wieder alles.', 'Mouse wheel or two fingers zoom. When zoomed, dragging beside the circle or the arrow keys move the view; “Fit” shows everything again.');
+const BUTTONS_B = t('Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Die Knöpfe unten drehen sie in eine Richtung. Haben mehrere Blickrichtungen Elemente, blenden die Knöpfe oben einzelne davon aus.', 'Drag to turn the view, mouse wheel or two fingers zoom. The buttons at the bottom turn it to a direction. If several viewing directions have elements, the buttons at the top hide single ones.');
+const STEREOGRAM_CRYSTAL = t('Das Stereogramm des Kristalls: Jeder Pol ist die Normale einer Fläche. Bei mehreren Formen unterscheiden die Farben sie.', 'The stereogram of the crystal: each pole is the normal of a face. With several forms the colours tell them apart.');
+const TURNED = t('Mit der Projektionsrichtung dreht sich der Kristall in der Umkugel; dann zeigt die gewählte Richtung statt <i>c</i> zum Betrachter.', 'The projection direction turns the crystal inside the sphere; then the chosen direction points towards the viewer instead of <i>c</i>.');
+const CRYSTAL_3D = t('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel.', 'The crystal inside the sphere: its faces, their normals and the face poles on the sphere.');
+const LATTICE = t('Achsenverhältnisse und Winkel lassen sich innerhalb des Kristallsystems ändern; die Symmetrie bleibt. Was das System festlegt, ist gesperrt.', 'Axial ratios and angles can be changed within the crystal system; the symmetry stays. What the system fixes is locked.');
 
 /** One ⓘ per visible area; the modes are 'group', 'forms' and 'example' (an example crystal in the mode of the forms). */
 export const SECTIONS: Section[] = [
@@ -145,23 +154,30 @@ export const SECTIONS: Section[] = [
       t('Das Stereogramm der Punktgruppe: ihre Symmetrieelemente und der Ausgangspol mit seinen Bildern. Jeder Pol steht für die Normale einer Kristallfläche.', 'The stereogram of the point group: its symmetry elements and the starting pole with its images. Each pole stands for the normal of a crystal face.'),
       CONSTRUCTION, SYMBOLS, FRAME,
       t('Der gestrichelte Ring ist der Ausgangspol. Ziehen verschiebt ihn, Antippen setzt ihn auf die andere Halbkugel.', 'The dashed ring is the starting pole. Drag to move it, tap it to put it on the other hemisphere.'),
-    ], ids: ['opt-elements', 'opt-colors', 'opt-object', 'opt-hands', 'opt-poles', 'opt-axes', 'opt-wulff', 'wulff-rot', 'tool-snap', 'pole-rho', 'pole-az', ...ZOOM_A, 'export-a'] },
-  { heading: PANEL_A, overlay: true, intro: [
-      t('Das Stereogramm des Kristalls: Jeder Pol ist die Normale einer Fläche. Bei mehreren Formen unterscheiden die Farben sie.', 'The stereogram of the crystal: each pole is the normal of a face. With several forms the colours tell them apart.'),
-      CONSTRUCTION, SYMBOLS, FRAME,
-      t('Mit der Projektionsrichtung dreht sich der Kristall in der Umkugel; dann zeigt die gewählte Richtung statt <i>c</i> zum Betrachter.', 'The projection direction turns the crystal inside the sphere; then the chosen direction points towards the viewer instead of <i>c</i>.'),
-    ], ids: ['projection', 'opt-elements', 'opt-colors', 'opt-poles', 'opt-indices', 'opt-axes', 'opt-wulff', 'wulff-rot', ...ZOOM_A, 'export-a'] },
-  { heading: PANEL_B, mode: 'group', overlay: true, intro: t('Dasselbe räumlich: die Umkugel mit den Symmetrieelementen und ein Objekt ohne eigene Symmetrie, das jede Operation abbildet. Die Projektionsstrahlen zeigen, wie aus einem Pol auf der Kugel der Punkt im Stereogramm wird. Die Knöpfe mit den Richtungen blenden die Elemente einer Blickrichtung aus. Ziehen dreht die Ansicht.', 'The same in space: the sphere with the symmetry elements and an object without symmetry of its own, mapped by every operation. The projection rays show how a pole on the sphere becomes the point in the stereogram. The buttons with the directions hide the elements of a viewing direction. Drag to turn the view.'), ids: IDS_B },
-  { heading: PANEL_B, overlay: true, intro: t('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel. Graue Flächen gehören nicht zur Form, sie schliessen nur den Körper. Ziehen dreht die Ansicht.', 'The crystal inside the sphere: its faces, their normals and the face poles on the sphere. Grey faces are not part of the form, they only close the body. Drag to turn the view.'), ids: IDS_B },
-  { heading: '#elements-box h2', overlay: true, intro: [DIRECTIONS, HEXAGONAL], ids: [] },
+      ZOOM_A,
+    ], ids: ['opt-elements', 'opt-colors', 'opt-object', 'opt-hands', 'opt-poles', 'opt-axes', 'opt-wulff', 'wulff-rot', 'tool-snap', 'pole-rho', 'pole-az', 'export-a'] },
+  { heading: PANEL_A, overlay: true, intro: [STEREOGRAM_CRYSTAL, CONSTRUCTION, SYMBOLS, FRAME, TURNED, ZOOM_A], ids: IDS_A },
+  { heading: PANEL_B, mode: 'group', overlay: true, intro: [
+      t('Dasselbe räumlich: die Umkugel mit den Symmetrieelementen und ein Objekt ohne eigene Symmetrie, das jede Operation abbildet. Die Projektionsstrahlen zeigen, wie aus einem Pol auf der Kugel der Punkt im Stereogramm wird.', 'The same in space: the sphere with the symmetry elements and an object without symmetry of its own, mapped by every operation. The projection rays show how a pole on the sphere becomes the point in the stereogram.'),
+      BUTTONS_B,
+    ], ids: IDS_B },
+  { heading: PANEL_B, mode: 'forms', overlay: true, intro: [
+      CRYSTAL_3D,
+      t('Graue Flächen gehören nicht zur Form, sie schliessen nur den Körper.', 'Grey faces are not part of the form, they only close the body.'),
+      BUTTONS_B,
+    ], ids: IDS_B },
+  { heading: PANEL_B, mode: 'example', overlay: true, intro: [CRYSTAL_3D, BUTTONS_B], ids: IDS_B },
+  { heading: '#elements-box .boxhead', overlay: true, intro: [DIRECTIONS, HEXAGONAL], ids: [] },
   { heading: KEY_DATA, mode: 'group', intro: t('Die Kenndaten der Punktgruppe.', 'The key data of the point group.'), body: groupKeyData, ids: [] },
   { heading: KEY_DATA, mode: 'forms', intro: t('Die Kenndaten der Form. Eine Form besteht aus allen Flächen, die durch die Symmetrie der Punktgruppe auseinander hervorgehen.', 'The key data of the form. A form consists of all faces that the symmetry of the point group maps onto one another.'), body: factsList, ids: [] },
   { heading: KEY_DATA, mode: 'example', intro: t('Ein Beispielkristall mit seiner Tracht (den Formen, die er kombiniert) und seinem Habitus (der Gestalt nach den Ausdehnungen). Die Tabelle nennt je Form ihr Symbol, die Zahl der Flächen und die Eigensymmetrie, also die Symmetrie der Form als Körper für sich.', 'An example crystal with the forms it combines and its habit (the shape by its extents). The table gives for each form its symbol, the number of faces and the eigensymmetry, the symmetry of the form as a body of its own.'), body: factsList, ids: [] },
-  { heading: '.latticebox .boxtitle', overlay: true, intro: [
-      t('Achsenverhältnisse und Winkel lassen sich innerhalb des Kristallsystems ändern; die Symmetrie bleibt. Was das System festlegt, ist gesperrt.', 'Axial ratios and angles can be changed within the crystal system; the symmetry stays. What the system fixes is locked.'),
-      t('Die Verzerrung streckt oder staucht den Kristall entlang einer Richtung oder gibt alle Parameter frei. Dabei kann die Symmetrie sinken, und die Form zerfällt in mehrere.', 'A distortion stretches or compresses the crystal along a direction or sets all parameters free. This can lower the symmetry, and the form splits into several.'),
-    ], ids: ['distort', 'lat-ba', 'lat-ca', 'lat-alpha', 'lat-beta', 'lat-gamma', 'factor', 'lattice-reset'] },
-  { heading: '.crystalbox .boxtitle', overlay: true, intro: t('Die Gestalt ändert nur den Körper, nicht das Stereogramm: Die Pole hängen allein von den Richtungen der Flächennormalen ab.', 'The shape changes the body only, not the stereogram: the poles depend on the directions of the face normals alone.'), ids: ['size', 'distance', 'opt-open', 'factor-form', 'shape-reset'] },
+  { heading: '.latticebox .boxhead', mode: 'forms', overlay: true, intro: [
+      LATTICE,
+      t('Die Verzerrung streckt oder staucht den Kristall entlang einer Richtung oder gibt alle Parameter frei. Dabei kann die Symmetrie sinken, und die Form kann in mehrere zerfallen.', 'A distortion stretches or compresses the crystal along a direction or sets all parameters free. This can lower the symmetry, and the form can split into several.'),
+    ], ids: ['distort', 'factor', ...IDS_LATTICE] },
+  { heading: '.latticebox .boxhead', mode: 'example', overlay: true, intro: LATTICE, ids: IDS_LATTICE },
+  { heading: '.crystalbox .boxhead', mode: 'forms', overlay: true, intro: t('Die Gestalt ändert nur den Körper, nicht das Stereogramm: Die Pole hängen allein von den Richtungen der Flächennormalen ab.', 'The shape changes the body only, not the stereogram: the poles depend on the directions of the face normals alone.'), ids: IDS_SHAPE },
+  { heading: '.crystalbox .boxhead', mode: 'example', overlay: true, intro: t('Grösse und Abstände der Formen ändern die Gestalt, nicht die Richtungen der Flächennormalen. Wird eine Fläche ganz weggeschnitten, verschwindet aber auch ihr Pol im Stereogramm.', 'Size and distances of the forms change the shape, not the directions of the face normals. If a face is cut away completely, however, its pole also disappears from the stereogram.'), ids: IDS_SHAPE },
 ];
 
 /** Label in the ⓘ explanation where the text of the element does not fit. */
@@ -169,12 +185,6 @@ export const LABELS: Record<string, string> = {
   'projection': t('Projektionsrichtung', 'Projection direction'),
   'tool-snap': t('Einrasten (Magnet)', 'Snap (magnet)'),
   'tool-bare': t('Nur Gerüst bzw. Form', 'Framework or form only'),
-  'zoom-a-in': t('Vergrössern (+)', 'Zoom in (+)'),
-  'zoom-a-out': t('Verkleinern (−)', 'Zoom out (−)'),
-  'zoom-a-fit': t('Ganze Zeichnung zeigen', 'Show the whole drawing'),
-  'zoom-b-in': t('3D vergrössern (+)', 'Zoom into 3D (+)'),
-  'zoom-b-out': t('3D verkleinern (−)', 'Zoom out of 3D (−)'),
-  'zoom-b-fit': t('3D ganz zeigen', 'Show the whole 3D view'),
   'distort': t('Verzerrung', 'Distortion'),
   'factor-form': t('Form', 'Form'),
 };

@@ -24,7 +24,7 @@ example crystals (combinations of forms, such as galena, topaz or quartz), with 
 distance of each form, the table of the forms, habit, an explanation and the literature.
 
 Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
-measuring angles between poles, help and explanations; for crystal forms
+measuring angles between poles and a help page; for crystal forms
 face symmetry patterns, four indices (hkil).
 
 ## Commands
@@ -51,7 +51,7 @@ npm run build && node tools/check-build.ts
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
 | `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; one drawing alone and full screen (menus: `@symcrys/app-kit`); the sheet “View” of a phone |
-| `src/text.ts`, `src/help-texts.ts` | symbols and tooltips |
+| `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
 
 Shared fonts, styles and controls come from
