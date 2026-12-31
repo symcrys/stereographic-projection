@@ -180,7 +180,9 @@
         <figure class="panel card p-b" style="padding:0">
           <figcaption class="panel-head">
             <span class="t" data-de="3D-Konstruktion">3D construction</span>
-            <div class="headerButtons"><button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
+            <div class="headerButtons">
+              <button type="button" class="button" id="tool-bare" aria-pressed="false"><span class="only-group" data-de="Nur Gerüst">Framework only</span><span class="only-forms" data-de="Nur Form">Form only</span></button>
+              <button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
           </figcaption>
           <div class="stage">
             <div id="image-b" class="image" role="img" aria-label="3D construction" data-de-aria-label="3D-Konstruktion"></div>
@@ -198,6 +200,7 @@
         <div class="range"><label for="pole-rho" data-de="Poldistanz ρ">Pole distance ρ</label><output id="pole-rho-out" for="pole-rho"></output><input type="range" id="pole-rho" min="0" max="180" step="0.5"></div>
         <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
       </div>
+      <div class="card elementsbox only-group" id="elements-box"></div>
       <div class="shapeboxes only-forms">
         <div class="card latticebox" role="group" aria-labelledby="lattice-title">
           <div class="boxhead">

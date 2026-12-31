@@ -402,6 +402,7 @@ function bindControls() {
   // the initial settings include the settings of the groups not shown
   confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
+  button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
 
 const degrees = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}°`;
@@ -412,7 +413,6 @@ function syncControls(v: View) {
   input_('wulff-rot').disabled = !state.wulff;
   $('wulff-rot-out').textContent = degrees(state.wulffRot);
   const forms = state.mode === 'forms';
-  document.body.dataset.mode = state.mode;
   button('tab-group').setAttribute('aria-selected', String(!forms));
   button('tab-forms').setAttribute('aria-selected', String(forms));
   input_('opt-poles').disabled = !forms && !state.object;
@@ -423,6 +423,7 @@ function syncControls(v: View) {
   syncSettings();
   syncForms(v);
   syncShape(v);
+  button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
@@ -471,8 +472,8 @@ function legend(v: View, col: Colors) {
     }
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
-  if (state.elements && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
-  if (state.elements && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if ((state.elements || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
+  if ((state.elements || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
@@ -579,13 +580,19 @@ function keyData(v: View, col: Colors) {
     for (const a of d.axes) counts.set(a.symbol, (counts.get(a.symbol) ?? 0) + 1);
     for (const [symbol, n] of counts) items.push(`<li>${symbolIcon(symbol, color(d.position), col.paper)}<span>${axisText(symbol, n)}</span></li>`);
     const m = d.mirrors.length;
-    if (m) items.push(`<li>${mirrorIcon(color(d.position))}<span>${m} ${t(`Spiegelebene${m > 1 ? 'n ⊥ zu diesen Richtungen' : ' ⊥ zu dieser Richtung'}`, `mirror plane${m > 1 ? 's ⊥ these directions' : ' ⊥ this direction'}`)}</span></li>`);
+    if (m) items.push(`<li>${mirrorIcon(color(d.position))}<span>${m} ${t(`Spiegelebene${m > 1 ? 'n' : ''} ⊥ dazu`, `mirror plane${m > 1 ? 's ⊥ to them' : ' ⊥ to it'}`)}</span></li>`);
     if (!items.length) items.push(`<li class="muted">${t('keine Symmetrieelemente', 'no symmetry elements')}</li>`);
     const n = d.dirs.length;
-    return `<div class="dirrow" style="--dc:${color(d.position)}"><div class="dirhead"><span class="dirlab">${d.label}</span>${d.symbol ? `<span class="dirhm">${hmHTML(d.symbol)}</span>` : ''}<span class="muted">${n > 1 ? t(`${n} äquivalente Richtungen`, `${n} equivalent directions`) : t('1 Richtung', '1 direction')}</span></div><ul>${items.join('')}</ul></div>`;
+    return `<div class="dirrow" style="--dc:${color(d.position)}"><div class="dirhead"><span class="dirlab">${d.label}</span>${d.symbol ? `<span class="dirhm">${hmHTML(d.symbol)}</span>` : ''}<span class="muted">${n > 1 ? t(`${n} <span class="eq">äquivalente </span>Richtungen`, `${n} <span class="eq">equivalent </span>directions`) : t('1 Richtung', '1 direction')}</span></div><ul>${items.join('')}</ul></div>`;
   });
-  if (g.centrosymmetric) rows.push(`<div class="dirrow"><ul><li><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="4.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/></svg><span>${t('Inversionszentrum', 'inversion centre')} ${hmHTML('-1')}</span></li></ul></div>`);
+  const centre = g.centrosymmetric ? `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="4.5" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/></svg><span>${t('Inversionszentrum', 'inversion centre')} ${hmHTML('-1')}</span>` : '';
   if (g.order === 1) rows.push(`<div class="dirrow"><ul><li>${t('nur die Identität', 'only the identity')} 1</li></ul></div>`);
+  // under the drawings where there is room (the inversion centre then stands beside the title), else with the key data
+  const boxed = document.body.classList.contains('boxed');
+  if (!boxed && centre) rows.push(`<div class="dirrow"><ul><li>${centre}</li></ul></div>`);
+  const elementsTitle = t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction');
+  const list = rows.length ? `<div class="dirlist">${rows.join('')}</div>` : '';
+  $('elements-box').innerHTML = boxed ? `<div class="boxhead"><h2>${elementsTitle}</h2>${centre ? `<span class="centre">${centre}</span>` : ''}</div>${list}` : '';
   const special = v.site.stabiliser > 1;
   const n = v.site.multiplicity;
   const position = `${special ? t('speziell', 'special') : t('allgemein', 'general')} (${n} <i>${v.site.letter}</i>, ${t('Lagesymmetrie', 'site symmetry')} ${hmHTML(v.site.symbol)})`;
@@ -609,23 +616,30 @@ function keyData(v: View, col: Colors) {
       ${fact(t('Polar', 'Polar'), yesno(g.polar))}
       ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
     </dl>
-    ${rows.length ? `<h3>${t('Symmetrieelemente nach Blickrichtung', 'Symmetry elements by viewing direction')}</h3><div class="dirlist">${rows.join('')}</div>` : ''}
+    ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
     ${note ? `<p class="note">${note} ${hint}</p>` : ''}`;
 }
 
 // ------------------------------------------------------------------ 3D construction
 const svgFile = (content: string, size = SIZE, viewBox = `0 0 ${SIZE} ${SIZE}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${size}" height="${size}">${content}</svg>`;
 
+/** Whether the 3D construction draws the symmetry elements. */
+const elementsShown = () => (state.bare ? state.mode === 'group' : state.elements);
+
 /** Fill a 3D view with the state; resolves when the stereogram in the equator plane is drawn. */
 function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
   const drawn = view.setStereogram(svgFile(drawStereogram(v.plane)));
+  // “bare”: the symmetry elements alone, or the form alone, whatever the other switches say
+  const on = (shown: boolean) => shown && !state.bare;
   view.show({
     group: v.group,
-    orbit: !v.crystal && state.object ? { start: v.site.p, poles: v.poles } : null,
+    orbit: !v.crystal && on(state.object) ? { start: v.site.p, poles: v.poles } : null,
     crystal: v.crystal ? { faces: v.crystal.faces } : null,
-    axisLabels: state.axes ? v.axes : [],
-    elements: state.elements, poles: state.poles, indices: state.indices, rays: state.rays, sphere: state.sphere, globe: state.globe,
-    plane: state.plane, dirColors: state.dirColors, hidden: new Set(state.hidden),
+    axisLabels: on(state.axes) ? v.axes : [],
+    elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), globe: on(state.globe),
+    // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
+    sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
+    plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden),
   }, col);
   return drawn;
 }
@@ -686,7 +700,7 @@ function directionChips(v: View, col: Colors) {
   const left = !v.distortion || v.distortion.keeps ? null : new Set([...v.group.axes, ...v.group.mirrors].map((e) => e.position));
   const used = v.group.directions.filter((d) => (left ? left.has(d.position) : d.axes.length || d.mirrors.length));
   // a single switch is not offered, unless it is off: then it is the way back
-  box.hidden = !state.elements || (used.length < 2 && !used.some((d) => state.hidden.includes(d.position)));
+  box.hidden = !elementsShown() || (used.length < 2 && !used.some((d) => state.hidden.includes(d.position)));
   const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.position : undefined;
   box.innerHTML = used.map((d) => {
     const on = !state.hidden.includes(d.position);
@@ -760,7 +774,40 @@ function placeCross() {
   svg.querySelector('.cross')?.setAttribute('transform', crossTransform(drawingZoom?.viewBox() ?? `0 0 ${SIZE} ${SIZE}`, width, height));
 }
 
+/** Heights under the drawings that the box of the symmetry elements needs beside the sliders: legend, box, gaps. */
+const LEGEND_HEIGHT = 38, BOX_HEIGHT = 96, GAPS = 18;
+/** Narrower, the three columns of the box wrap their lines. */
+const BOX_WIDTH = 760;
+const oneScreen = window.matchMedia('(min-width: 1000px) and (min-height: 620px)');
+
+/**
+ * Whether the box of the symmetry elements fits under two square drawings. It depends on the window only, never on the
+ * group, so that the drawings keep their size.
+ */
+function roomForBox() {
+  const has = (name: string) => document.body.classList.contains(name);
+  // a phone has its sliders in a sheet, also once a foldable is unfolded
+  if (state.mode !== 'group' || !oneScreen.matches || document.documentElement.hasAttribute('data-phone') || has('fullscreen') || has('large-a') || has('large-b')) return false;
+  const links = element('.links', HTMLElement);
+  if (links.clientWidth < BOX_WIDTH) return false;
+  const side = (links.clientWidth - 8) / 2;
+  const fixed = element('.p-a > .panel-head', HTMLElement).offsetHeight + element('.links > .controls', HTMLElement).offsetHeight;
+  return links.clientHeight >= side + fixed + LEGEND_HEIGHT + BOX_HEIGHT + GAPS;
+}
+/** A window that changes, full screen and one drawing alone can make or take the room. */
+function watchRoom() {
+  const check = () => {
+    // the sliders are hidden in the other mode: its own change() renders
+    if (roomForBox() !== document.body.classList.contains('boxed')) render();
+  };
+  new ResizeObserver(check).observe(element('.links', HTMLElement));
+  new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+}
+
 function render() {
+  // the mode first: what is shown, and so measured, depends on it
+  document.body.dataset.mode = state.mode;
+  document.body.classList.toggle('boxed', roomForBox());
   const col = colorsOf(document.body);
   current = viewOf(state, col);
   graphic('image-a').innerHTML = drawStereogram(current.scene);
@@ -917,6 +964,7 @@ initHelp({ tips: TIPS });
 for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);
 elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(settingsOf(b.dataset.symbol as string)[0]).schoenflies)}`));
 render();
+watchRoom();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
   const s = stateOfHash(location.hash);

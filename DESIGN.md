@@ -12,6 +12,14 @@ here. This file holds only what is specific to this app.
 - Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
+- “Point groups” on such a screen: where the window has room, the drawings are square and a third box under
+  them holds the symmetry elements by viewing direction, the inversion centre beside its title; else they stay
+  with the key data. This depends on the window only, never on the group, and the box keeps its height.
+  On a wide screen the legend is larger than in the plane-groups app.
+- The 3D construction has in its panel header “Framework only” (“Form only” among the crystal forms): the
+  symmetry elements alone, whatever “Elements” says (hidden viewing directions stay hidden), or the form alone.
+  The stereogram and the other switches stay as they are. Without any axis or mirror plane (1, -1) the sphere
+  stays, so that the panel is not empty.
 - Two modes: tabs in the header, a menu below 720 px and on a phone. “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per
   point group), and two boxes

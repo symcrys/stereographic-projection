@@ -9,7 +9,7 @@ import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
   mode: 'forms', group: '-4m2', form: '1,1,0', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
-  dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false,
+  dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, sphere: false, globe: false, plane: false, rays: false, bare: true,
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},

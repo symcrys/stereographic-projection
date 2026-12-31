@@ -73,6 +73,7 @@ Shared fonts, styles and controls come from
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |
+| `bare` | `1`: the 3D construction with the symmetry elements only, or with the form only |
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
 | `view` | 3D view along viewing direction `1`, `2` or `3` |
