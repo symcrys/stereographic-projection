@@ -31,7 +31,7 @@ export function anglesOf(p: Vec3): { theta: number, az: number } {
   return { theta, az: az > 360 - 1e-6 ? 0 : az };
 }
 
-/** Crystal axes for the labels of the stereogram. */
+/** The axes of the Cartesian frame of the drawing: those of the lattice where no angle is oblique. */
 export function crystalAxes(hexagonalAxes: boolean): { name: string, dir: Vec3 }[] {
   return hexagonalAxes
     ? [{ name: 'a₁', dir: HEX_A }, { name: 'a₂', dir: HEX_B }, { name: 'a₃', dir: normalize([-HEX_A[0], -HEX_A[1] - 1, 0]) }, { name: 'c', dir: [0, 0, 1] }]
@@ -83,6 +83,8 @@ export type View = {
   crystal: ({ example: null, kind: CrystalFormKind, body: Crystal, /** see Distorted.split */ parts: Vec3[][] } | { example: Example, body: Combination }) & { faces: Face[] } | null,
   /** what is left of the symmetry of a distorted crystal */
   distortion: Distorted | null,
+  /** the axes of the lattice drawn: of the crystal, in the mode 'group' those of the lattice the group starts with */
+  axes: { name: string, dir: Vec3 }[],
   scene: Scene,
   /** the stereogram in the equator plane of the 3D construction: without the ring of the starting pole */
   plane: Scene,
@@ -187,7 +189,8 @@ export function viewOf(state: AppState, col: Colors): View {
   };
   const dirColor = (position: number) => (state.dirColors ? col.dir[position] : undefined);
   const shown = crystal ? state.poles : state.object && state.poles;
-  const axes = crystal ? latticeAxes(group.hexagonalAxes, crystal.body.axes, !!distortion && !distortion.keeps) : crystalAxes(group.hexagonalAxes);
+  // triclinic and monoclinic axes are oblique, also where only a point group is shown
+  const axes = latticeAxes(group.hexagonalAxes, crystal?.body.axes ?? latticeOf(state.group).basis.map(normalize), !!distortion && !distortion.keeps);
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,
@@ -205,5 +208,5 @@ export function viewOf(state: AppState, col: Colors): View {
     cross: axes.filter((a) => a.name !== 'a₃'),
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
-  return { group, site, poles, crystal, distortion, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
+  return { group, site, poles, crystal, distortion, axes, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }

@@ -10,7 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,
   draggable pole with optional snapping onto axes and mirror planes, symmetry elements by viewing
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing
-  alone, full screen, an axis cross (a, b, c) at the upper left of the stereogram, in
+  alone, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
+  oblique axes for the triclinic and monoclinic groups, in
   English and German, usable offline.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
   poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
