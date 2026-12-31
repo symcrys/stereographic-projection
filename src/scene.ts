@@ -5,7 +5,7 @@ import { crystalForms, distorted, elementsOf, latticeDefaults, latticeOf, lattic
 import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
-import { dot, mulVec, normalize, sameLine } from './vectors.ts';
+import { angleBetween, dot, mulVec, normalize, sameLine } from './vectors.ts';
 
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
@@ -75,6 +75,15 @@ export function viewsOf(state: AppState, id: GroupId): ViewDirection[] {
   const lattice = (state.mode === 'forms' ? stateLattice(state, id) : latticeOf(id)).basis;
   const turn = turnOf(state, id);
   return turn ? viewDirections(turnedGroup(pointGroup(id), turn), lattice.map((v) => mulVec(turn, v))) : viewDirections(pointGroup(id), lattice);
+}
+
+/**
+ * The view of the 3D construction after a change of the state: the view along a viewing direction stays where the new
+ * state has the same direction among its views, else 0, the oblique one.
+ */
+export function keptView(before: AppState, after: AppState): number {
+  const dir = before.view ? viewsOf(before, before.group)[before.view - 1]?.dir : undefined;
+  return dir ? viewsOf(after, after.group).findIndex((d) => angleBetween(dir, d.dir) < 0.01) + 1 : 0;
 }
 
 export type View = {

@@ -15,12 +15,12 @@ import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { confirmTwice, plainSectionHeads, setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import { anglesOf, exampleOf, isDistorted, startPole, stateParams, viewOf, viewsOf } from './scene.ts';
+import { anglesOf, exampleOf, isDistorted, startPole, stateParams, keptView, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
-import { normalize } from './vectors.ts';
+import { angleBetween, normalize } from './vectors.ts';
 import { FIG_TIPS, TIPS } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
@@ -62,7 +62,7 @@ function change(part: Partial<AppState>) {
     const same = pointGroup(part.group).symbol === pointGroup(state.group).symbol;
     // another crystal system has its own projection directions
     const projection = pointGroup(part.group).system === pointGroup(state.group).system ? state.projection : '';
-    part = { projection, hidden: [], mark: '', view: keptView(part.group), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
+    part = { projection, hidden: [], mark: '', view: keptView(state, { ...state, projection, ...part }), form: same ? formInSetting(state.group, state.form, part.group) : crystalForms(part.group)[0].face, example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {}, ...part };
   }
   state = { ...state, ...part };
   writeLink = true;
@@ -749,11 +749,6 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
 let view3d: View3D | null = null;
 let views: ViewDirection[] = [];
 
-const angleBetween = (a: number[], b: number[]) => {
-  const dot = a.reduce((s, x, i) => s + x * b[i], 0);
-  return Math.acos(Math.max(-1, Math.min(1, dot / Math.hypot(...a) / Math.hypot(...b))));
-};
-
 /** Turn the camera to the view of the state (0: the oblique one). */
 function turnTo(view: number) {
   view3d?.setViewDir(view ? views[view - 1]?.dir ?? OBLIQUE : OBLIQUE);
@@ -762,13 +757,6 @@ function selectView(view: number) {
   change({ view });
   turnTo(view);
 }
-/** The view along a viewing direction stays with another group that has the same direction among its views. */
-function keptView(group: GroupId): number {
-  const before = state.view ? viewsOf(state, state.group)[state.view - 1]?.dir : undefined;
-  if (!before) return 0;
-  return viewsOf(state, group).findIndex((d) => angleBetween(before, d.dir) < 0.01) + 1;
-}
-
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
 
 function viewButtons(v: View, col: Colors) {
@@ -1026,7 +1014,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
 }
 function exportButtons() {
-  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}` : ''}.${ending}`;
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}${state.projection ? `-along-${state.projection}` : ''}` : ''}.${ending}`;
   const name = (ending: string) => file('stereogram', ending);
   exportMenu(button('export-a'), [
     { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },

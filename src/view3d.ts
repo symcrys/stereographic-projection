@@ -1,5 +1,6 @@
 // The 3D construction: sphere, equator plane with the stereogram, symmetry elements, objects in general or special
-// position, poles and projection rays. World coordinates = Cartesian frame of the crystal (z ∥ c, b to the right; x ∥ a where a is ⊥ c).
+// position, poles and projection rays. World coordinates = Cartesian frame of the drawings (x down, y to the right, z up): that of the crystal (z ∥ c, b
+// to the right; x ∥ a where a is ⊥ c), with another projection direction the crystal turned in it.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

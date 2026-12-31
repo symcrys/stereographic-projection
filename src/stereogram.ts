@@ -1,4 +1,5 @@
-// The stereogram as SVG, following the International Tables, Vol. A: view along c, a points down, b to the right.
+// The stereogram as SVG, following the International Tables, Vol. A: view along c, a points down, b to the right; with
+// another projection direction the scene arrives turned.
 // Poles of the upper hemisphere are dots, those of the lower one circles. Mirror planes are bold lines (great circles).
 // Without DOM, so that the tests run in Node and the export needs no page.
 

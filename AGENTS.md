@@ -30,7 +30,7 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - Link addresses are an interface. Every entry in browser storage is named `stereographic-projection-…`.
 - Every new field of the state goes into `checkState` (`src/state.ts`) and `tests/state.test.ts`.
 - Frame of the drawings: a down, b right, c towards the viewer; with hexagonal axes b right and a to the
-  lower left, as in ITA Vol. A.
+  lower left, as in ITA Vol. A. In “Crystal forms” another projection direction turns the crystal in this frame.
 - No LaTeX in app, script and quiz.
 - A new runtime dependency only with the maintainer's consent.
 - Public repository: nothing private. On the maintainer's computer commit and tag with the GitHub

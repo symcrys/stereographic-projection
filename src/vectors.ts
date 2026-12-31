@@ -23,3 +23,6 @@ export function solve(rows: Mat3, d: Vec3): Vec3 | null {
   const [a, b, c] = rows;
   return scale(add(add(scale(cross(b, c), d[0]), scale(cross(c, a), d[1])), scale(cross(a, b), d[2])), 1 / n);
 }
+
+/** The angle between two directions, in radians. */
+export const angleBetween = (a: Vec3, b: Vec3) => Math.acos(Math.max(-1, Math.min(1, dot(a, b) / length(a) / length(b))));

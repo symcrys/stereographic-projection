@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crystalForms, GROUP_IDS, latticeOf, pointGroup, stretchDirections } from '../src/core.ts';
 import { projectionMatrix, projectionsOf } from '../src/projection.ts';
-import { viewOf, viewsOf } from '../src/scene.ts';
+import { keptView, viewOf, viewsOf } from '../src/scene.ts';
 import { DEFAULT_STATE } from '../src/state.ts';
 import { det, dot, mulVec, normalize, sameLine, transpose, mulMat } from '../src/vectors.ts';
 
@@ -39,6 +39,7 @@ test('crystal and elements turn together: every operation drawn maps the face po
       // the angles between the poles are those of the crystal
       normals.forEach((n, i) => assert.ok(Math.abs(dot(n, normals[0]) - dot(before.poles[i].p, before.poles[0].p)) < 1e-6, `${id} ${p.id}`));
       // every mirror plane and axis belongs to an operation of the turned group; symbols sit on the upper side
+      for (const { normal } of v.scene.mirrors) assert.ok(v.group.operations.some((m) => det(m) < 0 && near(mulVec(m, normal), [-normal[0], -normal[1], -normal[2]])), `${id} ${p.id}`);
       for (const a of v.scene.axes) assert.ok(a.dir[2] > -1e-7 && v.group.operations.some((m) => sameLine(normalize(mulVec(m, a.dir)), a.dir)), `${id} ${p.id}`);
       assert.equal(v.scene.mirrors.length, before.scene.mirrors.length, `${id} ${p.id}`);
       assert.equal(v.scene.axes.length, before.scene.axes.length, `${id} ${p.id}`);
@@ -57,6 +58,16 @@ test('a distorted crystal turns in the same way', () => {
       for (const m of v.group.operations) for (const { p: n } of v.poles) assert.ok(v.poles.some((o) => near(o.p, mulVec(m, n))), `${id} ${p.id}`);
     }
   }
+});
+
+test('a view along a direction is kept only where the new state looks along it too', () => {
+  const mmm = { ...DEFAULT_STATE, mode: 'forms' as const, group: 'mmm' as const, form: crystalForms('mmm')[0].face, projection: 'a' };
+  const tetragonal = { ...mmm, group: '4/mmm' as const, form: crystalForms('4/mmm')[0].face, projection: '' };
+  const along = (uvw: string) => viewsOf(mmm, 'mmm').findIndex((d) => d.uvw.join('') === uvw) + 1;
+  // the view along the projection, [100] here, is that along c of a group in the frame of the drawing
+  assert.equal(viewsOf(tetragonal, '4/mmm')[keptView({ ...mmm, view: along('100') }, tetragonal) - 1].uvw.join(''), '001');
+  assert.equal(keptView({ ...mmm, view: along('001') }, tetragonal), 0);
+  assert.equal(keptView({ ...mmm, view: 0 }, tetragonal), 0);
 });
 
 test('the views of the 3D construction follow the turn; along [111] a threefold axis points to the viewer', () => {

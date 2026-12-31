@@ -70,7 +70,7 @@ here. This file holds only what is specific to this app.
   while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar; unlike there, the pole sliders stay in full screen.
 - Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
-  to the lower left and a₂ right). It shows the axes of the lattice (in “Point groups” of the lattice the group
+  to the lower left and a₂ right; with another projection direction the axes as turned). It shows the axes of the lattice (in “Point groups” of the lattice the group
   starts with), an oblique one as its projection; it stays in a zoomed view and is part of the exported image. Filled dot upper hemisphere, open circle lower hemisphere; symmetry elements with the
   symbols of ITA Vol. A, optionally coloured by viewing direction (the same colours in 3D, in the
   switches and in the key data).
