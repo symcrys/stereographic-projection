@@ -21,7 +21,8 @@ test('the explanations of the areas name only controls that have a tooltip', () 
 });
 
 test('every German text of the page has its English counterpart and vice versa', () => {
-  for (const tag of html.match(/<[^>]+data-de(?:-[a-z-]+)?="[^"]*"[^>]*>/g) ?? []) {
+  const pages = html + readFileSync(new URL('../help.html', import.meta.url), 'utf8');
+  for (const tag of pages.match(/<[^>]+data-de(?:-[a-z-]+)?="[^"]*"[^>]*>/g) ?? []) {
     for (const [, name] of tag.matchAll(/ data-de-([a-z-]+)="/g)) {
       if (name !== 'lang') assert.ok(tag.includes(` ${name}="`), `${name} missing in ${tag}`);
     }
