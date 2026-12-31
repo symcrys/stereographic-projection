@@ -491,11 +491,12 @@ const mirrorIcon = (color: string) => `<svg width="22" height="22" viewBox="0 0 
 /** Indices with bars for the key data. */
 const hklHTML = (hkl: number[]) => hkl.map((x) => hmHTML(String(x))).join('');
 /** The pattern of symcrys, e.g. 'h,0,-h,l'; with hexagonal axes without the redundant third index, as the faces are named. */
-function patternHTML(pattern: string) {
+const patternText = (pattern: string) => {
   const parts = pattern.split(',');
   if (parts.length === 4) parts.splice(2, 1);
-  return parts.join('').replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
-}
+  return parts.join('');
+};
+const patternHTML = (pattern: string) => patternText(pattern).replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
 
 /** What a distortion leaves of the point group, and the forms into which the form falls apart. */
 function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col: Colors) {
@@ -647,7 +648,7 @@ function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
     <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
-    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${k.pattern.replace(/,/g, '')}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${patternText(k.pattern)}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
   // without the object the rows are disabled
   const hint = state.object
     ? t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.')
