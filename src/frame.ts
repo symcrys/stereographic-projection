@@ -101,7 +101,7 @@ export function setUpFrame() {
 
 /**
  * On a narrow screen and on a phone the modes are a menu. “Reset” lies in the “Menu” of the header wherever there is
- * one (the widths of css/index.css): in the toolbar it does not fit beside the choice of a setting.
+ * one (the widths of css/header.css of @symcrys/app-kit): in the toolbar it does not fit beside the choice of a setting.
  */
 function setUpPhonePlacement() {
   // a narrow window, and a phone however it is held
