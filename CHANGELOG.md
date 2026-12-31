@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- ⓘ at the areas of the app (both drawings, the box of the symmetry elements, key data, lattice and shape) with
+  explanations in English and German, also of the facts of the key data (laptop: as tooltips too).
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,
   draggable pole with optional snapping onto axes and mirror planes, symmetry elements by viewing
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing

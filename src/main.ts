@@ -22,7 +22,8 @@ import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_ST
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
 import { angleBetween, normalize } from './vectors.ts';
-import { FIG_TIPS, TIPS } from './help-texts.ts';
+import { FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
+import type { FactKey } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
 import { zoomDrawing, zoomScene } from './zoom.ts';
@@ -498,6 +499,9 @@ function legend(v: View, col: Colors) {
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
+/** One entry of the key data, with its explanation (help-texts.ts). */
+const fact = (key: FactKey, name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''} data-fact="${key}" data-tip="${FACTS[key].tip}"><dt>${name}</dt><dd>${value}</dd></div>`;
+
 const yesno = (v: boolean) => (v ? t('ja', 'yes') : t('nein', 'no'));
 function axisText(symbol: AxisSymbol, n: number) {
   const order = Math.abs(Number(symbol));
@@ -537,7 +541,6 @@ function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col
 
 function formData(v: View, kind: CrystalFormKind, body: Crystal, parts: number[][][], col: Colors) {
   const g = v.group;
-  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(f.hkl)}}`).join(', ');
   $('info').innerHTML = `
     <div class="info-head"><div class="hm-big">{${hklHTML(kind.hkl)}}</div>
@@ -545,13 +548,13 @@ function formData(v: View, kind: CrystalFormKind, body: Crystal, parts: number[]
     ${distortionData(v, kind, parts, col)}
     ${v.distortion && !v.distortion.keeps ? `<h3>${t('Unverzerrte Form', 'Form without distortion')}</h3>` : ''}
     <dl class="facts">
-      ${fact(t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern)}}`)}
-      ${fact(t('Flächen', 'Faces'), String(kind.faces))}
-      ${fact(t('Flächensymmetrie', 'Face symmetry'), hmHTML(kind.faceSymmetry))}
-      ${fact(t('Eigensymmetrie', 'Eigensymmetry'), hmHTML(kind.eigensymmetry))}
-      ${fact(t('Lage', 'Position'), `${kind.general ? t('allgemein', 'general') : t('speziell', 'special')} (${kind.faces} <i>${kind.letter}</i>)`)}
-      ${fact(t('Geschlossen', 'Closed'), yesno(!body.closing.length))}
-      ${body.closing.length && !state.openForm ? fact(t('In der Zeichnung geschlossen durch', 'Closed in the drawing by'), closing, true) : ''}
+      ${fact('indices', t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern)}}`)}
+      ${fact('faces', t('Flächen', 'Faces'), String(kind.faces))}
+      ${fact('faceSym', t('Flächensymmetrie', 'Face symmetry'), hmHTML(kind.faceSymmetry))}
+      ${fact('eigen', t('Eigensymmetrie', 'Eigensymmetry'), hmHTML(kind.eigensymmetry))}
+      ${fact('position', t('Lage', 'Position'), `${kind.general ? t('allgemein', 'general') : t('speziell', 'special')} (${kind.faces} <i>${kind.letter}</i>)`)}
+      ${fact('closed', t('Geschlossen', 'Closed'), yesno(!body.closing.length))}
+      ${body.closing.length && !state.openForm ? fact('closing', t('In der Zeichnung geschlossen durch', 'Closed in the drawing by'), closing, true) : ''}
     </dl>`;
 }
 
@@ -563,7 +566,6 @@ const HABIT_NAMES = {
 
 function exampleData(v: View, example: Example, body: Combination, col: Colors) {
   const g = v.group;
-  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const rows = body.forms.map((f, i) => {
     const kind = formOfFace(example.group, f.hkl);
     return `<tr${f.present ? '' : ' class="gone"'}><td><i class="sw" style="background:${formSwatch(col, i)}"></i>${formName(kind)}</td><td>{${hklHTML(f.hkl)}}</td><td class="num">${
@@ -579,8 +581,8 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
       <th>${t('Form', 'Form')}</th><th>${t('Symbol', 'Symbol')}</th><th>${t('Flächen', 'Faces')}</th><th>${t('Eigen&shy;symmetrie', 'Eigen&shy;symmetry')}</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${body.forms.some((f) => f.present < f.faces) ? `<p class="note">${t('Grau: Die Form ist bei diesen Abständen ganz weggeschnitten; „x von y“: einzelne Flächen fehlen.', 'Grey: the form is cut away completely at these distances; “x of y”: single faces are missing.')}</p>` : ''}
     <dl class="facts">
-      ${fact(t('Flächen insgesamt', 'Faces in all'), String(body.faces.length))}
-      ${fact(t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
+      ${fact('total', t('Flächen insgesamt', 'Faces in all'), String(body.faces.length))}
+      ${fact('habit', t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
     </dl>
     ${exampleText(example.note).split('\n\n').map((p) => `<p class="note">${p}</p>`).join('')}
     <p class="note">${t('Die App teilt den Habitus nach den drei Hauptausdehnungen L₁ ≥ L₂ ≥ L₃ in drei Grundtypen ein: Sind alle ähnlich gross (L₃/L₁ mindestens ⅔), ist der Kristall isometrisch. Sonst heisst er prismatisch, wenn eine Richtung deutlich länger ist als die beiden anderen (L₂/L₁ unter ⅔), und planar, wenn eine deutlich kürzer ist (L₃/L₂ unter ⅔). Trifft beides oder keines zu, entscheidet das kleinere der beiden Verhältnisse. Angegeben ist der Habitus des gezeichneten Kristalls: Die Abstände der Formen sind, wenn nichts anderes gesagt ist, nach Lehrbuchabbildungen gewählt und nicht gemessen.', 'The app sorts the habit into three basic types by the three principal extents L₁ ≥ L₂ ≥ L₃: if all are similar (L₃/L₁ at least ⅔), the crystal is isometric. Otherwise it is called prismatic if one direction is markedly longer than the other two (L₂/L₁ below ⅔), and planar if one is markedly shorter (L₃/L₂ below ⅔). If both or neither holds, the smaller of the two ratios decides. The habit given is that of the crystal drawn: unless said otherwise, the distances of the forms are chosen after textbook figures, not measured.')}</p>
@@ -619,7 +621,6 @@ function keyData(v: View, col: Colors) {
   const n = v.site.multiplicity;
   const position = `${special ? t('speziell', 'special') : t('allgemein', 'general')} (${n} <i>${v.site.letter}</i>, ${t('Lagesymmetrie', 'site symmetry')} ${hmHTML(v.site.symbol)})`;
   const lower = v.poles.filter((p) => p.p[2] < -1e-9).length;
-  const fact = (name: string, value: string, wide = false) => `<div${wide ? ' class="wide"' : ''}><dt>${name}</dt><dd>${value}</dd></div>`;
   const note = !state.object ? '' : special
     ? t(`${v.site.stabiliser} der ${g.order} Operationen halten den Ausgangspol fest: ${n} ${n === 1 ? 'Stelle' : 'Stellen'} (${n - lower} oben, ${lower} unten).`, `${v.site.stabiliser} of the ${g.order} operations keep the starting pole in place: ${n} ${n === 1 ? 'place' : 'places'} (${n - lower} above, ${lower} below).`)
     : t(`${n} ${n === 1 ? 'Pol' : 'Pole'} (${n - lower} oben, ${lower} unten).`, `${n} ${n === 1 ? 'pole' : 'poles'} (${n - lower} above, ${lower} below).`);
@@ -633,13 +634,13 @@ function keyData(v: View, col: Colors) {
     <div class="info-head"><div class="hm-big">${hmHTML(g.symbol)}</div>
       <div class="hm-meta"><span>${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span><span>Schoenflies ${schoenfliesHTML(g.schoenflies)}</span></div></div>
     <dl class="facts">
-      ${fact(t('Volles Symbol', 'Full symbol'), full)}
-      ${fact(t('Ordnung', 'Order'), String(g.order))}
-      ${fact(t('Laue-Klasse', 'Laue class'), hmHTML(g.laue))}
-      ${fact(t('Zentrosymmetrisch', 'Centrosymmetric'), yesno(g.centrosymmetric))}
-      ${fact(t('Enantiomorph', 'Enantiomorphic'), yesno(g.enantiomorphic))}
-      ${fact(t('Polar', 'Polar'), yesno(g.polar))}
-      ${state.object ? fact(t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
+      ${fact('full', t('Volles Symbol', 'Full symbol'), full)}
+      ${fact('order', t('Ordnung', 'Order'), String(g.order))}
+      ${fact('laue', t('Laue-Klasse', 'Laue class'), hmHTML(g.laue))}
+      ${fact('centro', t('Zentrosymmetrisch', 'Centrosymmetric'), yesno(g.centrosymmetric))}
+      ${fact('enantio', t('Enantiomorph', 'Enantiomorphic'), yesno(g.enantiomorphic))}
+      ${fact('polar', t('Polar', 'Polar'), yesno(g.polar))}
+      ${state.object ? fact('start', t('Lage des Ausgangspols', 'Position of the starting pole'), position, true) : ''}
     </dl>
     ${note ? `<p class="note">${note} ${hint}</p>` : ''}
     ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
@@ -1047,7 +1048,10 @@ else plainSectionHeads();
 setUpFrame();
 start3d();
 insertVersion(VERSION);
-initHelp({ tips: TIPS });
+initHelp({
+  tips: TIPS, sections: SECTIONS, labels: LABELS,
+  helpMode: () => (state.mode === 'forms' && exampleOf(state) ? 'example' : state.mode),
+});
 for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);
 elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(settingsOf(b.dataset.symbol as string)[0]).schoenflies)}`));
 render();
