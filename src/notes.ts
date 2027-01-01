@@ -184,8 +184,11 @@ function growthState(fig: Element) {
 }
 
 async function growth3d(fig: HTMLElement) {
-  const view = await view3dOf(fig, fig.querySelector('.w-3d') as HTMLElement);
+  const box = fig.querySelector('.w-3d') as HTMLElement;
+  const view = await view3dOf(fig, box);
   if (!view) return;
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', t('3D-Ansicht des Kristalls', '3D view of the crystal'));
   const col = colors3dOf(document.body);
   // the crystal alone, larger, as there is no sphere around it
   const state = { ...growthState(fig).state, size: 1.2, sphere: false, globe: false, plane: false, poles: false, axes: false, rays: false, faceNormals: false };
