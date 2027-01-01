@@ -95,7 +95,7 @@ Shared fonts, styles and controls come from
 | `sel` | Zones: up to two chosen faces, e.g. `0,0,1;1,1,1` |
 | `zone` | Zones: the axis of the zone shown, `u,v,w` |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
-| `allhkl`, `zsphere`, `zelements`, `znormals` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone in 3D, `0` or `1` |
+| `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
 
 The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
 not lose them.

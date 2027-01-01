@@ -91,6 +91,8 @@ export type AppState = {
   zoneElements: boolean;
   /** Mode 'zones': in the 3D construction the face normals of the zone shown, with their poles and indices. */
   zoneNormals: boolean;
+  /** Mode 'zones': on the crystal the edges parallel to the axis of the zone shown, drawn thick. */
+  zoneEdges: boolean;
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
@@ -100,7 +102,7 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
   tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', measured: Object.freeze([]) as unknown as string[],
-  allIndices: false, zoneSphere: false, zoneElements: false, zoneNormals: false,
+  allIndices: false, zoneSphere: false, zoneElements: false, zoneNormals: false, zoneEdges: false,
 });
 
 export const SIZE_RANGE = [0.3, 1.2] as const;
@@ -117,14 +119,14 @@ export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + r
 
 const BOOLEANS = [
   'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
-  'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals',
+  'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals', 'zoneEdges',
 ] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
   elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
-  allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals',
+  allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals', zoneEdges: 'zedges',
 };
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;

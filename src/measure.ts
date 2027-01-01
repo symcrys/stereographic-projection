@@ -93,6 +93,7 @@ export function setUpMeasure(app: App) {
   input_('opt-all').addEventListener('change', () => app.change({ allIndices: input_('opt-all').checked }));
   input_('opt-ball').addEventListener('change', () => app.change({ zoneSphere: input_('opt-ball').checked }));
   input_('opt-normals').addEventListener('change', () => app.change({ zoneNormals: input_('opt-normals').checked }));
+  input_('opt-edges').addEventListener('change', () => app.change({ zoneEdges: input_('opt-edges').checked }));
 
   // a tap, not a drag that turns or moves a drawing, and not with a second finger
   const taps = (el: Element, tapped: (x: number, y: number) => void) => {
@@ -182,6 +183,8 @@ export function syncMeasure(state: AppState, v: View) {
   input_('opt-ball').checked = state.zoneSphere;
   input_('opt-normals').checked = state.zoneNormals;
   input_('opt-normals').disabled = !zones.zone;
+  input_('opt-edges').checked = state.zoneEdges;
+  input_('opt-edges').disabled = !zones.zone;
 }
 
 const fact = (k: FactKey, name: string, value: string) => `<div data-fact="${k}" data-tip="${FACTS[k].tip}"><dt>${name}</dt><dd>${value}</dd></div>`;

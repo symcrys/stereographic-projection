@@ -46,6 +46,10 @@ export type Content = {
   zone?: { axis: Vec3, color: string } | null,
   /** the angle between two face normals, with its value */
   arc?: { from: Vec3, to: Vec3, color: string, text: string } | null,
+  /** faces of the crystal, as 'h,k,l', that keep their full colour while the others are paled; not set: all alike */
+  lit?: ReadonlySet<string> | null,
+  /** the edges of the lit faces that are parallel to the zone axis, drawn thick in the colour of the zone */
+  parallelEdges?: boolean,
   /** faces of the crystal, as 'h,k,l', picked out in a colour */
   tinted?: ReadonlyMap<string, string>,
   /** faces named by their indices where the poles are not drawn */
@@ -452,9 +456,12 @@ export class View3D {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(triangles, 3));
       g.computeVertexNormals();
+      // the colour of the face, paler by this share of the paper; faces that are lit are told from the rest by it alone
+      const lit = content.lit && !closing && content.lit.has(hkl.join(','));
+      const base = form === undefined ? closing ? col.crystal2 : col.crystal : formColor(form);
+      const pale = lit ? form === undefined ? 0 : 0.08 : content.lit ? form === undefined ? 0.65 : 0.72 : form === undefined ? 0 : 0.38;
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: tint ? new THREE.Color(tint).lerp(new THREE.Color(col.paper), 0.2) : form === undefined ? new THREE.Color(closing ? col.crystal2 : col.crystal)
-          : new THREE.Color(formColor(form)).lerp(new THREE.Color(col.paper), 0.38), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
+        color: tint ? new THREE.Color(tint).lerp(new THREE.Color(col.paper), 0.2) : new THREE.Color(base).lerp(new THREE.Color(col.paper), pale), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
         polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       }));
       mesh.renderOrder = 2; // after the equator plane, which it pierces
@@ -475,6 +482,7 @@ export class View3D {
     }
     this.content.add(this.lines(edges, col.edge, 1));
     this.addFaceNormals(content, crystal);
+    this.addParallelEdges(content, crystal);
     if (!content.poles) return;
     const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
     this.content.add(this.lines(normals, col.muted, 0.8));
@@ -503,6 +511,24 @@ export class View3D {
       this.content.add(object);
     }
     this.content.add(this.lines(lines, normals.color, 1));
+  }
+
+  /** The edges in which the faces of the zone meet: they are parallel to its axis. */
+  private addParallelEdges({ parallelEdges, zone, lit }: Content, crystal: NonNullable<Content['crystal']>) {
+    if (!parallelEdges || !zone || !lit) return;
+    const axis = vector(zone.axis).normalize(), up = new THREE.Vector3(0, 1, 0);
+    const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
+    for (const { verts, closing, hkl } of crystal.faces) {
+      if (closing || !lit.has(hkl.join(','))) continue;
+      verts.forEach((from, i) => {
+        const a = vector(from), along = vector(verts[(i + 1) % verts.length]).sub(a), length = along.length();
+        if (length < 1e-6 || new THREE.Vector3().crossVectors(along, axis).length() > 1e-4 * length) return;
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, length, 10), material);
+        rod.quaternion.setFromUnitVectors(up, along.clone().normalize());
+        rod.position.copy(a).addScaledVector(along, 0.5);
+        this.content.add(rod);
+      });
+    }
   }
 
   /** A zone: the circle in the plane of the face normals, and the zone axis. */

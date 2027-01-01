@@ -786,6 +786,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
 /** The 3D construction of the mode of the zones: the crystal, and what is measured on it. */
 function showZones(view: View3D, v: View, col: Colors3d) {
   const zones = v.zones!, ball = state.zoneSphere;
+  const zoneFaces = zones.zone && new Set(zones.zone.faces.map((f) => f.join(',')));
   const current = state.tool === 'face' ? zones.measured.slice(-1) : zones.picked;
   const arc = v.scene.arc;
   view.show({
@@ -793,7 +794,9 @@ function showZones(view: View3D, v: View, col: Colors3d) {
     elements: state.zoneElements, poles: ball, indices: ball && state.allIndices, rays: false, globe: false, sphere: ball, plane: false,
     dirColors: state.dirColors, hidden: new Set(state.hidden), mark: null,
     zone: zones.zone ? { axis: zones.zone.dir, color: col.accent } : null,
-    normals: state.zoneNormals && zones.zone ? { faces: new Set(zones.zone.faces.map((f) => f.join(','))), color: col.accent } : null,
+    lit: zoneFaces,
+    parallelEdges: state.zoneEdges,
+    normals: state.zoneNormals && zoneFaces ? { faces: zoneFaces, color: col.accent } : null,
     arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
     tinted: new Map(current.map((f) => [f.join(','), col.pick])),
     named: new Set((state.allIndices ? zones.faces : current).map((f) => f.join(','))),

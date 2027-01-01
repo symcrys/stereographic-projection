@@ -225,8 +225,8 @@ export const HELP: HelpData = {
     {
       mode: 'zones', id: 'construction', viewport: '.p-b', urlState: ZONE,
       title: t('Kristall', 'Crystal'),
-      text: t(p('Der Kristall, dessen Flächen man antippt. Gewählte Flächen sind gelb. Eine Zone zeigt er mit Ring und Achse, einen Winkel mit den beiden Flächennormalen und dem Bogen dazwischen.'),
-        p('The crystal whose faces you tap. Chosen faces are yellow. It shows a zone with a ring and an axis, an angle with the two face normals and the arc between them.')),
+      text: t(p('Der Kristall, dessen Flächen man antippt. Gewählte Flächen sind gelb. Bei einer Zone behalten ihre Flächen die volle Farbe, die übrigen werden blass; dazu kommen Ring und Achse. Einen Winkel zeigt er mit den beiden Flächennormalen und dem Bogen dazwischen.'),
+        p('The crystal whose faces you tap. Chosen faces are yellow. With a zone its faces keep their full colour and the others turn pale; a ring and an axis are added. An angle is shown with the two face normals and the arc between them.')),
       entryList: [
         { showIt: '#image-b', name: t('Fläche antippen', 'Tap a face'), text: t('Wählt die Fläche; Ziehen dreht den Kristall, Mausrad oder zwei Finger vergrössern.', 'Chooses the face; drag to turn the crystal, mouse wheel or two fingers to zoom.') },
         { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },
@@ -244,6 +244,7 @@ export const HELP: HelpData = {
         { showIt: '#zone-wulff', name: t('Wulffsches Netz', 'Wulff net'), text: t('Unter dem Stereogramm, mit „Netz drehen“; darauf liest man Winkel auf Grosskreisen ab.', 'Under the stereogram, turned with “Turn the net”; on it you read angles on great circles.') },
         { showIt: '#opt-all', name: t('Alle Indizes', 'All indices'), text: t('Beschriftet alle Pole.', 'Labels all poles.') },
         { showIt: '#opt-ball', name: t('Umkugel und Pole', 'Sphere and poles'), text: t('Zeigt in 3D die Kugel mit den Flächennormalen und Polen.', 'Shows in 3D the sphere with the face normals and poles.') },
+        { showIt: '#opt-edges', name: t('Parallele Kanten', 'Parallel edges'), text: t('Zeichnet auf dem Kristall die Kanten dick, in denen sich Flächen der gewählten Zone schneiden. Sie sind der Zonenachse parallel. Treffen sich keine zwei Flächen der Zone an einer Kante, gibt es nichts zu zeigen.', 'Draws thick the edges of the crystal in which faces of the chosen zone meet. They are parallel to the zone axis. Where no two faces of the zone meet in an edge, there is nothing to show.') },
         { showIt: '#opt-normals', name: t('Normalen der Zone', 'Zone normals'), text: t('Zeigt in 3D nur für die Flächen der gewählten Zone die Normalen, Pole und Indizes. Die Pole liegen auf dem Zonenring.', 'Shows in 3D the normals, poles and indices of the faces of the chosen zone only. The poles lie on the zone ring.') },
       ],
     },
