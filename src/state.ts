@@ -6,6 +6,7 @@ import { canonicalAxis, hiddenAfter, isZoneOf, zonesOfFaces } from './zones.ts';
 
 import type { Vec3 } from './vectors.ts';
 import { projectionsOf } from './projection.ts';
+import { UNITS } from './units.ts';
 import { crystalForms, faceOrbit, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, reducedDirection, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
@@ -17,6 +18,10 @@ export const ZONE_VIEW = 4;
 export type Tool = (typeof TOOLS)[number];
 
 export type AppState = {
+  /** The area “Learn” with its start page (learn.ts); false: “Explore”, the drawings. */
+  learn: boolean;
+  /** Number of the unit opened last, 0: none. Only in storage, not in the link. */
+  lastUnit: number;
   /**
    * 'group': the point group with an object; 'forms': a crystal form of the group or an example crystal; 'zones': that
    * crystal with the tools that measure its zones, angles and faces.
@@ -115,7 +120,7 @@ export type AppState = {
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
-  mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
+  learn: false, lastUnit: 0, mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
@@ -137,13 +142,13 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
 const BOOLEANS = [
-  'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'faceNormals', 'facePattern', 'fourIndices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
+  'learn', 'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'faceNormals', 'facePattern', 'fourIndices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
   'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals', 'zoneEdges',
 ] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
-  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices', faceNormals: 'normals', facePattern: 'pattern', fourIndices: 'hkil',
+  learn: 'learn', elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices', faceNormals: 'normals', facePattern: 'pattern', fourIndices: 'hkil',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
   allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals', zoneEdges: 'zedges',
 };
@@ -227,6 +232,7 @@ export function checkState(raw: unknown): AppState {
   for (const k of BOOLEANS) if (typeof r[k] === 'boolean') s[k] = r[k];
   if (Array.isArray(r.hidden)) s.hidden = [0, 1, 2].filter((k) => (r.hidden as unknown[]).includes(k));
   if (r.view === 1 || r.view === 2 || r.view === 3 || (r.view === ZONE_VIEW && s.mode === 'zones')) s.view = r.view;
+  if (Number.isInteger(r.lastUnit) && (r.lastUnit as number) >= 0 && (r.lastUnit as number) <= UNITS.length) s.lastUnit = r.lastUnit as number;
   s.tool = TOOLS.find((k) => k === r.tool) ?? 'zone';
   const faces = facesOf(s);
   s.picked = keptFaces(r.picked, faces);
@@ -338,6 +344,16 @@ export function stateOfHash(hash: string): AppState | null {
     if (v === '0' || v === '1') raw[k] = v === '1';
   }
   return checkState(raw);
+}
+
+/**
+ * The state after following a link address: its own, with what only the storage holds. “#learn=1” alone names the area
+ * and no state. Null if the address names neither.
+ */
+export function followLink(before: AppState, hash: string): AppState | null {
+  const s = stateOfHash(hash);
+  if (s) return { ...s, lastUnit: before.lastUnit };
+  return new URLSearchParams(hash.replace(/^#/, '')).get('learn') === '1' ? { ...before, learn: true } : null;
 }
 
 export const STORAGE_KEY = 'stereographic-projection-state';

@@ -17,10 +17,11 @@ import { colors3dOf, colorsOf, contentOf, elementsShown, svgFile } from './conte
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
+import { setUpLearn } from './learn.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
-import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY, ZONE_VIEW } from './state.ts';
+import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
@@ -47,12 +48,17 @@ const phone = initPhone();
 function storedState(): AppState {
   try { return checkState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return { ...DEFAULT_STATE }; }
 }
-/** A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms. */
-const forDevice = (s: AppState): AppState => (phone && s.mode === 'zones' ? { ...s, mode: 'forms' } : s);
+/**
+ * A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms, and it has the
+ * notes and the quiz in place of “Learn”.
+ */
+const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
 // the link takes precedence over the storage
-const fromLink = stateOfHash(location.hash);
-let state: AppState = forDevice(fromLink ?? storedState());
-let writeLink = fromLink !== null;
+const stored = storedState();
+const fromLink = followLink(stored, location.hash);
+let state: AppState = forDevice(fromLink ?? stored);
+// only a link with a state: “#learn=1” stays as it is until something changes, so that a reload keeps the stored state
+let writeLink = fromLink !== null && new URLSearchParams(location.hash.slice(1)).has('m');
 
 function store() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* go on without storage */ }
@@ -439,7 +445,7 @@ function bindControls() {
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
   // the initial settings include the settings of the groups not shown
-  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
+  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
@@ -904,6 +910,7 @@ let current: View;
 function placeCross() {
   const svg = graphic('image-a');
   const { width, height } = svg.getBoundingClientRect();
+  if (!width) return; // not shown, e.g. on the start page of “Learn”
   svg.querySelector('.cross')?.setAttribute('transform', crossTransform(drawingZoom?.viewBox() ?? `0 0 ${SIZE} ${SIZE}`, width, height));
 }
 
@@ -938,6 +945,9 @@ function watchRoom() {
 }
 
 function render() {
+  // the area first: on the start page of “Learn” there are no drawings
+  learn.reconcile();
+  if (state.learn) { store(); return; }
   // the mode first: what is shown, and so measured, depends on it
   document.body.dataset.mode = state.mode;
   document.body.classList.toggle('boxed', roomForBox());
@@ -1089,6 +1099,12 @@ function copyLinkButton() {
 }
 
 // ------------------------------------------------------------------ start
+const learn = setUpLearn({
+  state: () => state,
+  change,
+  remember: (lastUnit) => { state = { ...state, lastUnit }; store(); },
+});
+$('area-notes').setAttribute('href', t('notes.de.html', 'notes.html'));
 buildPicker();
 buildSystems();
 bindControls();
@@ -1113,7 +1129,7 @@ render();
 watchRoom();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
-  const s = stateOfHash(location.hash);
+  const s = followLink(state, location.hash);
   // read before the redraw writes the link anew
   const at = history.state as { info: number, y: number, form: string } | null;
   if (!s) return;

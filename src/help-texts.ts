@@ -15,6 +15,10 @@ import type { Section } from '@symcrys/app-kit/js/help.js';
 import { t } from '@symcrys/app-kit/js/language.js';
 
 export const TIPS: Record<string, string> = {
+  'area-explore': t('Die Zeichnungen: Punktgruppen, Kristallformen und Zonen.', 'The drawings: point groups, crystal forms and zones.'),
+  'area-learn': t('Die Einheiten mit Skript und Quiz.', 'The units with notes and quiz.'),
+  'area-notes': t('Das Skript zum Stoff.', 'The notes on the subject.'),
+  'area-quiz': t('Fragen zum Stoff.', 'Questions on the subject.'),
   'tab-group': t('Symmetrie einer Punktgruppe an einem Objekt.', 'The symmetry of a point group on an object.'),
   'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
   'tab-zones': t('Zonen, Winkel und Flächen an einem Kristall messen.', 'Measure zones, angles and faces on a crystal.'),
