@@ -226,6 +226,7 @@ html[data-phone] .zoneboxes, body.fullscreen .zoneboxes { display: none; }
 .zonelist button { min-height: var(--target, 30px); border: 1.5px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer; font: 500 13px var(--font-ui); }
 .zonelist .family { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 10px; text-align: left; }
 .zonelist .family[aria-expanded="true"] { border-color: var(--ctl); }
+.zonelist .family[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 .zonelist .members { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
 .zonelist .members button { padding: 2px 8px; }
 .zonelist .membershead { flex-basis: 100%; color: var(--muted); font-size: 12px; }

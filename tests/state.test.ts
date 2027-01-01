@@ -57,7 +57,7 @@ test('link and storage: the mode of the zones', () => {
   assert.equal(start?.mode, 'zones');
   assert.deepEqual(start?.picked, ['0,0,1', '1,1,1']);
   // a face that the crystal does not have, twice the same and a third one are dropped
-  assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=3,2,1;0,0,1;0,0,1;1,0,0;0,1,0')?.picked, ['0,0,1', '1,0,0']);
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=3,2,1;0,0,1;0,0,1;1,0,0;0,1,0')?.picked, ['0,0,1', '1,0,0', '0,1,0']);
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&faces=1,1,1;x;0,1,1;3,2,1')?.measured, ['1,1,1', '0,1,1']);
   assert.equal(stateOfHash('#m=zones&ex=galena&tool=other')?.tool, 'zone');
   // the axis of a zone without a common factor and in one of its two directions

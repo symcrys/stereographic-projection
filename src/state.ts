@@ -79,7 +79,10 @@ export type AppState = {
   view: number;
   /** Mode 'zones': the tool. */
   tool: Tool;
-  /** Tools 'zone' and 'angle': the faces chosen, at most two, as 'h,k,l'. */
+  /**
+   * Tools 'zone' and 'angle': the faces chosen, as 'h,k,l', in the order of choosing. Each further face shows its zone
+   * with the first one; the angle is that of the first two.
+   */
   picked: string[];
   /** Tool 'zone': the axis of the zone shown as 'u,v,w'; '': none. */
   zone: string;
@@ -212,7 +215,7 @@ export function checkState(raw: unknown): AppState {
   if (r.view === 1 || r.view === 2 || r.view === 3 || (r.view === ZONE_VIEW && s.mode === 'zones')) s.view = r.view;
   s.tool = TOOLS.find((k) => k === r.tool) ?? 'zone';
   const faces = facesOf(s);
-  s.picked = keptFaces(r.picked, faces).slice(0, 2);
+  s.picked = keptFaces(r.picked, faces);
   s.measured = keptFaces(r.measured, faces);
   s.zone = keptAxis(r.zone);
   return s;

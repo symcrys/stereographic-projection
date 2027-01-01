@@ -21,6 +21,8 @@ const FORM = '#m=forms&g=m-3m&f=1,1,1';
 const DISTORTED = '#m=forms&g=m-3m&f=1,1,1&distort=001&factor=1.4';
 const QUARTZ = '#m=forms&ex=quartz-right';
 const ZONE = '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,1,1&zone=-1,1,0';
+// two zones of the same face, for the list of the zones shown
+const ZONES = '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,0,0;1,1,1&zone=-1,1,0';
 
 /** The controls of the toolbar that both modes have. */
 const TOOLBAR = [
@@ -217,7 +219,7 @@ export const HELP: HelpData = {
       text: t(p('Jeder Pol ist die Normale einer Fläche. Die Pole einer Zone liegen auf dem Zonenkreis; die übrigen sind dann blass.'),
         p('Each pole is the normal of a face. The poles of a zone lie on the zone circle; the others are then faded.')),
       entryList: [
-        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche; bei „Zone“ und „Winkel“ wählt nochmaliges Antippen sie ab. Bei „Fläche“ kommt sie zu den gemessenen, „Von vorn“ verwirft diese. Liegen zwei Pole übereinander, nimmt das erste Antippen den oberen und das zweite den unteren.', 'Tap a pole to choose the face; with “Zone” and “Angle”, tapping again drops it. With “Face” it joins the measured faces, and “Start again” discards them. Where two poles lie on top of each other, the first tap takes the upper one and the second the lower one.') },
+        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche; bei „Zone“ und „Winkel“ wählt nochmaliges Antippen sie ab. Bei „Zone“ kann man beliebig viele wählen: Jede weitere zeigt ihre Zone mit der ersten. Wählt man die erste ab, gilt die nächste als erste. Bei „Fläche“ kommt sie zu den gemessenen, „Von vorn“ verwirft diese. Liegen zwei Pole übereinander, nimmt das erste Antippen den oberen und das zweite den unteren.', 'Tap a pole to choose the face; with “Zone” and “Angle”, tapping again drops it. With “Zone” any number can be chosen: each further one shows its zone with the first. If the first is dropped, the next one counts as first. With “Face” it joins the measured faces, and “Start again” discards them. Where two poles lie on top of each other, the first tap takes the upper one and the second the lower one.') },
         { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
         { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung.', 'A short explanation of this drawing.') },
       ],
@@ -241,6 +243,7 @@ export const HELP: HelpData = {
       entryList: [
         { showIt: '#tools', name: t('Werkzeug', 'Tool'), text: t('„Zone“: zwei nicht parallele Flächen legen eine Zone fest. „Winkel“: zwei Flächen, der Winkel dazwischen. „Fläche“: Fläche für Fläche, mit φ und ρ; so entsteht das Stereogramm.', '“Zone”: two faces that are not parallel fix a zone. “Angle”: two faces and the angle between them. “Face”: face by face, with φ and ρ; this builds up the stereogram.') },
         { showIt: '#face-add', name: t('Fläche wählen', 'Choose a face'), text: t('Dasselbe wie Antippen, aus der Liste. Mit der Tastatur: mit den Pfeiltasten wählen, dann Eingabetaste.', 'The same as tapping, from a list. With the keyboard: step through it with the arrow keys, then press Enter.') },
+        { showIt: '#tool-all', name: t('Alle Zonen', 'All zones'), text: t('Bei „Zone“, sobald eine Fläche gewählt ist: wählt zu ihr je eine Fläche jeder Zone, die sie mit drei oder mehr Flächen hat (hat sie keine solche, die Zonen mit zwei Flächen). Wählt man eine dieser Flächen ab, verschwindet ihre Zone, es sei denn, eine andere gewählte Fläche liegt auch darin.', 'With “Zone”, once a face is chosen: chooses, for each zone that the face has with three or more faces, one further face (if it has none, its zones of two faces). Dropping one of these faces removes its zone, unless another chosen face lies in it too.') },
         { showIt: '#tool-clear', name: t('Löschen bzw. Von vorn', 'Clear or Start again'), text: t('Verwirft die Wahl bzw. die Messungen; bei „Fläche“ zeigt „Alle zeigen“ alle Flächen auf einmal.', 'Discards the choice or the measurements; with “Face”, “Show all” shows all faces at once.') },
         { showIt: '#zone-wulff', name: t('Wulffsches Netz', 'Wulff net'), text: t('Unter dem Stereogramm, mit „Netz drehen“; darauf liest man Winkel auf Grosskreisen ab.', 'Under the stereogram, turned with “Turn the net”; on it you read angles on great circles.') },
         { showIt: '#opt-all', name: t('Alle Indizes', 'All indices'), text: t('Beschriftet alle Pole.', 'Labels all poles.') },
@@ -250,12 +253,13 @@ export const HELP: HelpData = {
       ],
     },
     {
-      mode: 'zones', id: 'keydata', viewport: '#info', urlState: ZONE,
+      mode: 'zones', id: 'keydata', viewport: '#info', urlState: ZONES,
       title: t('Kenndaten', 'Key data'),
       text: t(p('Die Ergebnisse des gewählten Werkzeugs. Ein ⓘ oben erklärt jede Angabe.'), p('The results of the chosen tool. The ⓘ at the top explains each entry.')),
       entryList: [
         { showIt: '#info .facts', name: t('Ergebnis', 'Result'), text: t('Zonenachse und Flächen der Zone, die beiden Winkel oder φ und ρ.', 'Zone axis and faces of the zone, the two angles, or φ and ρ.') },
-        { showIt: '#info .zonelist', name: t('Zonen dieses Kristalls', 'Zones of this crystal'), text: t('Alle Zonen mit drei oder mehr Flächen, gleichwertige Achsen ⟨<i>uvw</i>⟩ zusammen. Eine Zeile öffnet die Achsen; ein Knopf zeigt diese Zone.', 'All zones with three or more faces, equivalent axes ⟨<i>uvw</i>⟩ together. A row opens the axes; a button shows that zone.') },
+        { showIt: '#info .shownzones', name: t('Gezeigte Zonen', 'Zones shown'), text: t('Bei mehreren Zonen: die gezeigten mit den beiden Flächen, die sie festlegen. Die markierte Zone ist dick gezeichnet; auf sie beziehen sich die Angaben darüber, der Blick „Zonenachse“, die Normalen der Zone und die parallelen Kanten. Ein Klick auf eine Zeile markiert sie.', 'With several zones: those shown, with the two faces that fix each. The marked zone is drawn thick; the data above, the view “Zone axis”, the zone normals and the parallel edges belong to it. A click on a row marks it.') },
+        { showIt: '#info .zonelist:not(.shownzones)', name: t('Zonen dieses Kristalls', 'Zones of this crystal'), text: t('Alle Zonen mit drei oder mehr Flächen, gleichwertige Achsen ⟨<i>uvw</i>⟩ zusammen. Eine Zeile öffnet die Achsen; ein Knopf zeigt diese Zone.', 'All zones with three or more faces, equivalent axes ⟨<i>uvw</i>⟩ together. A row opens the axes; a button shows that zone.') },
       ],
     },
   ],

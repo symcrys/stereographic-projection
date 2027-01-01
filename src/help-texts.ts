@@ -18,7 +18,7 @@ export const TIPS: Record<string, string> = {
   'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
   'tab-zones': t('Zonen, Winkel und Flächen an einem Kristall messen.', 'Measure zones, angles and faces on a crystal.'),
   'face-add': t('Eine Fläche des Kristalls aus der Liste wählen.', 'Choose a face of the crystal from the list.'),
-  'tool-all': t('Alle Flächen als gemessen zeigen.', 'Show all faces as measured.'),
+  'tool-all': t('Bei „Fläche“ alle Flächen als gemessen zeigen, bei „Zone“ alle Zonen der ersten gewählten Fläche.', 'With “Face”, show all faces as measured; with “Zone”, all zones of the first chosen face.'),
   'tool-clear': t('Die Wahl bzw. die Messungen verwerfen.', 'Discard the choice or the measurements.'),
   'zone-wulff': t('Wulffsches Netz unter das Stereogramm legen.', 'Put the Wulff net under the stereogram.'),
   'zone-wulff-rot': t('Wulffsches Netz um die Blickrichtung drehen.', 'Turn the Wulff net about the viewing direction.'),
@@ -187,7 +187,7 @@ export const SECTIONS: Section[] = [
       BUTTONS_B,
     ], ids: ['view-oblique', 'view-zone', 'export-b'] },
   { heading: '.measurebox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: [
-      t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0.'),
+      t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Jede weitere gewählte Fläche zeigt ihre Zone mit der ersten.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Each further face chosen shows its zone with the first one.'),
       t('<b>Winkel:</b> der Winkel zwischen den Flächennormalen, wie ihn das Reflexionsgoniometer misst.', '<b>Angle:</b> the angle between the face normals, as a reflecting goniometer measures it.'),
       t('<b>Fläche:</b> Fläche für Fläche wie am zweikreisigen Goniometer messen. Azimut φ und Poldistanz ρ legen den Pol fest; so entsteht das Stereogramm.', '<b>Face:</b> measure face by face as on a two-circle goniometer. Azimuth φ and pole distance ρ fix the pole; this builds up the stereogram.'),
     ], ids: ['face-add', 'tool-all', 'tool-clear'] },

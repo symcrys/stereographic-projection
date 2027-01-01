@@ -36,6 +36,38 @@ export function zonesOf(faces: readonly Vec3[]): Zone[] {
   return [...zones.values()].filter((z) => z.faces.length >= ZONE_MIN_FACES);
 }
 
+/** The zones that a face has with the other faces of a crystal. */
+export function zonesThrough(face: Vec3, faces: readonly Vec3[]): Zone[] {
+  const zones = new Map<string, Zone>();
+  for (const other of faces) {
+    const axis = zoneAxisOf(face, other);
+    if (!axis) continue;
+    const uvw = canonicalAxis(axis), key = uvw.join(',');
+    if (!zones.has(key)) zones.set(key, { axis: uvw, faces: faces.filter((f) => inZone(f, uvw)) });
+  }
+  return [...zones.values()];
+}
+
+/**
+ * The faces to choose so that all zones of the first chosen face are shown: one more face for each of its zones that
+ * no chosen face fixes yet, so that taking that face back takes back just that zone. As in the list of the zones of a
+ * crystal these are the zones with ZONE_MIN_FACES faces or more; a face without such a zone gets those of two faces.
+ * `distance` says how far a face is from the first one: of a zone the nearest face is taken. The faces of larger zones
+ * come last.
+ */
+export function withAllZones(chosen: readonly Vec3[], faces: readonly Vec3[], distance: (hkl: Vec3) => number): Vec3[] {
+  const [first, ...rest] = chosen;
+  if (!first) return [];
+  const all = zonesThrough(first, faces);
+  const listed = all.filter((z) => z.faces.length >= ZONE_MIN_FACES);
+  const added = (listed.length ? listed : all)
+    .filter((z) => !rest.some((f) => zoneAxisOf(first, f) && inZone(f, z.axis)))
+    .sort((a, b) => a.faces.length - b.faces.length)
+    .map((z) => z.faces.filter((f) => zoneAxisOf(first, f)).reduce((best, f) => (distance(f) < distance(best) - 1e-9 ? f : best)));
+  // the zone chosen last stays the last
+  return rest.length ? [first, ...added, ...rest] : [first, ...added];
+}
+
 export type ZoneFamily = { name: Vec3, zones: Zone[] };
 
 const size = (v: Vec3) => v.reduce((sum, x) => sum + Math.abs(x), 0);

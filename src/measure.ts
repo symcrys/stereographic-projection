@@ -10,8 +10,8 @@ import { anglesOf } from './scene.ts';
 import { rhoOf, TOOLS } from './state.ts';
 import { project, RADIUS, SIZE } from './stereogram.ts';
 import { hklHTML, hmHTML } from './text.ts';
-import { sameLine } from './vectors.ts';
-import { canonicalAxis } from './zones.ts';
+import { dot, sameLine } from './vectors.ts';
+import { canonicalAxis, withAllZones } from './zones.ts';
 
 import type { FactKey } from './help-texts.ts';
 import type { View } from './scene.ts';
@@ -32,22 +32,37 @@ const face = (hkl: readonly number[]) => `(${hklHTML(hkl)})`;
 const uvw = (axis: readonly number[]) => `[${hklHTML(axis)}]`;
 const degrees = (x: number) => `${x.toFixed(1)}°`;
 
+/** 'u,v,w' of the zone of the faces chosen: that of the last one with the first; '': none. */
+function zoneOfFaces(picked: string[]): string {
+  const [first, ...rest] = picked.map((f) => f.split(',').map(Number) as Vec3);
+  let axis: Vec3 | undefined;
+  for (const face of rest) axis = zoneAxisOf(first, face) ?? axis;
+  return axis ? key(canonicalAxis(axis)) : '';
+}
+
+/** The faces to choose for all zones of the first chosen one; null: no face chosen, or all its zones are shown. */
+function allZones(v: View): string[] | null {
+  const zones = v.zones!;
+  if (!zones.picked.length) return null;
+  const normal = (hkl: Vec3) => v.crystal!.body.form.find((f) => key(f.hkl) === key(hkl))!.normal;
+  const first = normal(zones.picked[0]);
+  const all = withAllZones(zones.picked, zones.faces, (hkl) => -dot(normal(hkl), first));
+  return all.length > zones.picked.length ? all.map(key) : null;
+}
+
 /** What the tool does with a face: chosen or taken back, or measured. */
 export function chosen(state: AppState, hkl: Vec3): Partial<AppState> {
   const k = key(hkl);
   if (state.tool === 'face') return { measured: [...state.measured.filter((f) => f !== k), k] };
-  // a third face starts anew
-  const picked = state.picked.includes(k) ? state.picked.filter((f) => f !== k) : state.picked.length >= 2 ? [k] : [...state.picked, k];
+  // for an angle a third face starts anew; for zones every further face adds its zone with the first
+  const picked = state.picked.includes(k) ? state.picked.filter((f) => f !== k) : state.tool === 'angle' && state.picked.length >= 2 ? [k] : [...state.picked, k];
   // another tool than 'zone' leaves no zone behind: it would not be the zone of the faces chosen now
-  if (state.tool !== 'zone') return { picked, zone: '' };
-  const [a, b] = picked.map((f) => f.split(',').map(Number) as Vec3);
-  const axis = a && b && zoneAxisOf(a, b);
-  return { picked, zone: axis ? key(canonicalAxis(axis)) : '' };
+  return { picked, zone: state.tool === 'zone' ? zoneOfFaces(picked) : '' };
 }
 
 const TOOL_NAMES: Record<Tool, string> = { zone: t('Zone', 'Zone'), angle: t('Winkel', 'Angle'), face: t('Fläche', 'Face') };
 const TOOL_TIPS: Record<Tool, string> = {
-  zone: t('Die Zone zweier Flächen: Zonenkreis, Achse und alle ihre Flächen.', 'The zone of two faces: zone circle, axis and all its faces.'),
+  zone: t('Zonen: die der ersten gewählten Fläche mit jeder weiteren, je mit Zonenkreis, Achse und Flächen.', 'Zones: those of the first chosen face with each further one, with zone circle, axis and faces.'),
   angle: t('Den Winkel zwischen zwei Flächen messen.', 'Measure the angle between two faces.'),
   face: t('Flächen einzeln messen und das Stereogramm aufbauen.', 'Measure faces one by one and build up the stereogram.'),
 };
@@ -56,6 +71,9 @@ const HINTS: Record<Tool, string> = {
   angle: t('Zwei Flächen am Kristall oder zwei Pole im Stereogramm antippen.', 'Tap two faces on the crystal or two poles in the stereogram.'),
   face: t('Fläche antippen: Ihr Pol kommt ins Stereogramm, mit φ und ρ wie am Goniometer.', 'Tap a face: its pole joins the stereogram, with φ and ρ as on a goniometer.'),
 };
+
+/** With a zone shown, what a further face does. */
+const MORE_HINT = t('Jede weitere Fläche zeigt ihre Zone mit der ersten; nochmals antippen nimmt sie zurück.', 'Each further face shows its zone with the first; tap it again to take it back.');
 
 export function setUpMeasure(app: App) {
   $('tools').innerHTML = TOOLS.map((k) => `<button type="button" data-tool="${k}" aria-pressed="false" data-tip="${TOOL_TIPS[k]}">${TOOL_NAMES[k]}</button>`).join('');
@@ -69,7 +87,11 @@ export function setUpMeasure(app: App) {
     app.change(chosen({ ...state, picked: state.tool === 'face' ? state.picked : app.view().zones!.picked.map(key) }, hkl));
   };
   button('tool-clear').addEventListener('click', () => app.change(app.state().tool === 'face' ? { measured: [] } : { picked: [], zone: '' }));
-  button('tool-all').addEventListener('click', () => app.change({ measured: app.view().zones!.faces.map(key) }));
+  button('tool-all').addEventListener('click', () => {
+    if (app.state().tool === 'face') return app.change({ measured: app.view().zones!.faces.map(key) });
+    const picked = allZones(app.view());
+    if (picked) app.change({ picked, zone: zoneOfFaces(picked) });
+  });
   // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
   // and other keys would change the value and so choose a face at every press: they only step through it here, and
   // Enter chooses.
@@ -134,6 +156,12 @@ export function setUpMeasure(app: App) {
     const family = target.closest<HTMLElement>('button[data-family]');
     // an open family closes, as it says to a screen reader
     if (family) return app.change({ zone: family.getAttribute('aria-expanded') === 'true' ? '' : family.dataset.family!, picked: [] });
+    // the face of a zone shown goes to the end of the chosen ones: its zone is then the current one
+    const current = target.closest<HTMLElement>('button[data-current]')?.dataset.current;
+    if (current) {
+      const picked = [...app.view().zones!.picked.map(key).filter((f) => f !== current), current];
+      return app.change({ picked, zone: zoneOfFaces(picked) });
+    }
     const zone = target.closest<HTMLElement>('button[data-zone]');
     if (zone) return app.change({ zone: zone.dataset.zone === state.zone ? '' : zone.dataset.zone!, picked: [] });
     const row = target.closest('tr')?.querySelector<HTMLElement>('button[data-measured]');
@@ -160,11 +188,13 @@ export function syncMeasure(state: AppState, v: View) {
   const zones = v.zones;
   if (!zones) return;
   elements('#tools button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === state.tool)));
-  $('tool-hint').textContent = HINTS[state.tool];
+  $('tool-hint').textContent = state.tool === 'zone' && zones.picked.length > 1 ? MORE_HINT : HINTS[state.tool];
   const measuring = state.tool === 'face';
   const list = measuring ? zones.measured : zones.picked;
   const said = measuring
     ? t(`Gemessen <b>${list.length} von ${zones.faces.length}</b> Flächen`, `Measured <b>${list.length} of ${zones.faces.length}</b> faces`)
+    // more than two do not fit into the line: the first, which the zones share, and how many more
+    : list.length > 2 ? t(`Zuerst <b>${face(list[0])}</b>, ${list.length - 1} weitere`, `First <b>${face(list[0])}</b>, ${list.length - 1} more`)
     : `${t('Gewählt', 'Chosen')} <b>${list.length ? list.map(face).join(', ') : '–'}</b>`;
   // a live region: written only on a change, or a screen reader says it again at every redraw
   const status = $('tool-state');
@@ -172,8 +202,9 @@ export function syncMeasure(state: AppState, v: View) {
     status.innerHTML = said;
     status.dataset.html = said;
   }
-  button('tool-all').hidden = !measuring;
-  button('tool-all').disabled = zones.measured.length === zones.faces.length;
+  button('tool-all').hidden = state.tool === 'angle';
+  button('tool-all').textContent = measuring ? t('Alle zeigen', 'Show all') : t('Alle Zonen', 'All zones');
+  button('tool-all').disabled = measuring ? zones.measured.length === zones.faces.length : !allZones(v);
   button('tool-clear').textContent = measuring ? t('Von vorn', 'Start again') : t('Löschen', 'Clear');
   button('tool-clear').disabled = measuring ? !state.measured.length : !zones.picked.length && !(state.tool === 'zone' && state.zone);
   // the faces as a list, for the keyboard and for faces that are hard to hit
@@ -252,16 +283,24 @@ export function measureData(state: AppState, v: View, crystal: string): string {
       <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.')}</p>`;
   }
   const zone = zones.zone;
-  const parallel = !zone && a && b && sameLine(normal(a), normal(b))
-    ? `<p class="note">${t(`${face(a)} und ${face(b)} sind parallel und liegen in vielen Zonen zugleich. Zwei nicht parallele Flächen wählen.`, `${face(a)} and ${face(b)} are parallel and lie in many zones at once. Choose two faces that are not parallel.`)}</p>` : '';
+  // a face parallel to the first one fixes no zone with it
+  const last = zones.picked[zones.picked.length - 1];
+  const parallel = !a || last === a || !sameLine(normal(a), normal(last)) ? ''
+    : `<p class="note">${zone
+      ? t(`${face(last)} ist parallel zu ${face(a)} und liegt in jeder ihrer Zonen; einen weiteren Zonenkreis gibt es dadurch nicht.`, `${face(last)} is parallel to ${face(a)} and lies in each of its zones; it adds no zone circle.`)
+      : t(`${face(a)} und ${face(last)} sind parallel und liegen in vielen Zonen zugleich. Eine Fläche wählen, die nicht parallel zu ${face(a)} ist.`, `${face(a)} and ${face(last)} are parallel and lie in many zones at once. Choose a face that is not parallel to ${face(a)}.`)}</p>`;
   // the faces in the order whose product is the axis as written
-  const order = zone && a && b ? [[a, b], [b, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(zone.axis)) : undefined;
+  const by = zone?.by;
+  const order = zone && a && by ? [[a, by], [by, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(zone.axis)) : undefined;
   const facts = zone ? `<dl class="facts">
       ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(zone.axis)} = ${face(order[0])} × ${face(order[1])}` : uvw(zone.axis))}
       ${zones.angle === null ? '' : fact('normalAngle', t('Winkel der Normalen', 'Angle between the normals'), degrees(zones.angle))}
       ${fact('zoneFaces', t('Flächen in der Zone', 'Faces in the zone'), String(zone.faces.length))}
     </dl><p class="facelist">${zone.faces.map((f) => `<span>${face(f)}</span>`).join(' ')}</p>` : '';
-  return `${head(zone ? `Zone ${uvw(zone.axis)}` : t('Zonen', 'Zones'))}${parallel}${facts}
+  // several zones: which there are, and which one the above is about
+  const several = zones.shown.length > 1 ? `<h3>${t('Gezeigte Zonen', 'Zones shown')}</h3>
+    <p class="note">${t('Die Angaben oben, der dicke Kreis, der Blick «Zonenachse», Normalen und parallele Kanten gehören zur markierten Zone.', 'The data above, the thick circle, the view “Zone axis”, normals and parallel edges belong to the marked zone.')}</p>
+    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.by!)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${face(a)} × ${face(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
+  return `${head(zone ? `Zone ${uvw(zone.axis)}` : t('Zonen', 'Zones'))}${parallel}${facts}${several}
     <h3>${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>${familyList(state, v)}`;
 }
-

@@ -42,14 +42,14 @@ export type Content = {
   hidden: ReadonlySet<number>,
   /** the direction whose elements are picked out, the others faded; null: none */
   mark: Vec3 | null,
-  /** a zone: its circle and its axis */
-  zone?: { axis: Vec3, color: string } | null,
+  /** zones: their circles and axes; the current one is drawn thicker */
+  zones?: { axis: Vec3, color: string, current: boolean }[],
   /** the angle between two face normals, with its value */
   arc?: { from: Vec3, to: Vec3, color: string, text: string } | null,
   /** faces of the crystal, as 'h,k,l', that keep their full colour while the others are paled; not set: all alike */
   lit?: ReadonlySet<string> | null,
-  /** the edges of the lit faces that are parallel to the zone axis, drawn thick in the colour of the zone */
-  parallelEdges?: boolean,
+  /** the faces of a zone whose common edges, parallel to its axis, are drawn thick; not set: none */
+  parallelEdges?: { faces: ReadonlySet<string>, color: string } | null,
   /** faces of the crystal, as 'h,k,l', picked out in a colour */
   tinted?: ReadonlyMap<string, string>,
   /** faces named by their indices where the poles are not drawn */
@@ -300,7 +300,7 @@ export class View3D {
     if (content.elements || content.mark) this.addElements(content, col);
     if (content.orbit) this.addObjects(content, content.orbit, col);
     if (content.crystal) this.addCrystal(content, content.crystal, col);
-    this.addZone(content);
+    this.addZones(content);
     this.addArc(content);
     this.addAxisLabels(content.axisLabels, col);
     this.requestRender();
@@ -514,11 +514,11 @@ export class View3D {
   }
 
   /** The edges in which two faces of the zone meet: they are parallel to its axis. */
-  private addParallelEdges({ parallelEdges, zone, lit }: Content, crystal: NonNullable<Content['crystal']>) {
-    if (!parallelEdges || !zone || !lit) return;
+  private addParallelEdges({ parallelEdges }: Content, crystal: NonNullable<Content['crystal']>) {
+    if (!parallelEdges) return;
     const up = new THREE.Vector3(0, 1, 0);
-    const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
-    const faces = crystal.faces.filter((f) => !f.closing && lit.has(f.hkl.join(','))).map((f) => f.verts.map(vector));
+    const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(parallelEdges.color) });
+    const faces = crystal.faces.filter((f) => !f.closing && parallelEdges.faces.has(f.hkl.join(','))).map((f) => f.verts.map(vector));
     faces.forEach((face, i) => {
       for (const other of faces.slice(i + 1)) {
         // two faces of a convex solid have two corners in common only if they meet in an edge
@@ -533,15 +533,17 @@ export class View3D {
     });
   }
 
-  /** A zone: the circle in the plane of the face normals, and the zone axis. */
-  private addZone({ zone }: Content) {
-    if (!zone) return;
-    const material = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 160), material());
-    ring.lookAt(vector(zone.axis));
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 2.9, 8), material());
-    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vector(zone.axis).normalize());
-    this.content.add(ring, rod);
+  /** Zones: for each the circle in the plane of its face normals, and its axis. */
+  private addZones({ zones }: Content) {
+    for (const zone of zones ?? []) {
+      const material = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1, zone.current ? 0.012 : 0.006, 8, 160), material());
+      ring.lookAt(vector(zone.axis));
+      const radius = zone.current ? 0.01 : 0.005;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 2.9, 8), material());
+      rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vector(zone.axis).normalize());
+      this.content.add(ring, rod);
+    }
   }
 
   /** The two face normals and the arc between them on the unit sphere. */

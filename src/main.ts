@@ -501,7 +501,7 @@ function legend(v: View, col: Colors) {
       v.crystal.body.forms.forEach((f, i) => { if (f.present) items.push(swatch(i, f.hkl)); });
     } else if (v.crystal.parts.length > 1) v.crystal.parts.forEach((faces, i) => items.push(swatch(i, faceWritten(faces))));
     if (state.poles || v.zones) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
-    if (v.scene.zone) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.accent}" stroke-width="3" stroke-linecap="round"/></svg>${t('Zonenkreis', 'zone circle')}`);
+    if (v.scene.zones) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.accent}" stroke-width="3" stroke-linecap="round"/></svg>${v.scene.zones.length > 1 ? t('Zonenkreise', 'zone circles') : t('Zonenkreis', 'zone circle')}`);
     if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
     items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
@@ -624,9 +624,9 @@ function keyData(v: View, col: Colors) {
     const info = $('info');
     // a button of the list keeps the focus; a zone taken back closes its family, whose button takes it then
     const active = info.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
-    const { family, zone, measured } = active?.dataset ?? {};
+    const { family, zone, measured, current } = active?.dataset ?? {};
     const name = active?.closest('li')?.querySelector<HTMLElement>('button[data-family]')?.dataset.family;
-    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, name && `[data-family="${name}"]`].filter(Boolean) as string[];
+    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, current && `[data-current="${current}"]`, name && `[data-family="${name}"]`].filter(Boolean) as string[];
     info.innerHTML = measureData(state, v, crystalName(v));
     placeHelp();
     refocus.map((s) => info.querySelector<HTMLElement>(s)).find(Boolean)?.focus({ preventScroll: true });
@@ -791,6 +791,8 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
 /** The 3D construction of the mode of the zones: the crystal, and what is measured on it. */
 function showZones(view: View3D, v: View, col: Colors3d) {
   const zones = v.zones!, ball = state.zoneSphere;
+  // the faces of all zones shown keep their colour; normals and parallel edges are those of the current zone
+  const lit = zones.shown.length ? new Set(zones.shown.flatMap((z) => z.faces.map((f) => f.join(',')))) : null;
   const zoneFaces = zones.zone && new Set(zones.zone.faces.map((f) => f.join(',')));
   const current = state.tool === 'face' ? zones.measured.slice(-1) : zones.picked;
   const arc = v.scene.arc;
@@ -798,9 +800,9 @@ function showZones(view: View3D, v: View, col: Colors3d) {
     group: v.group, orbit: null, crystal: { faces: v.crystal!.faces }, axisLabels: state.axes ? v.axes : [],
     elements: state.zoneElements, poles: ball, indices: ball && state.allIndices, rays: false, globe: false, sphere: ball, plane: false,
     dirColors: state.dirColors, hidden: new Set(state.hidden), mark: null,
-    zone: zones.zone ? { axis: zones.zone.dir, color: col.accent } : null,
-    lit: zoneFaces,
-    parallelEdges: state.zoneEdges,
+    zones: zones.shown.map((z) => ({ axis: z.dir, color: col.accent, current: z === zones.zone })),
+    lit,
+    parallelEdges: state.zoneEdges && zoneFaces ? { faces: zoneFaces, color: col.accent } : null,
     normals: state.zoneNormals && zoneFaces ? { faces: zoneFaces, color: col.accent } : null,
     arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
     tinted: new Map(current.map((f) => [f.join(','), col.pick])),
@@ -983,8 +985,9 @@ function render() {
   // with another projection direction the crystal is turned: the axes no longer lie as named
   const frameDe = turned ? `Projektion entlang ${turned}` : `${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter`;
   const frameEn = turned ? `projection along ${turned}` : `${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer`;
-  const zone = current.zones?.zone ? `[${current.zones.zone.axis.join(' ')}]` : '';
-  const zoneDe = zone ? `, Zone ${zone}` : '', zoneEn = zone ? `, zone ${zone}` : '';
+  const zones = current.zones?.shown.map((z) => `[${z.axis.join(' ')}]`) ?? [];
+  const zoneDe = zones.length ? `, ${zones.length > 1 ? 'Zonen' : 'Zone'} ${zones.join(', ')}` : '';
+  const zoneEn = zones.length ? `, ${zones.length > 1 ? 'zones' : 'zone'} ${zones.join(', ')}` : '';
   graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}${zoneDe}, ${frameDe}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}${zoneEn}, ${frameEn}; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);

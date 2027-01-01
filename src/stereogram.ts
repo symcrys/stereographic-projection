@@ -50,8 +50,8 @@ export type Scene = {
   /** inversion centre without an axis along the view */
   centreAtOrigin: boolean,
   poles: ScenePole[],
-  /** the great circle of a zone: its pole is the zone axis */
-  zone?: { normal: Vec3, color: string },
+  /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
+  zones?: { normal: Vec3, color: string, current: boolean }[],
   /** the great circle through two face poles, with the arc between them */
   arc?: { from: Vec3, to: Vec3, color: string },
   axisLabels: { name: string, dir: Vec3 }[],
@@ -114,10 +114,10 @@ function spherePath(points: Vec3[]): { upper: string, lower: string } {
 }
 
 /** The great circle perpendicular to `normal` on both hemispheres: upper half solid, lower half dashed. */
-function zoneCircle({ normal, color }: NonNullable<Scene['zone']>): string {
+function zoneCircle(normal: Vec3, color: string, [upperWidth, lowerWidth] = [4, 2]): string {
   const n = normalize(normal);
   // the zone axis along the view: the zone circle is the primitive circle
-  if (Math.abs(n[2]) > 1 - 1e-9) return `<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${color}" stroke-width="4"/>`;
+  if (Math.abs(n[2]) > 1 - 1e-9) return `<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${color}" stroke-width="${upperWidth}"/>`;
   const upper = greatCircle(n) as string;
   const u = normalize(cross(n, [0, 0, 1]));
   let w = cross(n, u);
@@ -132,7 +132,7 @@ function zoneCircle({ normal, color }: NonNullable<Scene['zone']>): string {
     const d = 1 - p[2];
     return `${f(CENTRE + (RADIUS * p[1]) / d)},${f(CENTRE + (RADIUS * p[0]) / d)}`;
   });
-  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M ${lower.join(' L ')}" stroke-width="2" stroke-dasharray="6 6"/><path d="${upper}" stroke-width="4"/></g>`;
+  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M ${lower.join(' L ')}" stroke-width="${lowerWidth}" stroke-dasharray="6 6"/><path d="${upper}" stroke-width="${upperWidth}"/></g>`;
 }
 
 /** The arc between two face poles on their great circle, its angle that of the normals. */
@@ -149,7 +149,7 @@ function angleArc({ from, to, color }: NonNullable<Scene['arc']>): string {
     return [0, 1, 2].map((k) => a[k] * Math.cos(t) + side[k] * Math.sin(t)) as Vec3;
   });
   const { upper, lower } = spherePath(points);
-  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${zoneCircle({ normal: n, color }).replace(/stroke-width="4"/g, 'stroke-width="1.2"').replace(/stroke-width="2"/g, 'stroke-width="1"')}${lower ? `<path d="${lower}" stroke-width="6" stroke-dasharray="7 9"/>` : ''}${upper ? `<path d="${upper}" stroke-width="6"/>` : ''}</g>`;
+  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${zoneCircle(n, color, [1.2, 1])}${lower ? `<path d="${lower}" stroke-width="6" stroke-dasharray="7 9"/>` : ''}${upper ? `<path d="${upper}" stroke-width="6"/>` : ''}</g>`;
 }
 
 /** Path of the small circle of angle rho around the axis, upper hemisphere. */
@@ -395,7 +395,10 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }
 
-  if (scene.zone) out.push(zoneCircle(scene.zone));
+  // the current zone last, on top of the others
+  for (const z of [...scene.zones ?? []].sort((a, b) => Number(a.current) - Number(b.current))) {
+    out.push(zoneCircle(z.normal, z.color, z.current ? [4, 2] : [1.8, 1.2]));
+  }
   if (scene.arc) out.push(angleArc(scene.arc));
 
   // crystal axes; one below the projection plane (the a axis of an oblique lattice) is marked like a lower pole

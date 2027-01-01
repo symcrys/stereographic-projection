@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { directionOrbit, faceAngle, faceOrbit, latticeDefaults, zoneAxisOf } from '../src/core.ts';
-import { canonicalAxis, inZone, zoneFamilies, zonesOf } from '../src/zones.ts';
+import { canonicalAxis, inZone, withAllZones, zoneFamilies, zonesOf } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -43,4 +43,22 @@ test('angle between face normals', () => {
   assert.ok(Math.abs(faceAngle(cubic, [0, 0, 1], [1, 1, 1]) - Math.acos(1 / Math.sqrt(3)) * 180 / Math.PI) < 1e-9);
   // hexagonal axes: the prism faces (100) and (010) lie 60° apart
   assert.equal(faceAngle(latticeDefaults('6/mmm'), [1, 0, 0], [0, 1, 0]), 60);
+});
+
+test('all zones of a face: one further face for each, the chosen ones kept, without a zone of three faces those of two', () => {
+  const axes = (chosen: Vec3[]) => chosen.slice(1).map((f) => canonicalAxis(zoneAxisOf(chosen[0], f)!).join(',')).sort();
+  const distance = (f: Vec3) => -f[2] / Math.hypot(...f);
+  const all = withAllZones([[0, 0, 1]], galena, distance);
+  assert.deepEqual(axes(all), ['-1,1,0', '0,1,0', '1,0,0', '1,1,0']);
+  // the nearest face of a zone
+  assert.ok(all.slice(1).every((f) => f[2] === 1));
+  // nothing is added twice, and the face chosen last stays the last
+  assert.deepEqual(withAllZones(all, galena, distance), all);
+  const more = withAllZones([[0, 0, 1], [1, 0, 0]], galena, distance);
+  assert.deepEqual(axes(more), axes(all));
+  assert.deepEqual(more[more.length - 1], [1, 0, 0]);
+  // a tetrahedron has zones of two faces only
+  const tetrahedron = faceOrbit('-43m', [1, 1, 1]);
+  assert.equal(withAllZones([[1, 1, 1]], tetrahedron, distance).length, 4);
+  assert.deepEqual(withAllZones([], galena, distance), []);
 });

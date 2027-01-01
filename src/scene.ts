@@ -124,6 +124,13 @@ export type View = {
   plane: Scene,
 };
 
+/** A zone that is shown: its axis [uvw], that direction in the drawing, and its faces in their order around the axis. */
+export type ShownZone = {
+  axis: Vec3, dir: Vec3, faces: Vec3[],
+  /** the face that, with the first chosen one, fixes the zone; null: a zone chosen by its axis */
+  by: Vec3 | null,
+};
+
 export type ZoneView = {
   /** the indices of the faces of the crystal that have a pole */
   faces: Vec3[],
@@ -131,9 +138,11 @@ export type ZoneView = {
   picked: Vec3[],
   /** the faces measured with the tool 'face' */
   measured: Vec3[],
-  /** the zone shown: its axis [uvw], that direction in the drawing, and its faces in their order around the axis */
-  zone: { axis: Vec3, dir: Vec3, faces: Vec3[] } | null,
-  /** angle between the normals of the two faces chosen, in degrees */
+  /** the zone of the key data and of the view along its axis: that of the face chosen last */
+  zone: ShownZone | null,
+  /** all zones shown, `zone` among them */
+  shown: ShownZone[],
+  /** angle between the normals of two faces chosen: with the tool 'zone' those that fix `zone`, in degrees */
   angle: number | null,
   /** the zones of the crystal with three or more faces, in families of equivalent axes */
   families: ZoneFamily[],
@@ -176,26 +185,40 @@ function aroundAxis(faces: Vec3[], axis: Vec3, normalOf: (hkl: Vec3) => Vec3): V
 function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorted | null, turn: ReturnType<typeof turnOf>): ZoneView {
   const faces = form.map((f) => f.hkl);
   const present = (keys: string[]) => keys.map(faceOf).filter((h) => faces.some((f) => sameFace(f, h)));
-  const picked = present(state.picked), measured = present(state.measured);
+  const chosen = present(state.picked), measured = present(state.measured);
+  // the angle has two faces; the further ones of the tool 'zone' stay in the state
+  const picked = state.tool === 'face' ? [] : state.tool === 'angle' ? chosen.slice(0, 2) : chosen;
   const normalOf = (hkl: Vec3) => form.find((f) => sameFace(f.hkl, hkl))!.normal;
-  let zone: ZoneView['zone'] = null;
+  const zoneOf = (axis: Vec3, by: Vec3 | null): ShownZone | null => {
+    const along = normalize(combined(stateLattice(state, state.group).basis, axis));
+    const dir = turn ? mulVec(turn, along) : along;
+    const own = faces.filter((f) => inZone(f, axis));
+    // from the first face chosen, where it lies in the zone
+    const start = picked.find((h) => inZone(h, axis));
+    if (start) own.sort((a, b) => Number(sameFace(b, start)) - Number(sameFace(a, start)));
+    // an axis of a link without two faces of this crystal that are not parallel is no zone of it
+    return own.some((f) => !sameLine(normalOf(f), normalOf(own[0]))) ? { axis, dir, faces: aroundAxis(own, dir, normalOf), by } : null;
+  };
+  let shown: ShownZone[] = [], zone: ShownZone | null = null;
   if (state.tool === 'zone') {
-    // two faces chosen that are not parallel fix the zone; else the zone chosen by its axis
-    const chosen = (picked.length === 2 ? zoneAxisOf(picked[0], picked[1]) : undefined) ?? (state.zone ? faceOf(state.zone) : undefined);
-    if (chosen) {
-      const axis = canonicalAxis(chosen);
-      const along = normalize(combined(stateLattice(state, state.group).basis, axis));
-      const dir = turn ? mulVec(turn, along) : along;
-      const own = faces.filter((f) => inZone(f, axis));
-      // from the first face chosen, where it lies in the zone
-      const start = picked.find((h) => inZone(h, axis));
-      if (start) own.sort((a, b) => Number(sameFace(b, start)) - Number(sameFace(a, start)));
-      // an axis of a link without two faces of this crystal that are not parallel is no zone of it
-      if (own.some((f) => !sameLine(normalOf(f), normalOf(own[0])))) zone = { axis, dir, faces: aroundAxis(own, dir, normalOf) };
+    // each further face chosen that is not parallel to the first fixes a zone with it; else the zone chosen by its axis
+    const [first, ...rest] = picked;
+    const fixed = new Map<string, { axis: Vec3, by: Vec3 }>();
+    let last = '';
+    for (const by of rest) {
+      const uvw = zoneAxisOf(first, by);
+      if (!uvw) continue;
+      const axis = canonicalAxis(uvw);
+      last = axis.join(',');
+      fixed.set(last, { axis, by });
     }
+    if (fixed.size) shown = [...fixed.values()].map(({ axis, by }) => zoneOf(axis, by)!);
+    else if (state.zone) shown = [zoneOf(canonicalAxis(faceOf(state.zone)), null)].filter((z) => z !== null);
+    zone = shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
   }
-  const angle = picked.length === 2 && state.tool !== 'face' ? faceAngle(stateParams(state, state.group), picked[0], picked[1]) : null;
-  return { faces, picked: state.tool === 'face' ? [] : picked, measured: state.tool === 'face' ? measured : [], zone, angle, families: familiesOf(state, faces, distortion) };
+  const pair = zone?.by ? [picked[0], zone.by] : picked.length === 2 ? picked : null;
+  const angle = pair ? faceAngle(stateParams(state, state.group), pair[0], pair[1]) : null;
+  return { faces, picked, measured: state.tool === 'face' ? measured : [], zone, shown, angle, families: familiesOf(state, faces, distortion) };
 }
 
 /** The poles of the mode 'zones': which are drawn, which stand back, which are named and chosen. */
@@ -205,9 +228,9 @@ function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], colo
     const current = state.tool === 'face' && zones.measured.length > 0 && sameFace(f.hkl, zones.measured[zones.measured.length - 1]);
     if (state.tool === 'face' && !has(zones.measured, f.hkl)) return [];
     const picked = has(zones.picked, f.hkl);
-    const inShown = !!zones.zone && has(zones.zone.faces, f.hkl);
+    const inShown = zones.shown.some((z) => has(z.faces, f.hkl));
     // with a zone, or two faces for an angle, the other poles stand back
-    const faded = !picked && (state.tool === 'zone' ? !!zones.zone && !inShown : state.tool === 'angle' && zones.picked.length === 2);
+    const faded = !picked && (state.tool === 'zone' ? zones.shown.length > 0 && !inShown : state.tool === 'angle' && zones.picked.length === 2);
     const named = state.allIndices || state.tool === 'face' || picked || inShown;
     return [{ p: f.normal, chosen: picked || current, color: color(i), hkl: f.hkl, faded, label: named ? f.hkl : undefined }];
   });
@@ -347,8 +370,8 @@ export function viewOf(state: AppState, col: Colors): View {
     cross: axes.filter((a) => a.name !== 'a₃'),
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
-  // the zone of the tool 'zone' and, for an angle, the great circle through both normals
-  if (zones?.zone) scene.zone = { normal: zones.zone.dir, color: col.accent };
+  // the zones of the tool 'zone' and, for an angle, the great circle through both normals
+  if (zones?.shown.length) scene.zones = zones.shown.map((z) => ({ normal: z.dir, color: col.accent, current: z === zones.zone }));
   if (zones && state.tool === 'angle' && zones.picked.length === 2) {
     const at = (hkl: Vec3) => crystal!.body.form.find((f) => sameFace(f.hkl, hkl))!.normal;
     scene.arc = { from: at(zones.picked[0]), to: at(zones.picked[1]), color: col.accent };

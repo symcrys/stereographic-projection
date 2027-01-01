@@ -143,3 +143,23 @@ test('zones of galena: the zone of two faces, no zone from a link without one, t
   assert.ok(angle.scene.arc);
   for (const v of [zone, angle]) assert.doesNotMatch(drawStereogram(v.scene), /NaN/);
 });
+
+test('several zones: each further face adds its zone with the first, the last one is current, angle keeps two', () => {
+  const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
+  const picked = ['0,0,1', '1,0,0', '0,1,0', '0,0,-1'];
+  const two = view({ picked });
+  assert.deepEqual(two.zones!.shown.map((z) => [z.axis, z.by]), [[[0, 1, 0], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]]]);
+  // the face opposite the first one adds none: the zone of the face before it stays current
+  assert.deepEqual(two.zones!.zone!.by, [0, 1, 0]);
+  assert.ok(Math.abs(two.zones!.angle! - 90) < 1e-9);
+  assert.deepEqual(two.scene.zones!.map((z) => z.current), [false, true]);
+  assert.equal(two.scene.poles.filter((p) => p.chosen).length, 4);
+  // taking a face back takes back its zone only
+  assert.deepEqual(view({ picked: picked.filter((f) => f !== '1,0,0') }).zones!.shown.map((z) => z.axis), [[1, 0, 0]]);
+  // a face of a zone that is shown makes that zone current and adds none
+  const again = view({ picked: ['0,0,1', '1,0,0', '0,1,0', '1,0,1'] });
+  assert.equal(again.zones!.shown.length, 2);
+  assert.deepEqual(again.zones!.zone!.axis, [0, 1, 0]);
+  assert.equal(view({ tool: 'angle', picked }).zones!.picked.length, 2);
+  assert.doesNotMatch(drawStereogram(two.scene), /NaN/);
+});
