@@ -109,7 +109,7 @@ Shared fonts, styles and controls come from
 | `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
 | `tool` | Zones: `zone` (default), `angle` or `face` |
 | `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; every two of them that are not parallel show their zone |
-| `zone` | Zones: the axis of the marked zone, `u,v,w`; alone, with no chosen face that fixes it, it picks that zone as `zones` does |
+| `zone` | Zones: the axis of the marked zone, `u,v,w`; alone, with no two chosen faces that fix it, it picks that zone as `zones` does |
 | `zones` | Zones: the zones picked by their axis, `u,v,w;…`; they are shown with those of the chosen faces |
 | `nozones` | Zones: zones of the chosen faces that are taken out of the picture, `u,v,w;…` |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |

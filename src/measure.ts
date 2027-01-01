@@ -46,9 +46,12 @@ function allZones(v: View): string[] | null {
   return all.some((axis) => !shown.has(axis)) ? all : null;
 }
 
-/** Zones put into the picture: one that the chosen faces fix comes back, another one is picked by its axis. */
-function showZones(state: AppState, v: View, axes: readonly string[]): Pick<AppState, 'zonesByAxis' | 'hiddenZones'> {
-  const fixed = zonesOfFaces(v.zones!.picked);
+/**
+ * Zones put into the picture: their axes are picked, and none of them stays hidden. With `keepFixed` a zone that the
+ * chosen faces fix only comes back, without being picked.
+ */
+function showZones(state: AppState, v: View, axes: readonly string[], keepFixed = false): Pick<AppState, 'zonesByAxis' | 'hiddenZones'> {
+  const fixed = keepFixed ? zonesOfFaces(v.zones!.picked) : new Map<string, unknown>();
   return {
     zonesByAxis: [...state.zonesByAxis, ...axes.filter((a) => !fixed.has(a) && !state.zonesByAxis.includes(a))],
     hiddenZones: state.hiddenZones.filter((a) => !axes.includes(a)),
@@ -196,7 +199,7 @@ export function setUpMeasure(app: App) {
       if (current) return app.change({ zone: current });
       // a zone of the list goes into the picture or out of it
       if (app.view().zones!.shown.some((z) => key(z.axis) === zone)) return app.change(dropZone(state, app.view(), zone!));
-      return app.change({ ...showZones(state, app.view(), [zone!]), zone });
+      return app.change({ ...showZones(state, app.view(), [zone!], true), zone });
     }
     const unmeasure = target.closest<HTMLElement>('button[data-unmeasure]')?.dataset.unmeasure;
     if (unmeasure) return app.change({ measured: state.measured.filter((f) => f !== unmeasure), atFace: state.atFace === unmeasure ? '' : state.atFace });
@@ -321,7 +324,9 @@ function picture(v: View): string {
   if (!zones.shown.length) {
     // without a list there is nothing to pick below
     const listed = zones.families.length > 0;
-    const hint = a ? (listed ? t(`Zu ${face(a)} eine zweite Fläche antippen oder unten eine Zone wählen.`, `Tap a second face for ${face(a)} or pick a zone below.`) : t(`Zu ${face(a)} eine zweite Fläche antippen.`, `Tap a second face for ${face(a)}.`))
+    const hint = zonesOfFaces(zones.picked).size
+      ? t('Die Zonen der gewählten Flächen sind weggenommen. Eine Fläche ab- und wieder antippen bringt ihre Zonen zurück.', 'The zones of the chosen faces are taken away. Tapping a face off and on again brings its zones back.')
+      : a ? (listed ? t(`Zu ${face(a)} eine zweite Fläche antippen oder unten eine Zone wählen.`, `Tap a second face for ${face(a)} or pick a zone below.`) : t(`Zu ${face(a)} eine zweite Fläche antippen.`, `Tap a second face for ${face(a)}.`))
       : listed ? t('Noch keine Zone. Zwei Flächen antippen oder unten eine Zone wählen.', 'No zone yet. Tap two faces or pick a zone below.')
       : t('Noch keine Zone. Zwei Flächen antippen.', 'No zone yet. Tap two faces.');
     return `<h3>${t('Im Bild', 'In the picture')} (0)</h3><p class="note">${hint}</p>`;
@@ -363,13 +368,12 @@ export function measureData(state: AppState, v: View, crystal: string): string {
       <dl class="facts">${fact('anglePair', t('Flächen', 'Faces'), `${face(a)}, ${face(b)}`)}${fact('normalAngle', t('Winkel der Normalen n', 'Angle between the normals n'), degrees(zones.angle))}${fact('interfacial', t('Flächenwinkel 180° − n', 'Angle between the faces 180° − n'), degrees(180 - zones.angle))}</dl>
       <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.')}</p>`;
   }
-  const zone = zones.zone;
-  // a face parallel to a chosen one fixes no zone with it and none of its own with the others
+  // a face parallel to a chosen one fixes no zone with it and lies in the same zones
   const last = zones.picked[zones.picked.length - 1];
   const other = last && zones.picked.find((f) => f !== last && sameLine(normal(f), normal(last)));
   const parallel = !other ? ''
-    : `<p class="note">${zone
-      ? t(`${face(last)} ist parallel zu ${face(other)} und liegt in jeder ihrer Zonen; einen weiteren Zonenkreis gibt es dadurch nicht.`, `${face(last)} is parallel to ${face(other)} and lies in each of its zones; it adds no zone circle.`)
+    : `<p class="note">${zonesOfFaces(zones.picked).size
+      ? t(`${face(last)} ist parallel zu ${face(other)} und liegt in denselben Zonen wie diese.`, `${face(last)} is parallel to ${face(other)} and lies in the same zones.`)
       : t(`${face(other)} und ${face(last)} sind parallel und liegen in vielen Zonen zugleich. Eine Fläche wählen, die nicht parallel zu ${face(other)} ist.`, `${face(other)} and ${face(last)} are parallel and lie in many zones at once. Choose a face that is not parallel to ${face(other)}.`)}</p>`;
   return `${head(t('Zonen', 'Zones'))}${parallel}${picture(v)}
     <h3 class="cataloguehead">${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>

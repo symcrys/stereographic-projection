@@ -88,6 +88,8 @@ test('two poles on top of each other: taps choose and take back the upper and th
 test('the current zone: that of a face added, else the marked one while it is shown', () => {
   const chosen = ['0,0,1', '1,0,0', '1,1,1'];
   assert.equal(zoneAfter(chosen, '0,1,0', '1,1,1'), '-1,1,0');
+  // of the zones of the face added, one that it brings into the picture
+  assert.equal(zoneAfter([...chosen, '1,0,1'], '0,1,0', '1,0,1'), '-1,0,1');
   // taking a face back or adding all zones keeps the marked one
   assert.equal(zoneAfter(chosen, '0,1,0'), '0,1,0');
   assert.equal(zoneAfter(['0,0,1', '1,0,0'], '-1,1,0'), '0,1,0');
