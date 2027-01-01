@@ -36,9 +36,11 @@ the phone.
 The notes (`notes.html`, German `notes.de.html`): the script of the subject with 127 figures, which the page
 draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
-The app does not link to the notes yet.
+The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions on three
+levels; each chapter of the notes links to its questions. From the app, only the help page links to the notes
+and the quiz so far.
 
-The learning units and quiz are still to come.
+The learning units are still to come.
 
 ## Commands
 
@@ -68,6 +70,8 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
 | `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
 | `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |
+| `quiz.html`, `css/quiz.css`, `src/quiz.ts` | the quiz page; its logic is in `@symcrys/app-kit` |
+| `src/quiz-bank.ts`, `src/quiz-chapters.ts`, `src/quiz-image.ts` | the questions (their pictures are link addresses of the app), the chapters, the drawing of a picture |
 | `src/notes.ts`, `src/figures.ts` | the figures of the notes: a link address of the app (`data-app`) and what is drawn on top of it |
 | `src/content3d.ts` | what the 3D construction shows for a state, used by app and notes |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
@@ -113,6 +117,9 @@ Shared fonts, styles and controls come from
 
 The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
 not lose them.
+
+The quiz: `quiz.html?ch=<1…11>&level=<1…3>` chooses a chapter and a level. In the browser it keeps
+`stereographic-projection-quiz-v1` (progress), `-draft` and `-run`.
 
 ## Licence
 

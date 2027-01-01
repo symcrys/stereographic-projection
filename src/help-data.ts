@@ -318,6 +318,15 @@ export const HELP: HelpData = {
           t('Das Reflexionsgoniometer misst den Winkel zwischen zwei Flächennormalen. Er ist 180° minus der Winkel zwischen den Flächen. Mit dem zweikreisigen Goniometer erhält man für jede Fläche Azimut φ und Poldistanz ρ, die man mit dem Wulffschen Netz in das Stereogramm einträgt.', 'A reflecting goniometer measures the angle between two face normals. It is 180° minus the angle between the faces. With a two-circle goniometer you get azimuth φ and pole distance ρ for each face, which you plot in the stereogram with the Wulff net.')) },
       ],
     },
+    {
+      id: 'learn', urlState: GROUP,
+      title: t('Skript und Quiz', 'Notes and quiz'),
+      areas: [
+        { id: 'quiz', title: t('Quiz', 'Quiz'), entryList: [], text: p(
+          t('Das <a href="quiz.html">Quiz</a> prüft die Lernziele des <a href="notes.de.html">Skripts</a>. Man wählt eine Stufe, die Kapitel und die Anzahl der Fragen. Nach jeder Antwort folgen eine Erklärung, der passende Abschnitt im Skript, die Quelle und, wo es passt, ein Link, der die Ansicht in der App öffnet. Am Ende jedes Skriptkapitels führen Links zu seinen Fragen.', 'The <a href="quiz.html">quiz</a> checks the learning objectives of the <a href="notes.html">lecture notes</a>. You choose a level, the chapters and the number of questions. After each answer come an explanation, the matching section of the notes, the source and, where it fits, a link that opens the view in the app. At the end of each chapter of the notes, links lead to its questions.'),
+          t('Welche Fragen zuletzt richtig beantwortet waren, merkt sich nur dieser Browser. Auf der Auswahlseite des Quiz lässt sich dieser Stand unten löschen.', 'Which questions were last answered correctly is remembered in this browser only. It can be deleted at the bottom of the quiz’s start page.')) },
+      ],
+    },
   ],
   questions: [
     { id: 'fewer-poles', question: t('Warum sehe ich weniger Pole, als die Gruppe Operationen hat?', 'Why do I see fewer poles than the group has operations?'), app: '#m=group&g=mm2&rho=59&az=0', answer: t(p('Der Ausgangspol liegt dann auf einem Symmetrieelement. Mehrere Operationen lassen ihn an seinem Platz, deshalb fallen Bilder zusammen. Die Kenndaten sagen, wie viele.'), p('The starting pole then lies on a symmetry element. Several operations leave it in place, so images coincide. The key data say how many.')) },
@@ -338,8 +347,8 @@ export const HELP: HelpData = {
       p('Die Zeichen der Symmetrieelemente folgen den <i>International Tables for Crystallography</i>. Mit „Nach Blickrichtung färben“ hat jede Blickrichtung ihre Farbe, in den Zeichnungen wie in den Kenndaten. Die Formen eines Beispielkristalls haben eigene Farben, und die Pole lassen sich nach Händigkeit färben. Die Symmetrieelemente erkennt man auch ohne Farbe an Zeichen und Linien. Die Händigkeit und die Formen eines Beispielkristalls unterscheidet in den Zeichnungen die Farbe; die Legende nennt, was welche bedeutet.'),
       p('The symbols of the symmetry elements follow the <i>International Tables for Crystallography</i>. With “Colour by viewing direction” each viewing direction has its colour, in the drawings as in the key data. The forms of an example crystal have their own colours, and the poles can be coloured by handedness. The symmetry elements can be told apart without colour, by their symbols and lines. Handedness and the forms of an example crystal are told apart in the drawings by colour; the legend says which is which.')),
     'storage': t(
-      p('Die App merkt sich im Browser die letzte Ansicht, die Sprache und Hell oder Dunkel. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt von vorn. Ändert sich in der Entwicklung das Format, geht die gespeicherte Ansicht verloren.'),
-      p('The app remembers the last view, the language and light or dark in the browser. None of this leaves your device; there is no account. Another browser or another device starts afresh. If the format changes during development, the saved view is lost.')),
+      p('Die App merkt sich im Browser die letzte Ansicht, die Sprache und Hell oder Dunkel, das Quiz seinen Stand. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt von vorn. Ändert sich in der Entwicklung das Format, geht die gespeicherte Ansicht verloren.'),
+      p('The app remembers the last view, the language and light or dark in the browser, and the quiz your progress. None of this leaves your device; there is no account. Another browser or another device starts afresh. If the format changes during development, the saved view is lost.')),
     'reset': t(
       p('„Zurücksetzen“ in der Werkzeugzeile (in schmalen Fenstern im ☰-Menü) fragt nach und stellt beim zweiten Klick alle Einstellungen der Ansicht auf den Anfang. Modus, Sprache und Hell oder Dunkel bleiben. „Zurücksetzen“ unter „Gitter“ bzw. „Gestalt“ stellt nur die Werte dieses Kastens zurück.'),
       p('“Reset” in the toolbar (in narrow windows in the ☰ menu) asks first, and a second click puts all settings of the view back to the start. Mode, language and light or dark stay. “Reset” under “Lattice” and “Shape” restores only those values.')),

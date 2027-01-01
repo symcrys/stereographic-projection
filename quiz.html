@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-app="stereographic-projection">
+<head>
+<meta charset="utf-8">
+<script>try { const v = localStorage.getItem(document.documentElement.dataset.app + '-theme'); if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; } catch {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-de="Quiz: Stereographische Projektion – Punktgruppen und Kristallformen">Quiz: Stereographic Projection – point groups and crystal forms</title>
+<meta name="description" content="Quiz on “Stereographic Projection”: indices, projection, point groups, crystal forms, zones, habit, distortions." data-de-content="Quiz zum Skript „Stereographische Projektion“: Indizes, Projektion, Punktgruppen, Kristallformen, Zonen, Habitus, Verzerrungen.">
+<!-- Discoverability (shared guide §9): title and description are the same in Open Graph and JSON-LD (test). -->
+<link rel="canonical" href="https://symcrys.org/stereographic-projection/quiz.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB" data-de-content="de_CH">
+<meta property="og:site_name" content="Stereographic Projection" data-de-content="Stereographische Projektion">
+<meta property="og:title" content="Quiz: Stereographic Projection – point groups and crystal forms" data-de-content="Quiz: Stereographische Projektion – Punktgruppen und Kristallformen">
+<meta property="og:description" content="Quiz on “Stereographic Projection”: indices, projection, point groups, crystal forms, zones, habit, distortions." data-de-content="Quiz zum Skript „Stereographische Projektion“: Indizes, Projektion, Punktgruppen, Kristallformen, Zonen, Habitus, Verzerrungen.">
+<meta property="og:url" content="https://symcrys.org/stereographic-projection/quiz.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Quiz: Stereographic Projection – point groups and crystal forms",
+  "description": "Quiz on “Stereographic Projection”: indices, projection, point groups, crystal forms, zones, habit, distortions.",
+  "url": "https://symcrys.org/stereographic-projection/quiz.html",
+  "inLanguage": ["en", "de"],
+  "learningResourceType": "Quiz",
+  "educationalLevel": "University: introduction to crystallography",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "Thomas Lottermoser",
+    "affiliation": {
+      "@type": "CollegeOrUniversity",
+      "name": "ETH Zürich"
+    }
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "symcrys",
+    "url": "https://symcrys.org/"
+  }
+}
+</script>
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f3f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <div class="brandText">
+      <h1 data-de="Stereographische Projektion">Stereographic Projection</h1>
+      <p data-de="Quiz zur Einführung in die Kristallographie">Quiz for an introduction to crystallography</p>
+    </div>
+  </div>
+  <div class="headtools">
+    <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
+    <a class="linkcopy" href="index.html" data-de="Zur App">To the app</a>
+    <button type="button" class="linkcopy theme" data-theme-switch aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
+    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" aria-label="Deutsch" data-de-aria-label="English">DE</button>
+    <a class="helpbtn" href="help.html#learn-quiz" aria-label="Help" data-de-aria-label="Hilfe" title="Help: what you can do with the app, and how" data-de-title="Hilfe: was man mit der App machen kann und wie">?</a>
+    <a class="portal-link" data-portal-link href="https://symcrys.org/"></a>
+  </div>
+</header>
+
+<main class="quiz">
+  <!-- selection -->
+  <section id="start" aria-labelledby="start-title">
+    <h2 id="start-title">Quiz</h2>
+    <p class="lead" data-de="Prüfen Sie, ob Sie die Lernziele des Skripts erreichen. Nach jeder Antwort sehen Sie eine Erklärung und den passenden Abschnitt im Skript.">Check whether you reach the learning objectives of the lecture notes. After each answer you see an explanation and the matching section of the notes.</p>
+    <div class="card empty" id="empty" hidden>
+      <h3 data-de="Noch keine Fragen">No questions yet</h3>
+      <p data-de="Die Fragen werden gerade geprüft und erscheinen hier, sobald sie freigegeben sind.">The questions are being reviewed and will appear here once they are approved.</p>
+    </div>
+    <form id="selection">
+      <fieldset class="card">
+        <legend class="sr" data-de="Stufe">Level</legend>
+        <h3 data-de="Stufe">Level</h3>
+        <div class="levels" id="levels"></div>
+        <p class="hint" data-de="Stufe 3 bedeutet mehr Stoff, nicht unbedingt schwierigere Fragen: Sie nimmt die Vertiefungen des Skripts dazu. Eine Bildfrage der Stufe 1 kann deshalb anspruchsvoller sein als eine Frage der Stufe 3.">Level 3 means more material, not necessarily harder questions: it adds the in-depth parts of the notes. A picture question of level 1 can therefore be more demanding than a question of level 3.</p>
+      </fieldset>
+      <fieldset class="card">
+        <legend class="sr" data-de="Kapitel">Chapters</legend>
+        <h3 data-de="Kapitel">Chapters</h3>
+        <div class="chips" id="chapter"></div>
+        <p class="hint" data-de="Ausgegraute Kapitel haben in dieser Stufe noch keine Fragen.">Greyed-out chapters have no questions at this level yet.</p>
+      </fieldset>
+      <div class="card">
+        <h3 data-de="Anzahl Fragen">Number of questions</h3>
+        <div class="row">
+          <div class="seg" role="radiogroup" aria-label="Number of questions" data-de-aria-label="Anzahl Fragen">
+            <label><input type="radio" name="count" value="5"><span>5</span></label>
+            <label><input type="radio" name="count" value="10" checked><span>10</span></label>
+            <label><input type="radio" name="count" value="20"><span>20</span></label>
+          </div>
+          <button class="btn" type="submit" id="go" data-de="Quiz starten" disabled autocomplete="off">Start quiz</button>
+        </div>
+      </div>
+    </form>
+    <div class="preview" id="preview" hidden>
+      <label class="switch"><input type="checkbox" id="draft-switch"> <span data-de="Auch ungeprüfte Fragen zeigen">Also show unreviewed questions</span></label>
+      <p class="hint" id="draft-note"></p>
+    </div>
+    <div class="card" id="tally-card">
+      <h3><span data-de="Ihr Stand ·">Your progress ·</span> <span id="tally-level"></span></h3>
+      <ul class="tally" id="tally"></ul>
+      <p class="hint"><span data-de="Gezählt werden die Fragen der gewählten Stufe und der Stufen darunter, wie in der Auswahl oben, und davon die, deren letzte Antwort richtig war. Der Stand wird nur in diesem Browser gespeichert.">Counted are the questions of the chosen level and the levels below, as selected above, and of these the ones whose last answer was correct. Progress is stored only in this browser.</span> <button class="linkbtn" type="button" id="reset" data-de="Zurücksetzen">Reset</button></p>
+    </div>
+  </section>
+
+  <!-- question -->
+  <section id="question-view" hidden aria-live="polite">
+    <div class="header">
+      <div class="continue" aria-hidden="true"><i id="continue"></i></div>
+      <span id="counter"></span>
+      <span class="tag" id="tag-ch"></span>
+      <span class="tag" id="tag-level"></span>
+      <span class="tag draft" id="tag-draft" hidden data-de="Entwurf">Draft</span>
+      <button class="linkbtn cancel" type="button" id="cancel" data-de="Quiz beenden">End quiz</button>
+    </div>
+    <p class="question" id="question"></p>
+    <p class="multiple-note" id="multiple" hidden data-de="Mehrere Antworten können richtig sein. Wählen Sie alle zutreffenden aus.">Several answers may be correct. Select all that apply.</p>
+    <figure class="image" id="image" hidden><div class="fig-art"></div></figure>
+    <ul class="answers" id="answers"></ul>
+    <div class="acts">
+      <button class="btn" type="button" id="check" hidden data-de="Antwort prüfen">Check answer</button>
+    </div>
+    <div class="feedback" id="feedback" hidden>
+      <h3 id="verdict"></h3>
+      <div class="reasons" id="reasons"></div>
+      <p id="explanation"></p>
+      <p class="learningGoal" id="learningGoal"></p>
+      <p class="links" id="links"></p>
+      <p class="source" id="source"></p>
+      <div class="acts"><button class="btn" type="button" id="next" data-de="Weiter">Next</button></div>
+    </div>
+  </section>
+
+  <!-- evaluation -->
+  <section id="end" hidden aria-labelledby="end-title">
+    <h2 id="end-title" data-de="Auswertung">Results</h2>
+    <div class="card">
+      <p class="result" id="result"></p>
+      <ul class="tally" id="end-ch"></ul>
+    </div>
+    <div class="card" id="wrong-card">
+      <h3 data-de="Zum Nachlesen">To read up</h3>
+      <ol class="wrongList" id="wrongList"></ol>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="retry" data-de="Falsch beantwortete wiederholen">Repeat the wrong ones</button>
+      <button class="btn second" type="button" id="fresh" data-de="Neues Quiz">New quiz</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><span data-de="Stereographische Projektion, Version">Stereographic Projection, version</span> <span data-version></span> <span data-de="· Quellen je Frage ·">· sources for each question ·</span> <a href="https://github.com/symcrys/stereographic-projection" data-de="Quellcode">Source code</a></p>
+</footer>
+<script type="module" src="src/quiz.ts"></script>
+</body>
+</html>
