@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { helpHTML } from '@symcrys/app-kit/js/help-page.js';
+import { EXPERIMENT_PARAM, helpHTML } from '@symcrys/app-kit/js/help-page.js';
 import { HELP } from '../src/help-data.ts';
 import { SECTIONS } from '../src/help-texts.ts';
 import { phoneRedirect } from '../src/phone-redirect.ts';
@@ -17,6 +17,13 @@ test('phone: a link to a unit leads to its first section in the notes', () => {
   });
 });
 
+test('phone: a link to an experiment leads to the first section of its unit in the notes', () => {
+  UNITS.forEach((u) => u.experiments.forEach((id) => {
+    assert.equal(phoneRedirect('#m=forms&g=m-3m&f=1,1,1', `?${EXPERIMENT_PARAM}=${id}`), `notes.de.html#${u.sections[0]}`);
+  }));
+  assert.equal(phoneRedirect('#m=group&g=mm2', '?experiment=none&lang=de'), null);
+});
+
 test('phone: “#learn=1” leads to the notes', () => {
   assert.equal(phoneRedirect('#learn=1'), 'notes.de.html');
 });
@@ -27,10 +34,10 @@ test('phone: every other link stays in the app', () => {
   }
 });
 
-test('phone: the help offers neither units nor the mode “Zones”', () => {
+test('phone: the help offers neither units nor experiments nor the mode “Zones”', () => {
   const html = helpHTML(phoneHelp(HELP));
   const full = helpHTML(HELP);
-  for (const gone of ['id="zones-', 'id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'Eine Zone finden', 'Eine Form verzerren', 'Warum fehlt eine Zone', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters', 'Unter den Zeichnungen']) {
+  for (const gone of ['id="zones-', 'id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'id="experiments-group"', '?experiment=', 'Eine Zone finden', 'Eine Form verzerren', 'Warum fehlt eine Zone', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters', 'Unter den Zeichnungen']) {
     assert.ok(full.includes(gone), `not in the whole help: ${gone}`);
     assert.ok(!html.includes(gone), gone);
   }
