@@ -38,9 +38,10 @@ draws with the code of the app; “Open in the app” shows the same crystal the
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
 The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions on three
 levels; each chapter of the notes links to its questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
-the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit opens
-the notes at its first section; the unit view is still to come. On a phone, “Notes” and “Quiz” in the header stand
-in place of “Learn”.
+the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
+reading text beside the drawings and the key data, in two steps: “Read” (the sections of the notes; “Show in the
+drawing” at a figure) and “Test” (its questions from the quiz, with the same progress). On a phone, “Notes” and
+“Quiz” in the header stand in place of “Learn”.
 
 ## Commands
 
@@ -62,7 +63,7 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
 | `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
 | `src/state.ts` | the state, its link address and browser storage |
-| `src/learn.ts`, `src/units.ts` | the start page of “Learn”; the units and their progress |
+| `src/learn.ts`, `src/unit.ts`, `src/units.ts` | “Learn”: the start page; the view of one unit; the units and their progress |
 | `src/projection.ts` | the projection directions of the crystal forms: the turn of crystal and elements |
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
@@ -114,6 +115,7 @@ Shared fonts, styles and controls come from
 | `zones` | Zones: the zones picked by their axis, `u,v,w;…`; they are shown with those of the chosen faces |
 | `nozones` | Zones: zones of the chosen faces that are taken out of the picture, `u,v,w;…` |
 | `learn` | `1`: the start page of “Learn”. `#learn=1` alone keeps the stored view of “Explore” |
+| `unit` | `1`…`22`: the view of a unit of “Learn”, with the drawings as the rest of the address says. `#unit=N` alone opens the unit with the first figure of its sections |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
 | `at` | Zones, tool `face`: the marked measurement, `h,k,l`; without it the last one |
 | `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |

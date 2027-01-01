@@ -8,8 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 ### Added
 
 - The area “Learn” with its start page: 22 units by the chapters of the notes with the progress of their questions,
-  “Start” or “Continue”, whole notes and quiz. A unit opens the notes at its first section. On a phone, links to notes
-  and quiz stand in its place.
+  “Start” or “Continue”, whole notes and quiz. On a phone, links to notes and quiz stand in its place.
+- The view of a unit: the reading text beside the drawings and the key data, part by part, with “Show in the drawing”
+  at the figures, and “Test” with the questions of the unit at three levels (the progress of the quiz). The unit
+  stands in the link address.
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
   by the code of the app and “Open in the app” at the figures; usable offline.
 - Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions on three levels, with pictures drawn by

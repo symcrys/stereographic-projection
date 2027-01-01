@@ -170,6 +170,21 @@
   </div>
   </div>
   <div class="workspace">
+    <div class="e-header">
+      <button type="button" class="button" id="e-overview" data-tip="Back to the overview of the units." data-de-data-tip="Zurück zur Übersicht der Einheiten." data-de="‹ Übersicht">‹ Overview</button>
+      <div class="e-pick">
+        <button type="button" class="button step" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
+        <details class="expand groupChoice unitChoice" id="m-unit">
+          <summary data-tip="Choose a unit." data-de-data-tip="Einheit wählen."><span class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></span></summary>
+          <div class="menu card">
+            <div class="sheet-to"><button type="button" class="button" data-close="m-unit" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+            <h2 data-de="Einheit">Unit</h2>
+            <div id="e-units"></div>
+          </div>
+        </details>
+        <button type="button" class="button step" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
+      </div>
+    </div>
     <div class="links">
       <div class="figs">
         <div class="figswitch" role="group" aria-label="View" data-de-aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true" data-de="Stereogramm">Stereogram</button><button type="button" data-fig="b" aria-pressed="false" data-de="3D-Konstruktion">3D construction</button></div>
@@ -260,8 +275,31 @@
           <button type="button" class="linkbtn" id="shape-reset" data-de="Zurücksetzen">Reset</button>
         </div>
       </div>
+      <div class="e-data card">
+        <div class="e-tabs" id="e-data-tabs" role="tablist" aria-label="Data" data-de-aria-label="Daten">
+          <button type="button" role="tab" data-data="keyData" data-de="Kenndaten">Key data</button>
+          <button type="button" role="tab" data-data="operations" data-de="Operationen">Operations</button>
+          <button type="button" role="tab" data-data="positions" data-de="Lagen">Positions</button>
+          <button type="button" role="tab" data-data="shape" data-de="Gitter und Gestalt">Lattice and shape</button>
+        </div>
+        <div id="e-data-content"></div>
+      </div>
     </div>
     <section class="info card" id="info" aria-label="Key data" data-de-aria-label="Kenndaten" tabindex="0"></section>
+    <div class="e-panel card">
+      <div class="e-top">
+        <div class="e-tabs" id="e-tabs" role="tablist" aria-label="Steps of the unit" data-de-aria-label="Schritte der Einheit">
+          <button type="button" role="tab" data-step="read"><span class="e-step">1</span><span data-de="Lesen">Read</span></button>
+          <button type="button" role="tab" data-step="check"><span class="e-step">2</span><span data-de="Prüfen">Test</span></button>
+        </div>
+        <button type="button" class="button sym" id="e-large" aria-pressed="false" aria-label="Show text and questions over the whole width" data-de-aria-label="Text und Fragen über die ganze Breite" data-tip="Show text and questions over the whole width; again with the drawings." data-de-data-tip="Text und Fragen über die ganze Breite; nochmals mit den Zeichnungen.">⤢</button>
+      </div>
+      <div class="e-notes" id="e-notes">
+        <div class="e-sections" id="e-sections" role="group" aria-label="Sections" data-de-aria-label="Abschnitte"></div>
+        <button type="button" class="button" id="e-next"></button>
+      </div>
+      <div class="e-content" id="e-content" hidden></div>
+    </div>
   </div>
 </div>
 </main>

@@ -8,7 +8,7 @@ import { stateParams } from '../src/scene.ts';
 import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
-  learn: true, lastUnit: 0, mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
+  learn: true, lastUnit: 0, unit: 0, mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, faceNormals: false, facePattern: true, fourIndices: true, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
@@ -27,9 +27,27 @@ const EXAMPLE: AppState = {
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
   for (const k of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) {
     // lastUnit is not in the link: it has its own test
-    const sample = k === 'lastUnit' ? { ...OTHER, lastUnit: 7 } : ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : k === 'freeLattice' ? FREE : OTHER;
+    const sample = k === 'lastUnit' ? { ...OTHER, lastUnit: 7 }
+      // a unit and the start page of “Learn” exclude each other
+      : k === 'unit' ? { ...OTHER, learn: false, unit: 3 } : ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : k === 'freeLattice' ? FREE : OTHER;
     assert.notDeepEqual(sample[k], DEFAULT_STATE[k], k);
   }
+});
+
+test('link and storage: a unit', () => {
+  const unit: AppState = { ...OTHER, learn: false, unit: 13 };
+  assert.deepEqual(stateOfHash(hashOf(unit)), unit);
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify(unit))), unit);
+  // with a unit the area is “Learn”: the start page is not asked for as well
+  assert.equal(checkState({ unit: 3, learn: true }).learn, false);
+  for (const bad of [-1, 23, 1.5, '3', null]) assert.equal(checkState({ unit: bad }).unit, 0, String(bad));
+  assert.equal(stateOfHash('#m=group&g=mm2&unit=99')?.unit, 0);
+  // “#unit=5” alone names the unit and no state; a link with a state and without unit leaves the unit
+  const before = checkState({ group: 'm-3m', learn: true, lastUnit: 2 });
+  assert.deepEqual(followLink(before, '#unit=5'), { ...before, learn: false, unit: 5 });
+  assert.equal(followLink(before, '#unit=23'), null);
+  assert.equal(followLink(checkState({ unit: 5 }), '#m=group&g=mm2')?.unit, 0);
+  assert.equal(followLink(checkState({ unit: 5 }), '#learn=1')?.unit, 0);
 });
 
 test('link and storage: round trip of an example crystal', () => {
