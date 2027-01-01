@@ -47,7 +47,7 @@ export function figureView(figure: Figure, col: Colors): { state: AppState, view
   const axes = uvws(figure.zones);
   // many circles are drawn thinner
   const zones = axes.map((uvw) => ({ axis: direction(uvw), color: col.accent, current: axes.length <= 3 }));
-  const marks = uvws(figure.marks).map((uvw) => ({ name: `[${uvw.join('')}]`, dir: direction(uvw) }));
+  const marks = uvws(figure.marks).map((uvw) => ({ name: `[${uvw.map((x) => (x < 0 ? `${-x}\u0305` : x)).join('')}]`, dir: direction(uvw) }));
   if (marks.length) view.scene.axisLabels = [...view.scene.axisLabels, ...marks];
   if (figure.closing === 'poles' && view.crystal) {
     const poles = view.crystal.body.faces.filter((f) => f.closing).map((f) => ({ p: normalize(f.normal), color: col.muted, label: state.indices ? view.written(f.hkl) : undefined }));

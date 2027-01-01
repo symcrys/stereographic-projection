@@ -707,7 +707,7 @@
           <li><span class="sym" data-sym="pu"></span><span>Pol der unteren Halbkugel</span></li>
           <li><span class="sym" data-sym="pb"></span><span>zwei Pole übereinander, oben und unten</span></li>
         </ul>
-        <p>Das Stereogramm aller Symmetrieelemente einer Punktgruppe ist ihr <span class="term">Symmetriegerüst</span>. Die Legende der App erklärt jedes Symbol, das gerade zu sehen ist.</p>
+        <p>Das Stereogramm aller Symmetrieelemente einer Punktgruppe ist ihr <span class="term">Symmetriegerüst</span>. In der App erklärt die Legende unter den Zeichnungen die Zeichen für die Pole, die Spiegelebene und das Inversionszentrum; „Symmetrieelemente nach Blickrichtung“ nennt die Achsen.</p>
       </section>
 
       <section id="abbilden">
@@ -1331,7 +1331,7 @@
         <p>Eine <span class="term">Zone</span> ist eine Schar von Kristallflächen, deren Schnittkanten parallel verlaufen; meist sind es drei oder mehr Flächen. Die Flächen einer Zone heissen <span class="term">tautozonal</span>, die gemeinsame Richtung ihrer Kanten ist die <span class="term">Zonenachse</span> [<i>uvw</i>]. Bereits zwei nicht parallele Flächen legen eine Zone fest: Ihre Schnittkante gibt die Richtung der Zonenachse an.</p>
         <p>Die Normalen aller Flächen einer Zone stehen senkrecht auf der Zonenachse und liegen deshalb in einer Ebene. Am Galenit gehört die Würfelfläche (100) zu vier Zonen: [010], [001], [011] und [0<span class="ov">1</span>1]. Abb. 7.1 zeigt die Zone [001] in 3D: Alle Flächen, deren Kanten parallel zur <i>c</i>-Achse verlaufen, sind hervorgehoben.</p>
         <div class="fig-row">
-          <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;zone=0,0,1&amp;allhkl=1" data-zones="0,0,1" data-alt="Galenit mit der Zone [001] in 3D">
+          <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;zone=0,0,1&amp;allhkl=1&amp;zsphere=1" data-zones="0,0,1" data-alt="Galenit mit der Zone [001] in 3D">
             <div class="fig-art"></div>
             <figcaption><b>Abb. 7.1</b> Zone [001] am Galenit: die 8 Flächen mit Kanten parallel zu <i>c</i>, ihr Zonenkreis auf der Umkugel und die Zonenachse.</figcaption>
           </figure>
@@ -1370,9 +1370,9 @@
         <p>Genauso bestimmt man die Fläche, die zwei Zonen gemeinsam ist: (<i>hkl</i>) = [<i>u</i>₁<i>v</i>₁<i>w</i>₁] × [<i>u</i>₂<i>v</i>₂<i>w</i>₂]. Im Stereogramm liegt ihr Pol im Schnittpunkt der beiden Zonenkreise. Zwei Grosskreise schneiden sich in zwei gegenüberliegenden Punkten; sie gehören zu einer Fläche und ihrer Gegenfläche (<i>hkl</i>) und (<i><span class="ov">h</span><span class="ov">k</span><span class="ov">l</span></i>).</p>
         <p>Am Galenit schneiden sich die Zonen [<span class="ov">1</span>10] und [0<span class="ov">1</span>1] im Pol von (111): (1·1 − 0·(−1), 0·0 − (−1)·1, (−1)·(−1) − 1·0) = (111). Auch die Zone [<span class="ov">1</span>01] geht durch diesen Pol (Abb. 7.3). So lassen sich die Flächen eines Kristalls Schritt für Schritt über ihre Zonen indizieren.</p>
         <div class="fig-row">
-          <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;sel=1,1,1;0,0,1;1,0,0;0,1,0&amp;allhkl=1" data-zones="1,-1,0;0,1,-1;1,0,-1" data-alt="Galenit mit drei Zonen durch (111)">
+          <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;sel=1,1,1;0,0,1;1,0,0;0,1,0&amp;allhkl=1" data-zones="1,-1,0;0,1,-1;1,0,-1" data-marks="-1,1,0;0,-1,1;-1,0,1" data-alt="Galenit mit drei Zonen durch (111)">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 7.3</b> Die Zonen [<span class="ov">1</span>10], [0<span class="ov">1</span>1] und [<span class="ov">1</span>01] schneiden sich im Pol von (111) und in dem der Gegenfläche (<span class="ov">1</span><span class="ov">1</span><span class="ov">1</span>).</figcaption>
+            <figcaption><b>Abb. 7.3</b> Die Zonen [<span class="ov">1</span>10], [0<span class="ov">1</span>1] und [<span class="ov">1</span>01] schneiden sich im Pol von (111) und in dem der Gegenfläche (<span class="ov">1</span><span class="ov">1</span><span class="ov">1</span>). Umringt: (111) und die drei Flächen, mit denen sie diese Zonen festlegt.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;allhkl=1" data-zones="0,0,1;0,1,0;1,0,0;0,1,1;0,1,-1;1,0,1;1,0,-1;1,1,0;1,-1,0" data-link="off" data-alt="Galenit mit allen Zonen ⟨100⟩ und ⟨110⟩">
             <div class="fig-art"></div>
@@ -1698,7 +1698,7 @@
           <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), Abschn. 2.8 (trigonal, rhomboedrisch, hexagonal-R: Rhomboeder aus dem Würfel, Achse höchster Zähligkeit entlang <i>c</i>, warum es ein rhomboedrisches Gitter, aber kein rhomboedrisches Kristallsystem gibt, S. 85–90).</li>
           <li>D. Schwarzenbach, <i>Kristallographie</i>, Springer, Berlin (2001), Abschn. 2.5.8 (rhomboedrische Achsen im trigonalen System; Terminologie der IUCr: trigonal als Kristallsystem, rhomboedrisch als Achsensystem und Bravais-Gitter; Bild 2.22, S. 62–63), Abschn. 2.9 (Calcit, Raumgruppe <i>R</i><span class="ov">3</span><i>c</i>, S. 91).</li>
           <li>W. Kleber u. a. (2020), a. a. O., Abschn. 1.1.2 (rhomboedrisches Achsensystem im trigonalen System, S. 12), 1.6.5 (hexagonale und rhomboedrische Achsen im trigonalen System, Gitter hR und hP, S. 68), 1.9.4 (Quarz, Raumgruppe <i>P</i>3<sub>1</sub>21, S. 106).</li>
-          <li>Indizes der Tabelle mit der App nachgerechnet (Streckung entlang [111]).</li>
+          <li>Indizes der Tabelle mit (<i>H</i>, <i>K</i>, <i>L</i>) = (<i>h</i> − <i>k</i>, <i>k</i> − <i>l</i>, <i>h</i> + <i>k</i> + <i>l</i>) von rhomboedrischen auf hexagonale Achsen nachgerechnet (obverse Aufstellung).</li>
           <li>Gitterkonstanten wie im Beispielkristall der App; ρ = 51,8° für (101) bei <i>c</i>/<i>a</i> = 1,10 mit der App nachgerechnet.</li>
         </ul>
       </div>

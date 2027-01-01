@@ -64,6 +64,8 @@ async function render3d(fig: HTMLElement) {
   if (fig.classList.contains('wachs')) return growth3d(fig);
   const view = await view3dOf(fig, art(fig));
   if (!view) return;
+  art(fig).setAttribute('role', 'img');
+  art(fig).setAttribute('aria-label', fig.dataset.alt ?? t('3D-Ansicht', '3D view'));
   const col = colors3dOf(document.body);
   const { state, view: v, zones } = figureView(figureOf(fig), col);
   void view.setStereogram(svgFile(drawStereogram(v.plane)));

@@ -420,7 +420,7 @@
           <p>For drawing by hand one uses the <span class="term">Wulff net</span> (Fig. 2.4). It is the stereographic projection of the graticule of a globe whose axis lies in the projection plane: the meridians are great circles, the parallels (apart from the equator of the globe) small circles. One draws on tracing paper that can be rotated about the centre above the net, and turns two poles onto the same meridian to read their angle.</p>
         <figure class="fig-card" data-kind="stereo" data-app="#m=group&amp;g=1&amp;object=0&amp;wulff=1" data-alt="Wulff net" style="max-width: 380px; margin-inline: auto;">
           <div class="fig-art"></div>
-          <figcaption><b>Fig. 2.4</b> Wulff net with lines every 2°, bold every 10°. The app shows it under “Display” and can rotate it.</figcaption>
+          <figcaption><b>Fig. 2.4</b> Wulff net with lines every 2°, bold every 10°. The app shows it under “View” and can rotate it.</figcaption>
         </figure>
           <div class="box app">
             <h4>In the app</h4>
@@ -707,7 +707,7 @@
           <li><span class="sym" data-sym="pu"></span><span>pole of the lower hemisphere</span></li>
           <li><span class="sym" data-sym="pb"></span><span>two poles on top of each other, above and below</span></li>
         </ul>
-        <p>The stereogram of all symmetry elements of a point group is its <span class="term">symmetry diagram</span>. The legend of the app explains every symbol that is currently visible.</p>
+        <p>The stereogram of all symmetry elements of a point group is its <span class="term">symmetry diagram</span>. In the app the legend under the drawings explains the signs of the poles, the mirror plane and the inversion centre; “Symmetry elements by viewing direction” names the axes.</p>
       </section>
 
       <section id="abbilden">
@@ -1331,7 +1331,7 @@
         <p>A <span class="term">zone</span> is a set of crystal faces whose lines of intersection are parallel; usually there are three or more faces. The faces of a zone are called <span class="term">tautozonal</span>, the common direction of their edges is the <span class="term">zone axis</span> [<i>uvw</i>]. Two non-parallel faces already define a zone: their line of intersection gives the direction of the zone axis.</p>
         <p>The normals of all faces of a zone are perpendicular to the zone axis and therefore lie in one plane. In galena the cube face (100) belongs to four zones: [010], [001], [011] and [0<span class="ov">1</span>1]. Fig. 7.1 shows the zone [001] in 3D: all faces whose edges are parallel to the <i>c</i> axis are highlighted.</p>
         <div class="fig-row">
-          <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;zone=0,0,1&amp;allhkl=1" data-zones="0,0,1" data-alt="Galena with the zone [001] in 3D">
+          <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;zone=0,0,1&amp;allhkl=1&amp;zsphere=1" data-zones="0,0,1" data-alt="Galena with the zone [001] in 3D">
             <div class="fig-art"></div>
             <figcaption><b>Fig. 7.1</b> Zone [001] in galena: the 8 faces with edges parallel to <i>c</i>, their zone circle on the projection sphere and the zone axis.</figcaption>
           </figure>
@@ -1370,9 +1370,9 @@
         <p>In the same way one determines the face that two zones have in common: (<i>hkl</i>) = [<i>u</i>₁<i>v</i>₁<i>w</i>₁] × [<i>u</i>₂<i>v</i>₂<i>w</i>₂]. In the stereogram its pole lies at the intersection of the two zone circles. Two great circles intersect in two opposite points; they belong to a face and its opposite face (<i>hkl</i>) and (<i><span class="ov">h</span><span class="ov">k</span><span class="ov">l</span></i>).</p>
         <p>In galena the zones [<span class="ov">1</span>10] and [0<span class="ov">1</span>1] intersect in the pole of (111): (1·1 − 0·(−1), 0·0 − (−1)·1, (−1)·(−1) − 1·0) = (111). The zone [<span class="ov">1</span>01] also passes through this pole (Fig. 7.3). In this way the faces of a crystal can be indexed step by step through its zones.</p>
         <div class="fig-row">
-          <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;sel=1,1,1;0,0,1;1,0,0;0,1,0&amp;allhkl=1" data-zones="1,-1,0;0,1,-1;1,0,-1" data-alt="Galena with three zones through (111)">
+          <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;sel=1,1,1;0,0,1;1,0,0;0,1,0&amp;allhkl=1" data-zones="1,-1,0;0,1,-1;1,0,-1" data-marks="-1,1,0;0,-1,1;-1,0,1" data-alt="Galena with three zones through (111)">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 7.3</b> The zones [<span class="ov">1</span>10], [0<span class="ov">1</span>1] and [<span class="ov">1</span>01] intersect in the pole of (111) and in that of the opposite face (<span class="ov">1</span><span class="ov">1</span><span class="ov">1</span>).</figcaption>
+            <figcaption><b>Fig. 7.3</b> The zones [<span class="ov">1</span>10], [0<span class="ov">1</span>1] and [<span class="ov">1</span>01] intersect in the pole of (111) and in that of the opposite face (<span class="ov">1</span><span class="ov">1</span><span class="ov">1</span>). Ringed: (111) and the three faces with which it fixes these zones.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=zones&amp;g=m-3m&amp;ex=galena&amp;allhkl=1" data-zones="0,0,1;0,1,0;1,0,0;0,1,1;0,1,-1;1,0,1;1,0,-1;1,1,0;1,-1,0" data-link="off" data-alt="Galena with all zones ⟨100⟩ and ⟨110⟩">
             <div class="fig-art"></div>
@@ -1698,7 +1698,7 @@
           <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), Sect. 2.8 (trigonal, rhombohedral, hexagonal-R: rhombohedron from the cube, axis of highest order along <i>c</i>, why there is a rhombohedral lattice but no rhombohedral crystal system, pp. 85–90).</li>
           <li>D. Schwarzenbach, <i>Kristallographie</i>, Springer, Berlin (2001), Sects. 2.5.8 (rhombohedral axes in the trigonal system; IUCr terminology: trigonal as crystal system, rhombohedral as axis system and Bravais lattice; Fig. 2.22, pp. 62–63), 2.9 (calcite, space group <i>R</i><span class="ov">3</span><i>c</i>, p. 91).</li>
           <li>W. Kleber et al. (2020), loc. cit., Sects. 1.1.2 (rhombohedral axis system in the trigonal system, p. 12), 1.6.5 (hexagonal and rhombohedral axes in the trigonal system, lattices hR and hP, p. 68), 1.9.4 (quartz, space group <i>P</i>3<sub>1</sub>21, p. 106).</li>
-          <li>Indices of the table recalculated with the app (stretching along [111]).</li>
+          <li>Indices of the table recalculated with (<i>H</i>, <i>K</i>, <i>L</i>) = (<i>h</i> − <i>k</i>, <i>k</i> − <i>l</i>, <i>h</i> + <i>k</i> + <i>l</i>) from rhombohedral to hexagonal axes (obverse setting).</li>
           <li>Lattice constants as in the example crystal of the app; ρ = 51.8° for (101) with <i>c</i>/<i>a</i> = 1.10 recalculated with the app.</li>
         </ul>
       </div>
