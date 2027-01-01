@@ -280,26 +280,59 @@ export function habitOf(faces: { verts: Vec3[] }[]): Habit {
   return { type, ratios: [l[1] / l[0], l[2] / l[0]] };
 }
 
+/** The distance of a point of a convex face from the nearest of its edges; negative outside. */
+const clearance = (p: Vec3, verts: readonly Vec3[], normal: Vec3, centre: Vec3) => Math.min(...verts.map((a, i) => {
+  const across = normalize(cross(normal, sub(verts[(i + 1) % verts.length], a)));
+  return dot(across, sub(p, a)) * Math.sign(dot(across, sub(centre, a)));
+}));
+
 /**
- * The pattern that shows the face symmetry: a small triangle without symmetry of its own at a general place of one face
- * of each form, mapped by every operation of the group. Forms are told apart by `form`.
+ * A triangle without symmetry of its own on a face, small and placed such that its images by the operations that keep
+ * the face do not touch it: inside one of the sectors into which these operations cut the face around its centre.
+ */
+function patternTriangle({ verts, normal }: Face, operations: readonly Mat3[]): [Vec3, Vec3, Vec3] {
+  const centre = scale(verts.reduce(add, [0, 0, 0]), 1 / verts.length);
+  const e1 = normalize(sub(verts[0], centre)), e2 = cross(normal, e1);
+  const towards = (angle: number) => add(scale(e1, Math.cos(angle)), scale(e2, Math.sin(angle)));
+  const own = operations.filter((m) => length(sub(mulVec(m, normal), normal)) < 1e-6);
+  const mirrors = own.filter((m) => dot(cross(mulVec(m, e1), mulVec(m, e2)), normal) < 0);
+  // half the angle of one sector; without any symmetry the whole face is free
+  const half = Math.PI / own.length;
+  let angles: number[];
+  if (mirrors.length) {
+    // the middle between two mirror lines; e + m·e lies on the line of m
+    const onLine = [e1, e2].map((e) => add(e, mulVec(mirrors[0], e))).sort((a, b) => length(b) - length(a))[0];
+    angles = [Math.atan2(dot(onLine, e2), dot(onLine, e1)) + half];
+  } else angles = Array.from({ length: 36 }, (_, i) => 0.31 + (i * 2 * Math.PI) / (36 * own.length));
+  // the place in the sector with the most room
+  const inradius = clearance(centre, verts, normal, centre);
+  const reach = Math.max(...verts.map((v) => length(sub(v, centre))));
+  let best = { room: 0, angle: angles[0], at: centre };
+  for (const angle of angles) {
+    for (let i = 0; i <= 60; i++) {
+      const r = (i / 60) * reach;
+      const at = add(centre, scale(towards(angle), r));
+      // outside the face the room is negative
+      const room = Math.min(clearance(at, verts, normal, centre), own.length > 1 ? r * Math.sin(Math.min(half, Math.PI / 2)) : Infinity);
+      if (room > best.room + 1e-9) best = { room, angle, at };
+    }
+  }
+  // inside the circle of this radius, with sides 1 : √3 : 2, just above the face
+  const size = Math.min(0.85 * best.room, 0.45 * inradius);
+  const at = add(best.at, scale(normal, 0.004));
+  const corner = (turn: number) => add(at, scale(towards(best.angle + 0.4 + turn), size));
+  return [corner(0), corner(Math.PI), corner(Math.PI / 3)];
+}
+
+/**
+ * The pattern that shows the face symmetry: a triangle on one face of each form, mapped by every operation of the
+ * group. Forms are told apart by `form`.
  */
 export function facePattern(faces: readonly Face[], operations: readonly Mat3[]): [Vec3, Vec3, Vec3][] {
   const seeds = new Map<number, Face>();
   for (const face of faces) if (!face.closing && !seeds.has(face.form ?? 0)) seeds.set(face.form ?? 0, face);
-  return [...seeds.values()].flatMap(({ verts, normal }) => {
-    const centre = scale(verts.reduce(add, [0, 0, 0]), 1 / verts.length);
-    // the distance to the nearest edge, so that the triangle lies inside the face
-    const radius = Math.min(...verts.map((a, i) => {
-      const edge = sub(verts[(i + 1) % verts.length], a);
-      const along = Math.max(0, Math.min(1, dot(sub(centre, a), edge) / dot(edge, edge)));
-      return length(sub(centre, add(a, scale(edge, along))));
-    }));
-    const e1 = normalize(sub(verts[0], centre)), e2 = cross(normal, e1);
-    const towards = (angle: number) => add(scale(e1, Math.cos(angle)), scale(e2, Math.sin(angle)));
-    // angles that fit no crystallographic direction; just above the face
-    const p = add(add(centre, scale(towards(0.31), 0.42 * radius)), scale(normal, 0.004));
-    const triangle: [Vec3, Vec3, Vec3] = [p, add(p, scale(towards(1.23), 0.38 * radius)), add(p, scale(towards(2.61), 0.2 * radius))];
+  return [...seeds.values()].flatMap((face) => {
+    const triangle = patternTriangle(face, operations);
     return operations.map((m) => triangle.map((v) => mulVec(m, v)) as [Vec3, Vec3, Vec3]);
   });
 }

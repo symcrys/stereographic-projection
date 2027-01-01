@@ -30,7 +30,7 @@ export const TIPS: Record<string, string> = {
   'form-back': t('Vorige Form.', 'Previous form.'),
   'form-forward': t('Nächste Form.', 'Next form.'),
   'opt-indices': t('Die Flächenpole mit ihren Indizes beschriften.', 'Label the face poles with their indices.'),
-  'opt-fourindex': t('Vier Indizes (hkil) mit i = −(h + k) statt drei, bei hexagonalen Achsen.', 'Four indices (hkil) with i = −(h + k) instead of three, with hexagonal axes.'),
+  'opt-fourindex': t('Flächen mit (hkil), i = −(h + k). Zonenachsen [uvw] und (hkl) × (hkl) bleiben dreistellig.', 'Faces as (hkil), i = −(h + k). Zone axes [uvw] and (hkl) × (hkl) keep three.'),
   'opt-facenormals': t('Die Flächennormalen in 3D. Ihr Durchstosspunkt durch die Kugel ist der Flächenpol.', 'The face normals in 3D. Where one pierces the sphere is the face pole.'),
   'opt-pattern': t('Ein Muster ohne eigene Symmetrie auf jeder Fläche: Seine Wiederholung zeigt die Flächensymmetrie.', 'A pattern without symmetry of its own on every face: its repetition shows the face symmetry.'),
   'group-back': t('Vorige Punktgruppe.', 'Previous point group.'),

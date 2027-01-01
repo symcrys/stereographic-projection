@@ -21,7 +21,7 @@ import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, vie
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
-import { hklHTML, hmHTML, schoenfliesHTML } from './text.ts';
+import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
@@ -190,7 +190,7 @@ const SYSTEM_START: Record<System, [GroupId, string]> = {
   trigonal: ['-3m1', '1,0,1'], hexagonal: ['6/mmm', '1,0,1'], cubic: ['m-3m', '1,1,1'],
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
+const braces = (face: string, four: boolean) => `{${writtenIndices(face.split(',').map(Number), four).map((v) => hmHTML(String(v))).join('')}}`;
 const examplesOf = (system: System) => EXAMPLES.filter((x) => pointGroup(x.group).system === system);
 /** The state that shows an example crystal, with its own lattice and distances. */
 const showExample = (x: Example): Partial<AppState> => ({ group: x.group, example: x.id, factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
@@ -225,14 +225,15 @@ let formsShown = '';
 function syncForms(v: View) {
   const system = v.group.system;
   const shown = groupSymbols(system).map(settingFor);
-  if (formsShown !== shown.join()) {
-    formsShown = shown.join();
+  const built = `${shown.join()} ${state.fourIndices}`;
+  if (formsShown !== built) {
+    formsShown = built;
     const examples = examplesOf(system);
     const own = examples.length ? `<div class="sysrow examples"><span class="sys">${t('Beispiele', 'Examples')}</span><div class="btns">${
       examples.map((x) => `<button class="pgb" type="button" data-ex="${x.id}" aria-pressed="false">${t(...x.name)}</button>`).join('')
     }</div></div>` : '';
     $('form-picker').innerHTML = own + shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
-      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face)}</button>`).join('')
+      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face, state.fourIndices && pointGroup(id).hexagonalAxes)}</button>`).join('')
     }</div></div>`).join('');
   }
   const example = exampleOf(state);
@@ -467,6 +468,8 @@ function syncControls(v: View) {
   input_('opt-indices').disabled = !state.poles;
   input_('opt-facenormals').disabled = !state.poles;
   $('row-fourindex').hidden = !v.group.hexagonalAxes;
+  // a distortion that lowers the symmetry leaves three
+  input_('opt-fourindex').disabled = !!v.distortion && !v.distortion.keeps;
   // an example brings its setting, which is no choice of the user (also while the group of an example is kept)
   if (!state.example) remember(state.group);
   syncSettings();
@@ -548,7 +551,7 @@ const patternText = (pattern: string, four = false) => {
   if (parts.length === 4 && !four) parts.splice(2, 1);
   return parts.join('');
 };
-const patternHTML = (pattern: string, four = false) => patternText(pattern, four).replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
+const patternHTML = (pattern: string, four = false) => patternText(pattern, four).replace(/-(\d?[a-z]|\d)/g, '<span class="ov">$1</span>');
 
 /** What a distortion leaves of the point group, and the forms into which the form falls apart. */
 function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col: Colors) {
@@ -717,15 +720,16 @@ function operationList(g: PointGroup, color: (position: number) => string) {
 /** General and special positions of a face pole (ITA Vol. A, 2016, Table 3.2.3.2); a row places the starting pole. */
 function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
+  const four = state.fourIndices && v.group.hexagonalAxes;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
     <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
-    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${patternText(k.pattern)}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${patternText(k.pattern, four)}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern, four)}}</td></tr>`).join('');
   // without the object the rows are disabled
   const hint = state.object
     ? t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.')
     : t('Der Name zeigt die Form bei den Kristallformen.', 'The name shows the form in crystal forms.');
   return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3><p class="note">${hint}</p>
-    <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{${four ? 'hkil' : 'hkl'}}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /** The mode 'forms' with this form of the group, on its undistorted lattice and without an example. */

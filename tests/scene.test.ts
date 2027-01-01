@@ -4,8 +4,11 @@ import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
 import { checkState, DEFAULT_STATE } from '../src/state.ts';
 import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
-import { GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
-import { dot } from '../src/vectors.ts';
+import { crystalForms, GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
+import { EXAMPLES } from '../src/examples.ts';
+import { cross, dot, length, sub } from '../src/vectors.ts';
+
+import type { Vec3 } from '../src/vectors.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 
@@ -200,4 +203,36 @@ test('four indices (hkil) with hexagonal axes only, i = −(h + k)', () => {
   assert.ok(labels({ group: 'mm2', form: '1,1,1' }).every((l) => l.length === 3));
   assert.ok(labels({ group: '321', form: '1,0,1', fourIndices: false }).every((l) => l.length === 3));
   assert.match(drawStereogram(viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '6mm', form: '1,0,1', fourIndices: true }, col).scene), /<text[^>]*>\([0-9]{4}\)</);
+});
+
+/** Do two triangles in one plane with normal n have a common point? Separating axis along the normals of their edges. */
+function touch(a: Vec3[], b: Vec3[], n: Vec3): boolean {
+  return ![a, b].some((t) => t.some((p, i) => {
+    const axis = cross(n, sub(t[(i + 1) % 3], p));
+    const on = (u: Vec3[]) => u.map((q) => dot(axis, q));
+    return Math.max(...on(a)) < Math.min(...on(b)) - 1e-9 || Math.max(...on(b)) < Math.min(...on(a)) - 1e-9;
+  }));
+}
+
+test('face symmetry pattern: the triangles do not touch each other and lie inside their faces, without a mirror line of their own', () => {
+  const states = [
+    ...GROUP_IDS.flatMap((group) => crystalForms(group).map((f) => ({ group, form: f.face, example: '' }))),
+    ...EXAMPLES.map((x) => ({ group: x.group, form: '1,1,1', example: x.id })),
+  ];
+  for (const s of states) {
+    const v = viewOf({ ...DEFAULT_STATE, ...s, mode: 'forms', facePattern: true }, col);
+    const name = `${s.group} ${s.example || s.form}`;
+    for (const face of v.crystal!.faces) {
+      if (face.closing) continue;
+      const on = v.pattern!.filter((tri) => tri.every((p) => Math.abs(dot(face.normal, p) - dot(face.normal, face.verts[0]) - 0.004) < 1e-6));
+      on.forEach((tri, i) => {
+        for (const p of tri) {
+          assert.ok(face.verts.every((a, k) => dot(cross(face.normal, sub(face.verts[(k + 1) % face.verts.length], a)), sub(p, a)) > -1e-9), `${name}: outside`);
+        }
+        const sides = [0, 1, 2].map((k) => length(sub(tri[k], tri[(k + 1) % 3]))).sort((a, b) => a - b);
+        assert.ok(sides[0] > 0.003 && sides[1] / sides[0] > 1.5 && sides[2] / sides[1] > 1.1, `${name}: ${sides}`);
+        for (const other of on.slice(i + 1)) assert.ok(!touch(tri, other, face.normal), `${name}: overlap`);
+      });
+    }
+  }
 });
