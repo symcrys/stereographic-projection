@@ -513,22 +513,24 @@ export class View3D {
     this.content.add(this.lines(lines, normals.color, 1));
   }
 
-  /** The edges in which the faces of the zone meet: they are parallel to its axis. */
+  /** The edges in which two faces of the zone meet: they are parallel to its axis. */
   private addParallelEdges({ parallelEdges, zone, lit }: Content, crystal: NonNullable<Content['crystal']>) {
     if (!parallelEdges || !zone || !lit) return;
-    const axis = vector(zone.axis).normalize(), up = new THREE.Vector3(0, 1, 0);
+    const up = new THREE.Vector3(0, 1, 0);
     const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
-    for (const { verts, closing, hkl } of crystal.faces) {
-      if (closing || !lit.has(hkl.join(','))) continue;
-      verts.forEach((from, i) => {
-        const a = vector(from), along = vector(verts[(i + 1) % verts.length]).sub(a), length = along.length();
-        if (length < 1e-6 || new THREE.Vector3().crossVectors(along, axis).length() > 1e-4 * length) return;
+    const faces = crystal.faces.filter((f) => !f.closing && lit.has(f.hkl.join(','))).map((f) => f.verts.map(vector));
+    faces.forEach((face, i) => {
+      for (const other of faces.slice(i + 1)) {
+        // two faces of a convex solid have two corners in common only if they meet in an edge
+        const shared = face.filter((p) => other.some((q) => p.distanceTo(q) < 1e-5));
+        if (shared.length !== 2) continue;
+        const along = shared[1].clone().sub(shared[0]), length = along.length();
         const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, length, 10), material);
-        rod.quaternion.setFromUnitVectors(up, along.clone().normalize());
-        rod.position.copy(a).addScaledVector(along, 0.5);
+        rod.quaternion.setFromUnitVectors(up, along.normalize());
+        rod.position.copy(shared[0]).addScaledVector(along, length / 2);
         this.content.add(rod);
-      });
-    }
+      }
+    });
   }
 
   /** A zone: the circle in the plane of the face normals, and the zone axis. */

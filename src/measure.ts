@@ -71,7 +71,8 @@ export function setUpMeasure(app: App) {
   button('tool-clear').addEventListener('click', () => app.change(app.state().tool === 'face' ? { measured: [] } : { picked: [], zone: '' }));
   button('tool-all').addEventListener('click', () => app.change({ measured: app.view().zones!.faces.map(key) }));
   // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
-  // would change the value and so choose a face at every press: they only step through it here, and Enter chooses.
+  // and other keys would change the value and so choose a face at every press: they only step through it here, and
+  // Enter chooses.
   const list = selection('face-add');
   const take = () => {
     const value = list.value;
@@ -80,8 +81,10 @@ export function setUpMeasure(app: App) {
   };
   list.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); take(); return; }
+    // typing on the closed list would choose the face typed; Space still opens it
+    if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); return; }
     const last = list.options.length - 1, at = list.selectedIndex;
-    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: last }[e.key];
+    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, PageDown: at + 10, PageUp: at - 10, Home: 0, End: last }[e.key];
     if (to === undefined || e.altKey) return;
     e.preventDefault();
     list.selectedIndex = Math.max(0, Math.min(last, to));
