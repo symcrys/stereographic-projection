@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
+import { figureView } from '../src/figures.ts';
 import { imageContent } from '../src/quiz-image.ts';
 import { hashOf, stateOfHash } from '../src/state.ts';
 
@@ -67,6 +68,17 @@ export function quizChecks(bank: readonly Question[], notesFile: string) {
       assert.ok(state, link);
       const taken = new URLSearchParams(hashOf(state).slice(1));
       for (const [key, value] of new URLSearchParams(link.slice(1))) assert.equal(taken.get(key), value, `${key} of ${link}`);
+    }
+  });
+
+  test(`${notesFile}: every zone that a link names is drawn`, () => {
+    for (const q of bank) {
+      if (!q.app?.includes('zone')) continue;
+      const named = new URLSearchParams(q.app.slice(1));
+      const axes = [named.get('zone'), ...(named.get('zones')?.split(';') ?? [])].filter(Boolean);
+      if (!axes.length) continue;
+      const shown = figureView({ app: q.app }, COL).view.zones?.shown.map((z) => z.axis.join()) ?? [];
+      for (const axis of axes) assert.ok(shown.includes(axis!), `${q.id}: zone ${axis} of ${q.app} is not drawn`);
     }
   });
 

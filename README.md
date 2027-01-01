@@ -37,7 +37,8 @@ The notes (`notes.html`, German `notes.de.html`): the script of the subject with
 draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
 The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions on three
-levels; each chapter of the notes links to its questions. The app does not link to the notes or the quiz yet.
+levels; each chapter of the notes links to its questions. From the app, only the help page links to the notes
+and the quiz so far.
 
 The learning units are still to come.
 
