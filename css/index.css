@@ -278,8 +278,7 @@ footer { padding: 0 14px 10px; font-size: 12px; }
 body[data-mode="group"] .only-forms, body:not([data-mode="group"]) .only-group, body[data-mode="zones"] .not-zones,
 body:not([data-mode="zones"]) .only-zones { display: none !important; }
 
-/* The legend has room for two lines and takes a further one if it needs it. While a pointer is down it keeps its
-   height (js/frame.js of @symcrys/app-kit), so nothing moves under the finger during a drag */
+/* smaller symbols in the legend, so that it fits its two lines (css/frame.css of @symcrys/app-kit) */
 @media (min-width: 720px) {
   .figs > .legend svg { width: 13px; height: 13px; }
 }

@@ -9,9 +9,9 @@ here. This file holds only what is specific to this app.
 - Header, toolbar, menus and the frame around the drawings (one drawing alone, full screen, a phone held sideways) come
   from [`@symcrys/app-kit`](https://github.com/symcrys/app-kit) (`css/header.css`, `css/menus.css`, `css/frame.css`,
   `js/menus.js`, `js/frame.js`) and are changed there.
-- The rules of the drawings for narrow windows and phones are those of the
-  [plane-groups app](https://github.com/symcrys/plane-groups), with the same class names and HTML structure.
-  A change of either is made for both apps; where this app differs, the content demands it.
+- Class names and HTML structure of the frame are those of the
+  [plane-groups app](https://github.com/symcrys/plane-groups). The rules for narrow windows and phones that are left in
+  `css/index.css` follow that app too; where this app differs, the content demands it.
 - Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
