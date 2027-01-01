@@ -237,9 +237,9 @@ function symbolAngle(symbol: AxisSymbol, q: { x: number, y: number }, alongView:
 }
 
 /** A small SVG of an axis symbol for the key data. */
-export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size = 22): string {
+export function symbolIcon(symbol: AxisSymbol, ink: string, paper: string, size = 22, centre = false): string {
   const a = symbolAngle(symbol, { x: CENTRE, y: CENTRE }, true);
-  return `<svg viewBox="-21 -21 42 42" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${a})">${axisSymbol(symbol, false, ink, paper)}</g></svg>`;
+  return `<svg viewBox="-21 -21 42 42" width="${size}" height="${size}" aria-hidden="true"><g transform="rotate(${a})">${axisSymbol(symbol, centre, ink, paper)}</g></svg>`;
 }
 
 const cross_ = (x: number, y: number, r: number) =>

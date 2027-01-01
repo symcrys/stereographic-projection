@@ -1,0 +1,9 @@
+/* What the drawings of the app and of the notes share: a colour of its own and the labels of the 3D construction. */
+/* zones: the faces chosen on the crystal, a colour that no form has */
+:root { --pick: #f2c230; }
+.labels3d { position: absolute; inset: 0; z-index: 0; pointer-events: none; } /* under the menus */
+.lbl3d { font-size: 12px; color: var(--ink); white-space: nowrap; font-family: var(--font-ui); }
+.lbl-axis { font-style: italic; color: var(--muted); font-size: 14px; }
+.lbl-pole { color: var(--muted); font-size: 11px; font-weight: 600; }
+.lbl-hkl { font-size: 11px; line-height: 1.3; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper); }
+.lbl-angle { font-size: 13px; font-weight: 600; text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper); }
