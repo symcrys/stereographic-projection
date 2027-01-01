@@ -14,12 +14,14 @@ const OTHER: AppState = {
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
+  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', measured: ['-1,1,0'], allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
 };
 /** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
 /** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
 const EXAMPLE: AppState = {
   ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, mark: '0,1,0', example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
+  picked: ['0,1,0', '0,-1,0'], measured: ['0,1,0'],
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
@@ -45,6 +47,26 @@ test('link and storage: round trip of an example crystal', () => {
 test('link: round trip of every field and every group', () => {
   assert.deepEqual(stateOfHash(hashOf(OTHER)), OTHER);
   for (const group of GROUP_IDS) assert.equal(stateOfHash(hashOf({ ...DEFAULT_STATE, group }))?.group, group);
+});
+
+test('link and storage: the mode of the zones', () => {
+  const zones: AppState = { ...OTHER, mode: 'zones', tool: 'zone', distort: '', factor: 1 };
+  assert.deepEqual(stateOfHash(hashOf(zones)), zones);
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify(zones))), zones);
+  const start = stateOfHash('#m=zones&ex=galena&tool=angle&sel=0,0,1;1,1,1');
+  assert.equal(start?.mode, 'zones');
+  assert.deepEqual(start?.picked, ['0,0,1', '1,1,1']);
+  // a face that the crystal does not have, twice the same and a third one are dropped
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=3,2,1;0,0,1;0,0,1;1,0,0;0,1,0')?.picked, ['0,0,1', '1,0,0', '0,1,0']);
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&faces=1,1,1;x;0,1,1;3,2,1')?.measured, ['1,1,1', '0,1,1']);
+  assert.equal(stateOfHash('#m=zones&ex=galena&tool=other')?.tool, 'zone');
+  // the axis of a zone without a common factor and in one of its two directions
+  assert.equal(stateOfHash('#m=zones&ex=galena&zone=2,-2,0')?.zone, '-1,1,0');
+  assert.equal(stateOfHash('#m=zones&ex=galena&zone=0,0,-1')?.zone, '0,0,1');
+  for (const bad of ['0,0,0', '1,1', '1,1,1,1', 'a,b,c']) assert.equal(stateOfHash(`#m=zones&ex=galena&zone=${bad}`)?.zone, '', bad);
+  assert.equal(new URLSearchParams(hashOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', example: 'galena', picked: ['0,0,1', '1,1,1'] }).slice(1)).get('sel'), '0,0,1;1,1,1');
+  const several = ['0,0,1', '1,0,0', '0,1,0', '1,1,1'];
+  assert.deepEqual(stateOfHash(hashOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', example: 'galena', picked: several }))?.picked, several);
 });
 
 test('link and storage: a distorted form', () => {
@@ -149,4 +171,7 @@ test('invalid input keeps the default', () => {
   assert.equal(stateOfHash(''), null);
   assert.equal(stateOfHash('#m=unknown&g=mmm'), null);
   assert.deepEqual(stateOfHash('#m=group&g=%3Cb%3E&rho=&az=abc&axes=yes'), DEFAULT_STATE);
+  // the view along a zone axis belongs to the mode of the zones
+  assert.equal(checkState({ mode: 'zones', view: 4 }).view, 4);
+  assert.equal(checkState({ mode: 'forms', view: 4 }).view, 0);
 });

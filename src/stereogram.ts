@@ -3,7 +3,7 @@
 // Poles of the upper hemisphere are dots, those of the lower one circles. Mirror planes are bold lines (great circles).
 // Without DOM, so that the tests run in Node and the export needs no page.
 
-import { cross, normalize, scale } from './vectors.ts';
+import { cross, dot, normalize, scale } from './vectors.ts';
 
 import type { AxisSymbol } from './core.ts';
 import type { Vec3 } from './vectors.ts';
@@ -16,6 +16,8 @@ const SYM = 17;
 
 export type Colors = {
   paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, dir: string[],
+  /** faces chosen among the zones */
+  pick: string,
   /** the colours of the forms of an example crystal */
   forms: string[],
 };
@@ -25,6 +27,12 @@ export type ScenePole = {
   color?: string,
   /** the starting pole: dashed ring */
   start?: boolean,
+  /** a face chosen among the zones: ringed in the colour it has on the crystal */
+  chosen?: boolean,
+  /** stands back: grey */
+  faded?: boolean,
+  /** Indices of the face of the pole. */
+  hkl?: Vec3,
   /** Indices written beside the pole. */
   label?: Vec3,
 };
@@ -42,6 +50,10 @@ export type Scene = {
   /** inversion centre without an axis along the view */
   centreAtOrigin: boolean,
   poles: ScenePole[],
+  /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
+  zones?: { normal: Vec3, color: string, current: boolean }[],
+  /** the great circle through two face poles, with the arc between them */
+  arc?: { from: Vec3, to: Vec3, color: string },
   axisLabels: { name: string, dir: Vec3 }[],
   /** the axis cross at the upper left: the crystal axes by which the drawing is oriented */
   cross: { name: string, dir: Vec3 }[],
@@ -82,6 +94,62 @@ function greatCircle(normal: Vec3): string | null {
     points.push(`${f(q.x)},${f(q.y)}`);
   }
   return `M ${points.join(' L ')}`;
+}
+
+/** A path through directions on the sphere, in pieces: upper hemisphere and lower one. */
+function spherePath(points: Vec3[]): { upper: string, lower: string } {
+  const out = { upper: '', lower: '' };
+  let last: boolean | undefined;
+  points.forEach((p, i) => {
+    const q = project(p);
+    // a piece that crosses the equator starts anew at the point before, so that it has no gap
+    if (q.upper !== last) {
+      const key = q.upper ? 'upper' : 'lower';
+      const before = i ? project(points[i - 1]) : q;
+      out[key] += `M ${f(before.x)},${f(before.y)} L ${f(q.x)},${f(q.y)} `;
+      last = q.upper;
+    } else out[q.upper ? 'upper' : 'lower'] += `L ${f(q.x)},${f(q.y)} `;
+  });
+  return out;
+}
+
+/** The great circle perpendicular to `normal` on both hemispheres: upper half solid, lower half dashed. */
+function zoneCircle(normal: Vec3, color: string, [upperWidth, lowerWidth] = [4, 2]): string {
+  const n = normalize(normal);
+  // the zone axis along the view: the zone circle is the primitive circle
+  if (Math.abs(n[2]) > 1 - 1e-9) return `<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="none" stroke="${color}" stroke-width="${upperWidth}"/>`;
+  const upper = greatCircle(n) as string;
+  const u = normalize(cross(n, [0, 0, 1]));
+  let w = cross(n, u);
+  if (w[2] < 0) w = scale(w, -1);
+  const steps = 160;
+  const below = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = (Math.PI * i) / steps;
+    return [0, 1, 2].map((k) => u[k] * Math.cos(t) - w[k] * Math.sin(t)) as Vec3;
+  });
+  // the points of the lower half are projected from the north pole, also those at its ends on the primitive circle
+  const lower = below.map((p) => {
+    const d = 1 - p[2];
+    return `${f(CENTRE + (RADIUS * p[1]) / d)},${f(CENTRE + (RADIUS * p[0]) / d)}`;
+  });
+  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M ${lower.join(' L ')}" stroke-width="${lowerWidth}" stroke-dasharray="6 6"/><path d="${upper}" stroke-width="${upperWidth}"/></g>`;
+}
+
+/** The arc between two face poles on their great circle, its angle that of the normals. */
+function angleArc({ from, to, color }: NonNullable<Scene['arc']>): string {
+  const a = normalize(from), b = normalize(to);
+  const omega = Math.acos(Math.max(-1, Math.min(1, dot(a, b))));
+  const n = cross(a, b);
+  // opposite normals lie on many great circles: none is drawn
+  if (Math.hypot(...n) < 1e-9) return '';
+  const side = cross(normalize(n), a);
+  const steps = 90;
+  const points = Array.from({ length: steps + 1 }, (_, i) => {
+    const t = (omega * i) / steps;
+    return [0, 1, 2].map((k) => a[k] * Math.cos(t) + side[k] * Math.sin(t)) as Vec3;
+  });
+  const { upper, lower } = spherePath(points);
+  return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${zoneCircle(n, color, [1.2, 1])}${lower ? `<path d="${lower}" stroke-width="6" stroke-dasharray="7 9"/>` : ''}${upper ? `<path d="${upper}" stroke-width="6"/>` : ''}</g>`;
 }
 
 /** Path of the small circle of angle rho around the axis, upper hemisphere. */
@@ -327,6 +395,12 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
     out.push(`<g stroke="${col.ink}" stroke-width="1"><line x1="${CENTRE - 5}" y1="${CENTRE}" x2="${CENTRE + 5}" y2="${CENTRE}"/><line x1="${CENTRE}" y1="${CENTRE - 5}" x2="${CENTRE}" y2="${CENTRE + 5}"/></g>`);
   }
 
+  // the current zone last, on top of the others
+  for (const z of [...scene.zones ?? []].sort((a, b) => Number(a.current) - Number(b.current))) {
+    out.push(zoneCircle(z.normal, z.color, z.current ? [4, 2] : [1.8, 1.2]));
+  }
+  if (scene.arc) out.push(angleArc(scene.arc));
+
   // crystal axes; one below the projection plane (the a axis of an oblique lattice) is marked like a lower pole
   for (const { name, dir } of scene.axisLabels) {
     const q = project(dir);
@@ -362,16 +436,25 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
 
+  // a ring in the colour of the chosen faces, under the indices and the poles: the pole itself stays on the paper, where
+  // it can be told apart in both themes
+  for (const pole of scene.poles) {
+    if (!pole.chosen) continue;
+    const q = project(pole.p);
+    out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="10.5" fill="none" stroke="${col.pick}" stroke-width="4.5"/>`);
+  }
+
   // the indices lie under the pole symbols, so that they never hide a pole
   out.push(poleLabels(scene, col, font));
 
   // poles
   for (const pole of scene.poles) {
     const q = project(pole.p);
-    const color = pole.color ?? col.ink;
+    const color = pole.faded ? col.muted : pole.color ?? col.ink;
+    const pale = pole.faded ? ' opacity="0.4"' : '';
     out.push(q.upper
-      ? `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="${color}"/>`
-      : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"/>`);
+      ? `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="${color}"${pale}/>`
+      : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"${pale}/>`);
     if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
   }
   if (scene.cross.length) out.push(axisCross(scene.cross, col, font, crossTransform(viewBox)));

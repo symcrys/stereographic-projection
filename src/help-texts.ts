@@ -6,8 +6,9 @@
 //   face symmetry, eigensymmetry (3.2.1.2.2, 3.2.1.2.3); open and closed forms (3.2.1.2.4); enantiomorphism, polar
 //   directions, pyroelectric classes (3.2.2.1.3, 3.2.2.1.4, 3.2.2.5); Laue classes (Table 3.2.2.1); sense of a rotation
 //   as in the general positions of the space-group tables (Part 2).
-// - Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018): construction of the stereogram (5.4), Laue groups and what
-//   X-ray diffraction shows (13.4, 13.5).
+// - Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018): construction of the stereogram, zone circle, angle between
+//   the normals (5.4); zone and zone axis (5.2); zone law and the axis of two faces (3.5); reflection goniometer (5.5);
+//   Wulff net, azimuth φ and pole distance ρ (5.6); Laue groups and what X-ray diffraction shows (13.4, 13.5).
 
 import type { Section } from '@symcrys/app-kit/js/help.js';
 import { t } from '@symcrys/app-kit/js/language.js';
@@ -15,6 +16,16 @@ import { t } from '@symcrys/app-kit/js/language.js';
 export const TIPS: Record<string, string> = {
   'tab-group': t('Symmetrie einer Punktgruppe an einem Objekt.', 'The symmetry of a point group on an object.'),
   'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
+  'tab-zones': t('Zonen, Winkel und Flächen an einem Kristall messen.', 'Measure zones, angles and faces on a crystal.'),
+  'face-add': t('Eine Fläche des Kristalls aus der Liste wählen.', 'Choose a face of the crystal from the list.'),
+  'tool-all': t('„Fläche“: alle Flächen zeigen. „Zone“: Zonen mit 3+ Flächen der ersten gewählten Fläche.', '“Face”: show all faces. “Zone”: the first chosen face’s zones of three or more faces.'),
+  'tool-clear': t('Die Wahl bzw. die Messungen verwerfen.', 'Discard the choice or the measurements.'),
+  'zone-wulff': t('Wulffsches Netz unter das Stereogramm legen.', 'Put the Wulff net under the stereogram.'),
+  'zone-wulff-rot': t('Wulffsches Netz um die Blickrichtung drehen.', 'Turn the Wulff net about the viewing direction.'),
+  'opt-all': t('Alle Flächenpole mit ihren Indizes beschriften.', 'Label all face poles with their indices.'),
+  'opt-ball': t('Umkugel und Flächenpole in der 3D-Konstruktion zeigen.', 'Show the sphere and the face poles in the 3D construction.'),
+  'opt-edges': t('Die Schnittkanten der gewählten Zone auf dem Kristall dick zeichnen.', 'Draw the intersection edges of the chosen zone thick on the crystal.'),
+  'opt-normals': t('Nur die Flächen der gewählten Zone: Normalen, Pole und Indizes in 3D.', 'Only the faces of the chosen zone: normals, poles and indices in 3D.'),
   'form-back': t('Vorige Form.', 'Previous form.'),
   'form-forward': t('Nächste Form.', 'Next form.'),
   'opt-indices': t('Die Flächenpole mit ihren Indizes beschriften.', 'Label the face poles with their indices.'),
@@ -56,6 +67,7 @@ export const TIPS: Record<string, string> = {
   'opt-rays': t('Strahlen von den Flächenpolen zum Süd- bzw. Nordpol zeigen.', 'Show the rays from the face poles to the south or north pole.'),
   'export-b': t('3D-Ansicht kopieren oder speichern.', 'Copy or save the 3D view.'),
   'view-oblique': t('Schräger Blick. Ziehen dreht die Konstruktion.', 'Oblique view. Drag to turn the construction.'),
+  'view-zone': t('Blick entlang der Zonenachse: Der Zonenkreis erscheint als Kreis, die Flächennormalen der Zone liegen in der Bildebene.', 'Along the zone axis: the zone circle is seen as a circle, and the face normals of the zone lie in the image plane.'),
   'zoom-a-out': t('Verkleinern.', 'Zoom out.'),
   'zoom-a-in': t('Vergrössern.', 'Zoom in.'),
   'zoom-a-fit': t('Wieder ganz zeigen.', 'Show the whole again.'),
@@ -72,7 +84,7 @@ export const FIG_TIPS = { a: t('Das Stereogramm zeigen.', 'Show the stereogram.'
 
 // ------------------------------------------------------------------ the facts of the key data
 
-export type FactKey = 'full' | 'order' | 'laue' | 'centro' | 'enantio' | 'polar' | 'start' | 'indices' | 'faces' | 'faceSym' | 'eigen' | 'position' | 'closed' | 'closing' | 'total' | 'habit';
+export type FactKey = 'full' | 'order' | 'laue' | 'centro' | 'enantio' | 'polar' | 'start' | 'indices' | 'faces' | 'faceSym' | 'eigen' | 'position' | 'closed' | 'closing' | 'total' | 'habit' | 'zoneAxis' | 'normalAngle' | 'zoneFaces' | 'anglePair' | 'interfacial' | 'azimuth' | 'polarDistance';
 
 /** Per fact of the key data its tooltip and, where one sentence is not enough, the longer text of the ⓘ. */
 export const FACTS: Record<FactKey, { tip: string, more?: string }> = {
@@ -107,6 +119,14 @@ export const FACTS: Record<FactKey, { tip: string, more?: string }> = {
   closing: { tip: t('Graue Flächen: nicht Teil der Form, sie schliessen nur den Körper der Zeichnung.', 'Grey faces: not part of the form, they only close the body in the drawing.') },
   total: { tip: t('Alle Flächen des gezeichneten Kristalls, über alle Formen.', 'All faces of the crystal drawn, of all its forms.') },
   habit: { tip: t('Grundtyp nach den drei Hauptausdehnungen; Näheres im Text darunter.', 'Basic type by the three principal extents; more in the text below.') },
+  // Borchardt-Ott & Sowa 2018: zones 5.2 and 3.5, goniometry and Wulff net 5.4 to 5.6
+  zoneAxis: { tip: t('Die Richtung [uvw], der die Schnittkanten aller Flächen der Zone parallel sind.', 'The direction [uvw] to which the intersection edges of all faces of the zone are parallel.') },
+  zoneFaces: { tip: t('Alle Flächen (hkl) mit hu + kv + lw = 0 (Zonengleichung); ihre Pole liegen auf einem Grosskreis.', 'All faces (hkl) with hu + kv + lw = 0 (zone law); their poles lie on one great circle.') },
+  anglePair: { tip: t('Die beiden gewählten Flächen.', 'The two faces chosen.') },
+  normalAngle: { tip: t('Winkel zwischen den Flächennormalen; diesen Winkel misst das Reflexionsgoniometer, und er steht zwischen den Polen.', 'Angle between the face normals; a reflecting goniometer measures this angle, and it lies between the poles.') },
+  interfacial: { tip: t('Der Winkel zwischen den Flächen selbst: 180° minus der Winkel der Normalen.', 'The angle between the faces themselves: 180° minus the angle between the normals.') },
+  azimuth: { tip: t('Azimut des Flächenpols, im Uhrzeigersinn gezählt vom rechten Rand der Zeichnung (bei Blick entlang c die Richtung b).', 'Azimuth of the face pole, counted clockwise from the right of the drawing (the direction b when viewed along c).') },
+  polarDistance: { tip: t('Winkel des Pols von der Mitte des Stereogramms; auf der unteren Halbkugel vom Südpol, mit Minus.', 'Angle of the pole from the centre of the stereogram; lower hemisphere: from the south pole, with a minus.') },
 };
 
 // ------------------------------------------------------------------ the explanations behind the ⓘ
@@ -153,8 +173,26 @@ export const TURNED = t('Mit der Projektionsrichtung dreht sich der Kristall in 
 const CRYSTAL_3D = t('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel.', 'The crystal inside the sphere: its faces, their normals and the face poles on the sphere.');
 export const LATTICE = t('Achsenverhältnisse und Winkel lassen sich innerhalb des Kristallsystems ändern; die Symmetrie bleibt. Was das System festlegt, ist gesperrt.', 'Axial ratios and angles can be changed within the crystal system; the symmetry stays. What the system fixes is locked.');
 
-/** One ⓘ per visible area; the modes are 'group', 'forms' and 'example' (an example crystal in the mode of the forms). */
+/** One ⓘ per visible area; the modes are 'group', 'forms', 'example' (an example crystal in the mode of the forms) and 'zones'. */
 export const SECTIONS: Section[] = [
+  // the mode "Zones" stands first: the first section that fits counts, and some below are for every mode
+  { heading: PANEL_A, mode: 'zones', overlay: true, help: 'zones-stereogram', intro: [
+      STEREOGRAM_CRYSTAL,
+      t('Die Flächen einer Zone haben ihre Pole auf einem Grosskreis, dem Zonenkreis: durchgezogen auf der oberen Halbkugel, gestrichelt auf der unteren. Die Zonenachse steht senkrecht auf ihm.', 'The faces of a zone have their poles on one great circle, the zone circle: solid on the upper hemisphere, dashed on the lower one. The zone axis is perpendicular to it.'),
+      t('Antippen eines Pols wählt die Fläche. Liegen zwei Pole übereinander, wählt das erste Antippen den oberen, das nächste den unteren.', 'Tap a pole to choose the face. Where two poles lie on top of each other, the first tap chooses the upper one, the next the lower one.'),
+      CONSTRUCTION, FRAME, TURNED, ZOOM_A,
+    ], ids: ['projection', 'opt-elements', 'opt-colors', 'export-a'] },
+  { heading: PANEL_B, mode: 'zones', overlay: true, help: 'zones-construction', intro: [
+      t('Der Kristall, dessen Flächen man antippt. Bei einer Zone zeigt der Ring den Zonenkreis und der Stab die Zonenachse; beim Winkel stehen die beiden Flächennormalen mit dem Bogen dazwischen.', 'The crystal whose faces you tap. For a zone the ring shows the zone circle and the rod the zone axis; for an angle the two face normals are shown with the arc between them.'),
+      BUTTONS_B,
+    ], ids: ['view-oblique', 'view-zone', 'export-b'] },
+  { heading: '.measurebox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: [
+      t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Jede weitere gewählte Fläche zeigt ihre Zone mit der ersten.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Each further face chosen shows its zone with the first one.'),
+      t('<b>Winkel:</b> der Winkel zwischen den Flächennormalen, wie ihn das Reflexionsgoniometer misst.', '<b>Angle:</b> the angle between the face normals, as a reflecting goniometer measures it.'),
+      t('<b>Fläche:</b> Fläche für Fläche wie am zweikreisigen Goniometer messen. Azimut φ und Poldistanz ρ legen den Pol fest; so entsteht das Stereogramm.', '<b>Face:</b> measure face by face as on a two-circle goniometer. Azimuth φ and pole distance ρ fix the pole; this builds up the stereogram.'),
+    ], ids: ['face-add', 'tool-all', 'tool-clear'] },
+  { heading: '.showbox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: t('Auf dem Wulffschen Netz werden Winkel nur auf Grosskreisen abgelesen: Das Netz drehen, bis beide Pole auf einem liegen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'On the Wulff net angles are read on great circles only: turn the net until both poles lie on one. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.'), ids: ['zone-wulff', 'zone-wulff-rot', 'opt-all', 'opt-ball', 'opt-normals', 'opt-edges'] },
+  { heading: KEY_DATA, mode: 'zones', help: 'zones-keydata', intro: t('Die Ergebnisse des gewählten Werkzeugs. Bei „Zone“ folgt die Liste der Zonen dieses Kristalls mit drei oder mehr Flächen, gleichwertige Zonenachsen ⟨<i>uvw</i>⟩ zusammen.', 'The results of the chosen tool. With “Zone” follows the list of the zones of this crystal with three or more faces, equivalent zone axes ⟨<i>uvw</i>⟩ together.'), body: factsList, ids: [] },
   { heading: PANEL_A, mode: 'group', overlay: true, help: 'group-stereogram', intro: [
       t('Das Stereogramm der Punktgruppe: ihre Symmetrieelemente und der Ausgangspol mit seinen Bildern. Jeder Pol steht für die Normale einer Kristallfläche.', 'The stereogram of the point group: its symmetry elements and the starting pole with its images. Each pole stands for the normal of a crystal face.'),
       CONSTRUCTION, SYMBOLS, FRAME,

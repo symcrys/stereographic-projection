@@ -9,7 +9,7 @@ import { stateParams, viewOf } from '../src/scene.ts';
 import type { GroupId } from '../src/core.ts';
 import type { Colors } from '../src/stereogram.ts';
 
-const COLORS: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'], forms: ['#a11', '#b22', '#c33', '#d44', '#e55', '#f66', '#a77', '#b88'] };
+const COLORS: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'], pick: '#fc0', forms: ['#a11', '#b22', '#c33', '#d44', '#e55', '#f66', '#a77', '#b88'] };
 
 const stretched = (id: GroupId, direction: string, s = 1.3) =>
   distorted(id, stretchedParams(id, latticeDefaults(id), stretchDirections(id).find((d) => d.id === direction)!.uvw, s));

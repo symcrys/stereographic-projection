@@ -9,7 +9,7 @@ import { dot } from '../src/vectors.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 
-const col: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'], forms: ['#a11', '#b22', '#c33', '#d44', '#e55', '#f66', '#a77', '#b88'] };
+const col: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#00f', accent2: '#f00', upper: '#008', dir: ['#111', '#222', '#333'], pick: '#fc0', forms: ['#a11', '#b22', '#c33', '#d44', '#e55', '#f66', '#a77', '#b88'] };
 
 test('a points down and b to the right', () => {
   assert.deepEqual([project([1, 0, 0]).x, project([1, 0, 0]).y], [CENTRE, CENTRE + RADIUS]);
@@ -125,4 +125,46 @@ test('point groups: oblique axes for triclinic and monoclinic, orthogonal or hex
   const { scene } = viewOf(checkState({ group: '-1' }), col);
   assert.deepEqual(scene.cross.find((a) => a.name === 'c')!.dir.map(Math.round), [0, 0, 1]);
   assert.ok(Math.abs(scene.cross.find((a) => a.name === 'b')!.dir[0]) < 1e-9);
+});
+
+test('zones of galena: the zone of two faces, no zone from a link without one, the angle, and drawings without invalid numbers', () => {
+  const galena = { mode: 'zones', group: 'm-3m', example: 'galena' } as const;
+  const view = (part: object) => viewOf(checkState({ ...galena, ...part }), col);
+  const zone = view({ picked: ['0,0,1', '1,1,1'], zoneNormals: true });
+  assert.deepEqual(zone.zones!.zone!.axis, [-1, 1, 0]);
+  assert.equal(zone.zones!.zone!.faces.length, 8);
+  assert.deepEqual(zone.zones!.zone!.faces[0], [0, 0, 1]);
+  assert.equal(zone.scene.poles.filter((p) => p.chosen).length, 2);
+  // an axis through which no two faces of the crystal that are not parallel pass
+  assert.equal(view({ zone: '7,5,3' }).zones!.zone, null);
+  const angle = view({ tool: 'angle', picked: ['0,0,1', '1,1,1'] });
+  assert.equal(angle.zones!.zone, null);
+  assert.ok(Math.abs(angle.zones!.angle! - 54.7356) < 0.001);
+  assert.ok(angle.scene.arc);
+  for (const v of [zone, angle]) assert.doesNotMatch(drawStereogram(v.scene), /NaN/);
+});
+
+test('several zones: each further face adds its zone with the first, the last one is current, angle keeps two', () => {
+  const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
+  const picked = ['0,0,1', '1,0,0', '0,1,0', '0,0,-1'];
+  const two = view({ picked });
+  assert.deepEqual(two.zones!.shown.map((z) => [z.axis, z.by]), [[[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [1, 0, 0]]]);
+  // another zone can be marked; the list keeps its order, by the axes, whatever the order of the faces
+  assert.deepEqual(view({ picked, zone: '0,1,0' }).zones!.zone!.axis, [0, 1, 0]);
+  assert.deepEqual(view({ picked: ['0,0,1', '0,1,0', '1,0,0'] }).zones!.shown.map((z) => z.axis), [[1, 0, 0], [0, 1, 0]]);
+  // the face opposite the first one adds none: the zone of the face before it stays current
+  assert.deepEqual(two.zones!.zone!.by, [0, 1, 0]);
+  assert.ok(Math.abs(two.zones!.angle! - 90) < 1e-9);
+  assert.deepEqual(two.scene.zones!.map((z) => z.current), [true, false]);
+  // the current circle is the thick one, drawn once
+  assert.equal(drawStereogram(two.scene).match(/<path d="[^"]*" stroke-width="4"\/>|r="[^"]*" fill="none" stroke="[^"]*" stroke-width="4"/g)?.length, 1);
+  assert.equal(two.scene.poles.filter((p) => p.chosen).length, 4);
+  // taking a face back takes back its zone only
+  assert.deepEqual(view({ picked: picked.filter((f) => f !== '1,0,0') }).zones!.shown.map((z) => z.axis), [[1, 0, 0]]);
+  // a face of a zone that is shown makes that zone current and adds none
+  const again = view({ picked: ['0,0,1', '1,0,0', '0,1,0', '1,0,1'] });
+  assert.equal(again.zones!.shown.length, 2);
+  assert.deepEqual(again.zones!.zone!.axis, [0, 1, 0]);
+  assert.equal(view({ tool: 'angle', picked }).zones!.picked.length, 2);
+  assert.doesNotMatch(drawStereogram(two.scene), /NaN/);
 });

@@ -26,8 +26,12 @@ distance of each form, the table of the forms, habit, an explanation and the lit
 The help page behind “?” (`help.html`) says what the app is for, how to use it, with numbered pictures of the
 controls, and gives the background on the subject.
 
-Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
-measuring angles between poles; for crystal forms
+Mode **Zones**: a crystal (an example crystal, or a form) is measured with three tools. “Zone” finds the zone of
+two faces with its circle, axis and faces, shows with each further face its zone with the first one (or, with “All zones”, all zones of three or more faces of the first), and lists the zones of the crystal; “Angle” gives the angle between two
+face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
+the phone.
+
+The learning units, notes and quiz are still to come. Also not there yet from the app before: for crystal forms
 face symmetry patterns, four indices (hkil).
 
 ## Commands
@@ -65,7 +69,8 @@ Shared fonts, styles and controls come from
 ## Link addresses
 
 `#m=group&g=<group>` for a point group, `#m=forms&g=<group>&f=<h,k,l>` for a crystal form,
-`#m=forms&g=<group>&ex=<id>` for an example crystal, and, only where they differ from the start state:
+`#m=forms&g=<group>&ex=<id>` for an example crystal, `#m=zones&g=<group>&ex=<id>` for a crystal measured in
+“Zones”, and, only where they differ from the start state:
 
 | Key | Meaning |
 |---|---|
@@ -85,7 +90,15 @@ Shared fonts, styles and controls come from
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
 | `mark` | point groups: the direction [uvw] whose symmetry elements are picked out, e.g. `1,1,0` |
-| `view` | 3D view along viewing direction `1`, `2` or `3` |
+| `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
+| `tool` | Zones: `zone` (default), `angle` or `face` |
+| `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; each further face shows its zone with the first |
+| `zone` | Zones: the axis of the zone shown, of several the current one, `u,v,w` |
+| `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
+| `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
+
+The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
+not lose them.
 
 ## Licence
 

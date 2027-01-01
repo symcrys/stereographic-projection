@@ -24,6 +24,7 @@
     <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
       <button type="button" id="tab-group" role="tab" aria-selected="true" data-de="Punktgruppen">Point groups</button>
       <button type="button" id="tab-forms" role="tab" aria-selected="false" data-de="Kristallformen">Crystal forms</button>
+      <button type="button" id="tab-zones" role="tab" aria-selected="false" data-de="Zonen">Zones</button>
     </div>
   </div>
   <div class="headerEnd">
@@ -108,7 +109,7 @@
             </div>
           </details>
         </div>
-        <div class="split">
+        <div class="split not-zones">
           <label class="chip check"><input type="checkbox" id="opt-poles"><span data-de="Flächenpole">Face poles</span></label>
           <details class="expand options only-forms" id="m-poles">
             <summary aria-label="Options: face poles" data-de-aria-label="Optionen: Flächenpole" data-tip="Options for the face poles." data-de-data-tip="Optionen zu den Flächenpolen."></summary>
@@ -130,13 +131,13 @@
             <summary><span data-de="Darstellung">View</span></summary>
             <div class="stack">
               <label class="check"><input type="checkbox" id="opt-axes"><span data-de="Kristallachsen">Crystal axes</span></label>
-              <label class="check"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
-              <div class="range"><label for="wulff-rot" data-de="Netz drehen">Turn the net</label><output id="wulff-rot-out" for="wulff-rot"></output><input type="range" id="wulff-rot" min="0" max="180" step="1"></div>
-              <p class="group-title" data-de="3D-Konstruktion">3D construction</p>
-              <label class="check"><input type="checkbox" id="opt-sphere"><span data-de="Umkugel">Sphere</span></label>
-              <label class="check"><input type="checkbox" id="opt-globe"><span data-de="Nord- und Südpol, Äquator">North and south pole, equator</span></label>
-              <label class="check"><input type="checkbox" id="opt-plane"><span data-de="Stereogramm in der Äquatorebene">Stereogram in the equator plane</span></label>
-              <label class="check"><input type="checkbox" id="opt-rays"><span data-de="Projektionsstrahlen">Projection rays</span></label>
+              <label class="check not-zones"><input type="checkbox" id="opt-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
+              <div class="range not-zones"><label for="wulff-rot" data-de="Netz drehen">Turn the net</label><output id="wulff-rot-out" for="wulff-rot"></output><input type="range" id="wulff-rot" min="0" max="180" step="1"></div>
+              <p class="group-title not-zones" data-de="3D-Konstruktion">3D construction</p>
+              <label class="check not-zones"><input type="checkbox" id="opt-sphere"><span data-de="Umkugel">Sphere</span></label>
+              <label class="check not-zones"><input type="checkbox" id="opt-globe"><span data-de="Nord- und Südpol, Äquator">North and south pole, equator</span></label>
+              <label class="check not-zones"><input type="checkbox" id="opt-plane"><span data-de="Stereogramm in der Äquatorebene">Stereogram in the equator plane</span></label>
+              <label class="check not-zones"><input type="checkbox" id="opt-rays"><span data-de="Projektionsstrahlen">Projection rays</span></label>
             </div>
           </details>
         </div>
@@ -183,7 +184,7 @@
           <figcaption class="panel-head">
             <span class="t" data-de="3D-Konstruktion">3D construction</span>
             <div class="headerButtons">
-              <button type="button" class="button" id="tool-bare" aria-pressed="false"><span class="only-group" data-de="Nur Gerüst">Framework only</span><span class="only-forms" data-de="Nur Form">Form only</span></button>
+              <button type="button" class="button not-zones" id="tool-bare" aria-pressed="false"><span class="only-group" data-de="Nur Gerüst">Framework only</span><span class="only-forms" data-de="Nur Form">Form only</span></button>
               <button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
           </figcaption>
           <div class="stage">
@@ -191,7 +192,7 @@
             <p class="no3d" id="no3d" hidden data-de="Dieser Browser zeigt keine 3D-Grafik (WebGL).">This browser shows no 3D graphics (WebGL).</p>
             <div class="chips3d top3d" id="dir-chips" role="group" aria-label="Viewing directions shown" data-de-aria-label="Gezeigte Blickrichtungen"></div>
             <div class="chips3d bottom3d">
-              <div class="viewbar" role="group" aria-label="View of the 3D construction" data-de-aria-label="Ansicht der 3D-Konstruktion"><button type="button" id="view-oblique" aria-pressed="true" data-de="Schräg">Oblique</button><span id="view-dirs"></span></div>
+              <div class="viewbar" role="group" aria-label="View of the 3D construction" data-de-aria-label="Ansicht der 3D-Konstruktion"><button type="button" id="view-oblique" aria-pressed="true" data-de="Schräg">Oblique</button><span id="view-dirs"></span><button type="button" id="view-zone" aria-pressed="false" data-de="Zonenachse" hidden>Zone axis</button></div>
               <div class="tools zoomtools" role="group" aria-label="Zoom of the 3D construction" data-de-aria-label="Zoom der 3D-Konstruktion"><button type="button" class="sym" id="zoom-b-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-b-value">100 %</output><button type="button" class="sym" id="zoom-b-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-fit" aria-label="Fit" data-de-aria-label="Einpassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
             </div>
           </div>
@@ -203,7 +204,33 @@
         <div class="range"><label for="pole-az" data-de="Azimut φ (ab b, im Uhrzeigersinn)">Azimuth φ (from b, clockwise)</label><output id="pole-az-out" for="pole-az"></output><input type="range" id="pole-az" min="0" max="359.5" step="0.5"></div>
       </div>
       <div class="card elementsbox only-group" id="elements-box"></div>
-      <div class="shapeboxes only-forms">
+      <div class="zoneboxes only-zones">
+        <div class="card measurebox" role="group" aria-labelledby="measure-title">
+          <div class="boxhead">
+            <h2 class="boxtitle"><span id="measure-title" data-de="Messen">Measure</span></h2>
+            <span id="tool-state" aria-live="polite"></span>
+          </div>
+          <div class="seg seg-text" id="tools" role="group" aria-label="Tool" data-de-aria-label="Werkzeug"></div>
+          <p class="hint" id="tool-hint"></p>
+          <div class="toolstate">
+            <select id="face-add" aria-label="Choose a face" data-de-aria-label="Fläche wählen"></select>
+            <button type="button" class="linkbtn" id="tool-all" data-de="Alle zeigen">Show all</button>
+            <button type="button" class="linkbtn" id="tool-clear"></button>
+          </div>
+        </div>
+        <div class="card showbox" role="group" aria-labelledby="show-title">
+          <div class="boxhead">
+            <h2 class="boxtitle"><span id="show-title" data-de="Anzeigen">Show</span></h2>
+          </div>
+          <label class="check"><input type="checkbox" id="zone-wulff"><span data-de="Wulffsches Netz">Wulff net</span></label>
+          <div class="range"><label for="zone-wulff-rot" data-de="Netz drehen">Turn the net</label><output id="zone-wulff-rot-out" for="zone-wulff-rot"></output><input type="range" id="zone-wulff-rot" min="0" max="180" step="1"></div>
+          <label class="check"><input type="checkbox" id="opt-all"><span data-de="Alle Indizes">All indices</span></label>
+          <label class="check"><input type="checkbox" id="opt-ball"><span data-de="Umkugel und Pole">Sphere and poles</span></label>
+          <label class="check"><input type="checkbox" id="opt-normals"><span data-de="Normalen der Zone">Zone normals</span></label>
+          <label class="check"><input type="checkbox" id="opt-edges"><span data-de="Parallele Kanten">Parallel edges</span></label>
+        </div>
+      </div>
+      <div class="shapeboxes only-forms not-zones">
         <div class="card latticebox" role="group" aria-labelledby="lattice-title">
           <div class="boxhead">
             <h2 class="boxtitle"><span id="lattice-title" data-de="Gitter">Lattice</span><span class="fixed" id="lattice-fixed"></span></h2>

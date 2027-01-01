@@ -372,6 +372,27 @@ export function latticeOf(id: GroupId, params: LatticeParams = latticeDefaults(i
   return l;
 }
 
+/** The zone axis [uvw] of two faces; undefined for parallel faces, which lie in many zones. */
+export function zoneAxisOf(h1: Vec3, h2: Vec3): Vec3 | undefined {
+  const axis = new Hkl(...h1).zoneAxis(new Hkl(...h2));
+  return axis && ([...axis.indices] as unknown as Vec3);
+}
+
+/** [uvw] without a common factor of its indices. */
+export function reducedDirection(uvw: Vec3): Vec3 {
+  return [...new Uvw(...uvw).reduced().indices] as unknown as Vec3;
+}
+
+/** The directions equivalent to [uvw] in the point group. */
+export function directionOrbit(id: GroupId, uvw: Vec3): Vec3[] {
+  return entry(id).setting.orbit(new Uvw(...uvw)).map((o) => [...o.image.indices] as unknown as Vec3);
+}
+
+/** Angle between the normals of two faces in degrees, in a lattice with these parameters. */
+export function faceAngle({ ba, ca, alpha, beta, gamma }: LatticeParams, h1: Vec3, h2: Vec3): number {
+  return new CellParameters({ a: 1, b: ba, c: ca, alpha, beta, gamma }).latticeBasis().angleBetweenFaces(new Hkl(...h1), new Hkl(...h2));
+}
+
 /** Normal of the face (hkl), not normalised: its length is the inverse of the lattice plane spacing. */
 export function faceNormalOf(id: GroupId, [h, k, l]: Vec3, lattice: Lattice = latticeOf(id)): Vec3 {
   const [a, b, c] = lattice.reciprocal;

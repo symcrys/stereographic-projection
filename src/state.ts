@@ -2,14 +2,24 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
+import { canonicalAxis } from './zones.ts';
 import { projectionsOf } from './projection.ts';
-import { crystalForms, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
+import { crystalForms, faceOrbit, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, reducedDirection, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
 import type { GroupId, LatticeParams, System } from './core.ts';
 
+export const TOOLS = ['zone', 'angle', 'face'] as const;
+/** The view of the 3D construction along the axis of the zone shown; 1 to 3 are along viewing directions, 0 is oblique. */
+export const ZONE_VIEW = 4;
+/** What the mode 'zones' measures. */
+export type Tool = (typeof TOOLS)[number];
+
 export type AppState = {
-  /** 'group': the point group with an object; 'forms': a crystal form of the group. */
-  mode: 'group' | 'forms';
+  /**
+   * 'group': the point group with an object; 'forms': a crystal form of the group or an example crystal; 'zones': that
+   * crystal with the tools that measure its zones, angles and faces.
+   */
+  mode: 'group' | 'forms' | 'zones';
   group: GroupId;
   /** The form of the mode 'forms': indices of one of its faces, one of crystalForms(group). */
   form: string;
@@ -67,6 +77,27 @@ export type AppState = {
   hidden: number[];
   /** View of the 3D construction: 0 oblique or turned by hand, 1…3 along the viewing direction of that position. */
   view: number;
+  /** Mode 'zones': the tool. */
+  tool: Tool;
+  /**
+   * Tools 'zone' and 'angle': the faces chosen, as 'h,k,l', in the order of choosing. Each further face shows its zone
+   * with the first one; with the tool 'angle' the first two count.
+   */
+  picked: string[];
+  /** Tool 'zone': the axis of the zone shown, of several the current one, as 'u,v,w'; '': none. */
+  zone: string;
+  /** Tool 'face': the faces measured so far, as 'h,k,l', in the order of measuring. */
+  measured: string[];
+  /** Mode 'zones': every pole with its indices, not only those of what is measured. */
+  allIndices: boolean;
+  /** Mode 'zones': the 3D construction with the sphere and the face poles. */
+  zoneSphere: boolean;
+  /** Mode 'zones': the symmetry elements. */
+  zoneElements: boolean;
+  /** Mode 'zones': in the 3D construction the face normals of the zone shown, with their poles and indices. */
+  zoneNormals: boolean;
+  /** Mode 'zones': on the crystal the edges parallel to the axis of the zone shown, drawn thick. */
+  zoneEdges: boolean;
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
@@ -75,6 +106,8 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
+  tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', measured: Object.freeze([]) as unknown as string[],
+  allIndices: false, zoneSphere: false, zoneElements: false, zoneNormals: false, zoneEdges: false,
 });
 
 export const SIZE_RANGE = [0.3, 1.2] as const;
@@ -89,12 +122,16 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 /** Inverse of rhoOf; −0 is the south pole. */
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
-const BOOLEANS = ['elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare'] as const;
+const BOOLEANS = [
+  'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
+  'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals', 'zoneEdges',
+] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
   elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
+  allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals', zoneEdges: 'zedges',
 };
 
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
@@ -112,13 +149,30 @@ function keptLattice(own: unknown, system: System, range = LATTICE_RANGE, rest =
   return kept;
 }
 
+/** The indices of all faces of the form or of the example crystal of a state, as 'h,k,l'. */
+function facesOf(s: AppState): Set<string> {
+  const example = exampleById(s.example);
+  const forms = example ? example.forms.map((f) => f.hkl) : crystalForms(s.group).filter((f) => f.face === s.form).map((f) => f.hkl);
+  return new Set(forms.flatMap((hkl) => faceOrbit(s.group, hkl).map((f) => f.join(','))));
+}
+/** The entries of a list that name faces of the crystal, each once. */
+const keptFaces = (list: unknown, faces: Set<string>) => (Array.isArray(list)
+  ? [...new Set(list as unknown[])].filter((f): f is string => typeof f === 'string' && faces.has(f)) : []);
+
+/** 'u,v,w' of a zone axis, without a common factor and with the sign of canonicalAxis; else ''. */
+function keptAxis(value: unknown): string {
+  if (typeof value !== 'string' || !/^-?\d{1,2},-?\d{1,2},-?\d{1,2}$/.test(value)) return '';
+  const uvw = value.split(',').map(Number) as [number, number, number];
+  return uvw.every((x) => x === 0) ? '' : canonicalAxis(reducedDirection(uvw)).join(',');
+}
+
 /** A valid state from anything: what is missing or invalid keeps its default. */
 export function checkState(raw: unknown): AppState {
   const s: AppState = { ...DEFAULT_STATE };
   if (!raw || typeof raw !== 'object') return s;
   const r = raw as Record<string, unknown>;
   if (isGroupId(r.group)) s.group = r.group;
-  if (r.mode === 'group' || r.mode === 'forms') s.mode = r.mode;
+  if (r.mode === 'group' || r.mode === 'forms' || r.mode === 'zones') s.mode = r.mode;
   // a form of the group; otherwise its general form, the first of the list
   const forms = crystalForms(s.group);
   s.form = (forms.find((f) => f.face === r.form) ?? forms[0]).face;
@@ -158,7 +212,12 @@ export function checkState(raw: unknown): AppState {
   }
   for (const k of BOOLEANS) if (typeof r[k] === 'boolean') s[k] = r[k];
   if (Array.isArray(r.hidden)) s.hidden = [0, 1, 2].filter((k) => (r.hidden as unknown[]).includes(k));
-  if (r.view === 1 || r.view === 2 || r.view === 3) s.view = r.view;
+  if (r.view === 1 || r.view === 2 || r.view === 3 || (r.view === ZONE_VIEW && s.mode === 'zones')) s.view = r.view;
+  s.tool = TOOLS.find((k) => k === r.tool) ?? 'zone';
+  const faces = facesOf(s);
+  s.picked = keptFaces(r.picked, faces);
+  s.measured = keptFaces(r.measured, faces);
+  s.zone = keptAxis(r.zone);
   return s;
 }
 
@@ -168,12 +227,18 @@ const exact = (x: number) => String(Number(x.toFixed(4)));
 /** Link address of a state: the mode, the group and what differs from the start state. */
 export function hashOf(s: AppState): string {
   const q = new URLSearchParams({ m: s.mode, g: s.group });
-  // only the mode 'forms' shows a form or an example; the other fields travel in both modes
-  const example = s.mode === 'forms' ? exampleById(s.example) : undefined;
+  // only the modes with a crystal show a form or an example and what is measured on it; the other fields travel in all
+  const example = s.mode !== 'group' ? exampleById(s.example) : undefined;
   if (example) {
     q.set('ex', example.id);
     if (s.factors.length) q.set('dist', s.factors.map(exact).join(','));
-  } else if (s.mode === 'forms') q.set('f', s.form);
+  } else if (s.mode !== 'group') q.set('f', s.form);
+  if (s.mode !== 'group') {
+    if (s.tool !== DEFAULT_STATE.tool) q.set('tool', s.tool);
+    if (s.picked.length) q.set('sel', s.picked.join(';'));
+    if (s.zone) q.set('zone', s.zone);
+    if (s.measured.length) q.set('faces', s.measured.join(';'));
+  }
   if (s.projection) q.set('proj', s.projection);
   if (Math.abs(s.theta - DEFAULT_STATE.theta) > 1e-6) {
     const rho = exact(rhoOf(s.theta));
@@ -198,21 +263,25 @@ export function hashOf(s: AppState): string {
   // positions counted from 1, as in the Hermann-Mauguin symbol
   if (s.hidden.length) q.set('hide', s.hidden.map((k) => k + 1).join(','));
   if (s.view) q.set('view', String(s.view));
-  // slashes and commas stay readable
-  return '#' + q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',');
+  // slashes, commas and semicolons stay readable
+  return '#' + q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',').replace(/%3B/g, ';');
 }
 
 /** The state of a link address, or null if the address names none. */
 export function stateOfHash(hash: string): AppState | null {
   const q = new URLSearchParams(hash.replace(/^#/, ''));
   const mode = q.get('m');
-  if (mode !== 'group' && mode !== 'forms') return null;
+  if (mode !== 'group' && mode !== 'forms' && mode !== 'zones') return null;
   const number = (key: string) => {
     const v = q.get(key);
     return v === null || v.trim() === '' ? undefined : Number(v);
   };
   const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
+  raw.tool = q.get('tool');
+  raw.picked = q.get('sel')?.split(';');
+  raw.zone = q.get('zone');
+  raw.measured = q.get('faces')?.split(';');
   raw.mark = q.get('mark');
   raw.projection = q.get('proj');
   raw.size = number('size');
