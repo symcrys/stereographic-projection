@@ -225,8 +225,8 @@ export const HELP: HelpData = {
     {
       mode: 'zones', id: 'construction', viewport: '.p-b', urlState: ZONE,
       title: t('Kristall', 'Crystal'),
-      text: t(p('Der Kristall, dessen Flächen man antippt. Gewählte Flächen sind gelb. Bei einer Zone behalten ihre Flächen die volle Farbe, die übrigen werden blass; dazu kommen Ring und Achse. Einen Winkel zeigt er mit den beiden Flächennormalen und dem Bogen dazwischen.'),
-        p('The crystal whose faces you tap. Chosen faces are yellow. With a zone its faces keep their full colour and the others turn pale; a ring and an axis are added. An angle is shown with the two face normals and the arc between them.')),
+      text: t(p('Der Kristall, dessen Flächen man antippt. Gewählte Flächen sind gelb, am Kristall und an ihren Polen im Stereogramm. Bei einer Zone behalten ihre Flächen die volle Farbe, die übrigen werden blass; dazu kommen Ring und Achse. Einen Winkel zeigt er mit den beiden Flächennormalen und dem Bogen dazwischen.'),
+        p('The crystal whose faces you tap. Chosen faces are yellow, on the crystal and at their poles in the stereogram. With a zone its faces keep their full colour and the others turn pale; a ring and an axis are added. An angle is shown with the two face normals and the arc between them.')),
       entryList: [
         { showIt: '#image-b', name: t('Fläche antippen', 'Tap a face'), text: t('Wählt die Fläche; Ziehen dreht den Kristall, Mausrad oder zwei Finger vergrössern.', 'Chooses the face; drag to turn the crystal, mouse wheel or two fingers to zoom.') },
         { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },

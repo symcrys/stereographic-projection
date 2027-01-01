@@ -198,7 +198,7 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
   return { faces, picked: state.tool === 'face' ? [] : picked, measured: state.tool === 'face' ? measured : [], zone, angle, families: familiesOf(state, faces, distortion) };
 }
 
-/** The poles of the mode 'zones': which are drawn, which stand back, which are named and ringed. */
+/** The poles of the mode 'zones': which are drawn, which stand back, which are named and chosen. */
 function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], color: (i: number) => string | undefined): Scene['poles'] {
   const has = (list: Vec3[], hkl: Vec3) => list.some((f) => sameFace(f, hkl));
   return form.flatMap((f, i) => {
@@ -209,7 +209,7 @@ function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], colo
     // with a zone, or two faces for an angle, the other poles stand back
     const faded = !picked && (state.tool === 'zone' ? !!zones.zone && !inShown : state.tool === 'angle' && zones.picked.length === 2);
     const named = state.allIndices || state.tool === 'face' || picked || inShown;
-    return [{ p: f.normal, start: picked || current, color: color(i), hkl: f.hkl, faded, label: named ? f.hkl : undefined }];
+    return [{ p: f.normal, chosen: picked || current, color: color(i), hkl: f.hkl, faded, label: named ? f.hkl : undefined }];
   });
 }
 
