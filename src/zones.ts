@@ -68,11 +68,39 @@ export function withAllZones(chosen: readonly Vec3[], faces: readonly Vec3[], di
   return rest.length ? [first, ...added, ...rest] : [first, ...added];
 }
 
+/** 'u,v,w' of the zone of the faces chosen, given as 'h,k,l': that of the last one with the first; '': none. */
+export function zoneOfChosen(chosen: readonly string[]): string {
+  const [first, ...rest] = chosen.map((f) => f.split(',').map(Number) as Vec3);
+  let axis: Vec3 | undefined;
+  for (const face of rest) axis = zoneAxisOf(first, face) ?? axis;
+  return axis ? canonicalAxis(axis).join(',') : '';
+}
+
+/**
+ * The faces chosen after a face is tapped or picked: a chosen one is taken back, another one is added; for an angle a
+ * third face starts anew.
+ */
+export function toggled(chosen: readonly string[], face: string, angle: boolean): string[] {
+  if (chosen.includes(face)) return chosen.filter((f) => f !== face);
+  return angle && chosen.length >= 2 ? [face] : [...chosen, face];
+}
+
+/**
+ * The face that a tap means where two poles lie on top of each other (upper one first): the first that is not chosen,
+ * and of two chosen the upper one. With `takingBack` a lower one chosen alone is taken back, so that the taps go
+ * upper, both, lower, none.
+ */
+export function tappedPole(there: readonly string[], chosen: readonly string[], takingBack: boolean): string {
+  const [upper, lower] = there;
+  if (takingBack && lower && chosen.includes(lower) && !chosen.includes(upper)) return lower;
+  return there.find((f) => !chosen.includes(f)) ?? upper;
+}
+
 export type ZoneFamily = { name: Vec3, zones: Zone[] };
 
 const size = (v: Vec3) => v.reduce((sum, x) => sum + Math.abs(x), 0);
 /** The order of the directions of a family: few negative indices first, then large leading ones. */
-const naming = (a: Vec3, b: Vec3) => a.filter((x) => x < 0).length - b.filter((x) => x < 0).length || b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
+export const naming = (a: Vec3, b: Vec3) => a.filter((x) => x < 0).length - b.filter((x) => x < 0).length || b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
 
 /**
  * The zones in families of equivalent axes, named by one of them; `equivalents` gives the directions equivalent to an

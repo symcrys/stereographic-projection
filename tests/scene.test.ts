@@ -148,11 +148,15 @@ test('several zones: each further face adds its zone with the first, the last on
   const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
   const picked = ['0,0,1', '1,0,0', '0,1,0', '0,0,-1'];
   const two = view({ picked });
-  assert.deepEqual(two.zones!.shown.map((z) => [z.axis, z.by]), [[[0, 1, 0], [1, 0, 0]], [[1, 0, 0], [0, 1, 0]]]);
+  assert.deepEqual(two.zones!.shown.map((z) => [z.axis, z.by]), [[[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [1, 0, 0]]]);
+  // marking another zone, by moving its face to the end, does not move the zones in their list
+  assert.deepEqual(view({ picked: ['0,0,1', '0,1,0', '0,0,-1', '1,0,0'] }).zones!.shown.map((z) => z.axis), [[1, 0, 0], [0, 1, 0]]);
   // the face opposite the first one adds none: the zone of the face before it stays current
   assert.deepEqual(two.zones!.zone!.by, [0, 1, 0]);
   assert.ok(Math.abs(two.zones!.angle! - 90) < 1e-9);
-  assert.deepEqual(two.scene.zones!.map((z) => z.current), [false, true]);
+  assert.deepEqual(two.scene.zones!.map((z) => z.current), [true, false]);
+  // the current circle is the thick one, drawn once
+  assert.equal(drawStereogram(two.scene).match(/<path d="[^"]*" stroke-width="4"\/>|r="[^"]*" fill="none" stroke="[^"]*" stroke-width="4"/g)?.length, 1);
   assert.equal(two.scene.poles.filter((p) => p.chosen).length, 4);
   // taking a face back takes back its zone only
   assert.deepEqual(view({ picked: picked.filter((f) => f !== '1,0,0') }).zones!.shown.map((z) => z.axis), [[1, 0, 0]]);

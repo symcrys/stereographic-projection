@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { directionOrbit, faceAngle, faceOrbit, latticeDefaults, zoneAxisOf } from '../src/core.ts';
-import { canonicalAxis, inZone, withAllZones, zoneFamilies, zonesOf } from '../src/zones.ts';
+import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -61,4 +61,34 @@ test('all zones of a face: one further face for each, the chosen ones kept, with
   const tetrahedron = faceOrbit('-43m', [1, 1, 1]);
   assert.equal(withAllZones([[1, 1, 1]], tetrahedron, distance).length, 4);
   assert.deepEqual(withAllZones([], galena, distance), []);
+});
+
+test('choosing faces: any number for zones, a third one starts anew for an angle, the zone is that of the last', () => {
+  assert.deepEqual(toggled(['a', 'b'], 'c', false), ['a', 'b', 'c']);
+  assert.deepEqual(toggled(['a', 'b'], 'c', true), ['c']);
+  assert.deepEqual(toggled(['a', 'b', 'c'], 'a', false), ['b', 'c']);
+  assert.equal(zoneOfChosen(['0,0,1', '1,0,0', '1,1,1']), '-1,1,0');
+  // a face parallel to the first one fixes no zone
+  assert.equal(zoneOfChosen(['0,0,1', '1,0,0', '0,0,-1']), '0,1,0');
+  assert.equal(zoneOfChosen(['0,0,1']), '');
+});
+
+test('two poles on top of each other: taps choose and take back the upper and the lower one', () => {
+  let chosen: string[] = [];
+  const steps = [0, 1, 2, 3].map(() => (chosen = toggled(chosen, tappedPole(['up', 'low'], chosen, true), false)).join('+'));
+  assert.deepEqual(steps, ['up', 'up+low', 'low', '']);
+  // measuring takes nothing back
+  assert.equal(tappedPole(['up', 'low'], ['low'], false), 'up');
+  assert.equal(tappedPole(['up'], ['up'], true), 'up');
+});
+
+test('all zones of a face of quartz: those of two faces are left out', () => {
+  const faces = [[1, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1], [5, 1, 1]].flatMap((f) => faceOrbit('321', f as Vec3));
+  const chosen = withAllZones([[1, 1, 1]], faces, () => 0);
+  const sizes = chosen.slice(1).map((f) => faces.filter((g) => inZone(g, zoneAxisOf(chosen[0], f)!)).length);
+  assert.ok(sizes.length > 0 && sizes.every((n) => n >= 3), sizes.join(','));
+  assert.ok(faces.some((g) => {
+    const axis = zoneAxisOf(chosen[0], g);
+    return axis && faces.filter((f) => inZone(f, axis)).length === 2;
+  }));
 });

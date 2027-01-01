@@ -11,7 +11,7 @@ import { rhoOf, TOOLS } from './state.ts';
 import { project, RADIUS, SIZE } from './stereogram.ts';
 import { hklHTML, hmHTML } from './text.ts';
 import { dot, sameLine } from './vectors.ts';
-import { canonicalAxis, withAllZones } from './zones.ts';
+import { tappedPole, toggled, withAllZones, zoneOfChosen } from './zones.ts';
 
 import type { FactKey } from './help-texts.ts';
 import type { View } from './scene.ts';
@@ -32,14 +32,6 @@ const face = (hkl: readonly number[]) => `(${hklHTML(hkl)})`;
 const uvw = (axis: readonly number[]) => `[${hklHTML(axis)}]`;
 const degrees = (x: number) => `${x.toFixed(1)}°`;
 
-/** 'u,v,w' of the zone of the faces chosen: that of the last one with the first; '': none. */
-function zoneOfFaces(picked: string[]): string {
-  const [first, ...rest] = picked.map((f) => f.split(',').map(Number) as Vec3);
-  let axis: Vec3 | undefined;
-  for (const face of rest) axis = zoneAxisOf(first, face) ?? axis;
-  return axis ? key(canonicalAxis(axis)) : '';
-}
-
 /** The faces to choose for all zones of the first chosen one; null: no face chosen, or all its zones are shown. */
 function allZones(v: View): string[] | null {
   const zones = v.zones!;
@@ -54,10 +46,9 @@ function allZones(v: View): string[] | null {
 export function chosen(state: AppState, hkl: Vec3): Partial<AppState> {
   const k = key(hkl);
   if (state.tool === 'face') return { measured: [...state.measured.filter((f) => f !== k), k] };
-  // for an angle a third face starts anew; for zones every further face adds its zone with the first
-  const picked = state.picked.includes(k) ? state.picked.filter((f) => f !== k) : state.tool === 'angle' && state.picked.length >= 2 ? [k] : [...state.picked, k];
+  const picked = toggled(state.picked, k, state.tool === 'angle');
   // another tool than 'zone' leaves no zone behind: it would not be the zone of the faces chosen now
-  return { picked, zone: state.tool === 'zone' ? zoneOfFaces(picked) : '' };
+  return { picked, zone: state.tool === 'zone' ? zoneOfChosen(picked) : '' };
 }
 
 const TOOL_NAMES: Record<Tool, string> = { zone: t('Zone', 'Zone'), angle: t('Winkel', 'Angle'), face: t('Fläche', 'Face') };
@@ -90,7 +81,7 @@ export function setUpMeasure(app: App) {
   button('tool-all').addEventListener('click', () => {
     if (app.state().tool === 'face') return app.change({ measured: app.view().zones!.faces.map(key) });
     const picked = allZones(app.view());
-    if (picked) app.change({ picked, zone: zoneOfFaces(picked) });
+    if (picked) app.change({ picked, zone: zoneOfChosen(picked) });
   });
   // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
   // and other keys would change the value and so choose a face at every press: they only step through it here, and
@@ -160,7 +151,7 @@ export function setUpMeasure(app: App) {
     const current = target.closest<HTMLElement>('button[data-current]')?.dataset.current;
     if (current) {
       const picked = [...app.view().zones!.picked.map(key).filter((f) => f !== current), current];
-      return app.change({ picked, zone: zoneOfFaces(picked) });
+      return app.change({ picked, zone: zoneOfChosen(picked) });
     }
     const zone = target.closest<HTMLElement>('button[data-zone]');
     if (zone) return app.change({ zone: zone.dataset.zone === state.zone ? '' : zone.dataset.zone!, picked: [] });
@@ -179,8 +170,10 @@ function poleAt(app: App, x: number, y: number): Vec3 | null {
   // at least 22 px on the screen around a pole, for a finger
   if (!near.length || near[0].d > Math.max(RADIUS / 25, SIZE / 520 * 22 / (m.a || 1))) return null;
   const there = near.filter((p) => Math.hypot(p.q.x - near[0].q.x, p.q.y - near[0].q.y) < 2).sort((a, b) => Number(b.q.upper) - Number(a.q.upper));
-  const state = app.state(), taken = state.tool === 'face' ? state.measured : app.view().zones!.picked.map(key);
-  return (there.find((p) => !taken.includes(key(p.pole.hkl!))) ?? there[0]).pole.hkl ?? null;
+  const state = app.state(), measuring = state.tool === 'face';
+  const taken = measuring ? state.measured : app.view().zones!.picked.map(key);
+  const meant = tappedPole(there.map((p) => key(p.pole.hkl!)), taken, !measuring);
+  return there.find((p) => key(p.pole.hkl!) === meant)!.pole.hkl!;
 }
 
 /** The state of the box under the drawings. */
@@ -211,7 +204,9 @@ export function syncMeasure(state: AppState, v: View) {
   const select = selection('face-add');
   // an option holds text only: the bar of a negative index as a combining mark
   const text = (hkl: Vec3) => `(${hkl.map((x) => (x < 0 ? `${-x}\u0305` : String(x))).join('')})`;
-  const options = `<option value="">${t('Fläche wählen …', 'Choose a face …')}</option>${zones.faces.map((f) => `<option value="${key(f)}">${text(f)}</option>`).join('')}`;
+  // those chosen or measured are marked, so that one can tell without the drawings what picking one does
+  const marked = new Set(list.map(key));
+  const options = `<option value="">${t('Fläche wählen …', 'Choose a face …')}</option>${zones.faces.map((f) => `<option value="${key(f)}">${marked.has(key(f)) ? '✓ ' : ''}${text(f)}</option>`).join('')}`;
   if (select.dataset.html !== options) {
     select.innerHTML = options;
     select.dataset.html = options;

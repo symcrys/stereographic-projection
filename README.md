@@ -27,7 +27,7 @@ The help page behind “?” (`help.html`) says what the app is for, how to use 
 controls, and gives the background on the subject.
 
 Mode **Zones**: a crystal (an example crystal, or a form) is measured with three tools. “Zone” finds the zone of
-two faces with its circle, axis and faces, shows with each further face its zone with the first one (or, with “All zones”, all zones of the first), and lists the zones of the crystal; “Angle” gives the angle between two
+two faces with its circle, axis and faces, shows with each further face its zone with the first one (or, with “All zones”, all zones of three or more faces of the first), and lists the zones of the crystal; “Angle” gives the angle between two
 face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
 the phone.
 

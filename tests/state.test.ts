@@ -65,6 +65,8 @@ test('link and storage: the mode of the zones', () => {
   assert.equal(stateOfHash('#m=zones&ex=galena&zone=0,0,-1')?.zone, '0,0,1');
   for (const bad of ['0,0,0', '1,1', '1,1,1,1', 'a,b,c']) assert.equal(stateOfHash(`#m=zones&ex=galena&zone=${bad}`)?.zone, '', bad);
   assert.equal(new URLSearchParams(hashOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', example: 'galena', picked: ['0,0,1', '1,1,1'] }).slice(1)).get('sel'), '0,0,1;1,1,1');
+  const several = ['0,0,1', '1,0,0', '0,1,0', '1,1,1'];
+  assert.deepEqual(stateOfHash(hashOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', example: 'galena', picked: several }))?.picked, several);
 });
 
 test('link and storage: a distorted form', () => {

@@ -18,7 +18,7 @@ export const TIPS: Record<string, string> = {
   'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
   'tab-zones': t('Zonen, Winkel und Flächen an einem Kristall messen.', 'Measure zones, angles and faces on a crystal.'),
   'face-add': t('Eine Fläche des Kristalls aus der Liste wählen.', 'Choose a face of the crystal from the list.'),
-  'tool-all': t('Bei „Fläche“ alle Flächen als gemessen zeigen, bei „Zone“ alle Zonen der ersten gewählten Fläche.', 'With “Face”, show all faces as measured; with “Zone”, all zones of the first chosen face.'),
+  'tool-all': t('„Fläche“: alle Flächen zeigen. „Zone“: die Zonen der ersten Fläche mit drei oder mehr Flächen.', '“Face”: show all faces. “Zone”: the zones of the first face with three or more faces.'),
   'tool-clear': t('Die Wahl bzw. die Messungen verwerfen.', 'Discard the choice or the measurements.'),
   'zone-wulff': t('Wulffsches Netz unter das Stereogramm legen.', 'Put the Wulff net under the stereogram.'),
   'zone-wulff-rot': t('Wulffsches Netz um die Blickrichtung drehen.', 'Turn the Wulff net about the viewing direction.'),

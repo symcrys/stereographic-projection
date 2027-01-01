@@ -6,7 +6,7 @@ import { combinationOf, crystalOf } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
 import { angleBetween, cross, dot, mulVec, normalize, sameLine, scale, sub } from './vectors.ts';
-import { canonicalAxis, inZone, zoneFamilies, zonesOf } from './zones.ts';
+import { canonicalAxis, inZone, naming, zoneFamilies, zonesOf } from './zones.ts';
 
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
@@ -212,7 +212,8 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
       last = axis.join(',');
       fixed.set(last, { axis, by });
     }
-    if (fixed.size) shown = [...fixed.values()].map(({ axis, by }) => zoneOf(axis, by)!);
+    // in the order of their axes, so that marking another one does not move them in their list
+    if (fixed.size) shown = [...fixed.values()].sort((a, b) => naming(a.axis, b.axis)).map(({ axis, by }) => zoneOf(axis, by)!);
     else if (state.zone) shown = [zoneOf(canonicalAxis(faceOf(state.zone)), null)].filter((z) => z !== null);
     zone = shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
   }
