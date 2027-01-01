@@ -27,7 +27,7 @@ export type ScenePole = {
   color?: string,
   /** the starting pole: dashed ring */
   start?: boolean,
-  /** a face chosen among the zones: lies on a disc in the colour it has on the crystal */
+  /** a face chosen among the zones: ringed in the colour it has on the crystal */
   chosen?: boolean,
   /** stands back: grey */
   faded?: boolean,
@@ -433,11 +433,12 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
 
-  // the discs of the chosen faces lie under everything, so that they hide neither indices nor a pole
+  // a ring in the colour of the chosen faces, under the indices and the poles: the pole itself stays on the paper, where
+  // it can be told apart in both themes
   for (const pole of scene.poles) {
     if (!pole.chosen) continue;
     const q = project(pole.p);
-    out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="${col.pick}" fill-opacity="0.8"/>`);
+    out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="10.5" fill="none" stroke="${col.pick}" stroke-width="4.5"/>`);
   }
 
   // the indices lie under the pole symbols, so that they never hide a pole
