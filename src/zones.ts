@@ -77,6 +77,17 @@ export function zoneOfChosen(chosen: readonly string[]): string {
 }
 
 /**
+ * The current zone after the chosen faces have changed: that of a face just added; else the one marked before, as long
+ * as a chosen face still fixes it; else that of the last face.
+ */
+export function zoneAfter(chosen: readonly string[], marked: string, added?: string): string {
+  const [first, ...rest] = chosen;
+  const own = added && added !== first ? zoneOfChosen([first, added]) : '';
+  if (own) return own;
+  return marked && rest.some((f) => zoneOfChosen([first, f]) === marked) ? marked : zoneOfChosen(chosen);
+}
+
+/**
  * The faces chosen after a face is tapped or picked: a chosen one is taken back, another one is added; for an angle a
  * third face starts anew.
  */

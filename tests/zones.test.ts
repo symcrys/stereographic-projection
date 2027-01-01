@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { directionOrbit, faceAngle, faceOrbit, latticeDefaults, zoneAxisOf } from '../src/core.ts';
-import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
+import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, zoneAfter, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -91,4 +91,15 @@ test('all zones of a face of quartz: those of two faces are left out', () => {
     const axis = zoneAxisOf(chosen[0], g);
     return axis && faces.filter((f) => inZone(f, axis)).length === 2;
   }));
+});
+
+test('the current zone: that of a face added, else the marked one while a face fixes it', () => {
+  const chosen = ['0,0,1', '1,0,0', '1,1,1'];
+  assert.equal(zoneAfter(chosen, '0,1,0', '1,1,1'), '-1,1,0');
+  // taking a face back or adding all zones keeps the marked one
+  assert.equal(zoneAfter(chosen, '0,1,0'), '0,1,0');
+  assert.equal(zoneAfter(['0,0,1', '1,0,0'], '-1,1,0'), '0,1,0');
+  // a face parallel to the first one fixes none
+  assert.equal(zoneAfter([...chosen, '0,0,-1'], '0,1,0', '0,0,-1'), '0,1,0');
+  assert.equal(zoneAfter(['0,0,1'], '0,1,0', '0,0,1'), '');
 });

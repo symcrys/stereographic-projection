@@ -11,7 +11,7 @@ import { rhoOf, TOOLS } from './state.ts';
 import { project, RADIUS, SIZE } from './stereogram.ts';
 import { hklHTML, hmHTML } from './text.ts';
 import { dot, sameLine } from './vectors.ts';
-import { tappedPole, toggled, withAllZones, zoneOfChosen } from './zones.ts';
+import { tappedPole, toggled, withAllZones, zoneAfter } from './zones.ts';
 
 import type { FactKey } from './help-texts.ts';
 import type { View } from './scene.ts';
@@ -48,7 +48,7 @@ export function chosen(state: AppState, hkl: Vec3): Partial<AppState> {
   if (state.tool === 'face') return { measured: [...state.measured.filter((f) => f !== k), k] };
   const picked = toggled(state.picked, k, state.tool === 'angle');
   // another tool than 'zone' leaves no zone behind: it would not be the zone of the faces chosen now
-  return { picked, zone: state.tool === 'zone' ? zoneOfChosen(picked) : '' };
+  return { picked, zone: state.tool === 'zone' ? zoneAfter(picked, state.zone, picked.includes(k) ? k : undefined) : '' };
 }
 
 const TOOL_NAMES: Record<Tool, string> = { zone: t('Zone', 'Zone'), angle: t('Winkel', 'Angle'), face: t('Fläche', 'Face') };
@@ -81,7 +81,7 @@ export function setUpMeasure(app: App) {
   button('tool-all').addEventListener('click', () => {
     if (app.state().tool === 'face') return app.change({ measured: app.view().zones!.faces.map(key) });
     const picked = allZones(app.view());
-    if (picked) app.change({ picked, zone: zoneOfChosen(picked) });
+    if (picked) app.change({ picked, zone: zoneAfter(picked, app.state().zone) });
   });
   // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
   // and other keys would change the value and so choose a face at every press: they only step through it here, and
