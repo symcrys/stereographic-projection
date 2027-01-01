@@ -19,10 +19,10 @@ import { setUpFrame } from './frame.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
-import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
+import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hklHTML, hmHTML, schoenfliesHTML } from './text.ts';
-import { angleBetween, normalize } from './vectors.ts';
+import { angleBetween, normalize, type Vec3 } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
@@ -79,10 +79,12 @@ function schedule() {
 }
 
 // ------------------------------------------------------------------ colours
+/** The shared form colours in the order of the forms of a crystal: teal before magenta, which is close to the red of the second form. */
+const FORM_COLORS = [0, 1, 3, 2, 4, 5, 6, 7];
 function colorsOf(el: Element): Colors {
   const css = getComputedStyle(el);
   const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], pick: c('pick'), forms: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => c(`fc${i}`)) };
+  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], pick: c('pick'), forms: FORM_COLORS.map((i) => c(`fc${i}`)) };
 }
 function colors3dOf(el: Element): Colors3d {
   const css = getComputedStyle(el);
@@ -806,9 +808,13 @@ function showZones(view: View3D, v: View, col: Colors3d) {
 let view3d: View3D | null = null;
 let views: ViewDirection[] = [];
 
+/** the direction of the axis of the zone shown, the view ZONE_VIEW */
+let zoneDir: Vec3 | undefined;
+const dirOfView = (view: number) => (view === ZONE_VIEW ? zoneDir : views[view - 1]?.dir);
+
 /** Turn the camera to the view of the state (0: the oblique one). */
 function turnTo(view: number) {
-  view3d?.setViewDir(view ? views[view - 1]?.dir ?? OBLIQUE : OBLIQUE);
+  view3d?.setViewDir(view ? dirOfView(view) ?? OBLIQUE : OBLIQUE);
 }
 function selectView(view: number) {
   change({ view });
@@ -817,11 +823,14 @@ function selectView(view: number) {
 const uvwText = (uvw: number[]) => `[${uvw.map((x) => hmHTML(String(x))).join('')}]`;
 
 function viewButtons(v: View, col: Colors) {
-  const before = views[state.view - 1]?.dir;
+  const before = dirOfView(state.view);
   views = viewsOf(state, state.group);
-  // the other mode can have this view along another direction
-  const now = views[state.view - 1]?.dir;
-  if (before && now && angleBetween(before, now) > 0.001) turnTo(state.view);
+  zoneDir = v.zones?.zone?.dir;
+  // without a zone there is no view along its axis: the camera stays, and no view is marked
+  if (state.view === ZONE_VIEW && !zoneDir) state = { ...state, view: 0 };
+  // the other mode or another zone can have this view along another direction; a link can open the view of a zone
+  const now = dirOfView(state.view);
+  if (now && (before ? angleBetween(before, now) > 0.001 : state.view === ZONE_VIEW)) turnTo(state.view);
   const box = $('view-dirs');
   const html = views.map((d, k) => {
     const color = state.dirColors && d.position >= 0 ? ` style="--dc:${col.dir[d.position]}"` : '';
@@ -834,6 +843,10 @@ function viewButtons(v: View, col: Colors) {
     elements('#view-dirs button').forEach((b, k) => setTip(b, t(`Blick entlang ${uvwText(views[k].uvw)}.`, `View along ${uvwText(views[k].uvw)}.`)));
   }
   elements('#view-dirs button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.view) === state.view)));
+  const along = button('view-zone');
+  along.hidden = !v.zones;
+  along.disabled = !zoneDir;
+  along.setAttribute('aria-pressed', String(state.view === ZONE_VIEW));
   // the oblique view is marked only while the camera is there
   button('view-oblique').setAttribute('aria-pressed', String(!state.view && !!view3d && angleBetween(view3d.viewDir(), OBLIQUE) < 0.01));
 }
@@ -870,13 +883,14 @@ function start3d() {
   view3d.onCamera(() => {
     sceneZoom.sync();
     // turned by hand: no view is marked any more
-    const want = state.view ? views[state.view - 1]?.dir : OBLIQUE;
+    const want = state.view ? dirOfView(state.view) : OBLIQUE;
     if (view3d && want && angleBetween(view3d.viewDir(), want) > 0.01) {
       button('view-oblique').setAttribute('aria-pressed', 'false');
       if (state.view) change({ view: 0 });
     }
   });
   button('view-oblique').addEventListener('click', () => selectView(0));
+  button('view-zone').addEventListener('click', () => selectView(ZONE_VIEW));
   $('view-dirs').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-view]');
     if (b) selectView(Number(b.dataset.view));
