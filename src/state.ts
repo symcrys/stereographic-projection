@@ -48,6 +48,12 @@ export type AppState = {
   openForm: boolean;
   /** Face poles of a form with their indices. */
   indices: boolean;
+  /** 3D construction of a crystal: the normals of its faces, drawn with the face poles. */
+  faceNormals: boolean;
+  /** Mode 'forms': a pattern without symmetry of its own on every face, which shows the face symmetry. */
+  facePattern: boolean;
+  /** With hexagonal axes: four indices (hkil), i = −(h + k), instead of three. */
+  fourIndices: boolean;
   /** Angle of the starting pole from the north pole, 0…180°; the interface and the link show ρ (see rhoOf). */
   theta: number;
   /** Azimuth of the starting pole from b, clockwise (towards a), 0…360°. */
@@ -101,7 +107,7 @@ export type AppState = {
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
-  mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
+  mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
@@ -123,13 +129,13 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
 const BOOLEANS = [
-  'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
+  'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'faceNormals', 'facePattern', 'fourIndices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
   'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals', 'zoneEdges',
 ] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
-  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices',
+  elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices', faceNormals: 'normals', facePattern: 'pattern', fourIndices: 'hkil',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
   allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals', zoneEdges: 'zedges',
 };

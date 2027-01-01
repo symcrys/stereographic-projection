@@ -168,3 +168,36 @@ test('several zones: each further face adds its zone with the first, the last on
   assert.equal(view({ tool: 'angle', picked }).zones!.picked.length, 2);
   assert.doesNotMatch(drawStereogram(two.scene), /NaN/);
 });
+
+test('face symmetry pattern: one triangle per operation and form, each on a face of the crystal', () => {
+  for (const group of GROUP_IDS) {
+    // the general form and the form {100}, in every group
+    for (const form of ['1,1,1', '1,0,0']) {
+      const v = viewOf({ ...DEFAULT_STATE, mode: 'forms', group, form, facePattern: true }, col);
+      const faces = v.crystal!.faces;
+      assert.equal(v.pattern!.length, v.group.operations.length, `${group} ${form}`);
+      for (const triangle of v.pattern!) {
+        for (const p of triangle) assert.ok(faces.some((f) => !f.closing && Math.abs(dot(f.normal, p) - dot(f.normal, f.verts[0]) - 0.004) < 1e-6), `${group} ${form}`);
+      }
+    }
+  }
+});
+
+test('face symmetry pattern: per form of a combination; only in the mode of the forms', () => {
+  const example = viewOf({ ...DEFAULT_STATE, mode: 'forms', group: 'm-3m', example: 'galena', facePattern: true }, col);
+  assert.equal(example.pattern!.length, new Set(example.crystal!.faces.map((f) => f.form)).size * 48);
+  assert.equal(viewOf({ ...DEFAULT_STATE, mode: 'forms', group: 'm-3m' }, col).pattern, null);
+  assert.equal(viewOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', facePattern: true }, col).pattern, null);
+  assert.equal(viewOf({ ...DEFAULT_STATE, group: 'm-3m', facePattern: true }, col).pattern, null);
+});
+
+test('four indices (hkil) with hexagonal axes only, i = −(h + k)', () => {
+  const labels = (state: Partial<typeof DEFAULT_STATE>) => viewOf({ ...DEFAULT_STATE, mode: 'forms', fourIndices: true, ...state }, col).scene.poles.map((p) => p.label!);
+  for (const label of labels({ group: '321', form: '1,0,1' })) {
+    assert.equal(label.length, 4);
+    assert.equal(label[0] + label[1] + label[2], 0);
+  }
+  assert.ok(labels({ group: 'mm2', form: '1,1,1' }).every((l) => l.length === 3));
+  assert.ok(labels({ group: '321', form: '1,0,1', fourIndices: false }).every((l) => l.length === 3));
+  assert.match(drawStereogram(viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '6mm', form: '1,0,1', fourIndices: true }, col).scene), /<text[^>]*>\([0-9]{4}\)</);
+});

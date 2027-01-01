@@ -56,10 +56,16 @@ export type Content = {
   named?: ReadonlySet<string>,
   /** faces whose normals, poles and indices are drawn in any case; not set: none */
   normals?: { faces: Set<string>, color: string } | null,
+  /** the normals of all faces, drawn with the face poles; not set: drawn */
+  faceNormals?: boolean,
+  /** the indices of a face as they are written; not set: as they are */
+  written?: (hkl: readonly number[]) => readonly number[],
+  /** triangles on the faces that show their symmetry; not set: none */
+  pattern?: readonly (readonly Vec3[])[] | null,
 };
 
 /** The indices (hkl) at a face pole, the minus sign as a bar above the digit; only numbers go into the markup. */
-const indicesLabel = (hkl: Vec3, at: Vec3) => {
+const indicesLabel = (hkl: readonly number[], at: Vec3) => {
   const object = label('lbl-hkl', '');
   object.element.innerHTML = `(${hkl.map((v) => hmHTML(String(v))).join('')})`;
   object.position.set(...at).multiplyScalar(1.13); // beyond the pole, outside the sphere
@@ -471,7 +477,7 @@ export class View3D {
       if (!content.poles && !closing && content.named?.has(hkl.join(',')) && !content.normals?.faces.has(hkl.join(','))) {
         // at the middle of the face, a little in front of it
         const middle = verts.reduce((sum, v) => sum.add(vector(v)), new THREE.Vector3()).divideScalar(verts.length);
-        const object = indicesLabel(hkl, normal);
+        const object = indicesLabel(content.written?.(hkl) ?? hkl, normal);
         object.position.copy(middle);
         this.indexLabels.push({ object, pole: middle });
         this.content.add(object);
@@ -481,23 +487,33 @@ export class View3D {
       if (!closing) normals.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
     }
     this.content.add(this.lines(edges, col.edge, 1));
+    this.addPattern(content, col);
     this.addFaceNormals(content, crystal);
     this.addParallelEdges(content, crystal);
     if (!content.poles) return;
     const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
-    this.content.add(this.lines(normals, col.muted, 0.8));
+    if (content.faceNormals !== false) this.content.add(this.lines(normals, col.muted, 0.8));
     for (const f of own) this.content.add(this.ball(0.022, f.form === undefined ? col.upper : formColor(f.form), f.normal));
     for (const f of content.indices ? own : []) {
       if (content.normals?.faces.has(f.hkl.join(','))) continue;
-      const object = indicesLabel(f.hkl, f.normal);
+      const object = indicesLabel(content.written?.(f.hkl) ?? f.hkl, f.normal);
       this.indexLabels.push({ object, pole: vector(f.normal) });
       this.content.add(object);
     }
     if (content.rays) this.addRays(poles, col);
   }
 
+  private addPattern({ pattern }: Content, col: Colors3d) {
+    if (!pattern?.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pattern.flat(2), 3));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(col.edge), side: THREE.DoubleSide }));
+    mesh.renderOrder = 3;
+    this.content.add(mesh);
+  }
+
   /** The normals of some faces of the crystal, each with its pole and its indices. */
-  private addFaceNormals({ normals, poles }: Content, crystal: NonNullable<Content['crystal']>) {
+  private addFaceNormals({ normals, poles, written }: Content, crystal: NonNullable<Content['crystal']>) {
     if (!normals) return;
     const lines: number[] = [];
     for (const { verts, closing, normal, hkl } of crystal.faces) {
@@ -506,7 +522,7 @@ export class View3D {
       lines.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
       // larger than the ball of the pole in grey or its colour, which it covers
       this.content.add(this.ball(poles ? 0.032 : 0.028, normals.color, normal));
-      const object = indicesLabel(hkl, normal);
+      const object = indicesLabel(written?.(hkl) ?? hkl, normal);
       this.indexLabels.push({ object, pole: vector(normal) });
       this.content.add(object);
     }

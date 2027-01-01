@@ -3,10 +3,10 @@
 // core.ts; here is only the geometry of the drawing. Without DOM.
 
 import { crystalForms, faceNormalOf, faceOrbit, formOfFace, latticeOf } from './core.ts';
-import { add, cross, dot, length, normalize, scale, solve, sub } from './vectors.ts';
+import { add, cross, dot, length, mulVec, normalize, scale, solve, sub } from './vectors.ts';
 
 import type { CrystalFormKind, GroupId, Lattice } from './core.ts';
-import type { Vec3 } from './vectors.ts';
+import type { Mat3, Vec3 } from './vectors.ts';
 
 type Plane = { n: Vec3, t: number, hkl: Vec3, closing: boolean };
 export type Face = {
@@ -278,4 +278,28 @@ export function habitOf(faces: { verts: Vec3[] }[]): Habit {
   else if (short >= HABIT_LIMIT && middle < HABIT_LIMIT) type = 'prismatic';
   else type = short <= middle ? 'planar' : 'prismatic';
   return { type, ratios: [l[1] / l[0], l[2] / l[0]] };
+}
+
+/**
+ * The pattern that shows the face symmetry: a small triangle without symmetry of its own at a general place of one face
+ * of each form, mapped by every operation of the group. Forms are told apart by `form`.
+ */
+export function facePattern(faces: readonly Face[], operations: readonly Mat3[]): [Vec3, Vec3, Vec3][] {
+  const seeds = new Map<number, Face>();
+  for (const face of faces) if (!face.closing && !seeds.has(face.form ?? 0)) seeds.set(face.form ?? 0, face);
+  return [...seeds.values()].flatMap(({ verts, normal }) => {
+    const centre = scale(verts.reduce(add, [0, 0, 0]), 1 / verts.length);
+    // the distance to the nearest edge, so that the triangle lies inside the face
+    const radius = Math.min(...verts.map((a, i) => {
+      const edge = sub(verts[(i + 1) % verts.length], a);
+      const along = Math.max(0, Math.min(1, dot(sub(centre, a), edge) / dot(edge, edge)));
+      return length(sub(centre, add(a, scale(edge, along))));
+    }));
+    const e1 = normalize(sub(verts[0], centre)), e2 = cross(normal, e1);
+    const towards = (angle: number) => add(scale(e1, Math.cos(angle)), scale(e2, Math.sin(angle)));
+    // angles that fit no crystallographic direction; just above the face
+    const p = add(add(centre, scale(towards(0.31), 0.42 * radius)), scale(normal, 0.004));
+    const triangle: [Vec3, Vec3, Vec3] = [p, add(p, scale(towards(1.23), 0.38 * radius)), add(p, scale(towards(2.61), 0.2 * radius))];
+    return operations.map((m) => triangle.map((v) => mulVec(m, v)) as [Vec3, Vec3, Vec3]);
+  });
 }

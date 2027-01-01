@@ -5,7 +5,8 @@
 //   (3.2.1.2.1); positions of the Hermann–Mauguin symbol (Table 2.1.3.1); general and special forms, limiting forms,
 //   face symmetry, eigensymmetry (3.2.1.2.2, 3.2.1.2.3); open and closed forms (3.2.1.2.4); enantiomorphism, polar
 //   directions, pyroelectric classes (3.2.2.1.3, 3.2.2.1.4, 3.2.2.5); Laue classes (Table 3.2.2.1); sense of a rotation
-//   as in the general positions of the space-group tables (Part 2).
+//   as in the general positions of the space-group tables (Part 2); four indices (hkil) of hexagonal axes with
+//   i = −(h + k) (Table 3.2.3.2).
 // - Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018): construction of the stereogram, zone circle, angle between
 //   the normals (5.4); zone and zone axis (5.2); zone law and the axis of two faces (3.5); reflection goniometer (5.5);
 //   Wulff net, azimuth φ and pole distance ρ (5.6); Laue groups and what X-ray diffraction shows (13.4, 13.5).
@@ -29,6 +30,9 @@ export const TIPS: Record<string, string> = {
   'form-back': t('Vorige Form.', 'Previous form.'),
   'form-forward': t('Nächste Form.', 'Next form.'),
   'opt-indices': t('Die Flächenpole mit ihren Indizes beschriften.', 'Label the face poles with their indices.'),
+  'opt-fourindex': t('Vier Indizes (hkil) mit i = −(h + k) statt drei, bei hexagonalen Achsen.', 'Four indices (hkil) with i = −(h + k) instead of three, with hexagonal axes.'),
+  'opt-facenormals': t('Die Flächennormalen in 3D. Ihr Durchstosspunkt durch die Kugel ist der Flächenpol.', 'The face normals in 3D. Where one pierces the sphere is the face pole.'),
+  'opt-pattern': t('Ein Muster ohne eigene Symmetrie auf jeder Fläche: Seine Wiederholung zeigt die Flächensymmetrie.', 'A pattern without symmetry of its own on every face: its repetition shows the face symmetry.'),
   'group-back': t('Vorige Punktgruppe.', 'Previous point group.'),
   'group-forward': t('Nächste Punktgruppe.', 'Next point group.'),
   'opt-elements': t('Symmetrieelemente im Stereogramm zeigen.', 'Show the symmetry elements in the stereogram.'),
@@ -161,8 +165,8 @@ const PANEL_A = '.p-a > .panel-head';
 const PANEL_B = '.p-b > .panel-head';
 const KEY_DATA = '#info > .info-head';
 
-const IDS_A = ['projection', 'opt-elements', 'opt-colors', 'opt-poles', 'opt-indices', 'opt-axes', 'opt-wulff', 'wulff-rot', 'export-a'];
-const IDS_B = ['tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'view-oblique', 'export-b'];
+const IDS_A = ['projection', 'opt-elements', 'opt-colors', 'opt-poles', 'opt-indices', 'opt-fourindex', 'opt-axes', 'opt-wulff', 'wulff-rot', 'export-a'];
+const IDS_B = ['tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'opt-facenormals', 'opt-pattern', 'view-oblique', 'export-b'];
 const IDS_LATTICE = ['lat-ba', 'lat-ca', 'lat-alpha', 'lat-beta', 'lat-gamma', 'lattice-reset'];
 const IDS_SHAPE = ['size', 'distance', 'opt-open', 'factor-form', 'shape-reset'];
 

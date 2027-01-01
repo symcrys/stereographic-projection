@@ -36,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form
   adjustable, table of the forms with their faces and eigensymmetry, habit, an explanation and the literature.
   A button shows the form alone in 3D.
+- Crystal forms: a pattern on every face that shows the face symmetry, a switch for the face normals in 3D, and with
+  hexagonal axes four indices (hkil) at the faces.
 - Distortion of the lattice in the mode "Crystal forms": stretching along a direction of the crystal system with
   a factor, or all lattice parameters free. The drawings show the point group that is left, and the forms into
   which the chosen form splits.
