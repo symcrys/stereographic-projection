@@ -101,10 +101,16 @@ export function setUpMeasure(app: App) {
       const p = e as PointerEvent;
       start = p.isPrimary && p.button === 0 ? { id: p.pointerId, x: p.clientX, y: p.clientY } : null;
     });
+    // a drag that comes back to where it started is no tap either
+    const still = (p: PointerEvent) => Math.hypot(p.clientX - start!.x, p.clientY - start!.y) < 6;
+    el.addEventListener('pointermove', (e) => {
+      const p = e as PointerEvent;
+      if (start?.id === p.pointerId && !still(p)) start = null;
+    });
     el.addEventListener('pointercancel', () => { start = null; });
     el.addEventListener('pointerup', (e) => {
       const p = e as PointerEvent;
-      if (app.state().mode === 'zones' && start?.id === p.pointerId && Math.hypot(p.clientX - start.x, p.clientY - start.y) < 6) tapped(p.clientX, p.clientY);
+      if (app.state().mode === 'zones' && start?.id === p.pointerId && still(p)) tapped(p.clientX, p.clientY);
       start = null;
     });
   };

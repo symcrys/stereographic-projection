@@ -12,5 +12,9 @@ export const hmHTML = (s: string) => s
 /** Schoenflies symbol with subscript: “C2v” → C<sub>2v</sub>. */
 export const schoenfliesHTML = (s: string) => s.replace(/^([A-Z])(.*)$/, '$1<sub>$2</sub>');
 
-/** Indices with bars over the negative ones, without brackets. */
-export const hklHTML = (hkl: readonly number[]) => hkl.map((x) => hmHTML(String(x))).join('');
+/**
+ * Indices with bars over the negative ones, without brackets. A bar covers the whole number, and where an index has two
+ * digits (a zone axis such as [7 −11 1]) the indices are set apart.
+ */
+export const hklHTML = (hkl: readonly number[]) => hkl.map((x) => (x < 0 ? `<span class="ov">${-x}</span>` : String(x)))
+  .join(hkl.some((x) => Math.abs(x) > 9) ? '&#8239;' : '');
