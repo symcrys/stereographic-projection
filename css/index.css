@@ -486,3 +486,127 @@ body.learn-home #reset-all, body.learn-home .header.opened .headtools #reset-all
 .lh-note { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
 @media (max-width: 999px) { .lh-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 719px) { .lh-chapters, .lh-top { grid-template-columns: minmax(0, 1fr); } #learn-home { padding-inline: 8px; } }
+
+/* View of a unit (src/unit.ts), after the plane-groups app: the drawings as in “Explore” with their data as tabs below,
+   on the right the choice of the unit and below it reading and testing. The toolbar stays as in “Explore”. */
+.e-header, .e-data, .e-panel { display: none; }
+/* the arrows beside the choice of the unit step through the units; a second pair would be taken for it */
+body.in-unit .modes .choice .step { display: none; }
+body.in-unit .workspace > .e-header { display: flex; align-items: center; gap: 6px; min-width: 0; }
+body.in-unit .info:not(#e-data-content > .info) { display: none; }
+.e-header > .button { flex: none; }
+.e-pick { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+.e-pick > .button { flex: none; }
+.unitChoice { flex: 1; min-width: 0; }
+.unitChoice > summary { display: flex; box-sizing: border-box; width: 100%; justify-content: space-between; gap: 6px; min-width: 0; padding-block: 1px; text-align: left; }
+.e-name { display: grid; min-width: 0; }
+.e-name h2 { margin: 0; color: inherit; text-transform: none; letter-spacing: 0; font: 600 14px/1.15 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-name span { font-size: 11px; line-height: 1.2; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unitChoice[open] .e-name span { color: inherit; }
+/* as a sheet (narrow or low window) the menu takes the rules of all sheets */
+@media (min-width: 720px) and (min-height: 501px) { .unitChoice > .menu { left: auto; right: 0; width: 360px; max-height: calc(100dvh - 180px); overflow: auto; } }
+.unitChoice .sheet-to { display: none; } /* only where the menu covers the screen */
+.e-ch { margin: 10px 2px 3px; font: 600 10.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.e-ch:first-child { margin-top: 0; }
+#e-units button { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: var(--target, 30px); border: 1px solid transparent; border-radius: 7px; background: none; color: var(--ink); padding: 3px 8px; text-align: left; font: 13px/1.3 var(--font-ui); cursor: pointer; }
+#e-units button > span { flex: none; min-width: 18px; color: var(--muted); }
+#e-units button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+#e-units button[aria-pressed="true"] > span { color: inherit; }
+
+body.in-unit .e-data { display: flex; flex-direction: column; min-width: 0; padding: 4px 12px 8px; }
+body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding: 0 0 8px; min-width: 0; min-height: 0; overflow: hidden; }
+.e-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); flex: none; }
+.e-tabs[hidden] { display: none; }
+.e-top { display: flex; align-items: center; gap: 6px; flex: none; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.e-top > .e-tabs { flex: 1; border-bottom: 0; }
+#e-large { flex: none; min-width: var(--target, 32px); justify-content: center; }
+#e-large[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.e-tabs button { border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); min-height: var(--target, 32px); padding: 4px 10px; font: 500 13px var(--font-ui); cursor: pointer; }
+.e-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ctl); }
+.e-tabs button[hidden] { display: none; }
+.e-step { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border: 1.5px solid currentcolor; border-radius: 50%; font-size: 11px; line-height: 1; }
+.e-tabs button[aria-selected="true"] .e-step { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+
+#e-data-content { min-height: 0; overflow: auto; }
+#e-data-content > .info { border: 0; padding: 8px 0 0; background: transparent; overflow: visible; }
+@media (min-width: 1000px) { #e-data-content > .info .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#e-data-content > :is(.shapeboxes, .zoneboxes) { margin-top: 8px; }
+#e-data-content > .controls { margin-top: 10px; }
+/* what each tab shows */
+#e-data-content[data-shows="keyData"] > :is(.shapeboxes, .zoneboxes), #e-data-content[data-shows="keyData"] > .info > :is(.kd-ops, .kd-pos),
+#e-data-content[data-shows="operations"] > :not(.info), #e-data-content[data-shows="operations"] > .info > :not(.kd-ops, .info-head, .helpbox),
+#e-data-content[data-shows="positions"] > :not(.info), #e-data-content[data-shows="positions"] > .info > :not(.kd-pos, .info-head, .helpbox),
+#e-data-content[data-shows="shape"] > :not(.shapeboxes) { display: none !important; }
+/* the lists keep the head of the key data with its ⓘ, in one line */
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head .hm-big { font-size: 18px; margin: 0; }
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head .hm-meta { display: flex; gap: 10px; margin: 0; }
+
+.e-body, .e-notes, .e-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.e-notes[hidden], .e-content[hidden] { display: none; }
+.e-notes iframe { flex: 1; min-height: 0; width: 100%; border: 0; order: 2; }
+.e-sections { order: 1; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px; }
+.e-sections button, .e-answers button, .e-links button, .e-lv button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px; cursor: pointer; font: inherit; }
+.e-sections button, .e-lv button { font-size: 12px; min-height: var(--target, 28px); padding: 2px 9px; }
+.e-sections button[aria-pressed="true"], .e-lv button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+#e-next { order: 3; margin: 0 10px; }
+.e-content { display: block; overflow: auto; padding: 2px 14px 10px; }
+.e-lv { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.e-empty { color: var(--muted); }
+.e-counter, .e-source { font-size: 12px; color: var(--muted); margin: 4px 0; }
+.e-text { font-weight: 500; margin-bottom: 8px; }
+.e-image svg { display: block; width: min(260px, 100%); height: auto; margin: 0 auto 8px; }
+.e-answers { display: grid; gap: 6px; }
+.e-answers.images { grid-template-columns: 1fr 1fr; }
+.e-answers button { text-align: left; padding: 8px 10px; min-height: var(--target, 36px); }
+.e-answers button svg { display: block; width: 100%; height: auto; }
+.e-answers button:disabled { cursor: default; color: var(--ink); }
+.e-answers button.correct { border: 2px solid var(--upper); box-shadow: inset 6px 0 0 var(--upper); }
+.e-answers button.wrong { border: 2px dashed var(--accent2); }
+.e-answers button[aria-pressed="true"]:not(.correct):not(.wrong) { border: 2px solid var(--ctl); }
+.e-buttons { display: flex; gap: 8px; margin: 8px 0; }
+.e-feedback { border-left: 4px solid var(--ctl); border-radius: 6px; background: var(--bg); padding: 6px 12px; font-size: 0.92rem; }
+.e-feedback p { margin: 4px 0; }
+.e-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.e-links button { padding: 4px 9px; min-height: var(--target, 30px); }
+
+/* one below the other: the unit above the drawings */
+body.in-unit .workspace > .e-header { order: -1; }
+body.in-unit .e-panel { height: 80dvh; }
+@media (min-width: 1000px) {
+  /* a third each for the reading column and the two drawings, never under 400 px */
+  body.in-unit:not(.fullscreen) .workspace { gap: 8px; grid-template-columns: minmax(0, 1fr) max(400px, calc((100% - 16px) / 3)); grid-template-rows: auto minmax(0, 1fr); }
+  body.in-unit:not(.fullscreen) .links { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  body.in-unit:not(.fullscreen) .workspace > .e-header { grid-column: 2; grid-row: 1; order: 0; }
+  body.in-unit:not(.fullscreen) .e-panel { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 1000px) and (min-height: 620px) {
+  body.in-unit:not(.fullscreen) .e-panel { height: auto; }
+  body.in-unit:not(.fullscreen) .e-data { flex: 1; min-height: 150px; }
+  body.in-unit:not(.fullscreen) .figs { flex: none; grid-template-rows: auto auto; }
+  /* square drawings, as long as the data below keep their room */
+  body.in-unit:not(.fullscreen) .figs > .panel > .image, body.in-unit:not(.fullscreen) .stage > .image { flex: none; height: auto; aspect-ratio: 1; max-height: max(200px, calc(100dvh - 400px)); }
+  body.in-unit:not(.fullscreen) .stage { flex: none; }
+}
+@media (max-width: 999px) {
+  body.in-unit .e-data { max-height: 260px; }
+}
+/* Portrait: drawings, data and reading together on one screen */
+@media (orientation: portrait) and (min-width: 720px) and (max-width: 999px) {
+  body.in-unit:not(.fullscreen) .image { max-height: 320px; }
+  body.in-unit .e-panel { height: max(420px, calc(100dvh - 820px)); }
+}
+body.fullscreen.in-unit :is(.e-header, .e-data, .e-panel) { display: none !important; }
+
+/* ⤢ in a unit: text or questions over the whole width, without drawings and their switches */
+body.unit-large:not(.fullscreen) .workspace { grid-template-columns: minmax(0, 1fr); }
+body.unit-large:not(.fullscreen) .workspace > :not(.e-panel, .e-header) { display: none !important; }
+body.unit-large:not(.fullscreen) .workspace > .e-header { grid-column: 1; grid-row: 1; width: 100%; max-width: 560px; justify-self: center; }
+body.unit-large:not(.fullscreen) .e-panel { grid-column: 1; grid-row: 2; }
+body.unit-large:not(.fullscreen) .modes { display: none; }
+body.unit-large .e-top { padding-left: calc(var(--target, 32px) + 14px); } /* the steps in the middle */
+body.unit-large .e-top > .e-tabs { justify-content: center; }
+body.unit-large .e-content > * { max-width: 760px; margin-inline: auto; }
+body.unit-large .e-notes iframe { max-width: 780px; margin-inline: auto; }
+body.unit-large .e-sections { justify-content: center; }
+body.unit-large #e-next { align-self: center; }

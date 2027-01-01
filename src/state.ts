@@ -22,6 +22,8 @@ export type AppState = {
   learn: boolean;
   /** Number of the unit opened last, 0: none. Only in storage, not in the link. */
   lastUnit: number;
+  /** Number of the unit shown (unit.ts), 0: none. With a unit, `learn` is false: the area is “Learn” anyway. */
+  unit: number;
   /**
    * 'group': the point group with an object; 'forms': a crystal form of the group or an example crystal; 'zones': that
    * crystal with the tools that measure its zones, angles and faces.
@@ -120,7 +122,7 @@ export type AppState = {
 };
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
-  learn: false, lastUnit: 0, mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
+  learn: false, lastUnit: 0, unit: 0, mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
@@ -232,7 +234,10 @@ export function checkState(raw: unknown): AppState {
   for (const k of BOOLEANS) if (typeof r[k] === 'boolean') s[k] = r[k];
   if (Array.isArray(r.hidden)) s.hidden = [0, 1, 2].filter((k) => (r.hidden as unknown[]).includes(k));
   if (r.view === 1 || r.view === 2 || r.view === 3 || (r.view === ZONE_VIEW && s.mode === 'zones')) s.view = r.view;
-  if (Number.isInteger(r.lastUnit) && (r.lastUnit as number) >= 0 && (r.lastUnit as number) <= UNITS.length) s.lastUnit = r.lastUnit as number;
+  const isUnit = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= UNITS.length;
+  if (isUnit(r.lastUnit)) s.lastUnit = r.lastUnit;
+  if (isUnit(r.unit)) s.unit = r.unit;
+  if (s.unit) s.learn = false;
   s.tool = TOOLS.find((k) => k === r.tool) ?? 'zone';
   const faces = facesOf(s);
   s.picked = keptFaces(r.picked, faces);
@@ -296,6 +301,7 @@ export function hashOf(s: AppState): string {
   // positions counted from 1, as in the Hermann-Mauguin symbol
   if (s.hidden.length) q.set('hide', s.hidden.map((k) => k + 1).join(','));
   if (s.view) q.set('view', String(s.view));
+  if (s.unit) q.set('unit', String(s.unit));
   // slashes, commas and semicolons stay readable
   return '#' + q.toString().replace(/%2F/g, '/').replace(/%2C/g, ',').replace(/%3B/g, ';');
 }
@@ -311,6 +317,7 @@ export function stateOfHash(hash: string): AppState | null {
   };
   const raw: Record<string, unknown> = { mode, group: q.get('g'), form: q.get('f'), az: number('az'), wulffRot: number('rot') };
   raw.view = number('view');
+  raw.unit = number('unit');
   raw.tool = q.get('tool');
   raw.picked = q.get('sel')?.split(';');
   raw.zone = q.get('zone');
@@ -347,13 +354,16 @@ export function stateOfHash(hash: string): AppState | null {
 }
 
 /**
- * The state after following a link address: its own, with what only the storage holds. “#learn=1” alone names the area
- * and no state. Null if the address names neither.
+ * The state after following a link address: its own, with what only the storage holds. “#learn=1” and “#unit=5” alone
+ * name the start page of “Learn” or a unit, and no state. Null if the address names none of the three.
  */
 export function followLink(before: AppState, hash: string): AppState | null {
   const s = stateOfHash(hash);
   if (s) return { ...s, lastUnit: before.lastUnit };
-  return new URLSearchParams(hash.replace(/^#/, '')).get('learn') === '1' ? { ...before, learn: true } : null;
+  const q = new URLSearchParams(hash.replace(/^#/, ''));
+  const unit = Number(q.get('unit'));
+  if (Number.isInteger(unit) && unit >= 1 && unit <= UNITS.length) return { ...before, learn: false, unit };
+  return q.get('learn') === '1' ? { ...before, learn: true, unit: 0 } : null;
 }
 
 export const STORAGE_KEY = 'stereographic-projection-state';

@@ -18,10 +18,11 @@ import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
 import { setUpLearn } from './learn.ts';
+import { setUpUnit } from './unit.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
-import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, ZONE_VIEW } from './state.ts';
+import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, stateOfHash, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
@@ -52,7 +53,9 @@ function storedState(): AppState {
  * A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms, and it has the
  * notes and the quiz in place of “Learn”.
  */
-const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
+const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, unit: 0, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
+/** An address that names a unit and no state, e.g. “#unit=5”. */
+const namesUnitOnly = (hash: string) => { const q = new URLSearchParams(hash.replace(/^#/, '')); return q.has('unit') && !q.has('m'); };
 // the link takes precedence over the storage
 const stored = storedState();
 const fromLink = followLink(stored, location.hash);
@@ -65,6 +68,14 @@ function store() {
   // opened without link: only a change writes one
   if (!writeLink) return;
   try { history.replaceState(history.state, '', location.pathname + location.search + hashOf(state)); } catch { /* embedded previews */ }
+}
+
+/** A new entry in the history. The present one gets the address of what it shows first, also if the app was opened
+ *  without one: else “Back” would have nothing to return to. The next drawing rewrites the new entry. */
+function newEntry() {
+  writeLink = true;
+  store();
+  try { history.pushState(null, '', location.href); } catch { /* embedded previews */ }
 }
 
 function change(part: Partial<AppState>) {
@@ -445,7 +456,7 @@ function bindControls() {
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
   // the initial settings include the settings of the groups not shown
-  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
+  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit, unit: state.unit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
@@ -701,8 +712,8 @@ function keyData(v: View, col: Colors) {
     </dl>
     ${note ? `<p class="note">${note} ${hint}</p>` : ''}
     ${!boxed && list ? `<h3>${elementsTitle}</h3>${list}` : ''}
-    ${operationList(g, color)}
-    ${positionTable(v)}`;
+    <div class="kd-ops">${operationList(g, color)}</div>
+    <div class="kd-pos">${positionTable(v)}</div>`;
   // the open explanations before the focus: without them the column is shorter and its scroll position would be lost
   placeHelp();
   // without scrolling: a button may keep the focus while the pole is dragged elsewhere
@@ -738,6 +749,9 @@ function positionTable(v: View) {
     <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{${four ? 'hkil' : 'hkl'}}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** What scrolls the key data: they themselves, in a unit the field of the tabs around them. */
+const keyScroller = () => $(state.unit ? 'e-data-content' : 'info');
+
 /** The mode 'forms' with this form of the group, on its undistorted lattice and without an example. */
 const formShown = (face: string): Partial<AppState> => ({ mode: 'forms', form: face, projection: '', example: '', factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
 
@@ -754,11 +768,11 @@ function bindKeyData() {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       // the entry to go back to: its link, also when the app was opened without one, and where the list was
-      history.replaceState({ info: $('info').scrollTop, y: scrollY, form: link.dataset.form }, '', location.pathname + location.search + hashOf(state));
+      history.replaceState({ info: keyScroller().scrollTop, y: scrollY, form: link.dataset.form }, '', location.pathname + location.search + hashOf(state));
       history.pushState({ info: 0, y: 0, form: '' }, '', link.hash);
       writeLink = true;
       change(formShown(link.dataset.form!));
-      $('info').scrollTop = 0;
+      keyScroller().scrollTop = 0;
       scrollTo(0, 0);
       return;
     }
@@ -771,8 +785,8 @@ function bindKeyData() {
     requestAnimationFrame(() => {
       const now = $('info').querySelector(`button[data-face="${form.face}"]`);
       if (!now) return;
-      const moved = now.getBoundingClientRect().top - top, info = $('info');
-      if (info.scrollHeight > info.clientHeight) info.scrollTop += moved; else scrollBy(0, moved);
+      const moved = now.getBoundingClientRect().top - top, scroller = keyScroller();
+      if (scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop += moved; else scrollBy(0, moved);
     });
   });
 }
@@ -926,8 +940,9 @@ const oneScreen = window.matchMedia('(min-width: 1000px) and (min-height: 620px)
  */
 function roomForBox() {
   const has = (name: string) => document.body.classList.contains(name);
-  // a phone has its sliders in a sheet, also once a foldable is unfolded
-  if (state.mode !== 'group' || !oneScreen.matches || document.documentElement.hasAttribute('data-phone') || has('fullscreen') || has('large-a') || has('large-b')) return false;
+  // a unit has the list with the key data below the drawings; a phone has its sliders in a sheet, also once a foldable
+  // is unfolded
+  if (state.unit || state.mode !== 'group' || !oneScreen.matches || document.documentElement.hasAttribute('data-phone') || has('fullscreen') || has('large-a') || has('large-b')) return false;
   const links = element('.links', HTMLElement);
   if (links.clientWidth < BOX_WIDTH) return false;
   const side = (links.clientWidth - 8) / 2;
@@ -947,6 +962,7 @@ function watchRoom() {
 function render() {
   // the area first: on the start page of “Learn” there are no drawings
   learn.reconcile();
+  unit.reconcile();
   if (state.learn) { store(); return; }
   // the mode first: what is shown, and so measured, depends on it
   document.body.dataset.mode = state.mode;
@@ -1102,8 +1118,27 @@ function copyLinkButton() {
 const learn = setUpLearn({
   state: () => state,
   change,
-  remember: (lastUnit) => { state = { ...state, lastUnit }; store(); },
+  openUnit: (n) => { newEntry(); unit.open(n); },
 });
+const unit = setUpUnit({
+  state: () => state,
+  change,
+  draw: render,
+  remember: (lastUnit) => { state = { ...state, lastUnit }; store(); },
+  newEntry,
+  applyTo: (hash) => {
+    const s = stateOfHash(hash);
+    if (!s) return;
+    // the unit stays; the lattices of other crystal systems are not in a link
+    state = forDevice({ ...s, lattices: { ...state.lattices, ...s.lattices }, lastUnit: state.lastUnit, unit: state.unit, learn: false });
+    writeLink = true;
+    views = viewsOf(state, state.group);
+    turnTo(state.view);
+    drawingZoom?.reset();
+    render();
+  },
+});
+unit.fresh(namesUnitOnly(location.hash) && fromLink !== null);
 $('area-notes').setAttribute('href', t('notes.de.html', 'notes.html'));
 buildPicker();
 buildSystems();
@@ -1116,7 +1151,7 @@ exportButtons();
 copyLinkButton();
 if (phone) setUpPhoneView();
 else plainSectionHeads();
-setUpFrame();
+setUpFrame(() => render());
 start3d();
 insertVersion(VERSION);
 initHelp({
@@ -1137,12 +1172,16 @@ window.addEventListener('hashchange', () => {
   if (at) s.lattices = { ...state.lattices, ...s.lattices };
   state = forDevice(s);
   writeLink = true;
+  if (namesUnitOnly(location.hash)) writeLink = false;
+  unit.fresh(namesUnitOnly(location.hash));
+  // “Back” out of a unit in full screen: the start page has no button that would leave it
+  if (state.learn) document.body.classList.remove('fullscreen');
   views = viewsOf(state, state.group);
   turnTo(state.view);
   render();
   if (!at) return;
   $('info').querySelector<HTMLElement>(`a[data-form="${at.form}"]`)?.focus({ preventScroll: true });
-  $('info').scrollTop = at.info;
+  keyScroller().scrollTop = at.info;
   scrollTo(0, at.y);
 });
 limitEnterKey();

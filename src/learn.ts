@@ -1,7 +1,6 @@
 // The two areas of the app, “Explore” (the drawings with their modes) and “Learn”, and the start page of “Learn”: the
-// units by chapter with their progress, “Continue”, and the ways to the whole notes and the quiz. Adapted from the
-// plane-groups app (src/learn.ts there) until the shared part is in @symcrys/app-kit. The unit view is still to come:
-// a unit opens the notes at its first section.
+// units by chapter with their progress, “Continue”, and the ways to the whole notes and the quiz. A unit opens its view
+// (unit.ts). Adapted from the plane-groups app (src/learn.ts there) until the shared part is in @symcrys/app-kit.
 
 import { t } from '@symcrys/app-kit/js/language.js';
 import { $, button } from '@symcrys/app-kit/js/page.js';
@@ -16,13 +15,14 @@ const QUIZ_PROGRESS = `${STORAGE}-v1`;
 export type LearnApp = {
   state: () => AppState;
   change: (part: Partial<AppState>) => void;
-  /** Keep the unit opened last, at once: the page is left. */
-  remember: (unit: number) => void;
+  /** Open the view of a unit. */
+  openUnit: (unit: number) => void;
 };
 
 /** The notes in the language of the page. */
 const NOTES = t('notes.de.html', 'notes.html');
-const addressOf = (n: number) => `${NOTES}#${UNITS[n - 1].sections[0]}`;
+/** The address of a unit, so that it also opens in a new tab. */
+const addressOf = (n: number) => `#unit=${n}`;
 
 export function setUpLearn(app: LearnApp) {
   const home = $('learn-home');
@@ -67,12 +67,12 @@ export function setUpLearn(app: LearnApp) {
   }
 
   function draw() {
-    const unitCard = (n: number) => `<a class="lh-unit" href="${addressOf(n)}" data-unit="${n}" data-tip="${t('Den Lesetext der Einheit öffnen.', 'Open the reading text of the unit.')}">
+    const unitCard = (n: number) => `<a class="lh-unit" href="${addressOf(n)}" data-unit="${n}" data-tip="${t('Einheit öffnen.', 'Open the unit.')}">
       <span class="lh-no">${n}</span><span class="lh-title">${UNITS[n - 1].title}${inDepth(UNITS[n - 1]) ? `<span class="lh-depth">${t('Vertiefung', 'In depth')}</span>` : ''}</span>
       <span class="lh-state"></span><span class="lh-meta"></span></a>`;
     home.innerHTML = `<h2 class="sr">${t('Lernen', 'Learn')}</h2>
       <div class="lh-top">
-        <a class="lh-go" data-tip="${t('Den Lesetext der Einheit öffnen.', 'Open the reading text of the unit.')}"></a>
+        <a class="lh-go" data-tip="${t('Einheit öffnen.', 'Open the unit.')}"></a>
         <a href="${NOTES}" data-tip="${t('Alle Lesetexte am Stück.', 'All reading texts in one piece.')}"><b>${t('Ganzes Skript', 'Whole notes')}</b><span>${t('Alle Lesetexte am Stück', 'All reading texts in one piece')}</span></a>
         <a href="quiz.html" data-tip="${t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.')}"><b>${t('Quiz über mehrere Kapitel', 'Quiz across chapters')}</b><span>${t('Gemischte Fragen, etwa zur Prüfungsvorbereitung', 'Mixed questions, e.g. to prepare for an exam')}</span></a>
       </div>
@@ -84,21 +84,22 @@ export function setUpLearn(app: LearnApp) {
   }
 
   function show(learn: boolean) {
-    if (app.state().learn !== learn) app.change({ learn });
+    const { learn: was, unit } = app.state();
+    if (was !== learn || unit) app.change({ learn, unit: 0 });
     if (learn) window.scrollTo({ top: 0 });
   }
   button('area-explore').addEventListener('click', () => show(false));
   button('area-learn').addEventListener('click', () => show(true));
-  const opened = (e: Event) => {
+  home.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLElement>('a[data-unit]');
-    if (!link) return;
-    app.remember(Number(link.dataset.unit));
-    // opened in a new tab, this page stays; after the click has done its work
-    setTimeout(fillGo);
-  };
-  home.addEventListener('click', opened);
-  // the middle button opens a link too; the right one only its menu
-  home.addEventListener('auxclick', (e) => { if (e.button === 1) opened(e); });
+    // a new tab or window is left to the browser
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    app.openUnit(Number(link.dataset.unit));
+    window.scrollTo({ top: 0 });
+    // the card has disappeared
+    document.querySelector<HTMLElement>('#e-tabs [data-step="read"]')?.focus();
+  });
   // progress from another tab (quiz), or back from the notes or the quiz
   window.addEventListener('storage', () => { if (visible) fill(); });
   // in place: the links stay, and with them the focus
@@ -107,13 +108,13 @@ export function setUpLearn(app: LearnApp) {
   return {
     /** Align the page with the state (at every drawing). */
     reconcile() {
-      const on = app.state().learn;
+      const { learn: on, unit } = app.state();
       document.body.classList.toggle('learn-home', on);
-      button('area-explore').setAttribute('aria-pressed', String(!on));
-      button('area-learn').setAttribute('aria-pressed', String(on));
+      button('area-explore').setAttribute('aria-pressed', String(!on && !unit));
+      button('area-learn').setAttribute('aria-pressed', String(on || unit > 0));
       home.hidden = !on;
       // “?” from “Learn” leads to what the help says about it
-      $('help-open').setAttribute('href', on ? 'help.html#learn-start' : 'help.html');
+      $('help-open').setAttribute('href', unit ? 'help.html#learn-unit' : on ? 'help.html#learn-start' : 'help.html');
       if (on && !visible) draw();
       visible = on;
     },

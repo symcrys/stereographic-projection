@@ -228,6 +228,28 @@ function growthFigure(fig: HTMLElement) {
 }
 
 // ------------------------------------------------------------------ page
+/** The overbars are placed from the rendered text. The view of a unit (unit.ts) shows this page with sections hidden:
+ * they are shown for the moment of measuring. While the whole frame is hidden nothing can be measured (overbars()
+ * would take the bars away and fail): they are placed when the page is rendered again. */
+let barsWaiting = false;
+function bars() {
+  const rendered = () => document.body.getClientRects().length > 0;
+  if (!rendered()) {
+    if (barsWaiting) return;
+    barsWaiting = true;
+    const observer = new ResizeObserver(() => {
+      if (!rendered()) return;
+      observer.disconnect();
+      barsWaiting = false;
+      bars();
+    });
+    observer.observe(document.body);
+    return;
+  }
+  const hidden = elements('article [hidden]');
+  for (const el of hidden) el.hidden = false;
+  try { overbars(); } finally { for (const el of hidden) el.hidden = true; }
+}
 /** Draw everything anew: at the start and with other colours. */
 function render() {
   for (const fig of elements('figure[data-app]')) {
@@ -246,6 +268,13 @@ insertVersion(VERSION);
 elements('figure.proj').forEach(projectionSketch);
 elements('figure.wachs').forEach(growthFigure);
 for (const fig of elements('figure[data-app]')) if (fig.dataset.link !== 'off') appLink(fig, 'index.html');
+// in the view of a unit (unit.ts) the links show the figure in the drawing beside the text. Said here and not there:
+// this script may finish after the frame has loaded
+if (window.parent !== window) {
+  for (const a of elements('.to-app')) a.textContent = t('In der Zeichnung zeigen', 'Show in the drawing');
+  // and the quiz links lead to the questions beside the text
+  for (const a of elements('.quizlink a')) a.title = t('Die Fragen dieser Einheit auf dieser Stufe; hat sie keine, das Quiz zum Kapitel.', 'The questions of this unit at this level; if it has none, the quiz on the chapter.');
+}
 render();
 lazy = reload(elements('figure[data-kind="3d"], figure.wachs'), {
   show: (fig) => render3d(fig as HTMLElement),
@@ -254,6 +283,6 @@ lazy = reload(elements('figure[data-kind="3d"], figure.wachs'), {
 });
 sections();
 toc();
-void document.fonts.ready.then(overbars);
-onThemeChange(() => { render(); overbars(); });
+void document.fonts.ready.then(bars);
+onThemeChange(() => { render(); bars(); });
 offline();
