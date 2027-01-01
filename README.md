@@ -41,7 +41,7 @@ levels; each chapter of the notes links to its questions. The area **Learn** (ne
 the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
 reading text beside the drawings and the key data, in two steps: “Read” (the sections of the notes; “Show in the
 drawing” at a figure) and “Test” (its questions from the quiz, with the same progress). On a phone, “Notes” and
-“Quiz” in the header stand in place of “Learn”.
+“Quiz” in the header stand in place of “Learn”, and a link to a unit leads to its reading text in the notes.
 
 ## Commands
 
@@ -69,6 +69,7 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
 | `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; one drawing alone and full screen (menus: `@symcrys/app-kit`); the sheet “View” of a phone |
+| `src/phone-redirect.ts`, `src/phone-scope.ts` | a phone: links to units lead to the notes; the help page without what a phone does not have |
 | `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
 | `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
 | `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |

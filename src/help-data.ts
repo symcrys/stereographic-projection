@@ -32,6 +32,10 @@ const TOOLBAR = [
   { showIt: '#fullscreen-on', name: t('Vollbild', 'Full screen'), text: t('Nur die Zeichnungen mit der Werkzeugzeile, so gross wie möglich.', 'Only the drawings with the toolbar, as large as possible.') },
 ];
 
+/** What the app covers and what it builds on: the second paragraph of its purpose, on a phone too. */
+export const ABOUT = t(p(`Behandelt werden alle 32 kristallographischen Punktgruppen und ihre Flächenformen, dazu zwölf Beispielkristalle. Gerechnet wird mit der Bibliothek <a href="https://github.com/manganite/symcrys">symcrys</a>; die App ist eine von mehreren Anwendungen, die darauf aufbauen; das Portal dazu ist <a href="https://symcrys.org/">symcrys.org</a>. Sie ist noch in Entwicklung. Fehler und Vorschläge kann man als <a href="${ISSUES}">Issue auf GitHub</a> melden.`),
+  p(`It covers all 32 crystallographic point groups and their face forms, together with twelve example crystals. The calculations are done with the library <a href="https://github.com/manganite/symcrys">symcrys</a>; the app is one of several applications that build on it; their portal is <a href="https://symcrys.org/">symcrys.org</a>. It is still in development. Mistakes and suggestions can be reported as an <a href="${ISSUES}">issue on GitHub</a>.`));
+
 export const HELP: HelpData = {
   images: t('help/de/', 'help/'),
   ready: '#info .info-head',
@@ -40,11 +44,7 @@ export const HELP: HelpData = {
     { id: 'forms', name: t('Kristallformen', 'Crystal forms'), hash: FORM, purpose: t('Die Flächenformen jeder Punktgruppe mit ihren Indizes, Verzerrungen des Gitters und Beispielkristalle wie Quarz oder Topas, die mehrere Formen kombinieren.', 'The face forms of each point group with their indices, distortions of the lattice and example crystals such as quartz or topaz that combine several forms.') },
     { id: 'zones', name: t('Zonen', 'Zones'), hash: ZONE, purpose: t('Einen Kristall vermessen: Zonen, Winkel zwischen zwei Flächen und die Lage jeder Fläche, wie am Goniometer.', 'Measure a crystal: zones, angles between two faces and the position of each face, as with a goniometer.') },
   ],
-  purpose: t(
-    p('Mit dieser App kann man ansehen, wie die stereographische Projektion die Symmetrie eines Kristalls in eine flache Zeichnung bringt. Links steht das Stereogramm, daneben dasselbe räumlich in der Umkugel, so dass man beides immer vergleichen kann. Rechts stehen die Kenndaten zu dem, was gezeigt wird. Im Modus „Zonen“ vermisst man die Flächen eines Kristalls und baut so sein Stereogramm auf.',
-      `Behandelt werden alle 32 kristallographischen Punktgruppen und ihre Flächenformen, dazu zwölf Beispielkristalle. Gerechnet wird mit der Bibliothek <a href="https://github.com/manganite/symcrys">symcrys</a>; die App ist eine von mehreren Anwendungen, die darauf aufbauen; das Portal dazu ist <a href="https://symcrys.org/">symcrys.org</a>. Sie ist noch in Entwicklung. Fehler und Vorschläge kann man als <a href="${ISSUES}">Issue auf GitHub</a> melden.`),
-    p('With this app you can see how the stereographic projection puts the symmetry of a crystal into a flat drawing. The stereogram is on the left, next to it the same thing in space inside the sphere, so that you can always compare the two. The key data on the right describe what is shown. In the mode “Zones” you measure the faces of a crystal and so build up its stereogram.',
-      `It covers all 32 crystallographic point groups and their face forms, together with twelve example crystals. The calculations are done with the library <a href="https://github.com/manganite/symcrys">symcrys</a>; the app is one of several applications that build on it; their portal is <a href="https://symcrys.org/">symcrys.org</a>. It is still in development. Mistakes and suggestions can be reported as an <a href="${ISSUES}">issue on GitHub</a>.`)),
+  purpose: t(p('Mit dieser App kann man ansehen, wie die stereographische Projektion die Symmetrie eines Kristalls in eine flache Zeichnung bringt. Links steht das Stereogramm, daneben dasselbe räumlich in der Umkugel, so dass man beides immer vergleichen kann. Rechts stehen die Kenndaten zu dem, was gezeigt wird. Im Modus „Zonen“ vermisst man die Flächen eines Kristalls und baut so sein Stereogramm auf.'), p('With this app you can see how the stereographic projection puts the symmetry of a crystal into a flat drawing. The stereogram is on the left, next to it the same thing in space inside the sphere, so that you can always compare the two. The key data on the right describe what is shown. In the mode “Zones” you measure the faces of a crystal and so build up its stereogram.')) + ABOUT,
   overview: {
     id: 'layout',
     title: t('Aufbau der App', 'Layout of the app'),

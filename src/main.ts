@@ -19,6 +19,7 @@ import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
 import { setUpLearn } from './learn.ts';
 import { setUpUnit } from './unit.ts';
+import { phoneRedirect } from './phone-redirect.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
@@ -44,6 +45,9 @@ initLanguage(); // before everything that reads or sets texts of the page
 initPortalLink();
 initTheme();
 const phone = initPhone();
+// A phone has no units (DESIGN.md, “Phone”): a link to one leads to its reading text in the notes
+const away = phone ? phoneRedirect(location.hash) : null;
+if (away) location.replace(away);
 
 // ------------------------------------------------------------------ state
 function storedState(): AppState {
@@ -1164,6 +1168,8 @@ render();
 watchRoom();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {
+  const away = phone ? phoneRedirect(location.hash) : null;
+  if (away) { location.replace(away); return; }
   const s = followLink(state, location.hash);
   // read before the redraw writes the link anew
   const at = history.state as { info: number, y: number, form: string } | null;

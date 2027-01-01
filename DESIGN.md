@@ -50,7 +50,10 @@ here. This file holds only what is specific to this app.
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).
 - A phone: no “Share”, full screen or “show alone”; switches and pole sliders are in the sheet “View”;
-  held sideways the drawing is at the left and the rest scrolls at the right.
+  held sideways the drawing is at the left and the rest scrolls at the right. A phone has no units: a link
+  to one leads to the first section of its reading text in the notes, “#learn=1” to the notes
+  (`src/phone-redirect.ts`). The help page leaves out what a phone does not have, or says so at a
+  numbered entry (`src/phone-scope.ts`); its pictures are those of the larger screens.
 - Point groups are listed once each. A second setting of a group is not a group of its own in the menus: the
   “Setting” switch beside the menu chooses it (shown only for the eight groups that have two), and the choice
   is kept until the page is loaded again (as on a change of language) or “Reset” is used. ‹ and › step through the 32 groups.
