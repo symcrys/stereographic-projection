@@ -16,7 +16,8 @@ function showPanel(fig: string) {
   for (const b of elements('.figswitch button')) b.setAttribute('aria-pressed', String(b.dataset.fig === fig));
 }
 
-export function setUpFrame() {
+/** `onFullscreen`: after full screen was entered or left. */
+export function setUpFrame(onFullscreen: () => void = () => {}) {
   const menus = setUpMenus();
   // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
   keepDrawingInSight('#m-elements, #m-object, #m-poles, #m-display, #m-view', '.figs > .panel');
@@ -33,6 +34,7 @@ export function setUpFrame() {
   const fullscreen = (on: boolean) => {
     closeMenus();
     document.body.classList.toggle('fullscreen', on);
+    onFullscreen();
     button(on ? 'fullscreen-off' : 'fullscreen-on').focus();
   };
   button('fullscreen-on').addEventListener('click', () => fullscreen(true));

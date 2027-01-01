@@ -15,7 +15,7 @@ const QUIZ_PROGRESS = `${STORAGE}-v1`;
 export type LearnApp = {
   state: () => AppState;
   change: (part: Partial<AppState>) => void;
-  /** Keep the unit opened last, at once: the page is left. */
+  /** Open the view of a unit. */
   openUnit: (unit: number) => void;
 };
 

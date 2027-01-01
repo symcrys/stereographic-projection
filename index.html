@@ -277,28 +277,30 @@
       </div>
       <div class="e-data card">
         <div class="e-tabs" id="e-data-tabs" role="tablist" aria-label="Data" data-de-aria-label="Daten">
-          <button type="button" role="tab" data-data="keyData" data-de="Kenndaten">Key data</button>
-          <button type="button" role="tab" data-data="operations" data-de="Operationen">Operations</button>
-          <button type="button" role="tab" data-data="positions" data-de="Lagen">Positions</button>
-          <button type="button" role="tab" data-data="shape" data-de="Gitter und Gestalt">Lattice and shape</button>
+          <button type="button" role="tab" id="e-tab-keyData" data-data="keyData" data-de="Kenndaten">Key data</button>
+          <button type="button" role="tab" id="e-tab-operations" data-data="operations" data-de="Operationen">Operations</button>
+          <button type="button" role="tab" id="e-tab-positions" data-data="positions" data-de="Lagen">Positions</button>
+          <button type="button" role="tab" id="e-tab-shape" data-data="shape" data-de="Gitter und Gestalt">Lattice and shape</button>
         </div>
-        <div id="e-data-content"></div>
+        <div id="e-data-content" role="tabpanel"></div>
       </div>
     </div>
     <section class="info card" id="info" aria-label="Key data" data-de-aria-label="Kenndaten" tabindex="0"></section>
     <div class="e-panel card">
       <div class="e-top">
         <div class="e-tabs" id="e-tabs" role="tablist" aria-label="Steps of the unit" data-de-aria-label="Schritte der Einheit">
-          <button type="button" role="tab" data-step="read"><span class="e-step">1</span><span data-de="Lesen">Read</span></button>
-          <button type="button" role="tab" data-step="check"><span class="e-step">2</span><span data-de="Prüfen">Test</span></button>
+          <button type="button" role="tab" id="e-tab-read" data-step="read"><span class="e-step">1</span><span data-de="Lesen">Read</span></button>
+          <button type="button" role="tab" id="e-tab-check" data-step="check"><span class="e-step">2</span><span data-de="Prüfen">Test</span></button>
         </div>
         <button type="button" class="button sym" id="e-large" aria-pressed="false" aria-label="Show text and questions over the whole width" data-de-aria-label="Text und Fragen über die ganze Breite" data-tip="Show text and questions over the whole width; again with the drawings." data-de-data-tip="Text und Fragen über die ganze Breite; nochmals mit den Zeichnungen.">⤢</button>
       </div>
+      <div class="e-body" id="e-body" role="tabpanel">
       <div class="e-notes" id="e-notes">
         <div class="e-sections" id="e-sections" role="group" aria-label="Sections" data-de-aria-label="Abschnitte"></div>
         <button type="button" class="button" id="e-next"></button>
       </div>
       <div class="e-content" id="e-content" hidden></div>
+      </div>
     </div>
   </div>
 </div>

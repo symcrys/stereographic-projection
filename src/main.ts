@@ -55,6 +55,8 @@ function storedState(): AppState {
  */
 const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, unit: 0, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
 /** An address that names a unit and no state, e.g. “#unit=5”. */
+/** A new entry in the history with the present address, which the next drawing then rewrites. */
+const newEntry = () => { try { history.pushState(null, '', location.href); } catch { /* embedded previews */ } };
 const namesUnitOnly = (hash: string) => { const q = new URLSearchParams(hash.replace(/^#/, '')); return q.has('unit') && !q.has('m'); };
 // the link takes precedence over the storage
 const stored = storedState();
@@ -1110,13 +1112,14 @@ function copyLinkButton() {
 const learn = setUpLearn({
   state: () => state,
   change,
-  openUnit: (n) => unit.open(n),
+  openUnit: (n) => { newEntry(); unit.open(n); },
 });
 const unit = setUpUnit({
   state: () => state,
   change,
   draw: render,
   remember: (lastUnit) => { state = { ...state, lastUnit }; store(); },
+  newEntry,
   applyTo: (hash) => {
     const s = stateOfHash(hash);
     if (!s) return;
@@ -1129,7 +1132,7 @@ const unit = setUpUnit({
     render();
   },
 });
-if (namesUnitOnly(location.hash)) unit.fresh();
+unit.fresh(namesUnitOnly(location.hash));
 $('area-notes').setAttribute('href', t('notes.de.html', 'notes.html'));
 buildPicker();
 buildSystems();
@@ -1142,7 +1145,7 @@ exportButtons();
 copyLinkButton();
 if (phone) setUpPhoneView();
 else plainSectionHeads();
-setUpFrame();
+setUpFrame(() => render());
 start3d();
 insertVersion(VERSION);
 initHelp({
@@ -1163,7 +1166,8 @@ window.addEventListener('hashchange', () => {
   if (at) s.lattices = { ...state.lattices, ...s.lattices };
   state = forDevice(s);
   writeLink = true;
-  if (namesUnitOnly(location.hash)) { writeLink = false; unit.fresh(); }
+  if (namesUnitOnly(location.hash)) writeLink = false;
+  unit.fresh(namesUnitOnly(location.hash));
   views = viewsOf(state, state.group);
   turnTo(state.view);
   render();

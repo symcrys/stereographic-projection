@@ -5,7 +5,7 @@
 // third step.
 
 import { t } from '@symcrys/app-kit/js/language.js';
-import { $, button, element, graphic } from '@symcrys/app-kit/js/page.js';
+import { $, button, element, modeTabs } from '@symcrys/app-kit/js/page.js';
 import { candidates, check, LEVELS, pose, priority, progressFrom, record, shuffle } from '@symcrys/app-kit/js/quiz-core.js';
 import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { chapterTitle } from '@symcrys/app-kit/js/walkthrough.js';
@@ -41,13 +41,16 @@ export type UnitApp = {
   remember: (unit: number) => void;
   /** Show the state of the link of a figure or question; the unit stays. */
   applyTo: (hash: string) => void;
+  /** A new entry in the history: “Back” of the browser returns to what is shown now. */
+  newEntry: () => void;
 };
 
 type DataTab = 'keyData' | 'operations' | 'positions' | 'shape';
 
 export function setUpUnit(app: UnitApp) {
   let step: 'read' | 'check' = 'read';
-  let dataTab: DataTab = 'keyData';
+  /** Tab of the data box per mode: a link to a form and “back” leave the list as it was. */
+  let tabOf: Partial<Record<AppState['mode'], DataTab>> = {};
   let shown = 0; // unit that is built up
   let part = 0; // section shown in the reading text
   let startImage = false; // the first figure of the unit is to be shown
@@ -63,20 +66,26 @@ export function setUpUnit(app: UnitApp) {
 
   // ------------------------------------------------------------------ open a unit
   /** Open a unit; its first figure is shown as soon as the notes are loaded. */
-  function open(n: number) {
-    startImage = true;
+  function open(n: number, figure = true) {
+    startImage = figure;
     app.change({ unit: n, learn: false });
     app.draw();
   }
   button('e-overview').addEventListener('click', () => {
     const n = app.state().unit;
+    app.newEntry();
     app.change({ unit: 0, learn: true });
     app.draw();
     // the button has disappeared: on to the card of the unit left
     document.querySelector<HTMLElement>(`.lh-unit[data-unit="${n}"]`)?.focus();
   });
-  button('e-back').addEventListener('click', () => open(Math.max(1, app.state().unit - 1)));
-  button('e-forward').addEventListener('click', () => open(Math.min(UNITS.length, app.state().unit + 1)));
+  /** ‹ › of the units. At the first and last unit the button switches off; the focus goes to the other one. */
+  function stepUnit(by: 1 | -1, here: 'e-back' | 'e-forward', other: 'e-back' | 'e-forward') {
+    open(Math.min(UNITS.length, Math.max(1, app.state().unit + by)));
+    if (button(here).disabled) button(other).focus();
+  }
+  button('e-back').addEventListener('click', () => stepUnit(-1, 'e-back', 'e-forward'));
+  button('e-forward').addEventListener('click', () => stepUnit(1, 'e-forward', 'e-back'));
 
   // ------------------------------------------------------------------ choice of the unit: a menu like that of the group
   const unitMenu = $('m-unit') as HTMLDetailsElement;
@@ -120,20 +129,24 @@ export function setUpUnit(app: UnitApp) {
   $('e-data-tabs').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-data]');
     if (!b) return;
-    dataTab = b.dataset.data as DataTab;
+    tabOf[app.state().mode] = b.dataset.data as DataTab;
     dataContent.scrollTop = 0;
     showData();
   });
+  const dataTabs = modeTabs($('e-data-tabs'), dataContent);
   function showData() {
     const mode = app.state().mode;
     // the zones have their tools and what they measure together, without tabs
     const tabs: DataTab[] = mode === 'group' ? ['keyData', 'operations', 'positions'] : mode === 'forms' ? ['keyData', 'shape'] : [];
-    if (!tabs.includes(dataTab)) dataTab = 'keyData';
+    const wanted = tabOf[mode];
+    const dataTab = wanted && tabs.includes(wanted) ? wanted : 'keyData';
     $('e-data-tabs').hidden = !tabs.length;
     for (const b of $('e-data-tabs').querySelectorAll('button')) {
       b.hidden = !tabs.includes(b.dataset.data as DataTab);
-      b.setAttribute('aria-selected', String(b.dataset.data === dataTab));
+      b.disabled = b.hidden; // not reached by the arrow keys
     }
+    dataTabs.markIt(`e-tab-${dataTab}`);
+    dataContent.setAttribute('role', tabs.length ? 'tabpanel' : 'group');
     dataContent.dataset.shows = tabs.length ? dataTab : 'zones';
   }
 
@@ -173,14 +186,14 @@ export function setUpUnit(app: UnitApp) {
     enlarge(false);
     applyFigure(hash);
     // below each other: the drawing stands above the text
-    if (window.matchMedia('(max-width: 999px)').matches) graphic('image-a').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (window.matchMedia('(max-width: 999px)').matches) element('.figs').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   /** The section or the other unit an anchor of the notes names; false if no unit has it. */
   function readAt(anchor: string): boolean {
     const n = unitOfSection(anchor);
     if (!n) return false;
-    if (n !== app.state().unit) { open(n); startImage = false; }
+    if (n !== app.state().unit) open(n, false); // the drawing stays as it is
     step = 'read';
     part = Math.max(0, parts().findIndex((p) => p.id === anchor));
     right();
@@ -306,8 +319,9 @@ export function setUpUnit(app: UnitApp) {
     return quiz;
   }
   const progress = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
-  /** Order per unit and level: never answered, last wrong, then the rest. */
-  const rounds = new Map<string, { i: number, sequence: Candidate[] }>();
+  /** Order per unit and level: never answered, last wrong, then the rest. The question shown is kept as it was left,
+   *  with answers and feedback, until “Next question”. */
+  const rounds = new Map<string, { i: number, sequence: Candidate[], box?: HTMLElement, redraw?: () => void }>();
   /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
   const levelOf = new Map<number, Level>();
 
@@ -369,6 +383,13 @@ export function setUpUnit(app: UnitApp) {
       rounds.set(`${n}:${level}`, round);
     }
     const r = round;
+    if (r.box) {
+      redraw = r.redraw ?? (() => {});
+      content.replaceChildren(levelSwitches(n, levels), r.box);
+      content.scrollTop = 0;
+      redraw(); // light or dark may have changed
+      return;
+    }
     const candidate = r.sequence[r.i];
     const q = pose(candidate);
     const several = q.type === 'multiple' || q.correct.length > 1;
@@ -382,6 +403,7 @@ export function setUpUnit(app: UnitApp) {
       <div class="e-buttons"><button type="button" class="button" data-do="check"${several ? ' disabled' : ' hidden'}>${t('Prüfen', 'Check')}</button></div>
       <div class="e-after"><div class="e-feedback" role="status" hidden></div>
       <div class="e-buttons"><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? t('Nächste Frage', 'Next question') : t('Von vorn', 'Start over')}</button></div></div>`;
+    r.box = box;
     const choice = new Set<number>();
     let done = false;
     const buttons = [...box.querySelectorAll<HTMLButtonElement>('.e-answers button')];
@@ -394,12 +416,14 @@ export function setUpUnit(app: UnitApp) {
         if (typeof a !== 'string' && svg) svg.outerHTML = image(a.app, a.alt, { ...q.imageOpt, small: true });
       });
     };
+    r.redraw = redraw;
     const evaluate = () => {
       done = true;
       const ok = check(q, [...choice]);
       const after = record(progress(), candidate.key, ok);
       try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(after)); } catch { /* go on without storage */ }
-      countLevels(switches, levelsOfUnit(all, (key) => Boolean(after.questions[key]?.lastOne)));
+      const switches = content.querySelector<HTMLElement>('.e-lv');
+      if (switches) countLevels(switches, levelsOfUnit(all, (key) => Boolean(after.questions[key]?.lastOne)));
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (q.correct.includes(i)) b.classList.add('correct');
@@ -431,16 +455,21 @@ export function setUpUnit(app: UnitApp) {
         b.setAttribute('aria-pressed', String(choice.has(i)));
         (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
       } else if (b.dataset.do === 'check') evaluate();
-      else if (b.dataset.do === 'next') { r.i = (r.i + 1) % r.sequence.length; void question(); }
+      else if (b.dataset.do === 'next') {
+        r.i = (r.i + 1) % r.sequence.length;
+        r.box = undefined;
+        // the button goes with its question: on to the first answer of the next one
+        void question().then(() => content.querySelector<HTMLElement>('.e-answers button')?.focus({ preventScroll: true }));
+      }
       else if (b.dataset.app) showInDrawing(b.dataset.app);
       else if (b.dataset.read) readAt(b.dataset.read);
     });
-    const switches = levelSwitches(n, levels);
-    content.replaceChildren(switches, box);
+    content.replaceChildren(levelSwitches(n, levels), box);
     content.scrollTop = 0;
   }
 
   // ------------------------------------------------------------------ right side: the two steps
+  const stepTabs = modeTabs($('e-tabs'), $('e-body'));
   $('e-tabs').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-step]');
     if (!b) return;
@@ -448,7 +477,7 @@ export function setUpUnit(app: UnitApp) {
     right();
   });
   function right() {
-    for (const b of $('e-tabs').querySelectorAll('button')) b.setAttribute('aria-selected', String(b.dataset.step === step));
+    stepTabs.markIt(`e-tab-${step}`);
     notesField.hidden = step !== 'read';
     content.hidden = step === 'read';
     if (step === 'check') void question();
@@ -457,24 +486,27 @@ export function setUpUnit(app: UnitApp) {
 
   return {
     open,
-    /** The address names a unit and no state: its first figure is to be shown. */
-    fresh() { startImage = true; },
+    /** An address was read. If it names a unit and no state, the first figure of the unit is to be shown. */
+    fresh(unitOnly: boolean) { startImage = unitOnly && app.state().unit > 0; },
     /** Align the page with the state (at every drawing). */
     reconcile() {
       const n = app.state().unit;
       body.classList.toggle('in-unit', n > 0);
       body.classList.toggle('unit-large', n > 0 && enlarged);
       button('e-large').setAttribute('aria-pressed', String(enlarged));
+      // in full screen the cards go home: the pole sliders stand under the drawings there, as in “Explore”
+      const inField = n > 0 && !body.classList.contains('fullscreen');
+      if (inField && !moved.length) moveIn();
+      else if (!inField && moved.length) moveBack();
       if (!n) {
-        if (shown) { moveBack(); shown = 0; }
+        shown = 0;
         return;
       }
-      if (!shown) moveIn();
       showData();
       if (shown !== n) {
         shown = n;
         step = 'read';
-        dataTab = 'keyData';
+        tabOf = {};
         part = 0;
         levelOf.delete(n);
         showData();
@@ -488,8 +520,8 @@ export function setUpUnit(app: UnitApp) {
         dataContent.scrollTop = 0;
         loadNotes();
         right();
-        firstFigure();
       }
+      firstFigure();
     },
   };
 }

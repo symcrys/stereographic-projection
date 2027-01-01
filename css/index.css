@@ -534,11 +534,15 @@ body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding
 #e-data-content > .controls { margin-top: 10px; }
 /* what each tab shows */
 #e-data-content[data-shows="keyData"] > :is(.shapeboxes, .zoneboxes), #e-data-content[data-shows="keyData"] > .info > :is(.kd-ops, .kd-pos),
-#e-data-content[data-shows="operations"] > :not(.info), #e-data-content[data-shows="operations"] > .info > :not(.kd-ops),
-#e-data-content[data-shows="positions"] > :not(.info), #e-data-content[data-shows="positions"] > .info > :not(.kd-pos),
+#e-data-content[data-shows="operations"] > :not(.info), #e-data-content[data-shows="operations"] > .info > :not(.kd-ops, .info-head, .helpbox),
+#e-data-content[data-shows="positions"] > :not(.info), #e-data-content[data-shows="positions"] > .info > :not(.kd-pos, .info-head, .helpbox),
 #e-data-content[data-shows="shape"] > :not(.shapeboxes) { display: none !important; }
+/* the lists keep the head of the key data with its ⓘ, in one line */
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head .hm-big { font-size: 18px; margin: 0; }
+#e-data-content:is([data-shows="operations"], [data-shows="positions"]) .info-head .hm-meta { display: flex; gap: 10px; margin: 0; }
 
-.e-notes, .e-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.e-body, .e-notes, .e-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .e-notes[hidden], .e-content[hidden] { display: none; }
 .e-notes iframe { flex: 1; min-height: 0; width: 100%; border: 0; order: 2; }
 .e-sections { order: 1; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px; }
