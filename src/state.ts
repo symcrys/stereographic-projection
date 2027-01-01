@@ -2,7 +2,9 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
-import { canonicalAxis } from './zones.ts';
+import { canonicalAxis, isZoneOf, zoneOfChosen } from './zones.ts';
+
+import type { Vec3 } from './vectors.ts';
 import { projectionsOf } from './projection.ts';
 import { crystalForms, faceOrbit, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, reducedDirection, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
@@ -92,8 +94,12 @@ export type AppState = {
   picked: string[];
   /** Tool 'zone': the axis of the zone shown, of several the current one, as 'u,v,w'; '': none. */
   zone: string;
+  /** Tool 'zone': the zones picked by their axis, as 'u,v,w'; they are shown together with those of the chosen faces. */
+  zonesByAxis: string[];
   /** Tool 'face': the faces measured so far, as 'h,k,l', in the order of measuring. */
   measured: string[];
+  /** Tool 'face': the measured face that is marked, as 'h,k,l'; '': the one measured last. */
+  atFace: string;
   /** Mode 'zones': every pole with its indices, not only those of what is measured. */
   allIndices: boolean;
   /** Mode 'zones': the 3D construction with the sphere and the face poles. */
@@ -112,7 +118,7 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
-  tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', measured: Object.freeze([]) as unknown as string[],
+  tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', zonesByAxis: Object.freeze([]) as unknown as string[], measured: Object.freeze([]) as unknown as string[], atFace: '',
   allIndices: false, zoneSphere: false, zoneElements: false, zoneNormals: false, zoneEdges: false,
 });
 
@@ -223,7 +229,14 @@ export function checkState(raw: unknown): AppState {
   const faces = facesOf(s);
   s.picked = keptFaces(r.picked, faces);
   s.measured = keptFaces(r.measured, faces);
-  s.zone = keptAxis(r.zone);
+  // only zones of this crystal: two of its faces that are not parallel lie in it
+  const indices = [...faces].map((f) => f.split(',').map(Number) as Vec3);
+  const keptZone = (value: unknown) => { const axis = keptAxis(value); return axis && isZoneOf(axis.split(',').map(Number) as Vec3, indices) ? axis : ''; };
+  s.zone = keptZone(r.zone);
+  s.zonesByAxis = Array.isArray(r.zonesByAxis) ? [...new Set(r.zonesByAxis.map(keptZone).filter(Boolean))] : [];
+  // a link or a stored state that names its zone by `zone` alone, without a face that fixes it
+  if (s.zone && !s.zonesByAxis.length && !s.picked.slice(1).some((f) => zoneOfChosen([s.picked[0], f]) === s.zone)) s.zonesByAxis = [s.zone];
+  s.atFace = typeof r.atFace === 'string' && s.measured.includes(r.atFace) ? r.atFace : '';
   return s;
 }
 
@@ -243,7 +256,9 @@ export function hashOf(s: AppState): string {
     if (s.tool !== DEFAULT_STATE.tool) q.set('tool', s.tool);
     if (s.picked.length) q.set('sel', s.picked.join(';'));
     if (s.zone) q.set('zone', s.zone);
+    if (s.zonesByAxis.length) q.set('zones', s.zonesByAxis.join(';'));
     if (s.measured.length) q.set('faces', s.measured.join(';'));
+    if (s.atFace) q.set('at', s.atFace);
   }
   if (s.projection) q.set('proj', s.projection);
   if (Math.abs(s.theta - DEFAULT_STATE.theta) > 1e-6) {
@@ -287,7 +302,9 @@ export function stateOfHash(hash: string): AppState | null {
   raw.tool = q.get('tool');
   raw.picked = q.get('sel')?.split(';');
   raw.zone = q.get('zone');
+  raw.zonesByAxis = q.get('zones')?.split(';');
   raw.measured = q.get('faces')?.split(';');
+  raw.atFace = q.get('at');
   raw.mark = q.get('mark');
   raw.projection = q.get('proj');
   raw.size = number('size');

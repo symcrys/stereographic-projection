@@ -47,7 +47,7 @@ function zonesContent(state: AppState, v: View, col: Colors3d): Content {
   // the faces of all zones shown keep their colour; normals and parallel edges are those of the current zone
   const lit = zones.shown.length ? new Set(zones.shown.flatMap((z) => z.faces.map((f) => f.join(',')))) : null;
   const zoneFaces = zones.zone && new Set(zones.zone.faces.map((f) => f.join(',')));
-  const current = state.tool === 'face' ? zones.measured.slice(-1) : zones.picked;
+  const current = state.tool === 'face' ? (zones.current ? [zones.current] : []) : zones.picked;
   const arc = v.scene.arc;
   return {
     group: v.group, orbit: null, crystal: { faces: v.crystal!.faces }, axisLabels: state.axes ? v.axes : [],

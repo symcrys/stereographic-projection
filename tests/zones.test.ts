@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { directionOrbit, faceAngle, faceOrbit, latticeDefaults, zoneAxisOf } from '../src/core.ts';
-import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, zoneAfter, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
+import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, withoutZone, zoneAfter, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -102,4 +102,10 @@ test('the current zone: that of a face added, else the marked one while a face f
   // a face parallel to the first one fixes none
   assert.equal(zoneAfter([...chosen, '0,0,-1'], '0,1,0', '0,0,-1'), '0,1,0');
   assert.equal(zoneAfter(['0,0,1'], '0,1,0', '0,0,1'), '');
+  // a zone picked by its axis stays marked, and is marked where no face fixes one
+  assert.equal(zoneAfter(['0,0,1', '1,0,0'], '1,1,0', undefined, ['1,1,0']), '1,1,0');
+  assert.equal(zoneAfter(['0,0,1'], '', undefined, ['1,1,0', '0,1,1']), '0,1,1');
+  // taking a zone away takes back the faces that fix it, never the first one
+  assert.deepEqual(withoutZone(['0,0,1', '1,0,0', '0,1,0', '1,0,1'], '0,1,0'), ['0,0,1', '0,1,0']);
+  assert.deepEqual(withoutZone([], '0,1,0'), []);
 });

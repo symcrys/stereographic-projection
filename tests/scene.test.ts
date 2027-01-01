@@ -147,6 +147,21 @@ test('zones of galena: the zone of two faces, no zone from a link without one, t
   for (const v of [zone, angle]) assert.doesNotMatch(drawStereogram(v.scene), /NaN/);
 });
 
+test('zones picked by their axis are shown with those of the faces, and a measurement can be marked', () => {
+  const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
+  const both = view({ picked: ['1,0,0', '0,1,0'], zonesByAxis: ['0,1,1', '0,0,1'] });
+  assert.deepEqual(both.zones!.shown.map((z) => [z.axis, z.by]), [[[0, 1, 1], null], [[0, 0, 1], [0, 1, 0]]]);
+  // the one picked by its axis can be marked; it has no angle of two faces
+  const marked = view({ picked: ['1,0,0', '0,1,0'], zonesByAxis: ['0,1,1'], zone: '0,1,1' });
+  assert.deepEqual(marked.zones!.zone!.axis, [0, 1, 1]);
+  assert.equal(marked.zones!.angle, null);
+  // the marked measurement, else the last one
+  const faces = { tool: 'face', measured: ['1,0,0', '0,1,0', '0,0,1'] };
+  assert.deepEqual(view(faces).zones!.current, [0, 0, 1]);
+  assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).zones!.current, [0, 1, 0]);
+  assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).scene.poles.filter((p) => p.chosen).map((p) => p.hkl), [[0, 1, 0]]);
+});
+
 test('several zones: each further face adds its zone with the first, the last one is current, angle keeps two', () => {
   const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
   const picked = ['0,0,1', '1,0,0', '0,1,0', '0,0,-1'];

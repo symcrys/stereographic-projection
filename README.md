@@ -105,8 +105,10 @@ Shared fonts, styles and controls come from
 | `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
 | `tool` | Zones: `zone` (default), `angle` or `face` |
 | `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; each further face shows its zone with the first |
-| `zone` | Zones: the axis of the zone shown, of several the current one, `u,v,w` |
+| `zone` | Zones: the axis of the marked zone, `u,v,w`; alone, with no chosen face that fixes it, it picks that zone as `zones` does |
+| `zones` | Zones: the zones picked by their axis, `u,v,w;…`; they are shown with those of the chosen faces |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
+| `at` | Zones, tool `face`: the marked measurement, `h,k,l`; without it the last one |
 | `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
 
 The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does

@@ -14,14 +14,14 @@ const OTHER: AppState = {
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
-  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', measured: ['-1,1,0'], allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
+  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', zonesByAxis: ['0,0,1'], measured: ['-1,1,0'], atFace: '-1,1,0', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
 };
 /** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
 /** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
 const EXAMPLE: AppState = {
   ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, mark: '0,1,0', example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
-  picked: ['0,1,0', '0,-1,0'], measured: ['0,1,0'],
+  picked: ['0,1,0', '0,-1,0'], measured: ['0,1,0'], atFace: '0,1,0',
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
@@ -60,6 +60,16 @@ test('link and storage: the mode of the zones', () => {
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=3,2,1;0,0,1;0,0,1;1,0,0;0,1,0')?.picked, ['0,0,1', '1,0,0', '0,1,0']);
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&faces=1,1,1;x;0,1,1;3,2,1')?.measured, ['1,1,1', '0,1,1']);
   assert.equal(stateOfHash('#m=zones&ex=galena&tool=other')?.tool, 'zone');
+  // a link that names its zone by `zone` alone picks it by its axis, one whose faces fix it does not
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&zone=0,0,1')?.zonesByAxis, ['0,0,1']);
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=1,0,0;0,1,0&zone=0,0,1')?.zonesByAxis, []);
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&zones=0,0,2;x;0,0,1;1,0,0')?.zonesByAxis, ['0,0,1', '1,0,0']);
+  // an axis that is no zone of this crystal is not kept
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&zone=7,5,3&zones=7,5,3;0,0,1')?.zonesByAxis, ['0,0,1']);
+  assert.equal(stateOfHash('#m=zones&ex=galena&zone=7,5,3')?.zone, '');
+  // the mark of a measurement is one of the faces measured
+  assert.equal(stateOfHash('#m=zones&ex=galena&faces=1,1,1;0,1,1&at=1,1,1')?.atFace, '1,1,1');
+  assert.equal(stateOfHash('#m=zones&ex=galena&faces=0,1,1&at=1,1,1')?.atFace, '');
   // the axis of a zone without a common factor and in one of its two directions
   assert.equal(stateOfHash('#m=zones&ex=galena&zone=2,-2,0')?.zone, '-1,1,0');
   assert.equal(stateOfHash('#m=zones&ex=galena&zone=0,0,-1')?.zone, '0,0,1');
