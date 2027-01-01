@@ -54,51 +54,76 @@ export function zonesThrough(face: Vec3, faces: readonly Vec3[]): Zone[] {
   return [...zones.values()];
 }
 
-/**
- * The faces to choose so that all zones of the first chosen face are shown: one more face for each of its zones that
- * no chosen face fixes yet, so that taking that face back takes back just that zone. As in the list of the zones of a
- * crystal these are the zones with ZONE_MIN_FACES faces or more; a face without such a zone gets those of two faces.
- * `distance` says how far a face is from the first one: of a zone the nearest face is taken. The faces of larger zones
- * come last.
- */
-export function withAllZones(chosen: readonly Vec3[], faces: readonly Vec3[], distance: (hkl: Vec3) => number): Vec3[] {
-  const [first, ...rest] = chosen;
-  if (!first) return [];
-  const all = zonesThrough(first, faces);
+/** The zones to show for “all zones of a face”: those with ZONE_MIN_FACES faces or more, as in the list of the zones
+ * of a crystal; a face without such a zone gets those of two faces. */
+export function allZonesOf(face: Vec3, faces: readonly Vec3[]): string[] {
+  const all = zonesThrough(face, faces);
   const listed = all.filter((z) => z.faces.length >= ZONE_MIN_FACES);
-  const added = (listed.length ? listed : all)
-    .filter((z) => !rest.some((f) => zoneAxisOf(first, f) && inZone(f, z.axis)))
-    .sort((a, b) => a.faces.length - b.faces.length)
-    .map((z) => z.faces.filter((f) => zoneAxisOf(first, f)).reduce((best, f) => (distance(f) < distance(best) - 1e-9 ? f : best)));
-  // the zone chosen last stays the last
-  return rest.length ? [first, ...added, ...rest] : [first, ...added];
+  return (listed.length ? listed : all).map((z) => z.axis.join(','));
 }
 
-/** 'u,v,w' of the zone of the faces chosen, given as 'h,k,l': that of the last one with the first; '': none. */
-export function zoneOfChosen(chosen: readonly string[]): string {
-  const [first, ...rest] = chosen.map((f) => f.split(',').map(Number) as Vec3);
-  let axis: Vec3 | undefined;
-  for (const face of rest) axis = zoneAxisOf(first, face) ?? axis;
+/** 'u,v,w' of the zone that two faces fix; '': they are parallel. */
+function axisOf(a: Vec3, b: Vec3): string {
+  const axis = zoneAxisOf(a, b);
   return axis ? canonicalAxis(axis).join(',') : '';
+}
+const indicesOf = (face: string) => face.split(',').map(Number) as Vec3;
+
+/**
+ * The zones that the chosen faces fix: every two of them that are not parallel fix one. Each is given with the first
+ * two faces that do so, in the order of choosing.
+ */
+export function zonesOfFaces(chosen: readonly Vec3[]): Map<string, [Vec3, Vec3]> {
+  const zones = new Map<string, [Vec3, Vec3]>();
+  chosen.forEach((b, j) => chosen.slice(0, j).forEach((a) => {
+    const axis = axisOf(a, b);
+    if (axis && !zones.has(axis)) zones.set(axis, [a, b]);
+  }));
+  return zones;
+}
+const fixedBy = (chosen: readonly string[]) => zonesOfFaces(chosen.map(indicesOf));
+
+/** The zone of a chosen face with the first other one chosen that is not parallel to it; '': none. */
+function zoneOfFace(chosen: readonly string[], face: string): string {
+  for (const other of chosen) {
+    const axis = other === face ? '' : axisOf(indicesOf(other), indicesOf(face));
+    if (axis) return axis;
+  }
+  return '';
+}
+
+/** 'u,v,w' of the zone of the faces chosen, given as 'h,k,l': that of the face chosen last that fixes one; '': none. */
+export function zoneOfChosen(chosen: readonly string[]): string {
+  for (let i = chosen.length - 1; i > 0; i--) {
+    const axis = zoneOfFace(chosen.slice(0, i + 1), chosen[i]);
+    if (axis) return axis;
+  }
+  return '';
+}
+
+/**
+ * The zones taken out of the picture (`hidden`) that stay so: only zones that the chosen faces fix. A face just added
+ * brings back all zones that it fixes with the others.
+ */
+export function hiddenAfter(chosen: readonly string[], hidden: readonly string[], added?: string): string[] {
+  const fixed = fixedBy(chosen);
+  const back = added && chosen.includes(added) ? new Set(chosen.map((other) => axisOf(indicesOf(other), indicesOf(added)))) : null;
+  return hidden.filter((axis) => fixed.has(axis) && !back?.has(axis));
 }
 
 /**
  * The current zone after the choice has changed: that of a face just added; else the one marked before, as long as it
- * is still shown (picked by its axis, `direct`, or fixed by a chosen face); else that of the last face, else the last
- * one picked by its axis.
+ * is still shown (picked by its axis, `direct`, or fixed by chosen faces and not `hidden`); else that of the last face,
+ * else the last one picked by its axis.
  */
-export function zoneAfter(chosen: readonly string[], marked: string, added?: string, direct: readonly string[] = []): string {
-  const [first, ...rest] = chosen;
-  const own = added && added !== first ? zoneOfChosen([first, added]) : '';
-  if (own) return own;
-  if (marked && (direct.includes(marked) || rest.some((f) => zoneOfChosen([first, f]) === marked))) return marked;
-  return zoneOfChosen(chosen) || (direct[direct.length - 1] ?? '');
-}
-
-/** The chosen faces without those that fix the zone `axis` with the first one, which stays. */
-export function withoutZone(chosen: readonly string[], axis: string): string[] {
-  const [first, ...rest] = chosen;
-  return first === undefined ? [] : [first, ...rest.filter((f) => zoneOfChosen([first, f]) !== axis)];
+export function zoneAfter(chosen: readonly string[], marked: string, added?: string, direct: readonly string[] = [], hidden: readonly string[] = []): string {
+  const fixed = [...fixedBy(chosen).keys()].filter((axis) => !hidden.includes(axis));
+  const shown = (axis: string) => axis !== '' && (direct.includes(axis) || fixed.includes(axis));
+  const own = added ? zoneOfFace(chosen, added) : '';
+  if (shown(own)) return own;
+  if (shown(marked)) return marked;
+  const last = zoneOfChosen(chosen);
+  return shown(last) ? last : (direct[direct.length - 1] ?? fixed[fixed.length - 1] ?? '');
 }
 
 /**
