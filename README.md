@@ -39,8 +39,10 @@ the app does not (a face it does not offer as a form, the poles of the closing f
 The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions on three
 levels; each chapter of the notes links to its questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
 the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
-reading text beside the drawings and the key data, in two steps: “Read” (the sections of the notes; “Show in the
-drawing” at a figure) and “Test” (its questions from the quiz, with the same progress). On a phone, “Notes” and
+reading text beside the drawings and the key data, in three steps: “Read” (the sections of the notes; “Show in the
+drawing” at a figure), “Try” (28 experiments in all: guess, set the drawing with a button, compare, and read the
+background; two of them set new tasks) and “Test” (its questions from the quiz, with the same progress).
+The help page lists the experiments by mode; `index.html?experiment=<id>` starts one in its unit. On a phone, “Notes” and
 “Quiz” in the header stand in place of “Learn”, and a link to a unit leads to its reading text in the notes.
 
 ## Commands
@@ -64,6 +66,7 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
 | `src/state.ts` | the state, its link address and browser storage |
 | `src/learn.ts`, `src/unit.ts`, `src/units.ts` | “Learn”: the start page; the view of one unit; the units and their progress |
+| `src/experiments.ts`, `src/experiments-generated.ts` | the experiments of the units; those with changing tasks |
 | `src/projection.ts` | the projection directions of the crystal forms: the turn of crystal and elements |
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
@@ -125,7 +128,8 @@ The keys of “Zones” are kept in a link to a crystal form too, so that a phon
 not lose them.
 
 The quiz: `quiz.html?ch=<1…11>&level=<1…3>` chooses a chapter and a level. In the browser it keeps
-`stereographic-projection-quiz-v1` (progress), `-draft` and `-run`.
+`stereographic-projection-quiz-v1` (progress), `-draft` and `-run`. The progress of the experiments is in
+`stereographic-projection-experiments`. The ids of the experiments and units are part of addresses and storage.
 
 ## Licence
 

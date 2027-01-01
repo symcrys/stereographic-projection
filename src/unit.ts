@@ -1,22 +1,23 @@
 // View of a unit (area “Learn”; its start page is in learn.ts): on the left the drawings of the app as in “Explore”,
 // below them the key data and tools as tabs; on the right the reading text (the notes, restricted to the sections of
-// the unit) and the questions of the unit, with the same learning progress as in the quiz. Adapted from the
-// plane-groups app (src/unit.ts there) until the shared part is in @symcrys/app-kit; that app has experiments as a
-// third step.
+// the unit), its experiments and its questions, with the same learning progress as in the quiz. Adapted from the
+// plane-groups app (src/unit.ts there) until the shared part is in @symcrys/app-kit.
 
 import { t } from '@symcrys/app-kit/js/language.js';
 import { $, button, element, modeTabs } from '@symcrys/app-kit/js/page.js';
 import { candidates, check, LEVELS, pose, priority, progressFrom, record, shuffle } from '@symcrys/app-kit/js/quiz-core.js';
 import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
-import { chapterTitle } from '@symcrys/app-kit/js/walkthrough.js';
+import { chapterTitle, walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
 import { colorsOf } from './content3d.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
-import { levelsOfUnit, questionsPerUnit, startLevel, UNITS, unitOfSection } from './units.ts';
+import { levelsOfUnit, questionsPerUnit, startLevel, UNITS, unitOfExperiment, unitOfSection } from './units.ts';
 
 import type { Candidate, ImageOptions, Level } from '@symcrys/app-kit/js/quiz-core.js';
 import type { AppState } from './state.ts';
 
 const QUIZ_PROGRESS = `${STORAGE}-v1`;
+/** Progress of the experiments; “Reset” spares it, as that of the quiz. */
+const EXPERIMENT_PROGRESS = 'stereographic-projection-experiments';
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 /** Style of the embedded notes: only the text, without header, table of contents and footer. */
@@ -41,6 +42,8 @@ export type UnitApp = {
   remember: (unit: number) => void;
   /** Show the state of the link of a figure or question; the unit stays. */
   applyTo: (hash: string) => void;
+  /** The link address of what is shown now. */
+  address: () => string;
   /** A new entry in the history: “Back” of the browser returns to what is shown now. */
   newEntry: () => void;
 };
@@ -48,7 +51,7 @@ export type UnitApp = {
 type DataTab = 'keyData' | 'operations' | 'positions' | 'shape';
 
 export function setUpUnit(app: UnitApp) {
-  let step: 'read' | 'check' = 'read';
+  let step: 'read' | 'try' | 'check' = 'read';
   /** Tab of the data box per mode: a link to a form and “back” leave the list as it was. */
   let tabOf: Partial<Record<AppState['mode'], DataTab>> = {};
   let shown = 0; // unit that is built up
@@ -280,7 +283,7 @@ export function setUpUnit(app: UnitApp) {
       b.textContent = entry.name;
       return b;
     }));
-    $('e-next').textContent = part < list.length - 1 ? t(`Weiter: ${list[part + 1].name}`, `Next: ${list[part + 1].name}`) : t('Weiter: Prüfen', 'Next: Test');
+    $('e-next').textContent = part < list.length - 1 ? t(`Weiter: ${list[part + 1].name}`, `Next: ${list[part + 1].name}`) : t('Weiter: Ausprobieren', 'Next: Try');
   }
 
   /** When a unit is opened, fetch the first figure of its sections into the drawing. */
@@ -305,10 +308,66 @@ export function setUpUnit(app: UnitApp) {
   });
   button('e-next').addEventListener('click', () => {
     if (part < parts().length - 1) { part += 1; showSection(); return; }
-    step = 'check';
+    step = 'try';
     right();
-    element('#e-tabs [data-step="check"]').focus(); // “Next” has disappeared with the reading text
+    element('#e-tabs [data-step="try"]').focus(); // “Next” has disappeared with the reading text
   });
+
+  // ------------------------------------------------------------------ Try: experiments
+  /** The card of a unit, kept with the experiment that runs in it. */
+  type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void };
+  const cards = new Map<number, Card>();
+
+  async function cardOf(n: number): Promise<Card> {
+    const { EXPERIMENTS } = await import('./experiments.ts');
+    const there = cards.get(n);
+    if (there) return there;
+    const el = document.createElement('div');
+    el.className = 'e-try';
+    // without their mode: all experiments of the unit are there, whatever the drawing shows; the steps set the mode
+    const own = EXPERIMENTS.filter((x) => unitOfExperiment(x.id) === n).map((x) => ({ ...x, mode: undefined }));
+    const card = walkthroughCard(el, own, {
+      applyTo: (hash) => { enlarge(false); app.applyTo(hash); },
+      urlState: app.address,
+      notesUrl: (anchor) => `${t('notes.de.html', 'notes.html')}#${anchor}`,
+      storage: EXPERIMENT_PROGRESS,
+      chapter: CHAPTERS,
+    });
+    card.mode('');
+    // a single experiment starts at once; the list comes after it
+    if (own.length === 1) card.startIt(own[0].id, { focusEl: false });
+    el.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const link = target.closest('a[href]');
+      if (link && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+        const anchor = (link.getAttribute('href') ?? '').split('#')[1];
+        if (anchor && readAt(anchor)) e.preventDefault();
+        return;
+      }
+      // the text that is new, with the focus on it, may lie outside the view
+      const now = document.activeElement;
+      if (now && now !== el && el.contains(now)) now.scrollIntoView({ block: 'nearest' });
+    });
+    cards.set(n, { el, startIt: card.startIt });
+    return cards.get(n)!;
+  }
+
+  /** The experiments of the unit; with an id that one starts. */
+  async function tryOut(id?: string) {
+    const n = app.state().unit;
+    if (!cards.has(n)) content.innerHTML = `<p class="e-empty">${t('Experimente werden geladen …', 'Loading experiments …')}</p>`;
+    let card: Card;
+    try {
+      card = await cardOf(n);
+    } catch {
+      if (app.state().unit === n && step === 'try') content.innerHTML = `<p class="e-empty">${t('Die Experimente konnten nicht geladen werden.', 'The experiments could not be loaded.')}</p>`;
+      return;
+    }
+    if (app.state().unit !== n || step !== 'try') return;
+    content.replaceChildren(card.el);
+    content.scrollTop = 0;
+    if (id) card.startIt(id);
+  }
 
   // ------------------------------------------------------------------ Test: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: ImageOptions) => string }> | null = null;
@@ -469,7 +528,7 @@ export function setUpUnit(app: UnitApp) {
     content.scrollTop = 0;
   }
 
-  // ------------------------------------------------------------------ right side: the two steps
+  // ------------------------------------------------------------------ right side: the three steps
   const stepTabs = modeTabs($('e-tabs'), $('e-body'));
   $('e-tabs').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button[data-step]');
@@ -477,16 +536,25 @@ export function setUpUnit(app: UnitApp) {
     step = b.dataset.step as typeof step;
     right();
   });
-  function right() {
+  function right(experiment?: string) {
     stepTabs.markIt(`e-tab-${step}`);
     notesField.hidden = step !== 'read';
     content.hidden = step === 'read';
-    if (step === 'check') void question();
+    if (step === 'try') void tryOut(experiment);
+    else if (step === 'check') void question();
     else showSection();
   }
 
   return {
     open,
+    /** “Try it in the app” of the help page: the experiment in its unit; it sets the drawing itself. */
+    openExperiment(id: string) {
+      const n = unitOfExperiment(id);
+      if (!n) return;
+      open(n, false);
+      step = 'try';
+      right(id);
+    },
     /** An address was read. If it names a unit and no state, the first figure of the unit is to be shown. */
     fresh(unitOnly: boolean) { startImage = unitOnly && app.state().unit > 0; },
     /** Align the page with the state (at every drawing). */

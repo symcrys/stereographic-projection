@@ -19,6 +19,7 @@ import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
 import { setUpLearn } from './learn.ts';
 import { setUpUnit } from './unit.ts';
+import { experimentOf } from './units.ts';
 import { phoneRedirect } from './phone-redirect.ts';
 import { setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
@@ -45,9 +46,16 @@ initLanguage(); // before everything that reads or sets texts of the page
 initPortalLink();
 initTheme();
 const phone = initPhone();
-// A phone has no units (DESIGN.md, “Phone”): a link to one leads to its reading text in the notes
-const away = phone ? phoneRedirect(location.hash) : null;
+// A phone has no units (DESIGN.md, “Phone”): a link to one or to an experiment leads to its reading text in the notes
+const away = phone ? phoneRedirect(location.hash, location.search) : null;
 if (away) location.replace(away);
+// “Try it in the app” of the help page. The address keeps the experiment only until it has started
+const experiment = phone ? null : experimentOf(location.search);
+if (experiment !== null) {
+  const url = new URL(location.href);
+  url.searchParams.delete('experiment');
+  history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+}
 
 // ------------------------------------------------------------------ state
 function storedState(): AppState {
@@ -1130,6 +1138,7 @@ const unit = setUpUnit({
   draw: render,
   remember: (lastUnit) => { state = { ...state, lastUnit }; store(); },
   newEntry,
+  address: () => hashOf(state),
   applyTo: (hash) => {
     const s = stateOfHash(hash);
     if (!s) return;
@@ -1165,6 +1174,7 @@ initHelp({
 for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);
 elements('#picker .pgb').forEach((b) => setTip(b, `Schoenflies ${schoenfliesHTML(pointGroup(settingsOf(b.dataset.symbol as string)[0]).schoenflies)}`));
 render();
+if (experiment !== null) unit.openExperiment(experiment);
 watchRoom();
 onThemeChange(render);
 window.addEventListener('hashchange', () => {

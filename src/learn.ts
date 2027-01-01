@@ -31,13 +31,15 @@ export function setUpLearn(app: LearnApp) {
 
   const progress = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
 
-  /** “Read · 8 questions” and the state of the questions; the questions come once they are loaded. */
+  /** “Read · 1 experiment · 8 questions” and the state of the questions; the questions come once they are loaded. */
   function fill() {
     const snapshot = progress();
     for (const card of home.querySelectorAll<HTMLElement>('.lh-unit')) {
       const all = questions?.get(Number(card.dataset.unit)) ?? [];
       const list = progressOfUnit(all, (key) => Boolean(snapshot.questions[key]?.lastOne));
       const parts = [t('Lesen', 'Read')];
+      const experiments = UNITS[Number(card.dataset.unit) - 1].experiments.length;
+      if (experiments) parts.push(experiments === 1 ? t('1 Experiment', '1 experiment') : t(`${experiments} Experimente`, `${experiments} experiments`));
       if (all.length) parts.push(all.length === 1 ? t('1 Frage', '1 question') : t(`${all.length} Fragen`, `${all.length} questions`));
       (card.querySelector('.lh-meta') as HTMLElement).textContent = parts.join(' · ');
       const state = card.querySelector('.lh-state') as HTMLElement;

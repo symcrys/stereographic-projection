@@ -33,13 +33,16 @@ here. This file holds only what is specific to this app.
   whole); on a phone, links to the notes and the quiz stand in place of “Learn”.
 - The view of a unit (from 1000 px width): header and toolbar stay as in “Explore”, since the notes refer to their
   controls. The drawings and the data stand at the left, the data in one box with tabs; the reading column at the
-  right has on top “Overview” and the choice of the unit with ‹ ›, then the steps “Read” and “Test” and ⤢ (the text
+  right has on top “Overview” and the choice of the unit with ‹ ›, then the steps “Read”, “Try” and “Test” and ⤢ (the text
   alone). The ‹ › beside the choice of group or form are left out there, so that there is one pair. Below 1000 px
   everything is one column: choice of the unit, drawings, data, text. A unit opens with the first figure of its
   sections; where a figure of the notes has neither elements nor face poles, the face poles stay on, so that the
   stereogram is not empty. Opening a unit from the start page and “Overview” each make a new
   entry in the history of the browser, so that “Back” returns. A question of a unit stays as it was left, with answers and
   explanation, until “Next question”.
+- “Try” holds the experiments of the unit, each in steps of guess, button, observation and explanation, and at the end
+  the background in two to four sentences. A single experiment of a unit starts at once; its list comes after it. An
+  experiment stays as it was left. A phone has none: a link to one leads to the reading text of its unit.
 - Three modes: tabs in the header, a menu below 720 px; on a phone without “Zones” (a link to it opens “Crystal
   forms”). “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per

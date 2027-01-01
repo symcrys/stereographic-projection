@@ -28,6 +28,7 @@ export const TIPS: Record<string, string> = {
   'e-tab-positions': t('Die allgemeinen und speziellen Lagen.', 'The general and special positions.'),
   'e-tab-shape': t('Gitter und Gestalt des Kristalls.', 'Lattice and shape of the crystal.'),
   'e-tab-read': t('Der Lesetext der Einheit.', 'The reading text of the unit.'),
+  'e-tab-try': t('Die Experimente der Einheit.', 'The experiments of the unit.'),
   'e-tab-check': t('Die Fragen zur Einheit.', 'The questions on the unit.'),
   'e-next': t('Zum nächsten Abschnitt oder zu den Fragen.', 'On to the next section or to the questions.'),
   'tab-group': t('Symmetrie einer Punktgruppe an einem Objekt.', 'The symmetry of a point group on an object.'),
