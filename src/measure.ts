@@ -70,24 +70,24 @@ export function setUpMeasure(app: App) {
   };
   button('tool-clear').addEventListener('click', () => app.change(app.state().tool === 'face' ? { measured: [] } : { picked: [], zone: '' }));
   button('tool-all').addEventListener('click', () => app.change({ measured: app.view().zones!.faces.map(key) }));
-  // From the list a face is chosen at once. With the arrow keys a closed list changes its value at every press; such a
-  // value is chosen with Enter, so that every face can be reached.
+  // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
+  // would change the value and so choose a face at every press: they only step through it here, and Enter chooses.
   const list = selection('face-add');
-  let stepping = false;
   const take = () => {
     const value = list.value;
     list.value = '';
-    stepping = false;
     if (value) choose(value.split(',').map(Number) as Vec3);
   };
   list.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && stepping) { e.preventDefault(); take(); }
-    else if (/^(Arrow|Home$|End$|Page)/.test(e.key) && !e.altKey) stepping = true;
-    else if (e.key.length === 1 && e.key !== ' ') stepping = true;
+    if (e.key === 'Enter') { e.preventDefault(); take(); return; }
+    const last = list.options.length - 1, at = list.selectedIndex;
+    const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: last }[e.key];
+    if (to === undefined || e.altKey) return;
+    e.preventDefault();
+    list.selectedIndex = Math.max(0, Math.min(last, to));
   });
-  list.addEventListener('pointerdown', () => { stepping = false; });
-  list.addEventListener('change', () => { if (!stepping) take(); });
-  list.addEventListener('blur', () => { stepping = false; list.value = ''; });
+  list.addEventListener('change', take);
+  list.addEventListener('blur', () => { list.value = ''; });
   input_('zone-wulff').addEventListener('change', () => app.change({ wulff: input_('zone-wulff').checked }));
   input_('zone-wulff-rot').addEventListener('input', () => app.change({ wulffRot: Number(input_('zone-wulff-rot').value) }));
   input_('opt-all').addEventListener('change', () => app.change({ allIndices: input_('opt-all').checked }));
@@ -230,7 +230,7 @@ export function measureData(state: AppState, v: View, crystal: string): string {
     if (zones.angle === null) return `${head(t('Winkel', 'Angle'))}<p class="note">${a ? t(`Zu ${face(a)} eine zweite Fläche wählen.`, `Choose a second face for ${face(a)}.`) : t('Zwei Flächen wählen.', 'Choose two faces.')}</p>`;
     return `${head(t('Winkel', 'Angle'))}
       <dl class="facts">${fact('anglePair', t('Flächen', 'Faces'), `${face(a)}, ${face(b)}`)}${fact('normalAngle', t('Winkel der Normalen n', 'Angle between the normals n'), degrees(zones.angle))}${fact('interfacial', t('Flächenwinkel 180° − n', 'Interfacial angle 180° − n'), degrees(180 - zones.angle))}</dl>
-      <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt ein Pol auf der unteren Halbkugel, nimmt man den an der Mitte gespiegelten Punkt; abgelesen wird dann 180° − n.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. For a pole of the lower hemisphere, take the point mirrored through the centre; the angle read is then 180° − n.')}</p>`;
+      <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.')}</p>`;
   }
   const zone = zones.zone;
   const parallel = !zone && a && b && sameLine(normal(a), normal(b))

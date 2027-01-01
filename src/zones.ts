@@ -7,7 +7,8 @@ import { zoneAxisOf } from './core.ts';
 import type { Vec3 } from './vectors.ts';
 
 /**
- * The zones listed for a crystal have at least this many faces; else almost every pair of faces would be listed. Two
+ * The zones listed for a crystal have at least this many faces, which keeps the list short: zones of only two faces
+ * occur in crystals without an inversion centre only (with one, the two opposite faces belong to the zone too). Two
  * faces that are not parallel fix a zone already (Borchardt-Ott & Sowa 2018, 5.2).
  */
 export const ZONE_MIN_FACES = 3;
