@@ -225,7 +225,9 @@ let formsShown = '';
 function syncForms(v: View) {
   const system = v.group.system;
   const shown = groupSymbols(system).map(settingFor);
-  const built = `${shown.join()} ${state.fourIndices}`;
+  // as in the drawings: a distortion that lowers the symmetry leaves three indices
+  const four = state.fourIndices && !(v.distortion && !v.distortion.keeps);
+  const built = `${shown.join()} ${four}`;
   if (formsShown !== built) {
     formsShown = built;
     const examples = examplesOf(system);
@@ -233,7 +235,7 @@ function syncForms(v: View) {
       examples.map((x) => `<button class="pgb" type="button" data-ex="${x.id}" aria-pressed="false">${t(...x.name)}</button>`).join('')
     }</div></div>` : '';
     $('form-picker').innerHTML = own + shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
-      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face, state.fourIndices && pointGroup(id).hexagonalAxes)}</button>`).join('')
+      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face, four && pointGroup(id).hexagonalAxes)}</button>`).join('')
     }</div></div>`).join('');
   }
   const example = exampleOf(state);
