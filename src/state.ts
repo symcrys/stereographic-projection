@@ -2,7 +2,7 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
-import { canonicalAxis, isZoneOf, zoneOfChosen } from './zones.ts';
+import { canonicalAxis, hiddenAfter, isZoneOf, zonesOfFaces } from './zones.ts';
 
 import type { Vec3 } from './vectors.ts';
 import { projectionsOf } from './projection.ts';
@@ -88,14 +88,16 @@ export type AppState = {
   /** Mode 'zones': the tool. */
   tool: Tool;
   /**
-   * Tools 'zone' and 'angle': the faces chosen, as 'h,k,l', in the order of choosing. Each further face shows its zone
-   * with the first one; with the tool 'angle' the first two count.
+   * Tools 'zone' and 'angle': the faces chosen, as 'h,k,l', in the order of choosing. Every two of them that are not
+   * parallel show their zone; with the tool 'angle' the first two count.
    */
   picked: string[];
   /** Tool 'zone': the axis of the zone shown, of several the current one, as 'u,v,w'; '': none. */
   zone: string;
   /** Tool 'zone': the zones picked by their axis, as 'u,v,w'; they are shown together with those of the chosen faces. */
   zonesByAxis: string[];
+  /** Tool 'zone': zones of the chosen faces that are taken out of the picture, as 'u,v,w'. */
+  hiddenZones: string[];
   /** Tool 'face': the faces measured so far, as 'h,k,l', in the order of measuring. */
   measured: string[];
   /** Tool 'face': the measured face that is marked, as 'h,k,l'; '': the one measured last. */
@@ -118,7 +120,7 @@ export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
-  tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', zonesByAxis: Object.freeze([]) as unknown as string[], measured: Object.freeze([]) as unknown as string[], atFace: '',
+  tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', zonesByAxis: Object.freeze([]) as unknown as string[], hiddenZones: Object.freeze([]) as unknown as string[], measured: Object.freeze([]) as unknown as string[], atFace: '',
   allIndices: false, zoneSphere: false, zoneElements: false, zoneNormals: false, zoneEdges: false,
 });
 
@@ -234,8 +236,11 @@ export function checkState(raw: unknown): AppState {
   const keptZone = (value: unknown) => { const axis = keptAxis(value); return axis && isZoneOf(axis.split(',').map(Number) as Vec3, indices) ? axis : ''; };
   s.zone = keptZone(r.zone);
   s.zonesByAxis = Array.isArray(r.zonesByAxis) ? [...new Set(r.zonesByAxis.map(keptZone).filter(Boolean))] : [];
-  // a link or a stored state that names its zone by `zone` alone, without a face that fixes it
-  if (s.zone && !s.zonesByAxis.length && !s.picked.slice(1).some((f) => zoneOfChosen([s.picked[0], f]) === s.zone)) s.zonesByAxis = [s.zone];
+  const axes = Array.isArray(r.hiddenZones) ? [...new Set(r.hiddenZones.map(keptZone).filter((a) => a && !s.zonesByAxis.includes(a)))] : [];
+  s.hiddenZones = hiddenAfter(s.picked, axes);
+  if (s.hiddenZones.includes(s.zone)) s.zone = '';
+  // a link or a stored state that names its zone by `zone` alone, without faces that fix it
+  if (s.zone && !s.zonesByAxis.length && !zonesOfFaces(s.picked.map((f) => f.split(',').map(Number) as Vec3)).has(s.zone)) s.zonesByAxis = [s.zone];
   s.atFace = typeof r.atFace === 'string' && s.measured.includes(r.atFace) ? r.atFace : '';
   return s;
 }
@@ -257,6 +262,7 @@ export function hashOf(s: AppState): string {
     if (s.picked.length) q.set('sel', s.picked.join(';'));
     if (s.zone) q.set('zone', s.zone);
     if (s.zonesByAxis.length) q.set('zones', s.zonesByAxis.join(';'));
+    if (s.hiddenZones.length) q.set('nozones', s.hiddenZones.join(';'));
     if (s.measured.length) q.set('faces', s.measured.join(';'));
     if (s.atFace) q.set('at', s.atFace);
   }
@@ -303,6 +309,7 @@ export function stateOfHash(hash: string): AppState | null {
   raw.picked = q.get('sel')?.split(';');
   raw.zone = q.get('zone');
   raw.zonesByAxis = q.get('zones')?.split(';');
+  raw.hiddenZones = q.get('nozones')?.split(';');
   raw.measured = q.get('faces')?.split(';');
   raw.atFace = q.get('at');
   raw.mark = q.get('mark');

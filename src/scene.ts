@@ -1,13 +1,13 @@
 // What the drawing and the key data show for a state: the group, the starting pole with its site, the orbit and the
 // content of the stereogram. Without DOM.
 
-import { crystalForms, directionOrbit, distorted, elementsOf, faceAngle, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections, zoneAxisOf } from './core.ts';
+import { crystalForms, directionOrbit, distorted, elementsOf, faceAngle, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf, facePattern } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
 import { writtenIndices } from './text.ts';
 import { angleBetween, cross, dot, mulVec, normalize, sameLine, scale, sub } from './vectors.ts';
-import { canonicalAxis, inZone, naming, zoneFamilies, zonesOf } from './zones.ts';
+import { canonicalAxis, inZone, naming, zoneFamilies, zoneOfChosen, zonesOf, zonesOfFaces } from './zones.ts';
 
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
@@ -132,8 +132,8 @@ export type View = {
 /** A zone that is shown: its axis [uvw], that direction in the drawing, and its faces in their order around the axis. */
 export type ShownZone = {
   axis: Vec3, dir: Vec3, faces: Vec3[],
-  /** the face that, with the first chosen one, fixes the zone; null: a zone chosen by its axis */
-  by: Vec3 | null,
+  /** the first two chosen faces that fix the zone; null: a zone chosen by its axis */
+  by: [Vec3, Vec3] | null,
 };
 
 export type ZoneView = {
@@ -196,7 +196,7 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
   // the angle has two faces; the further ones of the tool 'zone' stay in the state
   const picked = state.tool === 'face' ? [] : state.tool === 'angle' ? chosen.slice(0, 2) : chosen;
   const normalOf = (hkl: Vec3) => form.find((f) => sameFace(f.hkl, hkl))!.normal;
-  const zoneOf = (axis: Vec3, by: Vec3 | null): ShownZone | null => {
+  const zoneOf = (axis: Vec3, by: [Vec3, Vec3] | null): ShownZone | null => {
     const along = normalize(combined(stateLattice(state, state.group).basis, axis));
     const dir = turn ? mulVec(turn, along) : along;
     const own = faces.filter((f) => inZone(f, axis));
@@ -208,17 +208,11 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
   };
   let shown: ShownZone[] = [], zone: ShownZone | null = null;
   if (state.tool === 'zone') {
-    // each further face chosen that is not parallel to the first fixes a zone with it; the zones picked by their axis
-    // are shown with them
-    const [first, ...rest] = picked;
-    const fixed = new Map<string, { axis: Vec3, by: Vec3 | null }>();
-    let last = '';
-    for (const by of rest) {
-      const uvw = zoneAxisOf(first, by);
-      if (!uvw) continue;
-      const axis = canonicalAxis(uvw);
-      last = axis.join(',');
-      fixed.set(last, { axis, by });
+    // every two chosen faces that are not parallel fix a zone, unless it is taken out of the picture; the zones picked
+    // by their axis are shown with them
+    const fixed = new Map<string, { axis: Vec3, by: [Vec3, Vec3] | null }>();
+    for (const [key, by] of zonesOfFaces(picked)) {
+      if (!state.hiddenZones.includes(key)) fixed.set(key, { axis: faceOf(key), by });
     }
     for (const key of state.zonesByAxis) {
       const axis = canonicalAxis(faceOf(key));
@@ -227,9 +221,10 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
     // in the order of their axes, so that marking another one does not move them in their list
     shown = [...fixed.values()].sort((a, b) => naming(a.axis, b.axis)).map(({ axis, by }) => zoneOf(axis, by)).filter((z) => z !== null);
     // the current one: that marked, else that of the face chosen last
+    const last = zoneOfChosen(picked.map((f) => f.join(',')));
     zone = shown.find((z) => z.axis.join(',') === state.zone) ?? shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
   }
-  const pair = zone ? (zone.by ? [picked[0], zone.by] : null) : picked.length === 2 ? picked : null;
+  const pair = zone ? zone.by : picked.length === 2 ? picked : null;
   const angle = pair ? faceAngle(stateParams(state, state.group), pair[0], pair[1]) : null;
   const current = state.tool === 'face' ? measured.find((h) => h.join(',') === state.atFace) ?? measured.at(-1) ?? null : null;
   return { faces, picked, measured: state.tool === 'face' ? measured : [], current, zone, shown, angle, families: familiesOf(state, faces, distortion) };

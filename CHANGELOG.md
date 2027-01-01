@@ -12,8 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions on three levels, with pictures drawn by
   the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
   chapter of the notes links to its questions. From the app, only the help page links to notes and quiz so far.
-- Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zone with the first
-  one, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
+- Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zones with all chosen
+  ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
   stand together under “In the picture”, each to be taken away on its own. “Angle” shows the angle between two face normals (with the angle between the faces), “Face” azimuth φ
   and pole distance ρ face by face, building up the stereogram, with the measurements in their order. With Wulff net, the faces, face normals and parallel edges of a zone and a view along its axis in 3D, link addresses, explanations (ⓘ)
   and a section on the help page. Not on the phone.

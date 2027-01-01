@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { directionOrbit, faceAngle, faceOrbit, latticeDefaults, zoneAxisOf } from '../src/core.ts';
-import { canonicalAxis, inZone, tappedPole, toggled, withAllZones, withoutZone, zoneAfter, zoneFamilies, zoneOfChosen, zonesOf } from '../src/zones.ts';
+import { allZonesOf, canonicalAxis, hiddenAfter, inZone, tappedPole, toggled, zoneAfter, zoneFamilies, zoneOfChosen, zonesOf, zonesOfFaces } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -45,22 +45,25 @@ test('angle between face normals', () => {
   assert.equal(faceAngle(latticeDefaults('6/mmm'), [1, 0, 0], [0, 1, 0]), 60);
 });
 
-test('all zones of a face: one further face for each, the chosen ones kept, without a zone of three faces those of two', () => {
-  const axes = (chosen: Vec3[]) => chosen.slice(1).map((f) => canonicalAxis(zoneAxisOf(chosen[0], f)!).join(',')).sort();
-  const distance = (f: Vec3) => -f[2] / Math.hypot(...f);
-  const all = withAllZones([[0, 0, 1]], galena, distance);
-  assert.deepEqual(axes(all), ['-1,1,0', '0,1,0', '1,0,0', '1,1,0']);
-  // the nearest face of a zone
-  assert.ok(all.slice(1).every((f) => f[2] === 1));
-  // nothing is added twice, and the face chosen last stays the last
-  assert.deepEqual(withAllZones(all, galena, distance), all);
-  const more = withAllZones([[0, 0, 1], [1, 0, 0]], galena, distance);
-  assert.deepEqual(axes(more), axes(all));
-  assert.deepEqual(more[more.length - 1], [1, 0, 0]);
+test('all zones of a face: those of three faces or more, without one those of two', () => {
+  assert.deepEqual(allZonesOf([0, 0, 1], galena).sort(), ['-1,1,0', '0,1,0', '1,0,0', '1,1,0']);
   // a tetrahedron has zones of two faces only
-  const tetrahedron = faceOrbit('-43m', [1, 1, 1]);
-  assert.equal(withAllZones([[1, 1, 1]], tetrahedron, distance).length, 4);
-  assert.deepEqual(withAllZones([], galena, distance), []);
+  assert.equal(allZonesOf([1, 1, 1], faceOrbit('-43m', [1, 1, 1])).length, 3);
+  // quartz: zones of two faces are left out where larger ones exist
+  const faces = [[1, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1], [5, 1, 1]].flatMap((f) => faceOrbit('321', f as Vec3));
+  const axes = allZonesOf([1, 1, 1], faces).map((a) => a.split(',').map(Number) as Vec3);
+  assert.ok(axes.length > 0 && axes.every((a) => faces.filter((f) => inZone(f, a)).length >= 3));
+  assert.ok(faces.some((g) => {
+    const axis = zoneAxisOf([1, 1, 1], g);
+    return axis && faces.filter((f) => inZone(f, axis)).length === 2;
+  }));
+});
+
+test('every two chosen faces that are not parallel fix a zone, named by the first two that do', () => {
+  const zones = zonesOfFaces([[0, 0, 1], [1, 0, 1], [1, 1, 1]]);
+  assert.deepEqual([...zones.keys()], ['0,1,0', '-1,1,0', '-1,0,1']);
+  assert.deepEqual(zones.get('-1,0,1'), [[1, 0, 1], [1, 1, 1]]);
+  assert.deepEqual([...zonesOfFaces([[0, 0, 1], [1, 0, 0], [0, 0, -1], [1, 0, 1]]).keys()], ['0,1,0']);
 });
 
 test('choosing faces: any number for zones, a third one starts anew for an angle, the zone is that of the last', () => {
@@ -82,30 +85,27 @@ test('two poles on top of each other: taps choose and take back the upper and th
   assert.equal(tappedPole(['up'], ['up'], true), 'up');
 });
 
-test('all zones of a face of quartz: those of two faces are left out', () => {
-  const faces = [[1, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1], [5, 1, 1]].flatMap((f) => faceOrbit('321', f as Vec3));
-  const chosen = withAllZones([[1, 1, 1]], faces, () => 0);
-  const sizes = chosen.slice(1).map((f) => faces.filter((g) => inZone(g, zoneAxisOf(chosen[0], f)!)).length);
-  assert.ok(sizes.length > 0 && sizes.every((n) => n >= 3), sizes.join(','));
-  assert.ok(faces.some((g) => {
-    const axis = zoneAxisOf(chosen[0], g);
-    return axis && faces.filter((f) => inZone(f, axis)).length === 2;
-  }));
-});
-
-test('the current zone: that of a face added, else the marked one while a face fixes it', () => {
+test('the current zone: that of a face added, else the marked one while it is shown', () => {
   const chosen = ['0,0,1', '1,0,0', '1,1,1'];
   assert.equal(zoneAfter(chosen, '0,1,0', '1,1,1'), '-1,1,0');
+  // of the zones of the face added, one that it brings into the picture
+  assert.equal(zoneAfter([...chosen, '1,0,1'], '0,1,0', '1,0,1'), '-1,0,1');
   // taking a face back or adding all zones keeps the marked one
   assert.equal(zoneAfter(chosen, '0,1,0'), '0,1,0');
   assert.equal(zoneAfter(['0,0,1', '1,0,0'], '-1,1,0'), '0,1,0');
-  // a face parallel to the first one fixes none
+  // a face parallel to the first one adds no zone of its own
   assert.equal(zoneAfter([...chosen, '0,0,-1'], '0,1,0', '0,0,-1'), '0,1,0');
   assert.equal(zoneAfter(['0,0,1'], '0,1,0', '0,0,1'), '');
   // a zone picked by its axis stays marked, and is marked where no face fixes one
   assert.equal(zoneAfter(['0,0,1', '1,0,0'], '1,1,0', undefined, ['1,1,0']), '1,1,0');
   assert.equal(zoneAfter(['0,0,1'], '', undefined, ['1,1,0', '0,1,1']), '0,1,1');
-  // taking a zone away takes back the faces that fix it, never the first one
-  assert.deepEqual(withoutZone(['0,0,1', '1,0,0', '0,1,0', '1,0,1'], '0,1,0'), ['0,0,1', '0,1,0']);
-  assert.deepEqual(withoutZone([], '0,1,0'), []);
+  // a hidden zone is not marked
+  assert.equal(zoneAfter(['0,0,1', '1,0,0'], '0,1,0', undefined, [], ['0,1,0']), '');
+});
+
+test('zones taken out of the picture stay out while faces fix them; a face just added brings its zones back', () => {
+  const chosen = ['0,0,1', '1,0,1', '1,1,1'];
+  assert.deepEqual(hiddenAfter(chosen, ['0,1,0', '-1,0,1']), ['0,1,0', '-1,0,1']);
+  assert.deepEqual(hiddenAfter(chosen, ['0,1,0', '-1,0,1'], '0,0,1'), ['-1,0,1']);
+  assert.deepEqual(hiddenAfter(['0,0,1', '1,0,1'], ['0,1,0', '-1,0,1']), ['0,1,0']);
 });

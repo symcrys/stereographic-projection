@@ -67,7 +67,7 @@ function change(part: Partial<AppState>) {
   const before = crystal(state);
   state = { ...state, ...part };
   // what was measured belongs to the crystal
-  if (crystal(state) !== before) state = { ...state, picked: part.picked ?? [], zone: part.zone ?? '', zonesByAxis: part.zonesByAxis ?? [], measured: part.measured ?? [], atFace: part.atFace ?? '' };
+  if (crystal(state) !== before) state = { ...state, picked: part.picked ?? [], zone: part.zone ?? '', zonesByAxis: part.zonesByAxis ?? [], hiddenZones: part.hiddenZones ?? [], measured: part.measured ?? [], atFace: part.atFace ?? '' };
   writeLink = true;
   schedule();
 }

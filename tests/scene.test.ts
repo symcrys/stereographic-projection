@@ -7,6 +7,7 @@ import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } fr
 import { crystalForms, GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
 import { EXAMPLES } from '../src/examples.ts';
 import { cross, dot, length, sub } from '../src/vectors.ts';
+import { naming } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
 
@@ -150,7 +151,7 @@ test('zones of galena: the zone of two faces, no zone from a link without one, t
 test('zones picked by their axis are shown with those of the faces, and a measurement can be marked', () => {
   const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
   const both = view({ picked: ['1,0,0', '0,1,0'], zonesByAxis: ['0,1,1', '0,0,1'] });
-  assert.deepEqual(both.zones!.shown.map((z) => [z.axis, z.by]), [[[0, 1, 1], null], [[0, 0, 1], [0, 1, 0]]]);
+  assert.deepEqual(both.zones!.shown.map((z) => [z.axis, z.by]), [[[0, 1, 1], null], [[0, 0, 1], [[1, 0, 0], [0, 1, 0]]]]);
   // the one picked by its axis can be marked; it has no angle of two faces
   const marked = view({ picked: ['1,0,0', '0,1,0'], zonesByAxis: ['0,1,1'], zone: '0,1,1' });
   assert.deepEqual(marked.zones!.zone!.axis, [0, 1, 1]);
@@ -162,29 +163,26 @@ test('zones picked by their axis are shown with those of the faces, and a measur
   assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).scene.poles.filter((p) => p.chosen).map((p) => p.hkl), [[0, 1, 0]]);
 });
 
-test('several zones: each further face adds its zone with the first, the last one is current, angle keeps two', () => {
+test('several zones: every two chosen faces fix one, the one of the face chosen last is current, angle keeps two', () => {
   const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
-  const picked = ['0,0,1', '1,0,0', '0,1,0', '0,0,-1'];
-  const two = view({ picked });
-  assert.deepEqual(two.zones!.shown.map((z) => [z.axis, z.by]), [[[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [1, 0, 0]]]);
+  const picked = ['0,0,1', '1,0,1', '1,1,1'];
+  const three = view({ picked });
+  assert.deepEqual(three.zones!.shown.map((z) => [z.axis, z.by]), [
+    [[0, 1, 0], [[0, 0, 1], [1, 0, 1]]], [[-1, 1, 0], [[0, 0, 1], [1, 1, 1]]], [[-1, 0, 1], [[1, 0, 1], [1, 1, 1]]],
+  ].sort((a, b) => naming(a[0] as Vec3, b[0] as Vec3)));
+  assert.deepEqual(three.zones!.zone!.axis, [-1, 1, 0]);
   // another zone can be marked; the list keeps its order, by the axes, whatever the order of the faces
   assert.deepEqual(view({ picked, zone: '0,1,0' }).zones!.zone!.axis, [0, 1, 0]);
-  assert.deepEqual(view({ picked: ['0,0,1', '0,1,0', '1,0,0'] }).zones!.shown.map((z) => z.axis), [[1, 0, 0], [0, 1, 0]]);
-  // the face opposite the first one adds none: the zone of the face before it stays current
-  assert.deepEqual(two.zones!.zone!.by, [0, 1, 0]);
-  assert.ok(Math.abs(two.zones!.angle! - 90) < 1e-9);
-  assert.deepEqual(two.scene.zones!.map((z) => z.current), [true, false]);
+  assert.deepEqual(view({ picked: [...picked].reverse() }).zones!.shown.map((z) => z.axis), three.zones!.shown.map((z) => z.axis));
+  assert.equal(three.scene.zones!.filter((z) => z.current).length, 1);
   // the current circle is the thick one, drawn once
-  assert.equal(drawStereogram(two.scene).match(/<path d="[^"]*" stroke-width="4"\/>|r="[^"]*" fill="none" stroke="[^"]*" stroke-width="4"/g)?.length, 1);
-  assert.equal(two.scene.poles.filter((p) => p.chosen).length, 4);
-  // taking a face back takes back its zone only
-  assert.deepEqual(view({ picked: picked.filter((f) => f !== '1,0,0') }).zones!.shown.map((z) => z.axis), [[1, 0, 0]]);
-  // a face of a zone that is shown makes that zone current and adds none
-  const again = view({ picked: ['0,0,1', '1,0,0', '0,1,0', '1,0,1'] });
-  assert.equal(again.zones!.shown.length, 2);
-  assert.deepEqual(again.zones!.zone!.axis, [0, 1, 0]);
+  assert.equal(drawStereogram(three.scene).match(/<path d="[^"]*" stroke-width="4"\/>|r="[^"]*" fill="none" stroke="[^"]*" stroke-width="4"/g)?.length, 1);
+  assert.equal(three.scene.poles.filter((p) => p.chosen).length, 3);
+  // a hidden zone is left out, its faces stay chosen
+  const without = view({ picked, hiddenZones: ['0,1,0'] });
+  assert.equal(without.zones!.shown.length, 2);
+  assert.equal(without.zones!.picked.length, 3);
   assert.equal(view({ tool: 'angle', picked }).zones!.picked.length, 2);
-  assert.doesNotMatch(drawStereogram(two.scene), /NaN/);
 });
 
 test('face symmetry pattern: one triangle per operation and form, each on a face of the crystal', () => {

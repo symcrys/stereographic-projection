@@ -8,20 +8,20 @@ import { stateParams } from '../src/scene.ts';
 import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
-  mode: 'forms', group: '-4m2', form: '1,1,0', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
+  mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, faceNormals: false, facePattern: true, fourIndices: true, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
-  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', zonesByAxis: ['0,0,1'], measured: ['-1,1,0'], atFace: '-1,1,0', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
+  tool: 'angle', picked: ['1,0,1', '-1,0,1'], zone: '-1,-1,1', zonesByAxis: ['-1,-1,1'], hiddenZones: ['0,1,0'], measured: ['-1,0,1'], atFace: '-1,0,1', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
 };
 /** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
 /** The fields of an example crystal, which has its own point group: the form is then the general one of that group. */
 const EXAMPLE: AppState = {
   ...OTHER, group: '2/mb', form: '1,1,1', lattices: {}, mark: '0,1,0', example: 'gypsum', factors: [1.2, 1, 0.8], exampleLattice: { beta: 120 }, distort: '', factor: 1,
-  picked: ['0,1,0', '0,-1,0'], measured: ['0,1,0'], atFace: '0,1,0',
+  picked: ['0,1,0', '0,-1,0'], zone: '0,0,1', zonesByAxis: ['0,0,1'], hiddenZones: [], measured: ['0,1,0'], atFace: '0,1,0',
 };
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {

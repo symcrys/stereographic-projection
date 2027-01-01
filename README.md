@@ -29,7 +29,7 @@ The help page behind “?” (`help.html`) says what the app is for, how to use 
 controls, and gives the background on the subject.
 
 Mode **Zones**: a crystal (an example crystal, or a form) is measured with three tools. “Zone” finds the zone of
-two faces with its circle, axis and faces, shows with each further face its zone with the first one (or, with “All zones”, all zones of three or more faces of the first), and lists the zones of the crystal; “Angle” gives the angle between two
+two faces with its circle, axis and faces, shows with each further face its zones with all chosen ones (“All zones”: all zones of three or more faces of the first), and lists the zones of the crystal; “Angle” gives the angle between two
 face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
 the phone.
 
@@ -108,9 +108,10 @@ Shared fonts, styles and controls come from
 | `mark` | point groups: the direction [uvw] whose symmetry elements are picked out, e.g. `1,1,0` |
 | `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
 | `tool` | Zones: `zone` (default), `angle` or `face` |
-| `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; each further face shows its zone with the first |
-| `zone` | Zones: the axis of the marked zone, `u,v,w`; alone, with no chosen face that fixes it, it picks that zone as `zones` does |
+| `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; every two of them that are not parallel show their zone |
+| `zone` | Zones: the axis of the marked zone, `u,v,w`; alone, with no two chosen faces that fix it, it picks that zone as `zones` does |
 | `zones` | Zones: the zones picked by their axis, `u,v,w;…`; they are shown with those of the chosen faces |
+| `nozones` | Zones: zones of the chosen faces that are taken out of the picture, `u,v,w;…` |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
 | `at` | Zones, tool `face`: the marked measurement, `h,k,l`; without it the last one |
 | `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
