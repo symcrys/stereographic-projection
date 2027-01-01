@@ -13,6 +13,7 @@ import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic
 import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
 import { measureData, setUpMeasure, syncMeasure } from './measure.ts';
+import { colors3dOf, colorsOf, contentOf, elementsShown, svgFile } from './content3d.ts';
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
@@ -78,19 +79,6 @@ function schedule() {
   requestAnimationFrame(() => { pending = false; render(); });
 }
 
-// ------------------------------------------------------------------ colours
-/** The shared form colours in the order of the forms of a crystal: teal before magenta, which is close to the red of the second form. */
-const FORM_COLORS = [0, 1, 3, 2, 4, 5, 6, 7];
-function colorsOf(el: Element): Colors {
-  const css = getComputedStyle(el);
-  const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], pick: c('pick'), forms: FORM_COLORS.map((i) => c(`fc${i}`)) };
-}
-function colors3dOf(el: Element): Colors3d {
-  const css = getComputedStyle(el);
-  const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { ...colorsOf(el), ray: c('ray'), mirror: c('mirror'), crystal: c('crystal'), crystal2: c('crystal2'), edge: c('edge') };
-}
 /** Run `read` on an element with the light colours, for the image export also in dark mode. */
 function inLight<T>(read: (el: Element) => T): T {
   const el = document.createElement('div');
@@ -529,8 +517,8 @@ function legend(v: View, col: Colors) {
     }
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
-  if (((!v.zones && state.elements) || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
-  if ((v.scene.mirrors.length || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if (((!v.zones && state.elements) || elementsShown(state)) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
+  if ((v.scene.mirrors.length || elementsShown(state)) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
@@ -774,55 +762,11 @@ function bindKeyData() {
 }
 
 // ------------------------------------------------------------------ 3D construction
-const svgFile = (content: string, size = SIZE, viewBox = `0 0 ${SIZE} ${SIZE}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${size}" height="${size}">${content}</svg>`;
-
-/** Whether the 3D construction draws the symmetry elements. */
-const elementsShown = () => (state.mode === 'zones' ? state.zoneElements : state.bare ? state.mode === 'group' : state.elements);
-
 /** Fill a 3D view with the state; resolves when the stereogram in the equator plane is drawn. */
 function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
   const drawn = view.setStereogram(svgFile(drawStereogram(v.plane)));
-  if (v.zones) {
-    showZones(view, v, col);
-    return drawn;
-  }
-  // “bare”: the symmetry elements alone, or the form alone, whatever the other switches say
-  const on = (shown: boolean) => shown && !state.bare;
-  view.show({
-    group: v.group,
-    orbit: !v.crystal && on(state.object) ? { start: v.site.p, poles: v.poles } : null,
-    crystal: v.crystal ? { faces: v.crystal.faces } : null,
-    axisLabels: on(state.axes) ? v.axes : [],
-    elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), globe: on(state.globe),
-    faceNormals: state.faceNormals, written: v.written, pattern: v.pattern,
-    // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
-    sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
-    plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden), mark: v.mark,
-  }, col);
+  view.show(contentOf(state, v, col), col);
   return drawn;
-}
-
-/** The 3D construction of the mode of the zones: the crystal, and what is measured on it. */
-function showZones(view: View3D, v: View, col: Colors3d) {
-  const zones = v.zones!, ball = state.zoneSphere;
-  // the faces of all zones shown keep their colour; normals and parallel edges are those of the current zone
-  const lit = zones.shown.length ? new Set(zones.shown.flatMap((z) => z.faces.map((f) => f.join(',')))) : null;
-  const zoneFaces = zones.zone && new Set(zones.zone.faces.map((f) => f.join(',')));
-  const current = state.tool === 'face' ? zones.measured.slice(-1) : zones.picked;
-  const arc = v.scene.arc;
-  view.show({
-    group: v.group, orbit: null, crystal: { faces: v.crystal!.faces }, axisLabels: state.axes ? v.axes : [],
-    elements: state.zoneElements, poles: ball, indices: ball && state.allIndices, rays: false, globe: false, sphere: ball, plane: false,
-    dirColors: state.dirColors, hidden: new Set(state.hidden), mark: null,
-    zones: zones.shown.map((z) => ({ axis: z.dir, color: col.accent, current: z === zones.zone })),
-    lit,
-    parallelEdges: state.zoneEdges && zoneFaces ? { faces: zoneFaces, color: col.accent } : null,
-    normals: state.zoneNormals && zoneFaces ? { faces: zoneFaces, color: col.accent } : null,
-    arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
-    tinted: new Map(current.map((f) => [f.join(','), col.pick])),
-    named: new Set((state.allIndices ? zones.faces : current).map((f) => f.join(','))),
-    written: v.written,
-  }, col);
 }
 
 let view3d: View3D | null = null;
@@ -878,7 +822,7 @@ function directionChips(v: View, col: Colors) {
   const left = !v.distortion || v.distortion.keeps ? null : new Set([...v.group.axes, ...v.group.mirrors].map((e) => e.position));
   const used = v.group.directions.filter((d) => (left ? left.has(d.position) : d.axes.length || d.mirrors.length));
   // a single switch is not offered, unless it is off: then it is the way back
-  box.hidden = !elementsShown() || (used.length < 2 && !used.some((d) => state.hidden.includes(d.position)));
+  box.hidden = !elementsShown(state) || (used.length < 2 && !used.some((d) => state.hidden.includes(d.position)));
   const focused = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.position : undefined;
   box.innerHTML = used.map((d) => {
     const on = !state.hidden.includes(d.position);

@@ -31,7 +31,7 @@ const CACHE = `stereographic-projection-${VERSION}-${checksum(JSON.stringify(LIS
 const FILES = ['./', ...LIST.map((e) => e.url)];
 
 /** Standalone pages; every other page request (e.g. ./ or ?sw) leads to the app. */
-const PAGES = ['index.html', 'help.html'];
+const PAGES = ['index.html', 'help.html', 'notes.html', 'notes.de.html'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' bypasses the HTTP cache of the browser, so that no files of the previous version are taken over

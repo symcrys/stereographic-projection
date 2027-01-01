@@ -160,8 +160,10 @@ export type Shape = {
 export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), size: wanted = SIZE, distance = 1, parts = [], closingLattice = lattice }: Shape = {}): Crystal {
   // the number of the part of a face of the form, where the form has more than one
   const part = new Map(parts.length > 1 ? parts.flatMap((faces, i) => faces.map((h) => [h.join(','), i] as const)) : []);
-  const kind = crystalForms(id).find((f) => f.face === face) ?? crystalForms(id)[0];
-  const orbit = faceOrbit(id, kind.hkl);
+  // a face that is none of the listed forms (a figure of the notes) is taken by its indices
+  const listed = crystalForms(id).find((f) => f.face === face), indices = face.split(',').map(Number);
+  const hkl = listed?.hkl ?? (indices.length === 3 && indices.every(Number.isInteger) ? indices as Vec3 : crystalForms(id)[0].hkl);
+  const orbit = faceOrbit(id, hkl);
   const planes = (of: Lattice): Plane[] => orbit.map((hkl) => ({ hkl, n: faceNormalOf(id, hkl, of), t: 1, closing: false }));
   const own = planes(lattice);
   // chosen at equal distances; a positive distance does not open the body again. The planes n·r = 1 are fixed by their

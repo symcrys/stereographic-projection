@@ -1,0 +1,76 @@
+/* Styles of notes.html and notes.de.html: first the shared ones, then those of their own figures (axes, hexagon,
+   perovskite, projection sketch, growth, symbol legend, 3D). */
+@import '@symcrys/app-kit/fonts/fonts.css';
+@import '@symcrys/app-kit/css/base.css';
+@import '@symcrys/app-kit/css/notes.css';
+@import './family.css';
+@import './drawings.css';
+/* Cards and buttons in the colours of the family */
+.toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--card); }
+.hexfig { max-width: 460px; margin-inline: auto; }
+.achsfig { max-width: 360px; margin-inline: auto; }
+.achsfig svg text { font-family: var(--font-ui); fill: var(--ink); }
+.ma-plane { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.ma-tick { stroke: var(--ink); stroke-width: 1.4; }
+.ma-pt { fill: var(--accent); }
+.achsfig .ma-t { font-size: 12px; fill: var(--muted); }
+.achsfig .ma-ax { font-style: italic; }
+.achsfig .ma-hkl { font-size: 15px; font-weight: 600; fill: var(--accent); }
+.hexfig svg text { font-family: var(--font-ui); fill: var(--ink); }
+.hx-base { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.hx-a { stroke: var(--ink); stroke-width: 2.2; }
+.hx-head { fill: var(--ink); }
+.hx-210 { stroke: var(--dir3); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.hexfig .hx-l { font-size: 14px; font-weight: 600; }
+.hexfig .hx-l2 { font-size: 13px; fill: var(--dir3); font-weight: 600; }
+.hexfig .hx-g { font-size: 12px; fill: var(--muted); }
+.hx-arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.hx-c { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.hx-cdot { fill: var(--ink); }
+.pvfig { max-width: 640px; margin-inline: auto; }
+.pvfig svg text { font-family: var(--font-ui); fill: var(--ink); }
+.pv-edge { stroke: var(--ink); stroke-width: 1.4; }
+.pv-bond { stroke: var(--muted); stroke-width: 0.9; stroke-dasharray: 3 3; }
+.pv-ba { fill: var(--crystal2); stroke: var(--ink); stroke-width: 1.2; }
+.pv-o { fill: var(--accent2); stroke: var(--ink); stroke-width: 1; }
+.pv-ti { fill: var(--accent); stroke: var(--ink); stroke-width: 1.2; }
+.pv-str { stroke: var(--dir2); stroke-width: 2.4; }
+.pv-strh { fill: var(--dir2); }
+.pv-pol { stroke: var(--ax4); stroke-width: 2.6; }
+.pv-polh { fill: var(--ax4); }
+.pvfig .pv-p { font-size: 15px; font-weight: 600; fill: var(--ax4); }
+.pvfig .pv-t { font-size: 14px; font-weight: 600; }
+.pvfig .pv-s { font-size: 14px; }
+.pvfig .pv-leg text { font-size: 13px; fill: var(--muted); }
+.hexfig .hx-c-l { font-size: 14px; font-style: italic; }
+figure[data-kind="stereo"] .fig-art, figure[data-kind="3d"] .fig-art { aspect-ratio: 1; }
+figure[data-kind="3d"] .fig-art { position: relative; touch-action: none; overflow: hidden; }
+figure[data-kind="3d"] canvas { display: block; }
+/* projection sketch */
+figure.proj svg { max-width: 650px; margin-inline: auto; }
+.proj .sphere, .proj .base { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.proj .plane { stroke: var(--accent); stroke-width: 2; }
+.proj .axis { stroke: var(--net); stroke-width: 1; stroke-dasharray: 3 4; }
+.proj .face { stroke: var(--edge); stroke-width: 4; stroke-linecap: round; }
+.proj .normal { stroke: var(--normal); stroke-width: 1.8; }
+.proj .ray { stroke: var(--ray); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.proj .arc { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.proj .pole { fill: var(--normal); }
+.proj .pole-ns { fill: var(--ink); }
+.proj .pt { fill: var(--upper); }
+.proj .pt-open { fill: var(--paper); stroke: var(--upper); stroke-width: 2; }
+.proj .tick { stroke: var(--muted); stroke-width: 1; }
+.proj text { fill: var(--ink); font-family: var(--font-ui); }
+.proj .cap { font-size: 14px; font-weight: 600; }
+.proj .lbl { font-size: 14px; font-weight: 600; }
+.proj .rho { font-size: 14px; font-style: italic; fill: var(--muted); }
+.proj .small { font-size: 12px; fill: var(--muted); }
+.w-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; }
+.w-row svg { display: block; width: 100%; height: auto; }
+.w-wahl { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.w-wahl label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.w-3d { position: relative; aspect-ratio: 1; overflow: hidden; touch-action: none; }
+.wachs .slider output { min-height: 4em; }
+.symlegende { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; }
+.symlegende li { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; line-height: 1.3; }
+.symlegende .sym { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
