@@ -30,7 +30,7 @@ test('phone: every other link stays in the app', () => {
 test('phone: the help offers neither units nor the mode “Zones”', () => {
   const html = helpHTML(phoneHelp(HELP));
   const full = helpHTML(HELP);
-  for (const gone of ['id="zones-', 'id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'Eine Zone finden', 'Eine Form verzerren', 'Warum fehlt eine Zone', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters']) {
+  for (const gone of ['id="zones-', 'id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'Eine Zone finden', 'Eine Form verzerren', 'Warum fehlt eine Zone', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters', 'Unter den Zeichnungen']) {
     assert.ok(full.includes(gone), `not in the whole help: ${gone}`);
     assert.ok(!html.includes(gone), gone);
   }

@@ -42,7 +42,12 @@ export function phoneHelp(help: HelpData): HelpData {
       default: return e;
     }
   };
-  const area = (a: HelpArea): HelpArea => ({ ...a, entryList: a.entryList.map((e) => entry(e, a.mode)) });
+  const area = (a: HelpArea): HelpArea => ({
+    ...a,
+    // on a phone nothing of this stands below the drawings
+    ...(a.id === 'controls' ? { title: t('Ausgangspol und Symmetrieelemente', 'Starting pole and symmetry elements') } : {}),
+    entryList: a.entryList.map((e) => entry(e, a.mode)),
+  });
 
   /** The layout of the app. */
   const overview = (e: HelpEntry): HelpEntry => {
