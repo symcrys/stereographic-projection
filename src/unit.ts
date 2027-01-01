@@ -147,6 +147,7 @@ export function setUpUnit(app: UnitApp) {
     }
     dataTabs.markIt(`e-tab-${dataTab}`);
     dataContent.setAttribute('role', tabs.length ? 'tabpanel' : 'group');
+    if (!tabs.length) dataContent.removeAttribute('aria-labelledby');
     dataContent.dataset.shows = tabs.length ? dataTab : 'zones';
   }
 

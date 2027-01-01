@@ -55,8 +55,6 @@ function storedState(): AppState {
  */
 const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, unit: 0, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
 /** An address that names a unit and no state, e.g. “#unit=5”. */
-/** A new entry in the history with the present address, which the next drawing then rewrites. */
-const newEntry = () => { try { history.pushState(null, '', location.href); } catch { /* embedded previews */ } };
 const namesUnitOnly = (hash: string) => { const q = new URLSearchParams(hash.replace(/^#/, '')); return q.has('unit') && !q.has('m'); };
 // the link takes precedence over the storage
 const stored = storedState();
@@ -70,6 +68,14 @@ function store() {
   // opened without link: only a change writes one
   if (!writeLink) return;
   try { history.replaceState(history.state, '', location.pathname + location.search + hashOf(state)); } catch { /* embedded previews */ }
+}
+
+/** A new entry in the history. The present one gets the address of what it shows first, also if the app was opened
+ *  without one: else “Back” would have nothing to return to. The next drawing rewrites the new entry. */
+function newEntry() {
+  writeLink = true;
+  store();
+  try { history.pushState(null, '', location.href); } catch { /* embedded previews */ }
 }
 
 function change(part: Partial<AppState>) {
@@ -1132,7 +1138,7 @@ const unit = setUpUnit({
     render();
   },
 });
-unit.fresh(namesUnitOnly(location.hash));
+unit.fresh(namesUnitOnly(location.hash) && fromLink !== null);
 $('area-notes').setAttribute('href', t('notes.de.html', 'notes.html'));
 buildPicker();
 buildSystems();
@@ -1168,6 +1174,8 @@ window.addEventListener('hashchange', () => {
   writeLink = true;
   if (namesUnitOnly(location.hash)) writeLink = false;
   unit.fresh(namesUnitOnly(location.hash));
+  // “Back” out of a unit in full screen: the start page has no button that would leave it
+  if (state.learn) document.body.classList.remove('fullscreen');
   views = viewsOf(state, state.group);
   turnTo(state.view);
   render();
