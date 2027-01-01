@@ -1,14 +1,14 @@
 // Link address and storage: every field makes the round trip, invalid values keep the default.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkState, DEFAULT_STATE, hashOf, rhoOf, stateOfHash, thetaOf } from '../src/state.ts';
+import { checkState, DEFAULT_STATE, followLink, hashOf, rhoOf, stateOfHash, thetaOf } from '../src/state.ts';
 import { crystalForms, GROUP_IDS, latticeDefaults } from '../src/core.ts';
 import { stateParams } from '../src/scene.ts';
 
 import type { AppState } from '../src/state.ts';
 
 const OTHER: AppState = {
-  mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
+  learn: true, lastUnit: 0, mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, faceNormals: false, facePattern: true, fourIndices: true, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
@@ -26,7 +26,8 @@ const EXAMPLE: AppState = {
 
 test('every field differs from the default in the sample state, so that the round trips below cover it', () => {
   for (const k of Object.keys(DEFAULT_STATE) as (keyof AppState)[]) {
-    const sample = ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : k === 'freeLattice' ? FREE : OTHER;
+    // lastUnit is not in the link: it has its own test
+    const sample = k === 'lastUnit' ? { ...OTHER, lastUnit: 7 } : ['example', 'factors', 'exampleLattice'].includes(k) ? EXAMPLE : k === 'freeLattice' ? FREE : OTHER;
     assert.notDeepEqual(sample[k], DEFAULT_STATE[k], k);
   }
 });
@@ -184,4 +185,14 @@ test('invalid input keeps the default', () => {
   // the view along a zone axis belongs to the mode of the zones
   assert.equal(checkState({ mode: 'zones', view: 4 }).view, 4);
   assert.equal(checkState({ mode: 'forms', view: 4 }).view, 0);
+});
+
+test('“Learn”: the unit opened last is kept in storage only, “#learn=1” alone names the area and no state', () => {
+  const stored: AppState = { ...OTHER, learn: false, lastUnit: 7 };
+  assert.deepEqual(checkState(JSON.parse(JSON.stringify(stored))), stored);
+  for (const bad of [-1, 23, 1.5, '7']) assert.equal(checkState({ ...stored, lastUnit: bad }).lastUnit, 0);
+  assert.equal(new URLSearchParams(hashOf(stored).slice(1)).has('lastUnit'), false);
+  assert.deepEqual(followLink(stored, '#learn=1'), { ...stored, learn: true });
+  assert.deepEqual(followLink(stored, '#m=group&g=mmm'), { ...DEFAULT_STATE, group: 'mmm', form: checkState({ group: 'mmm' }).form, lastUnit: 7 });
+  for (const other of ['', '#schnitt', '#learn=0']) assert.equal(followLink(stored, other), null);
 });

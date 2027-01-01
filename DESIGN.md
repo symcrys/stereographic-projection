@@ -29,6 +29,8 @@ here. This file holds only what is specific to this app.
   symmetry elements alone, whatever “Elements” says (hidden viewing directions stay hidden), or the form alone.
   The stereogram and the other switches stay as they are. Without any axis or mirror plane (1, -1) the sphere
   stays, so that the panel is not empty.
+- Next to the name two areas, “Explore” (the drawings) and “Learn” (a start page with the units, which scrolls as a
+  whole); on a phone, links to the notes and the quiz stand in place of “Learn”.
 - Three modes: tabs in the header, a menu below 720 px; on a phone without “Zones” (a link to it opens “Crystal
   forms”). “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per

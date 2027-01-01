@@ -51,6 +51,7 @@ export const HELP: HelpData = {
     viewport: 'body',
     urlState: GROUP,
     entryList: [
+      { showIt: '#areas', name: t('Bereich', 'Area'), text: t('„Erkunden“ zeigt die Zeichnungen, „Lernen“ die Einheiten zu Skript und Quiz.', '“Explore” shows the drawings, “Learn” the units with notes and quiz.') },
       { showIt: '#mode-slot', name: t('Modus', 'Mode'), text: t('Punktgruppen, Kristallformen oder Zonen.', 'Point groups, crystal forms or zones.') },
       { showIt: '.headtools', name: t('Kopfzeile', 'Header'), text: t('Hell oder Dunkel, Sprache und diese Hilfe.', 'Light or dark, language and this help.') },
       { showIt: '.bars', name: t('Werkzeugzeile', 'Toolbar'), text: t('Was gezeigt wird.', 'What is shown.') },
@@ -320,8 +321,11 @@ export const HELP: HelpData = {
     },
     {
       id: 'learn', urlState: GROUP,
-      title: t('Skript und Quiz', 'Notes and quiz'),
+      title: t('Lernen, Skript und Quiz', 'Learn, notes and quiz'),
       areas: [
+        { id: 'start', title: t('Lernen', 'Learn'), entryList: [], text: p(
+          t('„Lernen“ oben neben „Erkunden“ zeigt 22 Einheiten, nach den Kapiteln des <a href="notes.de.html">Skripts</a> geordnet. Eine Einheit öffnet ihren Lesetext im Skript. „Anfangen“ öffnet die erste Einheit, später führt „Weiterlernen“ zur zuletzt geöffneten; daneben liegen das ganze Skript und das Quiz über mehrere Kapitel.', '“Learn” at the top, next to “Explore”, shows 22 units, ordered by the chapters of the <a href="notes.html">lecture notes</a>. A unit opens its reading text in the notes. “Start” opens the first unit, later “Continue” leads to the one opened last; next to it are the whole notes and the quiz across chapters.'),
+          t('Bei jeder Einheit steht, wie viele ihrer Fragen zuletzt richtig beantwortet sind. Gezählt werden die Stufen 1 und 2, bei Einheiten mit Fragen nur der Stufe 3 diese. Auf dem Handy führen „Skript“ und „Quiz“ oben direkt zu den Texten und Fragen.', 'Each unit shows how many of its questions were last answered correctly. Levels 1 and 2 count, in units with questions of level 3 only, those. On a phone, “Notes” and “Quiz” at the top lead directly to the texts and questions.')) },
         { id: 'quiz', title: t('Quiz', 'Quiz'), entryList: [], text: p(
           t('Das <a href="quiz.html">Quiz</a> prüft die Lernziele des <a href="notes.de.html">Skripts</a>. Man wählt eine Stufe, die Kapitel und die Anzahl der Fragen. Nach jeder Antwort folgen eine Erklärung, der passende Abschnitt im Skript, die Quelle und, wo es passt, ein Link, der die Ansicht in der App öffnet. Am Ende jedes Skriptkapitels führen Links zu seinen Fragen.', 'The <a href="quiz.html">quiz</a> checks the learning objectives of the <a href="notes.html">lecture notes</a>. You choose a level, the chapters and the number of questions. After each answer come an explanation, the matching section of the notes, the source and, where it fits, a link that opens the view in the app. At the end of each chapter of the notes, links lead to its questions.'),
           t('Welche Fragen zuletzt richtig beantwortet waren, merkt sich nur dieser Browser. Auf der Auswahlseite des Quiz lässt sich dieser Stand unten löschen.', 'Which questions were last answered correctly is remembered in this browser only. It can be deleted at the bottom of the quiz’s start page.')) },
@@ -347,8 +351,8 @@ export const HELP: HelpData = {
       p('Die Zeichen der Symmetrieelemente folgen den <i>International Tables for Crystallography</i>. Mit „Nach Blickrichtung färben“ hat jede Blickrichtung ihre Farbe, in den Zeichnungen wie in den Kenndaten. Die Formen eines Beispielkristalls haben eigene Farben, und die Pole lassen sich nach Händigkeit färben. Die Symmetrieelemente erkennt man auch ohne Farbe an Zeichen und Linien. Die Händigkeit und die Formen eines Beispielkristalls unterscheidet in den Zeichnungen die Farbe; die Legende nennt, was welche bedeutet.'),
       p('The symbols of the symmetry elements follow the <i>International Tables for Crystallography</i>. With “Colour by viewing direction” each viewing direction has its colour, in the drawings as in the key data. The forms of an example crystal have their own colours, and the poles can be coloured by handedness. The symmetry elements can be told apart without colour, by their symbols and lines. Handedness and the forms of an example crystal are told apart in the drawings by colour; the legend says which is which.')),
     'storage': t(
-      p('Die App merkt sich im Browser die letzte Ansicht, die Sprache und Hell oder Dunkel, das Quiz seinen Stand. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt von vorn. Ändert sich in der Entwicklung das Format, geht die gespeicherte Ansicht verloren.'),
-      p('The app remembers the last view, the language and light or dark in the browser, and the quiz your progress. None of this leaves your device; there is no account. Another browser or another device starts afresh. If the format changes during development, the saved view is lost.')),
+      p('Die App merkt sich im Browser die letzte Ansicht, die zuletzt geöffnete Einheit, die Sprache und Hell oder Dunkel, das Quiz seinen Stand. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt von vorn. Ändert sich in der Entwicklung das Format, geht die gespeicherte Ansicht verloren.'),
+      p('The app remembers the last view, the unit opened last, the language and light or dark in the browser, and the quiz your progress. None of this leaves your device; there is no account. Another browser or another device starts afresh. If the format changes during development, the saved view is lost.')),
     'reset': t(
       p('„Zurücksetzen“ in der Werkzeugzeile (in schmalen Fenstern im ☰-Menü) fragt nach und stellt beim zweiten Klick alle Einstellungen der Ansicht auf den Anfang. Modus, Sprache und Hell oder Dunkel bleiben. „Zurücksetzen“ unter „Gitter“ bzw. „Gestalt“ stellt nur die Werte dieses Kastens zurück.'),
       p('“Reset” in the toolbar (in narrow windows in the ☰ menu) asks first, and a second click puts all settings of the view back to the start. Mode, language and light or dark stay. “Reset” under “Lattice” and “Shape” restores only those values.')),

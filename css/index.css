@@ -307,6 +307,8 @@ body:not([data-mode="zones"]) .only-zones { display: none !important; }
 /* iPad landscape and laptop: everything on one screen; only the key data scroll inside themselves */
 @media (min-width: 1000px) and (min-height: 620px) {
   body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  /* the start page of “Learn” scrolls as a whole */
+  body.learn-home { height: auto; min-height: 100dvh; overflow: visible; }
   body > main { flex: 1; min-height: 0; display: flex; width: 100%; }
   .work { height: 100%; }
   .workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
@@ -458,3 +460,29 @@ html[data-sideways] :is(#m-system, #m-form, #m-share) > .menu { left: auto; righ
 @media (max-width: 599px) {
   html[data-sideways] .work { padding-inline: 4px; }
 }
+
+/* The area “Learn” and its start page (src/learn.ts); the rules of the plane-groups app (css/index.css there) */
+@media (max-width: 479px) { body.learn-home .header .modeSlot { display: none; } }
+#learn-home[hidden] { display: none; }
+body.learn-home #content { display: none; }
+body.learn-home .modeSlot { visibility: hidden; }
+body.learn-home #reset-all, body.learn-home .header.opened .headtools #reset-all { display: none; }
+#learn-home { max-width: 1180px; width: 100%; box-sizing: border-box; margin-inline: auto; padding: 12px 14px 16px; }
+.lh-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.lh-top > * { display: grid; gap: 2px; align-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 9px 14px; text-align: left; color: var(--ink); font: 13px/1.35 var(--font-ui); text-decoration: none; }
+.lh-top b { font-size: 16px; }
+.lh-top span { color: var(--muted); font-size: 12.5px; }
+.lh-top .lh-go { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.lh-top .lh-go span { color: inherit; }
+.lh-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lh-chapter { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 8px 4px; }
+.lh-chapter h3 { display: flex; gap: 8px; margin: 0 4px 5px; font: 600 13.5px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.lh-unit { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 6px; box-sizing: border-box; min-height: var(--target, 32px); border-top: 1px solid var(--line); color: var(--ink); padding: 5px 4px; font: 13px/1.3 var(--font-ui); text-decoration: none; }
+.lh-no { color: var(--muted); }
+.lh-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lh-state.done { color: var(--ink); font-weight: 700; }
+.lh-meta { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; }
+.lh-depth { display: inline-block; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 10.5px; margin-left: 6px; padding: 0 4px; white-space: nowrap; }
+.lh-note { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 999px) { .lh-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .lh-chapters, .lh-top { grid-template-columns: minmax(0, 1fr); } #learn-home { padding-inline: 8px; } }
