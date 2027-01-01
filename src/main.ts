@@ -22,7 +22,7 @@ import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_ST
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hmHTML, schoenfliesHTML } from './text.ts';
 import { angleBetween, normalize } from './vectors.ts';
-import { FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
+import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
@@ -585,7 +585,7 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
       ${fact('habit', t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
     </dl>
     ${exampleText(example.note).split('\n\n').map((p) => `<p class="note">${p}</p>`).join('')}
-    <p class="note">${t('Die App teilt den Habitus nach den drei Hauptausdehnungen L₁ ≥ L₂ ≥ L₃ in drei Grundtypen ein: Sind alle ähnlich gross (L₃/L₁ mindestens ⅔), ist der Kristall isometrisch. Sonst heisst er prismatisch, wenn eine Richtung deutlich länger ist als die beiden anderen (L₂/L₁ unter ⅔), und planar, wenn eine deutlich kürzer ist (L₃/L₂ unter ⅔). Trifft beides oder keines zu, entscheidet das kleinere der beiden Verhältnisse. Angegeben ist der Habitus des gezeichneten Kristalls: Die Abstände der Formen sind, wenn nichts anderes gesagt ist, nach Lehrbuchabbildungen gewählt und nicht gemessen.', 'The app sorts the habit into three basic types by the three principal extents L₁ ≥ L₂ ≥ L₃: if all are similar (L₃/L₁ at least ⅔), the crystal is isometric. Otherwise it is called prismatic if one direction is markedly longer than the other two (L₂/L₁ below ⅔), and planar if one is markedly shorter (L₃/L₂ below ⅔). If both or neither holds, the smaller of the two ratios decides. The habit given is that of the crystal drawn: unless said otherwise, the distances of the forms are chosen after textbook figures, not measured.')}</p>
+    <p class="note">${HABIT_TYPES} ${HABIT_DRAWN}</p>
     <h3>${t('Literatur', 'References')}</h3>
     <ul class="refs">${example.refs.map((key) => `<li>${exampleText(REFERENCES[key])}</li>`).join('')}</ul>`;
 }

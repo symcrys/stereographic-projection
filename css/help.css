@@ -1,0 +1,9 @@
+/* Styles of help.html: first the shared ones, then its own (they override). */
+@import '@symcrys/app-kit/fonts/fonts.css';
+@import '@symcrys/app-kit/css/base.css';
+@import '@symcrys/app-kit/css/notes.css';
+@import '@symcrys/app-kit/css/help.css';
+@import './family.css';
+/* Cards, selected controls and buttons in the colours of the family */
+.toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--card); }
+.tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }

@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "test": "node --import ./tests/german.ts --test tests/*.test.ts",
     "typecheck": "tsc -p .",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "help-images": "vite build && app-kit-help-images && app-kit-help-images --lang de"
   },
   "dependencies": {
     "@symcrys/app-kit": "0.4.0",
