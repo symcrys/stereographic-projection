@@ -126,3 +126,20 @@ test('point groups: oblique axes for triclinic and monoclinic, orthogonal or hex
   assert.deepEqual(scene.cross.find((a) => a.name === 'c')!.dir.map(Math.round), [0, 0, 1]);
   assert.ok(Math.abs(scene.cross.find((a) => a.name === 'b')!.dir[0]) < 1e-9);
 });
+
+test('zones of galena: the zone of two faces, no zone from a link without one, the angle, and drawings without invalid numbers', () => {
+  const galena = { mode: 'zones', group: 'm-3m', example: 'galena' } as const;
+  const view = (part: object) => viewOf(checkState({ ...galena, ...part }), col);
+  const zone = view({ picked: ['0,0,1', '1,1,1'], zoneNormals: true });
+  assert.deepEqual(zone.zones!.zone!.axis, [-1, 1, 0]);
+  assert.equal(zone.zones!.zone!.faces.length, 8);
+  assert.deepEqual(zone.zones!.zone!.faces[0], [0, 0, 1]);
+  assert.equal(zone.scene.poles.filter((p) => p.chosen).length, 2);
+  // an axis through which no two faces of the crystal that are not parallel pass
+  assert.equal(view({ zone: '7,5,3' }).zones!.zone, null);
+  const angle = view({ tool: 'angle', picked: ['0,0,1', '1,1,1'] });
+  assert.equal(angle.zones!.zone, null);
+  assert.ok(Math.abs(angle.zones!.angle! - 54.7356) < 0.001);
+  assert.ok(angle.scene.arc);
+  for (const v of [zone, angle]) assert.doesNotMatch(drawStereogram(v.scene), /NaN/);
+});

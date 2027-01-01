@@ -217,7 +217,7 @@ export const HELP: HelpData = {
       text: t(p('Jeder Pol ist die Normale einer Fläche. Die Pole einer Zone liegen auf dem Zonenkreis; die übrigen sind dann blass.'),
         p('Each pole is the normal of a face. The poles of a zone lie on the zone circle; the others are then faded.')),
       entryList: [
-        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche, nochmals Antippen wählt sie ab. Liegen zwei Pole übereinander, nimmt das erste Antippen den oberen und das zweite den unteren.', 'Tap a pole to choose the face, tap again to drop it. Where two poles lie on top of each other, the first tap takes the upper one and the second the lower one.') },
+        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche; bei „Zone“ und „Winkel“ wählt nochmaliges Antippen sie ab. Bei „Fläche“ kommt sie zu den gemessenen, „Von vorn“ verwirft diese. Liegen zwei Pole übereinander, nimmt das erste Antippen den oberen und das zweite den unteren.', 'Tap a pole to choose the face; with “Zone” and “Angle”, tapping again drops it. With “Face” it joins the measured faces, and “Start again” discards them. Where two poles lie on top of each other, the first tap takes the upper one and the second the lower one.') },
         { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
         { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung.', 'A short explanation of this drawing.') },
       ],

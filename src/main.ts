@@ -417,9 +417,12 @@ const SWITCHES = {
 /** The switch of the symmetry elements has its own field among the zones, where they are off at the start. */
 const fieldOf = (field: (typeof SWITCHES)[keyof typeof SWITCHES]) => (field === 'elements' && state.mode === 'zones' ? 'zoneElements' : field);
 
-/** The change to the mode of the zones: where no crystal has been chosen yet, galena, which has many zones. */
+/**
+ * The change to the mode of the zones: where no crystal has been chosen yet, galena, which has many zones. A form shown
+ * in the mode of the forms is a chosen crystal, even if it is the one of the start.
+ */
 function toZones(): Partial<AppState> {
-  const untouched = !state.example && state.group === DEFAULT_STATE.group && state.form === DEFAULT_STATE.form;
+  const untouched = state.mode !== 'forms' && !state.example && state.group === DEFAULT_STATE.group && state.form === DEFAULT_STATE.form;
   return untouched ? { mode: 'zones', ...showExample(exampleById('galena')!) } : { mode: 'zones' };
 }
 

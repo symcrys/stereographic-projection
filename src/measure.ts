@@ -132,7 +132,8 @@ export function setUpMeasure(app: App) {
     const target = e.target as Element, state = app.state();
     if (state.mode !== 'zones') return;
     const family = target.closest<HTMLElement>('button[data-family]');
-    if (family) return app.change({ zone: family.dataset.family!, picked: [] });
+    // an open family closes, as it says to a screen reader
+    if (family) return app.change({ zone: family.getAttribute('aria-expanded') === 'true' ? '' : family.dataset.family!, picked: [] });
     const zone = target.closest<HTMLElement>('button[data-zone]');
     if (zone) return app.change({ zone: zone.dataset.zone === state.zone ? '' : zone.dataset.zone!, picked: [] });
     const row = target.closest('tr')?.querySelector<HTMLElement>('button[data-measured]');
@@ -162,9 +163,15 @@ export function syncMeasure(state: AppState, v: View) {
   $('tool-hint').textContent = HINTS[state.tool];
   const measuring = state.tool === 'face';
   const list = measuring ? zones.measured : zones.picked;
-  $('tool-state').innerHTML = measuring
+  const said = measuring
     ? t(`Gemessen <b>${list.length} von ${zones.faces.length}</b> Flächen`, `Measured <b>${list.length} of ${zones.faces.length}</b> faces`)
     : `${t('Gewählt', 'Chosen')} <b>${list.length ? list.map(face).join(', ') : '–'}</b>`;
+  // a live region: written only on a change, or a screen reader says it again at every redraw
+  const status = $('tool-state');
+  if (status.dataset.html !== said) {
+    status.innerHTML = said;
+    status.dataset.html = said;
+  }
   button('tool-all').hidden = !measuring;
   button('tool-all').disabled = zones.measured.length === zones.faces.length;
   button('tool-clear').textContent = measuring ? t('Von vorn', 'Start again') : t('Löschen', 'Clear');
@@ -241,7 +248,7 @@ export function measureData(state: AppState, v: View, crystal: string): string {
   if (state.tool === 'angle') {
     if (zones.angle === null) return `${head(t('Winkel', 'Angle'))}<p class="note">${a ? t(`Zu ${face(a)} eine zweite Fläche wählen.`, `Choose a second face for ${face(a)}.`) : t('Zwei Flächen wählen.', 'Choose two faces.')}</p>`;
     return `${head(t('Winkel', 'Angle'))}
-      <dl class="facts">${fact('anglePair', t('Flächen', 'Faces'), `${face(a)}, ${face(b)}`)}${fact('normalAngle', t('Winkel der Normalen n', 'Angle between the normals n'), degrees(zones.angle))}${fact('interfacial', t('Flächenwinkel 180° − n', 'Interfacial angle 180° − n'), degrees(180 - zones.angle))}</dl>
+      <dl class="facts">${fact('anglePair', t('Flächen', 'Faces'), `${face(a)}, ${face(b)}`)}${fact('normalAngle', t('Winkel der Normalen n', 'Angle between the normals n'), degrees(zones.angle))}${fact('interfacial', t('Flächenwinkel 180° − n', 'Angle between the faces 180° − n'), degrees(180 - zones.angle))}</dl>
       <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.')}</p>`;
   }
   const zone = zones.zone;
