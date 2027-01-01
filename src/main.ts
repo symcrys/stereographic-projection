@@ -21,7 +21,7 @@ import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, vie
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
-import { hklHTML, hmHTML, schoenfliesHTML } from './text.ts';
+import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
@@ -190,7 +190,7 @@ const SYSTEM_START: Record<System, [GroupId, string]> = {
   trigonal: ['-3m1', '1,0,1'], hexagonal: ['6/mmm', '1,0,1'], cubic: ['m-3m', '1,1,1'],
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const braces = (face: string) => `{${face.split(',').map((v) => hmHTML(v)).join('')}}`;
+const braces = (face: string, four: boolean) => `{${writtenIndices(face.split(',').map(Number), four).map((v) => hmHTML(String(v))).join('')}}`;
 const examplesOf = (system: System) => EXAMPLES.filter((x) => pointGroup(x.group).system === system);
 /** The state that shows an example crystal, with its own lattice and distances. */
 const showExample = (x: Example): Partial<AppState> => ({ group: x.group, example: x.id, factors: [], exampleLattice: {}, distort: '', factor: 1, freeLattice: {} });
@@ -225,14 +225,17 @@ let formsShown = '';
 function syncForms(v: View) {
   const system = v.group.system;
   const shown = groupSymbols(system).map(settingFor);
-  if (formsShown !== shown.join()) {
-    formsShown = shown.join();
+  // as in the drawings: a distortion that lowers the symmetry leaves three indices
+  const four = state.fourIndices && !(v.distortion && !v.distortion.keeps);
+  const built = `${shown.join()} ${four}`;
+  if (formsShown !== built) {
+    formsShown = built;
     const examples = examplesOf(system);
     const own = examples.length ? `<div class="sysrow examples"><span class="sys">${t('Beispiele', 'Examples')}</span><div class="btns">${
       examples.map((x) => `<button class="pgb" type="button" data-ex="${x.id}" aria-pressed="false">${t(...x.name)}</button>`).join('')
     }</div></div>` : '';
     $('form-picker').innerHTML = own + shown.map((id) => `<div class="sysrow"><span class="sys">${groupLabel(id)}</span><div class="btns">${
-      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face)}</button>`).join('')
+      crystalForms(id).map((f) => `<button class="pgb" type="button" data-g="${id}" data-form="${f.face}" aria-pressed="false">${formName(f)} ${braces(f.face, four && pointGroup(id).hexagonalAxes)}</button>`).join('')
     }</div></div>`).join('');
   }
   const example = exampleOf(state);
@@ -389,7 +392,11 @@ function syncDistance(v: View) {
     if (factorExample !== example.id) {
       factorExample = example.id;
       factorForm = 0;
-      selection('factor-form').innerHTML = example.forms.map((f, i) => `<option value="${i}">{${f.hkl.join('').replace(/-(\d)/g, '$1\u0305')}} ${formName(formOfFace(example.group, f.hkl)).replace(/ \(.*/, '')}</option>`).join('');
+    }
+    const options = example.forms.map((f, i) => `<option value="${i}">{${v.written(f.hkl).join('').replace(/-(\d)/g, '$1\u0305')}} ${formName(formOfFace(example.group, f.hkl)).replace(/ \(.*/, '')}</option>`).join('');
+    if (selection('factor-form').dataset.html !== options) {
+      selection('factor-form').innerHTML = options;
+      selection('factor-form').dataset.html = options;
     }
     selection('factor-form').value = String(factorForm);
     $('factor-swatch').style.background = formSwatch(colorsOf(document.body), factorForm);
@@ -412,6 +419,7 @@ function syncDistance(v: View) {
 const SWITCHES = {
   'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
   'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-open': 'openForm', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+  'opt-facenormals': 'faceNormals', 'opt-pattern': 'facePattern', 'opt-fourindex': 'fourIndices',
 } as const;
 
 /** The switch of the symmetry elements has its own field among the zones, where they are off at the start. */
@@ -460,6 +468,10 @@ function syncControls(v: View) {
   input_('opt-poles').disabled = !forms && !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
   input_('opt-indices').disabled = !state.poles;
+  input_('opt-facenormals').disabled = !state.poles;
+  $('row-fourindex').hidden = !v.group.hexagonalAxes;
+  // a distortion that lowers the symmetry leaves three
+  input_('opt-fourindex').disabled = !!v.distortion && !v.distortion.keeps;
   // an example brings its setting, which is no choice of the user (also while the group of an example is kept)
   if (!state.example) remember(state.group);
   syncSettings();
@@ -496,7 +508,7 @@ function legend(v: View, col: Colors) {
   const items: string[] = [];
   if (v.crystal) {
     // the forms of an example by their colours; the key data give their names
-    const swatch = (i: number, hkl: number[]) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="${formSwatch(col, i)}"/></svg><span>{${hklHTML(hkl)}}</span>`;
+    const swatch = (i: number, hkl: number[]) => `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="${formSwatch(col, i)}"/></svg><span>{${hklHTML(v.written(hkl))}}</span>`;
     if (v.crystal.example) {
       v.crystal.body.forms.forEach((f, i) => { if (f.present) items.push(swatch(i, f.hkl)); });
     } else if (v.crystal.parts.length > 1) v.crystal.parts.forEach((faces, i) => items.push(swatch(i, faceWritten(faces))));
@@ -536,12 +548,12 @@ function axisText(symbol: AxisSymbol, n: number) {
 const mirrorIcon = (color: string) => `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19L19 3" stroke="${color}" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 /** The pattern of symcrys, e.g. 'h,0,-h,l'; with hexagonal axes without the redundant third index, as the faces are named. */
-const patternText = (pattern: string) => {
+const patternText = (pattern: string, four = false) => {
   const parts = pattern.split(',');
-  if (parts.length === 4) parts.splice(2, 1);
+  if (parts.length === 4 && !four) parts.splice(2, 1);
   return parts.join('');
 };
-const patternHTML = (pattern: string) => patternText(pattern).replace(/-([0-9a-z])/g, '<span class="ov">$1</span>');
+const patternHTML = (pattern: string, four = false) => patternText(pattern, four).replace(/-(\d?[a-z]|\d)/g, '<span class="ov">$1</span>');
 
 /** What a distortion leaves of the point group, and the forms into which the form falls apart. */
 function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col: Colors) {
@@ -553,23 +565,23 @@ function distortionData(v: View, kind: CrystalFormKind, parts: number[][][], col
       ? t('Faktor 1: unverzerrt. Mit dem Faktor wird der Kristall entlang der gewählten Richtung gestreckt oder gestaucht.', 'Factor 1: not distorted. The factor stretches or compresses the crystal along the direction chosen.')
       : t('Die Verzerrung erhält die Punktgruppe.', 'The distortion keeps the point group.')}</p>`;
   }
-  const rows = parts.map((faces, i) => `<li>${parts.length > 1 ? `<i class="sw" style="background:${formSwatch(col, i)}"></i>` : ''}{${hklHTML(faceWritten(faces))}}, ${faces.length} ${faces.length > 1 ? t('Flächen', 'faces') : t('Fläche', 'face')}</li>`).join('');
+  const rows = parts.map((faces, i) => `<li>${parts.length > 1 ? `<i class="sw" style="background:${formSwatch(col, i)}"></i>` : ''}{${hklHTML(v.written(faceWritten(faces)))}}, ${faces.length} ${faces.length > 1 ? t('Flächen', 'faces') : t('Fläche', 'face')}</li>`).join('');
   return `${title}<p><strong>${t('Symmetrie erniedrigt', 'Symmetry lowered')}: ${hmHTML(v.group.symbol)} → ${hmHTML(d.symbol)}</strong></p>
     <p class="note">${parts.length > 1
-    ? t(`Die Form {${hklHTML(kind.hkl)}} zerfällt in ${parts.length} Formen:`, `The form {${hklHTML(kind.hkl)}} splits into ${parts.length} forms:`)
-    : t(`Die Form {${hklHTML(kind.hkl)}} bleibt eine Form der übrigen Symmetrie:`, `The form {${hklHTML(kind.hkl)}} stays one form of the symmetry left:`)}</p><ul class="partlist">${rows}</ul>`;
+    ? t(`Die Form {${hklHTML(v.written(kind.hkl))}} zerfällt in ${parts.length} Formen:`, `The form {${hklHTML(v.written(kind.hkl))}} splits into ${parts.length} forms:`)
+    : t(`Die Form {${hklHTML(v.written(kind.hkl))}} bleibt eine Form der übrigen Symmetrie:`, `The form {${hklHTML(v.written(kind.hkl))}} stays one form of the symmetry left:`)}</p><ul class="partlist">${rows}</ul>`;
 }
 
 function formData(v: View, kind: CrystalFormKind, body: Crystal, parts: number[][][], col: Colors) {
   const g = v.group;
-  const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(f.hkl)}}`).join(', ');
+  const closing = body.closing.map((f) => `${formName(f)} {${hklHTML(v.written(f.hkl))}}`).join(', ');
   $('info').innerHTML = `
-    <div class="info-head"><div class="hm-big">{${hklHTML(kind.hkl)}}</div>
+    <div class="info-head"><div class="hm-big">{${hklHTML(v.written(kind.hkl))}}</div>
       <div class="hm-meta"><span>${formName(kind)}</span><span>${t('Punktgruppe', 'point group')} ${hmHTML(g.symbol)} · ${SYSTEM_NAMES[g.system]}${settingText(g) ? ` · ${settingText(g)}` : ''}</span></div></div>
     ${distortionData(v, kind, parts, col)}
     ${v.distortion && !v.distortion.keeps ? `<h3>${t('Unverzerrte Form', 'Form without distortion')}</h3>` : ''}
     <dl class="facts">
-      ${fact('indices', t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern)}}`)}
+      ${fact('indices', t('Indizes der Form', 'Indices of the form'), `{${patternHTML(kind.pattern, v.written(kind.hkl).length === 4)}}`)}
       ${fact('faces', t('Flächen', 'Faces'), String(kind.faces))}
       ${fact('faceSym', t('Flächensymmetrie', 'Face symmetry'), hmHTML(kind.faceSymmetry))}
       ${fact('eigen', t('Eigensymmetrie', 'Eigensymmetry'), hmHTML(kind.eigensymmetry))}
@@ -580,7 +592,7 @@ function formData(v: View, kind: CrystalFormKind, body: Crystal, parts: number[]
 }
 
 /** A text of an example: its form symbols in braces set as such. */
-const exampleText = (text: readonly [string, string]) => t(...text).replace(/\{(-?\d+),(-?\d+),(-?\d+)\}/g, (_, h, k, l) => `{${hklHTML([+h, +k, +l])}}`);
+const exampleText = (text: readonly [string, string], v: View) => t(...text).replace(/\{(-?\d+),(-?\d+),(-?\d+)\}/g, (_, h, k, l) => `{${hklHTML(v.written([+h, +k, +l]))}}`);
 const HABIT_NAMES = {
   isometric: t('isometrisch', 'isometric'), prismatic: t('prismatisch oder nadelig', 'prismatic or acicular'), planar: t('planar oder taflig', 'planar or tabular'),
 };
@@ -589,7 +601,7 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
   const g = v.group;
   const rows = body.forms.map((f, i) => {
     const kind = formOfFace(example.group, f.hkl);
-    return `<tr${f.present ? '' : ' class="gone"'}><td><i class="sw" style="background:${formSwatch(col, i)}"></i>${formName(kind)}</td><td>{${hklHTML(f.hkl)}}</td><td class="num">${
+    return `<tr${f.present ? '' : ' class="gone"'}><td><i class="sw" style="background:${formSwatch(col, i)}"></i>${formName(kind)}</td><td>{${hklHTML(v.written(f.hkl))}}</td><td class="num">${
       f.present < f.faces ? t(`${f.present} von ${f.faces}`, `${f.present} of ${f.faces}`) : f.faces}</td><td>${hmHTML(kind.eigensymmetry)}</td></tr>`;
   }).join('');
   const habit = habitOf(body.faces);
@@ -605,10 +617,10 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
       ${fact('total', t('Flächen insgesamt', 'Faces in all'), String(body.faces.length))}
       ${fact('habit', t('Habitus', 'Habit'), `${HABIT_NAMES[habit.type]} <span class="muted">(L₁ : L₂ : L₃ = 1 : ${number(habit.ratios[0])} : ${number(habit.ratios[1])})</span>`, true)}
     </dl>
-    ${exampleText(example.note).split('\n\n').map((p) => `<p class="note">${p}</p>`).join('')}
+    ${exampleText(example.note, v).split('\n\n').map((p) => `<p class="note">${p}</p>`).join('')}
     <p class="note">${HABIT_TYPES} ${HABIT_DRAWN}</p>
     <h3>${t('Literatur', 'References')}</h3>
-    <ul class="refs">${example.refs.map((key) => `<li>${exampleText(REFERENCES[key])}</li>`).join('')}</ul>`;
+    <ul class="refs">${example.refs.map((key) => `<li>${exampleText(REFERENCES[key], v)}</li>`).join('')}</ul>`;
 }
 
 /** Which crystal the tools measure: the example, or the form. */
@@ -616,7 +628,7 @@ function crystalName(v: View) {
   const example = v.crystal!.example;
   if (example) return `${t(...example.name)}${example.formula ? ` · ${example.formula}` : ''}`;
   const kind = v.crystal!.kind!;
-  return `{${hklHTML(kind.hkl)}} ${formName(kind)}`;
+  return `{${hklHTML(v.written(kind.hkl))}} ${formName(kind)}`;
 }
 
 function keyData(v: View, col: Colors) {
@@ -710,15 +722,16 @@ function operationList(g: PointGroup, color: (position: number) => string) {
 /** General and special positions of a face pole (ITA Vol. A, 2016, Table 3.2.3.2); a row places the starting pole. */
 function positionTable(v: View) {
   const here = state.object ? formAt(state.group, v.site.p) : null;
+  const four = state.fourIndices && v.group.hexagonalAxes;
   const rows = crystalForms(state.group).map((k) => `<tr${k === here ? ' class="on"' : ''}>
     <th scope="row"><button type="button" data-face="${k.face}"${k === here ? ' aria-current="true"' : ''} aria-label="${k.faces} ${k.letter}: ${t('Pol in diese Lage setzen', 'put the pole into this position')}"${state.object ? '' : ' disabled'}>${k.faces} <i>${k.letter}</i></button></th>
-    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${patternText(k.pattern)}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern)}}</td></tr>`).join('');
+    <td>${hmHTML(k.faceSymmetry)}</td><td><a href="${hashOf({ ...state, ...formShown(k.face) })}" data-form="${k.face}" aria-label="${formName(k)} {${patternText(k.pattern, four)}}: ${t('bei den Kristallformen zeigen', 'show in crystal forms')}">${formName(k)}</a></td><td class="num">{${patternHTML(k.pattern, four)}}</td></tr>`).join('');
   // without the object the rows are disabled
   const hint = state.object
     ? t('Eine Zeile setzt den Pol in die Lage; der Name zeigt die Form bei den Kristallformen.', 'A row puts the pole into the position; the name shows the form in crystal forms.')
     : t('Der Name zeigt die Form bei den Kristallformen.', 'The name shows the form in crystal forms.');
   return `<h3>${t('Allgemeine und spezielle Lagen', 'General and special positions')}</h3><p class="note">${hint}</p>
-    <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{hkl}</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <table class="formtab postab"><thead><tr><th>${t('Lage', 'Position')}</th><th>${t('Symm.', 'Sym.')}</th><th>${t('Flächenform', 'Face form')}</th><th>{${four ? 'hkil' : 'hkl'}}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /** The mode 'forms' with this form of the group, on its undistorted lattice and without an example. */
@@ -781,6 +794,7 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     crystal: v.crystal ? { faces: v.crystal.faces } : null,
     axisLabels: on(state.axes) ? v.axes : [],
     elements: elementsShown(), poles: on(state.poles), indices: on(state.indices), rays: on(state.rays), globe: on(state.globe),
+    faceNormals: state.faceNormals, written: v.written, pattern: v.pattern,
     // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
     sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
     plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden), mark: v.mark,
@@ -807,6 +821,7 @@ function showZones(view: View3D, v: View, col: Colors3d) {
     arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
     tinted: new Map(current.map((f) => [f.join(','), col.pick])),
     named: new Set((state.allIndices ? zones.faces : current).map((f) => f.join(','))),
+    written: v.written,
   }, col);
 }
 

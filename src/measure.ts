@@ -28,7 +28,10 @@ type App = {
 };
 
 const key = (v: readonly number[]) => v.join(',');
-const face = (hkl: readonly number[]) => `(${hklHTML(hkl)})`;
+/** How a face is written: its indices, three or four, in round brackets. */
+const faceWith = (v: View) => (hkl: readonly number[]) => `(${hklHTML(v.written(hkl))})`;
+/** A face in the zone equation and in products, which hold for three indices. */
+const three = (hkl: readonly number[]) => `(${hklHTML(hkl)})`;
 const uvw = (axis: readonly number[]) => `[${hklHTML(axis)}]`;
 const degrees = (x: number) => `${x.toFixed(1)}°`;
 
@@ -180,6 +183,7 @@ export function syncMeasure(state: AppState, v: View) {
   elements('#tools button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === state.tool)));
   $('tool-hint').textContent = state.tool === 'zone' && zones.picked.length > 1 ? MORE_HINT : HINTS[state.tool];
   const measuring = state.tool === 'face';
+  const face = faceWith(v);
   const list = measuring ? zones.measured : zones.picked;
   const said = measuring
     ? t(`Gemessen <b>${list.length} von ${zones.faces.length}</b> Flächen`, `Measured <b>${list.length} of ${zones.faces.length}</b> faces`)
@@ -200,7 +204,7 @@ export function syncMeasure(state: AppState, v: View) {
   // the faces as a list, for the keyboard and for faces that are hard to hit
   const select = selection('face-add');
   // an option holds text only: the bar of a negative index as a combining mark
-  const text = (hkl: Vec3) => `(${hkl.map((x) => (x < 0 ? `${-x}\u0305` : String(x))).join('')})`;
+  const text = (hkl: Vec3) => `(${v.written(hkl).map((x) => (x < 0 ? `${-x}\u0305` : String(x))).join('')})`;
   // those chosen or measured are marked, so that one can tell without the drawings what picking one does
   const marked = new Set(list.map(key));
   const options = `<option value="">${t('Fläche wählen …', 'Choose a face …')}</option>${zones.faces.map((f) => `<option value="${key(f)}">${marked.has(key(f)) ? '✓ ' : ''}${text(f)}</option>`).join('')}`;
@@ -249,6 +253,7 @@ function familyList(state: AppState, v: View) {
 /** The results of the tool as the key data; `crystal` says which crystal is measured. */
 export function measureData(state: AppState, v: View, crystal: string): string {
   const zones = v.zones!;
+  const face = faceWith(v);
   // a distorted crystal has the symmetry that the distortion leaves
   const lowered = v.distortion && !v.distortion.keeps ? v.distortion.symbol : '';
   const group = `${hmHTML(pointGroup(v.group.id).symbol)}${lowered ? ` → ${hmHTML(lowered)} (${t('verzerrt', 'distorted')})` : ''}`;
@@ -285,14 +290,14 @@ export function measureData(state: AppState, v: View, crystal: string): string {
   const by = zone?.by;
   const order = zone && a && by ? [[a, by], [by, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(zone.axis)) : undefined;
   const facts = zone ? `<dl class="facts">
-      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(zone.axis)} = ${face(order[0])} × ${face(order[1])}` : uvw(zone.axis))}
+      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(zone.axis)} = ${three(order[0])} × ${three(order[1])}` : uvw(zone.axis))}
       ${zones.angle === null ? '' : fact('normalAngle', t('Winkel der Normalen', 'Angle between the normals'), degrees(zones.angle))}
       ${fact('zoneFaces', t('Flächen in der Zone', 'Faces in the zone'), String(zone.faces.length))}
     </dl><p class="facelist">${zone.faces.map((f) => `<span>${face(f)}</span>`).join(' ')}</p>` : '';
   // several zones: which there are, and which one the above is about
   const several = zones.shown.length > 1 ? `<h3>${t('Gezeigte Zonen', 'Zones shown')}</h3>
     <p class="note">${t('Die Angaben oben, der dicke Kreis, der Blick «Zonenachse», Normalen und parallele Kanten gehören zur markierten Zone.', 'The data above, the thick circle, the view “Zone axis”, normals and parallel edges belong to the marked zone.')}</p>
-    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.axis)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${face(a)} × ${face(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
+    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.axis)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${three(a)} × ${three(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
   return `${head(zone ? `Zone ${uvw(zone.axis)}` : t('Zonen', 'Zones'))}${parallel}${facts}${several}
     <h3>${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>${familyList(state, v)}`;
 }

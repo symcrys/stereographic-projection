@@ -12,6 +12,9 @@ export const hmHTML = (s: string) => s
 /** Schoenflies symbol with subscript: “C2v” → C<sub>2v</sub>. */
 export const schoenfliesHTML = (s: string) => s.replace(/^([A-Z])(.*)$/, '$1<sub>$2</sub>');
 
+/** The indices of a face as they are written: with hexagonal axes on request (hkil), i = −(h + k). */
+export const writtenIndices = (hkl: readonly number[], four: boolean): readonly number[] => (four ? [hkl[0], hkl[1], 0 - hkl[0] - hkl[1], hkl[2]] : hkl);
+
 /**
  * Indices with bars over the negative ones, without brackets. A bar covers the whole number, and where an index has two
  * digits (a zone axis such as [7 −11 1]) the indices are set apart.

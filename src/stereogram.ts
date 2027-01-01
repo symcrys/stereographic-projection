@@ -34,7 +34,7 @@ export type ScenePole = {
   /** Indices of the face of the pole. */
   hkl?: Vec3,
   /** Indices written beside the pole. */
-  label?: Vec3,
+  label?: readonly number[],
 };
 
 /** The elements of one direction can be picked out: they are marked, all others faded. */
@@ -252,7 +252,7 @@ const glyphWidth = (ch: string) => (ch === '(' || ch === ')' ? 0.335 : 0.6);
  * Indices (hkl) with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
  * an SVG text-decoration would sit much too high.
  */
-export function indicesText(hkl: Vec3, x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
+export function indicesText(hkl: readonly number[], x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
   const parts = ['(', ...hkl.map((v) => String(Math.abs(v))), ')'];
   const widths = parts.map((p) => [...p].reduce((sum, ch) => sum + glyphWidth(ch), 0) * size);
   const total = widths.reduce((a, b) => a + b, 0);
@@ -273,7 +273,7 @@ export function indicesText(hkl: Vec3, x: number, y: number, size: number, ancho
  * pole. Poles on top of each other get theirs one below the other.
  */
 function poleLabels(scene: Scene, col: Colors, font: string): string {
-  const places: { x: number, y: number, items: { hkl: Vec3, upper: boolean }[] }[] = [];
+  const places: { x: number, y: number, items: { hkl: readonly number[], upper: boolean }[] }[] = [];
   for (const pole of scene.poles) {
     if (!pole.label) continue;
     const q = project(pole.p);

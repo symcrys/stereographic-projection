@@ -2,9 +2,10 @@
 // content of the stereogram. Without DOM.
 
 import { crystalForms, directionOrbit, distorted, elementsOf, faceAngle, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections, zoneAxisOf } from './core.ts';
-import { combinationOf, crystalOf } from './crystal.ts';
+import { combinationOf, crystalOf, facePattern } from './crystal.ts';
 import { exampleById } from './examples.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
+import { writtenIndices } from './text.ts';
 import { angleBetween, cross, dot, mulVec, normalize, sameLine, scale, sub } from './vectors.ts';
 import { canonicalAxis, inZone, naming, zoneFamilies, zonesOf } from './zones.ts';
 
@@ -117,6 +118,10 @@ export type View = {
   axes: { name: string, dir: Vec3 }[],
   /** the direction picked out in the list of operations (mode 'group'), else null */
   mark: Vec3 | null,
+  /** the indices of a face as they are written: three, or four with hexagonal axes */
+  written: (hkl: readonly number[]) => readonly number[],
+  /** mode 'forms': the triangles of the pattern that shows the face symmetry, else null */
+  pattern: [Vec3, Vec3, Vec3][] | null,
   /** mode 'zones': what is measured on the crystal, else null */
   zones: ZoneView | null,
   scene: Scene,
@@ -224,7 +229,7 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
 }
 
 /** The poles of the mode 'zones': which are drawn, which stand back, which are named and chosen. */
-function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], color: (i: number) => string | undefined): Scene['poles'] {
+function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], color: (i: number) => string | undefined, written: View['written']): Scene['poles'] {
   const has = (list: Vec3[], hkl: Vec3) => list.some((f) => sameFace(f, hkl));
   return form.flatMap((f, i) => {
     const current = state.tool === 'face' && zones.measured.length > 0 && sameFace(f.hkl, zones.measured[zones.measured.length - 1]);
@@ -234,7 +239,7 @@ function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], colo
     // with a zone, or two faces for an angle, the other poles stand back
     const faded = !picked && (state.tool === 'zone' ? zones.shown.length > 0 && !inShown : state.tool === 'angle' && zones.picked.length === 2);
     const named = state.allIndices || state.tool === 'face' || picked || inShown;
-    return [{ p: f.normal, chosen: picked || current, color: color(i), hkl: f.hkl, faded, label: named ? f.hkl : undefined }];
+    return [{ p: f.normal, chosen: picked || current, color: color(i), hkl: f.hkl, faded, label: named ? written(f.hkl) : undefined }];
   });
 }
 
@@ -354,6 +359,11 @@ export function viewOf(state: AppState, col: Colors): View {
   // only the point group shows the list with the mark
   const mark = state.mode === 'group' ? symmetryDirections(state.group).find((d) => d.key === state.mark)?.dir ?? null : null;
   const emphasis = (dir: Vec3) => (mark ? (sameLine(dir, mark) ? { marked: true } : { faded: true }) : {});
+  // with a distortion that lowers the symmetry a₃ is not equivalent to a₁ and a₂ any more
+  const four = state.fourIndices && group.hexagonalAxes && !(distortion && !distortion.keeps);
+  const written: View['written'] = (hkl) => writtenIndices(hkl, four);
+  const turned = (v: Vec3) => (turn ? mulVec(turn, v) : v);
+  const pattern = state.mode === 'forms' && state.facePattern && crystal ? facePattern(crystal.faces, group.operations, { up: turned([0, 0, 1]), side: turned([1, 0, 0]) }) : null;
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,
@@ -363,9 +373,9 @@ export function viewOf(state: AppState, col: Colors): View {
     circles: withElements && group.system === 'cubic' && !(distortion && !distortion.keeps) ? CUBIC_CIRCLES.map((n) => (turn ? mulVec(turn, n) : n)) : [],
     centreAtOrigin: withElements && group.centrosymmetric && !group.axes.some((a) => Math.abs(a.dir[2]) > 1 - 1e-6),
     // the first pole of the orbit is the starting pole (identity)
-    poles: zones ? zonePoles(state, zones, crystal!.body.form, formColor) : !shown ? [] : poles.map((pole, i) => ({
+    poles: zones ? zonePoles(state, zones, crystal!.body.form, formColor, written) : !shown ? [] : poles.map((pole, i) => ({
       p: pole.p, start: !crystal && pole.operations.includes(0), color: crystal ? formColor(i) : state.hands ? handColor(pole, col) : undefined,
-      label: crystal && state.indices ? crystal.body.form[i].hkl : undefined,
+      label: crystal && state.indices ? written(crystal.body.form[i].hkl) : undefined,
     })),
     axisLabels: state.axes ? axes : [],
     // with hexagonal axes a₃ is left out: two basis vectors in the plane and c
@@ -378,5 +388,5 @@ export function viewOf(state: AppState, col: Colors): View {
     const at = (hkl: Vec3) => crystal!.body.form.find((f) => sameFace(f.hkl, hkl))!.normal;
     scene.arc = { from: at(zones.picked[0]), to: at(zones.picked[1]), color: col.accent };
   }
-  return { group, site, poles, crystal, distortion, axes, mark, zones, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
+  return { group, site, poles, crystal, distortion, axes, mark, written, pattern, zones, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }

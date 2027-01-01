@@ -4,8 +4,11 @@ import assert from 'node:assert/strict';
 import { anglesOf, startPole, viewDirections, viewOf } from '../src/scene.ts';
 import { checkState, DEFAULT_STATE } from '../src/state.ts';
 import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
-import { GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
-import { dot } from '../src/vectors.ts';
+import { crystalForms, GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
+import { EXAMPLES } from '../src/examples.ts';
+import { cross, dot, length, sub } from '../src/vectors.ts';
+
+import type { Vec3 } from '../src/vectors.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 
@@ -167,4 +170,93 @@ test('several zones: each further face adds its zone with the first, the last on
   assert.deepEqual(again.zones!.zone!.axis, [0, 1, 0]);
   assert.equal(view({ tool: 'angle', picked }).zones!.picked.length, 2);
   assert.doesNotMatch(drawStereogram(two.scene), /NaN/);
+});
+
+test('face symmetry pattern: one triangle per operation and form, each on a face of the crystal', () => {
+  for (const group of GROUP_IDS) {
+    // the general form and the form {100}, in every group
+    for (const form of ['1,1,1', '1,0,0']) {
+      const v = viewOf({ ...DEFAULT_STATE, mode: 'forms', group, form, facePattern: true }, col);
+      const faces = v.crystal!.faces;
+      assert.equal(v.pattern!.length, v.group.operations.length, `${group} ${form}`);
+      for (const triangle of v.pattern!) {
+        for (const p of triangle) assert.ok(faces.some((f) => !f.closing && Math.abs(dot(f.normal, p) - dot(f.normal, f.verts[0]) - 0.004) < 1e-6), `${group} ${form}`);
+      }
+    }
+  }
+});
+
+test('face symmetry pattern: per form of a combination; only in the mode of the forms', () => {
+  const example = viewOf({ ...DEFAULT_STATE, mode: 'forms', group: 'm-3m', example: 'galena', facePattern: true }, col);
+  assert.equal(example.pattern!.length, new Set(example.crystal!.faces.map((f) => f.form)).size * 48);
+  assert.equal(viewOf({ ...DEFAULT_STATE, mode: 'forms', group: 'm-3m' }, col).pattern, null);
+  assert.equal(viewOf({ ...DEFAULT_STATE, mode: 'zones', group: 'm-3m', facePattern: true }, col).pattern, null);
+  assert.equal(viewOf({ ...DEFAULT_STATE, group: 'm-3m', facePattern: true }, col).pattern, null);
+});
+
+test('four indices (hkil) with hexagonal axes only, i = −(h + k)', () => {
+  const labels = (state: Partial<typeof DEFAULT_STATE>) => viewOf({ ...DEFAULT_STATE, mode: 'forms', fourIndices: true, ...state }, col).scene.poles.map((p) => p.label!);
+  for (const label of labels({ group: '321', form: '1,0,1' })) {
+    assert.equal(label.length, 4);
+    assert.equal(label[0] + label[1] + label[2], 0);
+  }
+  assert.ok(labels({ group: 'mm2', form: '1,1,1' }).every((l) => l.length === 3));
+  assert.ok(labels({ group: '321', form: '1,0,1', fourIndices: false }).every((l) => l.length === 3));
+  assert.match(drawStereogram(viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '6mm', form: '1,0,1', fourIndices: true }, col).scene), /<text[^>]*>\([0-9]{4}\)</);
+});
+
+/** Do two triangles in one plane with normal n have a common point? Separating axis along the normals of their edges. */
+function touch(a: Vec3[], b: Vec3[], n: Vec3): boolean {
+  return ![a, b].some((t) => t.some((p, i) => {
+    const axis = cross(n, sub(t[(i + 1) % 3], p));
+    const on = (u: Vec3[]) => u.map((q) => dot(axis, q));
+    return Math.max(...on(a)) < Math.min(...on(b)) - 1e-9 || Math.max(...on(b)) < Math.min(...on(a)) - 1e-9;
+  }));
+}
+
+test('face symmetry pattern: the triangles do not touch each other and lie inside their faces, without a mirror line of their own', () => {
+  const states = [
+    ...GROUP_IDS.flatMap((group) => crystalForms(group).map((f) => ({ group, form: f.face, example: '' }))),
+    ...EXAMPLES.map((x) => ({ group: x.group, form: '1,1,1', example: x.id })),
+  ];
+  for (const s of states) {
+    const v = viewOf({ ...DEFAULT_STATE, ...s, mode: 'forms', facePattern: true }, col);
+    const name = `${s.group} ${s.example || s.form}`;
+    for (const face of v.crystal!.faces) {
+      if (face.closing) continue;
+      const on = v.pattern!.filter((tri) => tri.every((p) => Math.abs(dot(face.normal, p) - dot(face.normal, face.verts[0]) - 0.004) < 1e-6));
+      on.forEach((tri, i) => {
+        for (const p of tri) {
+          assert.ok(face.verts.every((a, k) => dot(cross(face.normal, sub(face.verts[(k + 1) % face.verts.length], a)), sub(p, a)) > -1e-9), `${name}: outside`);
+        }
+        const sides = [0, 1, 2].map((k) => length(sub(tri[k], tri[(k + 1) % 3]))).sort((a, b) => a - b);
+        assert.ok(sides[0] > 0.003 && sides[1] / sides[0] > 1.5 && sides[2] / sides[1] > 1.1, `${name}: ${sides}`);
+        for (const other of on.slice(i + 1)) assert.ok(!touch(tri, other, face.normal), `${name}: overlap`);
+      });
+    }
+  }
+});
+
+test('face symmetry pattern: it follows the lattice without jumps', () => {
+  // the triangles as a set: their corners, moved by little while c/a changes by a hundredth
+  const moved = (a: Vec3[][], b: Vec3[][]) => Math.max(...a.map((t) => Math.min(...b.map((u) => Math.max(...t.map((p, i) => length(sub(p, u[i]))))))));
+  const corners = (a: Vec3[], b: Vec3[]) => Math.max(...a.map((p) => Math.min(...b.map((q) => length(sub(p, q))))));
+  let compared = 0;
+  for (const [group, form] of [['-1', '1,1,1'], ['4/m', '1,1,1'], ['-62m', '2,1,0'], ['mm2', '0,1,1'], ['4mm', '1,0,1'], ['6mm', '2,1,1'], ['mb', '1,1,1'], ['2/mb', '0,1,0']] as const) {
+    const at = (ca: number) => {
+      const v = viewOf({ ...DEFAULT_STATE, mode: 'forms', group, form, facePattern: true, lattices: { triclinic: { ca }, monoclinic: { ca }, orthorhombic: { ca }, tetragonal: { ca }, hexagonal: { ca } } }, col);
+      return { pattern: v.pattern!, body: v.crystal!.faces.filter((f) => !f.closing).flatMap((f) => f.verts) };
+    };
+    let before = at(0.8);
+    for (let i = 1; i <= 80; i++) {
+      const now = at(0.8 + i / 100);
+      // where other faces close the body from one step to the next, the faces themselves jump
+      if (Math.max(corners(before.body, now.body), corners(now.body, before.body)) < 0.05) {
+        assert.ok(moved(before.pattern, now.pattern) < 0.08, `${group} ${form} at ${(0.8 + i / 100).toFixed(2)}: ${moved(before.pattern, now.pattern)}`);
+        compared++;
+      }
+      before = now;
+    }
+  }
+  assert.ok(compared > 500, `${compared}`);
 });

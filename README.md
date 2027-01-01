@@ -21,7 +21,9 @@ poles and their indices in both drawings, the body with its face normals in 3D, 
 form. An open form is closed in the drawing by further faces, shown in grey. The projection direction turns
 the form inside the sphere. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
-distance of each form, the table of the forms, habit, an explanation and the literature.
+distance of each form, the table of the forms, habit, an explanation and the literature. On request a pattern on
+every face shows the face symmetry, the face normals can be left out, and with hexagonal axes the faces are written
+with four indices (hkil).
 
 The help page behind “?” (`help.html`) says what the app is for, how to use it, with numbered pictures of the
 controls, and gives the background on the subject.
@@ -31,8 +33,7 @@ two faces with its circle, axis and faces, shows with each further face its zone
 face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
 the phone.
 
-The learning units, notes and quiz are still to come. Also not there yet from the app before: for crystal forms
-face symmetry patterns, four indices (hkil).
+The learning units, notes and quiz are still to come.
 
 ## Commands
 
@@ -86,6 +87,9 @@ Shared fonts, styles and controls come from
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |
+| `normals` | crystal forms: the face normals in 3D, `0` or `1` |
+| `pattern` | crystal forms: the pattern of the face symmetry on the faces, `0` or `1` |
+| `hkil` | with hexagonal axes four indices at the faces, `0` or `1` |
 | `bare` | `1`: the 3D construction with the symmetry elements only, or with the form only |
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
