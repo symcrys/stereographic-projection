@@ -138,7 +138,7 @@ export type ZoneView = {
   picked: Vec3[],
   /** the faces measured with the tool 'face' */
   measured: Vec3[],
-  /** the zone of the key data and of the view along its axis: that of the face chosen last */
+  /** the zone of the key data and of the view along its axis: the one marked, else that of the face chosen last */
   zone: ShownZone | null,
   /** all zones shown, `zone` among them */
   shown: ShownZone[],
@@ -215,7 +215,8 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
     // in the order of their axes, so that marking another one does not move them in their list
     if (fixed.size) shown = [...fixed.values()].sort((a, b) => naming(a.axis, b.axis)).map(({ axis, by }) => zoneOf(axis, by)!);
     else if (state.zone) shown = [zoneOf(canonicalAxis(faceOf(state.zone)), null)].filter((z) => z !== null);
-    zone = shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
+    // the current one: that marked in the list of the zones shown, else that of the face chosen last
+    zone = shown.find((z) => z.axis.join(',') === state.zone) ?? shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
   }
   const pair = zone?.by ? [picked[0], zone.by] : picked.length === 2 ? picked : null;
   const angle = pair ? faceAngle(stateParams(state, state.group), pair[0], pair[1]) : null;

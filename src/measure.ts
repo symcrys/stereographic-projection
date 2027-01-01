@@ -147,12 +147,9 @@ export function setUpMeasure(app: App) {
     const family = target.closest<HTMLElement>('button[data-family]');
     // an open family closes, as it says to a screen reader
     if (family) return app.change({ zone: family.getAttribute('aria-expanded') === 'true' ? '' : family.dataset.family!, picked: [] });
-    // the face of a zone shown goes to the end of the chosen ones: its zone is then the current one
+    // of the zones shown one is current
     const current = target.closest<HTMLElement>('button[data-current]')?.dataset.current;
-    if (current) {
-      const picked = [...app.view().zones!.picked.map(key).filter((f) => f !== current), current];
-      return app.change({ picked, zone: zoneOfChosen(picked) });
-    }
+    if (current) return app.change({ zone: current });
     const zone = target.closest<HTMLElement>('button[data-zone]');
     if (zone) return app.change({ zone: zone.dataset.zone === state.zone ? '' : zone.dataset.zone!, picked: [] });
     const row = target.closest('tr')?.querySelector<HTMLElement>('button[data-measured]');
@@ -295,7 +292,7 @@ export function measureData(state: AppState, v: View, crystal: string): string {
   // several zones: which there are, and which one the above is about
   const several = zones.shown.length > 1 ? `<h3>${t('Gezeigte Zonen', 'Zones shown')}</h3>
     <p class="note">${t('Die Angaben oben, der dicke Kreis, der Blick «Zonenachse», Normalen und parallele Kanten gehören zur markierten Zone.', 'The data above, the thick circle, the view “Zone axis”, normals and parallel edges belong to the marked zone.')}</p>
-    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.by!)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${face(a)} × ${face(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
+    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.axis)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${face(a)} × ${face(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
   return `${head(zone ? `Zone ${uvw(zone.axis)}` : t('Zonen', 'Zones'))}${parallel}${facts}${several}
     <h3>${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>${familyList(state, v)}`;
 }

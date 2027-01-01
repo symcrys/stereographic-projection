@@ -84,7 +84,7 @@ export type AppState = {
    * with the first one; with the tool 'angle' the first two count.
    */
   picked: string[];
-  /** Tool 'zone': the axis of the zone shown as 'u,v,w'; '': none. */
+  /** Tool 'zone': the axis of the zone shown, of several the current one, as 'u,v,w'; '': none. */
   zone: string;
   /** Tool 'face': the faces measured so far, as 'h,k,l', in the order of measuring. */
   measured: string[];

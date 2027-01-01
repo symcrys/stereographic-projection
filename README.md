@@ -93,7 +93,7 @@ Shared fonts, styles and controls come from
 | `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
 | `tool` | Zones: `zone` (default), `angle` or `face` |
 | `sel` | Zones: the chosen faces in their order, e.g. `0,0,1;1,1,1`; each further face shows its zone with the first |
-| `zone` | Zones: the axis of the zone shown, `u,v,w` |
+| `zone` | Zones: the axis of the zone shown, of several the current one, `u,v,w` |
 | `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
 | `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
 
