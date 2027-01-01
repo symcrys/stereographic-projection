@@ -40,9 +40,9 @@ here. This file holds only what is specific to this app.
   stereogram is not empty. Opening a unit from the start page and “Overview” each make a new
   entry in the history of the browser, so that “Back” returns. A question of a unit stays as it was left, with answers and
   explanation, until “Next question”.
-- “Try” holds the experiments of the unit, each in steps of guess, button, observation and explanation, and at the end
-  the background in two to four sentences. A single experiment of a unit starts at once; its list comes after it. An
-  experiment stays as it was left. A phone has none: a link to one leads to the reading text of its unit.
+- “Try” holds the experiments of the unit, each in steps of guess, button, observation and explanation; the fixed
+  ones end with the background in two to four sentences. A single experiment of a unit starts at once; its list comes
+  after it. An experiment stays as it was left until the unit is left. A phone has none: a link to one leads to the reading text of its unit.
 - Three modes: tabs in the header, a menu below 720 px; on a phone without “Zones” (a link to it opens “Crystal
   forms”). “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per

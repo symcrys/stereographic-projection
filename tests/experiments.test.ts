@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { checkWalkthroughs, generated } from '@symcrys/app-kit/js/walkthrough.js';
-import { crystalForms, GROUP_IDS, latticeOf, pointGroup, settingsOf } from '../src/core.ts';
+import { crystalForms, faceOrbit, GROUP_IDS, latticeOf, pointGroup, settingsOf } from '../src/core.ts';
 import { EXPERIMENTS } from '../src/experiments.ts';
 import { FACE_COUNT, formTask, placeOf, POLE_COUNT, poleTask } from '../src/experiments-generated.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
@@ -209,6 +209,107 @@ test('experiments 19–22: number of faces, eigensymmetry, distortions', () => {
   assert.ok(polar.group.polar);
 });
 
+/** Text with overbars as minus signs and without other markup, so that symbols and indices can be compared. */
+const signed = (text: string | undefined) => plain((text ?? '').replace(/<span class="ov">([^<]*)<\/span>/g, '-$1'));
+const yes = (is: boolean) => (is ? 'ja' : 'nein');
+const comma = (x: number, digits = 1) => x.toFixed(digits).replace('.', ',');
+const poleCount = (id: string, i: number) => after(id, i).poles.length;
+const faceIndices = (id: string, i: number) => (after(id, i).crystal?.faces ?? []).map((f) => f.hkl.join()).sort();
+const samePoles = (a: ReturnType<typeof see>, b: ReturnType<typeof see>) => a.poles.length === b.poles.length && a.poles.every((p) => b.poles.some((q) => degrees(p.p, q.p) < 1e-4));
+const zoneFaces = (i: number) => (after('zone-axis', i).zones?.zone?.faces ?? []).map((f) => f.join());
+const where = (v: ReturnType<typeof see>) => (up(v) && down(v) ? 'oben und unten' : up(v) ? 'nur in der oberen Halbkugel' : 'auf dem Grundkreis');
+const kindOf = (id: string, i: number) => { const c = after(id, i).crystal; assert.ok(c && !c.example, id); return c.kind; };
+const tiltOfC = () => Math.min(...after('axis-and-normal', 0).poles.map((p) => degrees(p.p, C)));
+const edges = (i: number) => degrees(after('axial-ratio', i).poles.find((p) => p.p[2] > 0)?.p as Vec3, C);
+
+/** The right answer of every step with a guess, calculated by the app. A step missing here fails the test. */
+const ANSWERS: Record<string, () => string> = {
+  'axial-ratio 1': () => yes(faceIndices('axial-ratio', 0).join(';') !== faceIndices('axial-ratio', 1).join(';')),
+  'rho-45 0': () => `${Math.round(100 * Math.tan((degrees(after('rho-45', 0).poles[0].p, C) * Math.PI) / 360))} % des Radius`,
+  'normal-angle 0': () => `${comma(after('normal-angle', 0).zones?.angle as number)}°`,
+  'rotoinversion 0': () => String(poleCount('rotoinversion', 0)),
+  'rotoinversion 1': () => String(poleCount('rotoinversion', 1)),
+  'order-432 0': () => String(after('order-432', 0).group.order),
+  'subgroup 0': () => yes(after('subgroup', 0).group.axes.filter((a) => Math.abs(a.dir[2]) < 1e-9).length >= pointGroup('321').axes.filter((a) => Math.abs(a.dir[2]) < 1e-9).length),
+  'metric 0': () => (after('metric', 0).group.system === 'cubic' ? 'ja' : 'nein, er bleibt tetragonal'),
+  'above-below-222 0': () => ['alle oben', '', 'einer oben, zwei unten', 'alle unten'][down(after('above-below-222', 0))],
+  'inversion-2m 0': () => String(after('inversion-2m', 0).group.order),
+  'mirrors-of-3bar 0': () => yes(after('mirrors-of-3bar', 0).group.mirrors.length > 0),
+  'mirrors-of-3bar 1': () => String(poleCount('mirrors-of-3bar', 1)),
+  'symbol-432 0': () => {
+    const threefold = after('symbol-432', 0).group.axes.filter((a) => a.symbol === '3');
+    const diagonal = threefold.every((a) => Math.abs(Math.abs(a.dir[0]) - Math.abs(a.dir[1])) < 1e-9 && Math.abs(Math.abs(a.dir[0]) - Math.abs(a.dir[2])) < 1e-9);
+    return threefold.length === 4 && diagonal ? 'vier 3-zählige Achsen entlang der Raumdiagonalen' : '';
+  },
+  ...Object.fromEntries([0, 1, 2].map((i) => [`chiral ${i}`, () => {
+    const all = after('chiral', i).poles, same = all.filter((p) => p.proper).length;
+    return same === all.length ? `alle ${same}` : String(same);
+  }])),
+  'laue 0': () => pointGroup('-4').laue,
+  ...Object.fromEntries([0, 1, 2].map((i) => [`prism-pyramid ${i}`, () => where(after('prism-pyramid', i))])),
+  'face-symmetry 1': () => yes(kindOf('face-symmetry', 0).faceSymmetry === kindOf('face-symmetry', 1).faceSymmetry),
+  'cube-along-111 0': () => {
+    // the view holds the group turned with the cube: the axis in the centre is the one along the projection direction
+    const centre = after('cube-along-111', 0).group.axes.find((a) => Math.abs(a.dir[2]) > 1 - 1e-9);
+    return (centre?.symbol ?? '').replace('-', '');
+  },
+  'zone-axis 0': () => {
+    const at = zoneFaces(0).map((f) => f.split(',').map(Number)); // cubic: the indices are the components of the normal
+    return at.length && at.every((n) => n[2] === 0) ? 'die Flächen parallel zu [001]' : '';
+  },
+  'zone-axis 1': () => yes(['0,0,1', '1,1,0', '1,1,1'].every((f) => zoneFaces(1).includes(f))),
+  'axis-and-normal 0': () => (tiltOfC() < 0.1 ? 'ja' : 'nein, daneben'),
+  'face-distance 1': () => yes(!samePoles(after('face-distance', 0), after('face-distance', 1))),
+  'face-distance 2': () => (poleCount('face-distance', 1) - poleCount('face-distance', 2) === 8 ? 'Acht Pole verschwinden' : 'Das Stereogramm bleibt gleich'),
+  'quartz 0': () => yes(after('quartz', 0).group.system === 'hexagonal'),
+  'four-indices 0': () => {
+    const v = after('four-indices', 0);
+    return `(${v.written((v.crystal?.faces ?? []).find((f) => f.hkl.join() === '1,1,0')?.hkl as Vec3).join('')})`;
+  },
+  ...Object.fromEntries([0, 1, 2].map((i) => [`pole-position ${i}`, () => String(poleCount('pole-position', i))])),
+  ...Object.fromEntries([0, 1].map((i) => [`face-count ${i}`, () => String(kindOf('face-count', i).faces)])),
+  'eigensymmetry 0': () => kindOf('eigensymmetry', 0).eigensymmetry,
+  'stretching 0': () => (after('stretching', 0).group.symbol === '4/mmm' && !after('stretching', 0).distortion ? 'nein, nur die Lage der Pole' : 'ja, sie wird orthorhombisch'),
+  'stretching 1': () => `es bleibt ${after('stretching', 1).distortion?.symbol}`,
+  'stretching 2': () => after('stretching', 2).distortion?.symbol ?? '',
+  'batio3 0': () => { const { symbol } = after('batio3', 0).distortion ?? {}; return symbol === '4mm' ? 'ja, es bleibt 4mm' : `nein, es bleibt ${symbol}`; },
+};
+
+test('experiments: every right answer is the one the app calculates', () => {
+  const steps = EXPERIMENTS.flatMap((x) => (generated(x) ? [] : x.steps.flatMap((s, i) => (s.guess ? [{ key: `${x.id} ${i}`, s }] : []))));
+  assert.deepEqual(steps.map(({ key }) => key).sort(), Object.keys(ANSWERS).sort());
+  for (const { key, s } of steps) assert.equal(signed(right(s)), ANSWERS[key](), key);
+});
+
+/** What is counted or measured in the observations, calculated by the app; the texts are searched for such numbers. */
+const MEASURED: Record<string, () => string[]> = {
+  'axial-ratio 0': () => [comma(edges(0))],
+  'axial-ratio 1': () => [comma(edges(1))],
+  'rho-45 0': () => [ANSWERS['rho-45 0']().split(' ')[0]],
+  'normal-angle 0': () => [comma(after('normal-angle', 0).zones?.angle as number)],
+  ...Object.fromEntries(['rotoinversion 0', 'rotoinversion 1', 'order-432 0', 'above-below-222 0', 'inversion-2m 0', 'mirrors-of-3bar 1', 'pole-position 0', 'pole-position 1', 'face-count 0', 'face-count 1']
+    .map((key) => { const [id, i] = key.split(' '); return [key, () => [String(poleCount(id, Number(i)))]]; })),
+  'chiral 0': () => [String(poleCount('chiral', 0))],
+  'chiral 1': () => [String(poleCount('chiral', 1))],
+  'chiral 2': () => [String(after('chiral', 2).poles.filter((p) => p.proper).length)],
+  'zone-axis 0': () => [String(zoneFaces(0).length)],
+  'axis-and-normal 0': () => [comma(tiltOfC())],
+  'pole-position 2': () => [String(after('pole-position', 2).group.order)],
+};
+
+test('experiments: the numbers in the observations are those of the app', () => {
+  for (const x of EXPERIMENTS) {
+    if (generated(x)) continue;
+    x.steps.forEach((s, i) => {
+      const found = plain(s.observation).match(/\d+(?:,\d+)?(?= ?(?:°|%|Pole|Flächen|Operationen))/g) ?? [];
+      assert.deepEqual(found, MEASURED[`${x.id} ${i}`]?.() ?? [], `${x.id} ${i}`);
+    });
+  }
+  // six poles of quartz in azimuths 60° apart, as the question says
+  const around = after('quartz', 0).poles.filter((p) => p.p[2] > 1e-6).map((p) => (Math.atan2(p.p[1], p.p[0]) * 180) / Math.PI).sort((a, b) => a - b);
+  around.forEach((az, i) => near((around[(i + 1) % 6] - az + 360) % 360, 60, 1e-4));
+});
+
 test('number of poles: every task agrees with what the app shows', () => {
   const g = POLE_COUNT as Generated;
   for (const param of g.params()) {
@@ -247,6 +348,14 @@ test('number of faces: every task agrees with what the app shows', () => {
     assert.equal(right(s), String(form.faces), param);
     assert.ok((s.guess?.length ?? 0) >= 2, param);
     assert.equal(form.faces * placeOf(form.faceSymmetry).order, group.order, param);
+    // where another setting has another number for the same indices, the question names the setting
+    const id = param.split(':')[0];
+    for (const other of settingsOf(group.symbol)) {
+      const there = crystalForms(other).find((f) => faceOrbit(other, form.hkl).some((g2) => f.face === g2.join()));
+      if (other === id || group.symbol === id || there?.faces === form.faces) continue;
+      const q = signed(s.question);
+      assert.ok(q.includes(group.system === 'monoclinic' ? `eindeutige Achse ${id.slice(-1)}` : `Aufstellung ${id}`), `${param}: ${q}`);
+    }
   }
   const questions = g.params().map((p) => g.make(p)[0].question);
   assert.equal(new Set(questions).size, questions.length);
@@ -264,6 +373,9 @@ test('experiments in English: the same structure, no German text', () => {
     const e = english[i], steps = generated(x) ? x.params().flatMap((p) => x.make(p)) : x.steps;
     assert.equal(e.id, x.id);
     assert.deepEqual(JSON.parse(JSON.stringify(e.steps.map(shape))), JSON.parse(JSON.stringify(steps.map(shape))), x.id);
+    // the same numbers and symbols in both languages, in the same order or not
+    const numbers = (step: Step) => [step.question, ...(step.guess ?? []), step.action?.text, step.observation, step.explanation].map((text) => (signed(text).replace(/(\d),(\d)/g, '$1.$2').replace(/\b(two|three|four|six|sechs)(?=fold|zählig)/g, (_, n: string) => String({ two: 2, three: 3, four: 4, six: 6, sechs: 6 }[n])).match(/-?\d+(?:\.\d+)?/g) ?? []).sort().join(' '));
+    e.steps.forEach((step, j) => assert.deepEqual(numbers(step), numbers(steps[j]), `${x.id}, step ${j + 1}`));
     for (const text of [e.title, ...e.steps.flatMap((s) => [s.question, ...(s.guess ?? []), s.action?.text ?? '', s.observation ?? '', s.explanation ?? ''])]) {
       assert.ok(!german.test(plain(text)), `${x.id}: ${text}`);
     }

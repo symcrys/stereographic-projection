@@ -30,7 +30,7 @@ export const TIPS: Record<string, string> = {
   'e-tab-read': t('Der Lesetext der Einheit.', 'The reading text of the unit.'),
   'e-tab-try': t('Die Experimente der Einheit.', 'The experiments of the unit.'),
   'e-tab-check': t('Die Fragen zur Einheit.', 'The questions on the unit.'),
-  'e-next': t('Zum nächsten Abschnitt oder zu den Fragen.', 'On to the next section or to the questions.'),
+  'e-next': t('Zum nächsten Abschnitt oder zu den Experimenten.', 'On to the next section or to the experiments.'),
   'tab-group': t('Symmetrie einer Punktgruppe an einem Objekt.', 'The symmetry of a point group on an object.'),
   'tab-forms': t('Die Kristallformen der Punktgruppen.', 'The crystal forms of the point groups.'),
   'tab-zones': t('Zonen, Winkel und Flächen an einem Kristall messen.', 'Measure zones, angles and faces on a crystal.'),

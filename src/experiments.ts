@@ -1,7 +1,7 @@
 // Experiments of the units of “Learn”, step “Try”, and of the help page: guess first, then set the app with a button,
 // compare and read the background. Only data (without DOM), loaded on demand. They stand in the order of the units
 // (units.ts says which unit has which); the generated ones are in experiments-generated.ts.
-// Every experiment ends with its background. The statements are those of the sections of the notes named in `notes`,
+// Every fixed experiment ends with its background. The statements are those of the sections of the notes named in `notes`,
 // sources there; what the app shows is compared with its own calculation in tests/experiments.test.ts.
 
 import { t } from '@symcrys/app-kit/js/language.js';
@@ -119,8 +119,8 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
         notes: 'punktgruppe',
       },
       background('punktgruppe',
-        `Die Ordnung einer Gruppe zählt Operationen, nicht Symmetrieelemente. Sie ist auch die Flächenzahl der allgemeinen Form: So viele Bilder entstehen aus einer Fläche, die auf keinem Symmetrieelement liegt. 432 hat halb so viele Operationen wie ${hm('m-3m')}, die Gruppe des Würfels, nämlich genau deren Drehungen.`,
-        `The order of a group counts operations, not symmetry elements. It is also the number of faces of the general form: that many images arise from a face that lies on no symmetry element. 432 has half as many operations as ${hm('m-3m')}, the group of the cube, namely exactly its rotations.`),
+        `Die Ordnung einer Gruppe zählt Operationen, nicht Symmetrieelemente. Sie ist auch die Flächenzahl der allgemeinen Form: So viele Bilder entstehen aus einer Fläche, deren Pol auf keinem Symmetrieelement liegt. 432 hat halb so viele Operationen wie ${hm('m-3m')}, die Gruppe des Würfels, nämlich genau deren Drehungen.`,
+        `The order of a group counts operations, not symmetry elements. It is also the number of faces of the general form: that many images arise from a face whose pole lies on no symmetry element. 432 has half as many operations as ${hm('m-3m')}, the group of the cube, namely exactly its rotations.`),
     ],
   },
   {
@@ -140,8 +140,8 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
         observation: t('Drei 2-zählige Achsen in der Projektionsebene, keine Spiegelebene.', 'Three twofold axes in the projection plane, no mirror plane.'),
       },
       background('punktgruppe',
-        'Eine Untergruppe ist eine Teilmenge der Operationen, die für sich wieder eine Gruppe ist. Im Stereogramm erkennt man sie daran, dass ihr Symmetriegerüst ganz im Gerüst der grösseren Gruppe enthalten ist. Wichtig wird das bei Verzerrungen: Streckt man einen Kristall, sinkt seine Symmetrie auf eine Untergruppe.',
-        'A subgroup is a subset of the operations that is again a group by itself. In the stereogram you recognise it because its symmetry diagram is contained completely in that of the larger group. This matters for distortions: when a crystal is stretched, its symmetry drops to a subgroup.'),
+        'Eine Untergruppe ist eine Teilmenge der Operationen, die für sich wieder eine Gruppe ist. Im Stereogramm erkennt man sie daran, dass ihr Symmetriegerüst ganz im Gerüst der grösseren Gruppe enthalten ist. Wichtig wird das bei Verzerrungen: Streckt man einen Kristall, kann seine Symmetrie auf eine Untergruppe sinken.',
+        'A subgroup is a subset of the operations that is again a group by itself. In the stereogram you recognise it because its symmetry diagram is contained completely in that of the larger group. This matters for distortions: when a crystal is stretched, its symmetry can drop to a subgroup.'),
     ],
   },
   {
@@ -394,7 +394,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
         question: t(`Ein trikliner Kristall wird entlang der <i>c</i>-Achse projiziert; sie durchstösst das Stereogramm in der Mitte. Liegt der Pol der Fläche ${face(0, 0, 1)} ebenfalls in der Mitte?`, `A triclinic crystal is projected along the <i>c</i> axis, which meets the stereogram in the centre. Is the pole of the face ${face(0, 0, 1)} in the centre too?`),
         guess: [t('ja', 'yes'), t('nein, daneben', 'no, beside it')], correct: 1,
         action: { text: t('Triklinen Kristall mit Kristallachsen zeigen', 'Show a triclinic crystal with the crystal axes'), hash: '#m=forms&g=-1&ex=pinacoidal&axes=1' },
-        observation: t(`Die <i>c</i>-Achse liegt in der Mitte, der Pol von ${face(0, 0, 1)} knapp 16° daneben. Auch die <i>b</i>-Achse und der Pol von ${face(0, 1, 0)} liegen nicht aufeinander.`, `The <i>c</i> axis is in the centre, the pole of ${face(0, 0, 1)} almost 16° beside it. The <i>b</i> axis and the pole of ${face(0, 1, 0)} do not coincide either.`),
+        observation: t(`Die <i>c</i>-Achse liegt in der Mitte, der Pol von ${face(0, 0, 1)} rund 15,5° daneben. Auch die <i>b</i>-Achse und der Pol von ${face(0, 1, 0)} liegen nicht aufeinander.`, `The <i>c</i> axis is in the centre, the pole of ${face(0, 0, 1)} about 15.5° beside it. The <i>b</i> axis and the pole of ${face(0, 1, 0)} do not coincide either.`),
         explanation: t(`${face(0, 0, 1)} ist parallel zu <i>a</i> und <i>b</i>, ihre Normale steht also senkrecht auf beiden. Die <i>c</i>-Achse tut das nur, wenn α = β = 90° ist; hier sind α = 82° und β = 104°.`, `${face(0, 0, 1)} is parallel to <i>a</i> and <i>b</i>, so its normal is perpendicular to both. The <i>c</i> axis is so only if α = β = 90°; here α = 82° and β = 104°.`),
         notes: 'nichtkubisch',
       },
@@ -438,7 +438,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
     id: 'quartz', mode: 'forms', chapter: 9, title: t('Quarz sieht hexagonal aus', 'Quartz looks hexagonal'),
     steps: [
       {
-        question: t('Im Stereogramm dieses Quarzkristalls liegen oben sechs Pole im Abstand von 60°, alle gleich weit von der Mitte. Ist Quarz deshalb hexagonal?', 'In the stereogram of this quartz crystal, six poles lie above, 60° apart and all at the same distance from the centre. Is quartz therefore hexagonal?'),
+        question: t('Im Stereogramm dieses Quarzkristalls liegen oben sechs Pole, um je 60° um <i>c</i> gegeneinander gedreht und alle gleich weit von der Mitte. Ist Quarz deshalb hexagonal?', 'In the stereogram of this quartz crystal, six poles lie above, each turned by 60° about <i>c</i> from the next and all at the same distance from the centre. Is quartz therefore hexagonal?'),
         guess: YES_NO, correct: 1,
         action: { text: t('Quarz mit Prisma und zwei Rhomboedern zeigen', 'Show quartz with prism and two rhombohedra'), hash: '#m=forms&g=321&ex=quartz-right&dist=1,1.25,1.15,2,2' },
         observation: t('Das Symmetriegerüst hat in der Mitte eine 3-zählige Achse; die Punktgruppe ist 32.', 'The symmetry diagram has a threefold axis in the centre; the point group is 32.'),
@@ -468,8 +468,8 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
         observation: t(`Jetzt stehen ${face(1, 1, 0)} und ${face(2, -1, 0)} nebeneinander. Dass sie gleichwertig sind, sieht man ihnen nicht mehr an.`, `Now ${face(1, 1, 0)} and ${face(2, -1, 0)} are neighbours. You can no longer see that they are equivalent.`),
       },
       background('hkil',
-        'Der vierte Index bezieht sich auf eine dritte Achse in der Ebene von <i>a</i> und <i>b</i>, die mit beiden 120° einschliesst. Er bringt nichts Neues hinzu, macht aber gleichwertige Flächen an den gleichen Ziffern erkennbar. Das gilt für Flächen; eine Richtung [<i>uvw</i>] lässt sich nicht auf dieselbe Weise umschreiben.',
-        'The fourth index refers to a third axis in the plane of <i>a</i> and <i>b</i> that makes 120° with both. It adds nothing new, but makes equivalent faces recognisable by their equal digits. This holds for faces; a direction [<i>uvw</i>] cannot be rewritten in the same way.'),
+        `Der vierte Index bezieht sich auf eine dritte Achse in der Ebene von <i>a</i> und <i>b</i>, die mit beiden 120° einschliesst. Er bringt nichts Neues hinzu, aber gleichwertige Flächen haben damit immer die gleichen Ziffern. Umgekehrt gilt das nicht: Beim Quarz sind ${form(1, 0, -1, 1)} und ${form(0, 1, -1, 1)} zwei verschiedene Formen. Eine Richtung [<i>uvw</i>] lässt sich nicht auf dieselbe Weise umschreiben.`,
+        `The fourth index refers to a third axis in the plane of <i>a</i> and <i>b</i> that makes 120° with both. It adds nothing new, but with it equivalent faces always have the same digits. The converse does not hold: in quartz, ${form(1, 0, -1, 1)} and ${form(0, 1, -1, 1)} are two different forms. A direction [<i>uvw</i>] cannot be rewritten in the same way.`),
     ],
   },
   // ---------------------------------------------------------------- unit 18

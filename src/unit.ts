@@ -314,7 +314,7 @@ export function setUpUnit(app: UnitApp) {
   });
 
   // ------------------------------------------------------------------ Try: experiments
-  /** The card of a unit, kept with the experiment that runs in it. */
+  /** The card of a unit, kept with the experiment that runs in it until the unit is left. */
   type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void };
   const cards = new Map<number, Card>();
 
@@ -578,6 +578,7 @@ export function setUpUnit(app: UnitApp) {
         tabOf = {};
         part = 0;
         levelOf.delete(n);
+        cards.clear(); // the drawing and the progress may have changed since: a card left earlier would no longer fit them
         showData();
         app.remember(n);
         const unit = UNITS[n - 1];

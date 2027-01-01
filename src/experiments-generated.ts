@@ -101,10 +101,17 @@ export const POLE_COUNT: AppExperiment = {
   },
 };
 
+/** The setting, where the symbol in the question does not name it: the same indices may give another form there. */
+function settingText(id: GroupId): string {
+  const { symbol, system } = pointGroup(id);
+  if (settingsOf(symbol).length < 2 || symbol === id) return '';
+  return system === 'monoclinic' ? t(`eindeutige Achse <i>${id.slice(-1)}</i>, `, `unique axis <i>${id.slice(-1)}</i>, `) : t(`Aufstellung ${hmHTML(id)}, `, `setting ${hmHTML(id)}, `);
+}
+
 /** A form task: group and indices of the face. */
 export function formTask(param: string) {
   const [id, face] = param.split(':') as [GroupId, string];
-  return { group: pointGroup(id), form: crystalForms(id).find((f) => f.face === face) as CrystalFormKind, hash: `#m=forms&g=${id}&f=${face}&open=1` };
+  return { group: pointGroup(id), setting: settingText(id), form: crystalForms(id).find((f) => f.face === face) as CrystalFormKind, hash: `#m=forms&g=${id}&f=${face}&open=1` };
 }
 
 let formParams: string[] | undefined;
@@ -116,11 +123,11 @@ export const FACE_COUNT: AppExperiment = {
     return formParams;
   },
   make(param: string) {
-    const { group, form, hash } = formTask(param);
+    const { group, setting, form, hash } = formTask(param);
     const { order, plain } = placeOf(form.faceSymmetry);
     const name = `{${hklHTML(form.hkl)}}`, n = group.order, symbol = hmHTML(group.symbol);
     return [{
-      question: t(`Wie viele Flächen hat die Form ${name} in ${symbol} (${n} Operationen)?`, `How many faces does the form ${name} have in ${symbol} (${n} operations)?`),
+      question: t(`Wie viele Flächen hat die Form ${name} in ${symbol} (${setting}${n} Operationen)?`, `How many faces does the form ${name} have in ${symbol} (${setting}${n} operations)?`),
       ...answers(form.faces, n, [n, form.faces * 2, form.faces / 2, n / 2, order, n / 4]),
       action: { text: t(`${name} in ${symbol} zeigen`, `Show ${name} in ${symbol}`), hash },
       observation: t(`${form.faces} Flächen: ${formName(form)}.`, `${form.faces} faces: ${formName(form)}.`),
