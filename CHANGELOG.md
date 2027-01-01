@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
   by the code of the app and “Open in the app” at the figures; usable offline. The app does not link to them yet.
+- Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions on three levels, with pictures drawn by
+  the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
+  chapter of the notes links to its questions. The app does not link to the quiz yet.
 - Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zone with the first
   one, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
   stand together under “In the picture”, each to be taken away on its own. “Angle” shows the angle between two face normals (with the angle between the faces), “Face” azimuth φ

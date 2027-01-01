@@ -1,0 +1,11 @@
+/* Styles of quiz.html: first the shared ones, then its own (they override). */
+@import '@symcrys/app-kit/fonts/fonts.css';
+@import '@symcrys/app-kit/css/base.css';
+@import '@symcrys/app-kit/css/quiz.css';
+@import './family.css';
+@import './drawings.css';
+/* Cards, selected controls and buttons in the colours of the family */
+.card, a.linkcopy, button.linkcopy { background: var(--card); }
+/* a phone only asks and answers: no progress shown; it can still be deleted */
+html[data-phone] :is(#tally-card h3, #tally, #tally-card .hint > span, .level .done) { display: none; }
+.seg input:checked + span, .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }

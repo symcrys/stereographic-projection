@@ -55,6 +55,8 @@ export type Scene = {
   /** the great circle through two face poles, with the arc between them */
   arc?: { from: Vec3, to: Vec3, color: string },
   axisLabels: { name: string, dir: Vec3 }[],
+  /** size of the pole symbols, 1 as in the app */
+  poleScale?: number,
   /** the axis cross at the upper left: the crystal axes by which the drawing is oriented */
   cross: { name: string, dir: Vec3 }[],
 };
@@ -448,13 +450,14 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   out.push(poleLabels(scene, col, font));
 
   // poles
+  const k = scene.poleScale ?? 1;
   for (const pole of scene.poles) {
     const q = project(pole.p);
     const color = pole.faded ? col.muted : pole.color ?? col.ink;
     const pale = pole.faded ? ' opacity="0.4"' : '';
     out.push(q.upper
-      ? `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="${color}"${pale}/>`
-      : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="6.2" fill="none" stroke="${color}" stroke-width="1.6"${pale}/>`);
+      ? `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(4.2 * k)}" fill="${color}"${pale}/>`
+      : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(6.2 * k)}" fill="none" stroke="${color}" stroke-width="${f(1.6 * k)}"${pale}/>`);
     if (pole.start) out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="11" fill="none" stroke="${col.accent}" stroke-width="2" stroke-dasharray="3 2.5"/>`);
   }
   if (scene.cross.length) out.push(axisCross(scene.cross, col, font, crossTransform(viewBox)));
