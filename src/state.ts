@@ -2,7 +2,9 @@
 // checkState, so that every field has a valid value.
 
 import { exampleById } from './examples.ts';
-import { canonicalAxis, zoneOfChosen } from './zones.ts';
+import { canonicalAxis, isZoneOf, zoneOfChosen } from './zones.ts';
+
+import type { Vec3 } from './vectors.ts';
 import { projectionsOf } from './projection.ts';
 import { crystalForms, faceOrbit, FREE_RANGE, freeParams, isCell, isGroupId, LATTICE_PARAMS, LATTICE_RANGE, latticeDefaults, latticeParams, pointGroup, reducedDirection, stretchDirections, symmetryDirections, SYSTEMS } from './core.ts';
 
@@ -227,8 +229,11 @@ export function checkState(raw: unknown): AppState {
   const faces = facesOf(s);
   s.picked = keptFaces(r.picked, faces);
   s.measured = keptFaces(r.measured, faces);
-  s.zone = keptAxis(r.zone);
-  s.zonesByAxis = Array.isArray(r.zonesByAxis) ? [...new Set(r.zonesByAxis.map(keptAxis).filter(Boolean))] : [];
+  // only zones of this crystal: two of its faces that are not parallel lie in it
+  const indices = [...faces].map((f) => f.split(',').map(Number) as Vec3);
+  const keptZone = (value: unknown) => { const axis = keptAxis(value); return axis && isZoneOf(axis.split(',').map(Number) as Vec3, indices) ? axis : ''; };
+  s.zone = keptZone(r.zone);
+  s.zonesByAxis = Array.isArray(r.zonesByAxis) ? [...new Set(r.zonesByAxis.map(keptZone).filter(Boolean))] : [];
   // a link or a stored state that names its zone by `zone` alone, without a face that fixes it
   if (s.zone && !s.zonesByAxis.length && !s.picked.slice(1).some((f) => zoneOfChosen([s.picked[0], f]) === s.zone)) s.zonesByAxis = [s.zone];
   s.atFace = typeof r.atFace === 'string' && s.measured.includes(r.atFace) ? r.atFace : '';

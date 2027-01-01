@@ -14,7 +14,7 @@ const OTHER: AppState = {
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
-  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', zonesByAxis: ['1,0,0'], measured: ['-1,1,0'], atFace: '-1,1,0', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
+  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', zonesByAxis: ['0,0,1'], measured: ['-1,1,0'], atFace: '-1,1,0', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,
 };
 /** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };
@@ -64,6 +64,9 @@ test('link and storage: the mode of the zones', () => {
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&zone=0,0,1')?.zonesByAxis, ['0,0,1']);
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&sel=1,0,0;0,1,0&zone=0,0,1')?.zonesByAxis, []);
   assert.deepEqual(stateOfHash('#m=zones&ex=galena&zones=0,0,2;x;0,0,1;1,0,0')?.zonesByAxis, ['0,0,1', '1,0,0']);
+  // an axis that is no zone of this crystal is not kept
+  assert.deepEqual(stateOfHash('#m=zones&ex=galena&zone=7,5,3&zones=7,5,3;0,0,1')?.zonesByAxis, ['0,0,1']);
+  assert.equal(stateOfHash('#m=zones&ex=galena&zone=7,5,3')?.zone, '');
   // the mark of a measurement is one of the faces measured
   assert.equal(stateOfHash('#m=zones&ex=galena&faces=1,1,1;0,1,1&at=1,1,1')?.atFace, '1,1,1');
   assert.equal(stateOfHash('#m=zones&ex=galena&faces=0,1,1&at=1,1,1')?.atFace, '');

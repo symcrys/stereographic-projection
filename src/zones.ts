@@ -36,6 +36,12 @@ export function zonesOf(faces: readonly Vec3[]): Zone[] {
   return [...zones.values()].filter((z) => z.faces.length >= ZONE_MIN_FACES);
 }
 
+/** Is [uvw] a zone of a crystal with these faces: do two of them that are not parallel lie in it? */
+export function isZoneOf(uvw: Vec3, faces: readonly Vec3[]): boolean {
+  const own = faces.filter((f) => inZone(f, uvw));
+  return own.some((f) => zoneAxisOf(own[0], f) !== null);
+}
+
 /** The zones that a face has with the other faces of a crystal. */
 export function zonesThrough(face: Vec3, faces: readonly Vec3[]): Zone[] {
   const zones = new Map<string, Zone>();

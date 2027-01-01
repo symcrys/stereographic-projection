@@ -290,7 +290,7 @@ function measurements(v: View, head: (title: string) => string, normal: (hkl: Ve
   const rows = zones.measured.map((f, i) => {
     const b = angles(normal(f));
     const remove = t(`Messung von (${v.written(f).join(' ')}) wegnehmen`, `Remove the measurement of (${v.written(f).join(' ')})`);
-    return `<tr${key(f) === key(current) ? ' class="on"' : ''}><td class="num">${i + 1}</td><th scope="row"><button type="button" data-measured="${key(f)}">${face(f)}</button></th><td class="num">${b.phi}</td><td class="num">${b.rho}</td><td><button type="button" class="drop" data-unmeasure="${key(f)}" aria-label="${remove}">×</button></td></tr>`;
+    return `<tr${key(f) === key(current) ? ' class="on"' : ''}><td class="num">${i + 1}</td><th scope="row"><button type="button" data-measured="${key(f)}" aria-current="${key(f) === key(current)}">${face(f)}</button></th><td class="num">${b.phi}</td><td class="num">${b.rho}</td><td><button type="button" class="drop" data-unmeasure="${key(f)}" aria-label="${remove}">×</button></td></tr>`;
   }).join('');
   const n = zones.measured.length, all = zones.faces.length;
   return `${head(`${t('Fläche', 'Face')} ${face(current)}`)}
@@ -305,8 +305,11 @@ function picture(v: View): string {
   const zones = v.zones!, face = faceWith(v), zone = zones.zone;
   const [a] = zones.picked;
   if (!zones.shown.length) {
-    const hint = a ? t(`Zu ${face(a)} eine zweite Fläche antippen oder unten eine Zone wählen.`, `Tap a second face for ${face(a)} or pick a zone below.`)
-      : t('Noch keine Zone. Zwei Flächen antippen oder unten eine Zone wählen.', 'No zone yet. Tap two faces or pick a zone below.');
+    // without a list there is nothing to pick below
+    const listed = zones.families.length > 0;
+    const hint = a ? (listed ? t(`Zu ${face(a)} eine zweite Fläche antippen oder unten eine Zone wählen.`, `Tap a second face for ${face(a)} or pick a zone below.`) : t(`Zu ${face(a)} eine zweite Fläche antippen.`, `Tap a second face for ${face(a)}.`))
+      : listed ? t('Noch keine Zone. Zwei Flächen antippen oder unten eine Zone wählen.', 'No zone yet. Tap two faces or pick a zone below.')
+      : t('Noch keine Zone. Zwei Flächen antippen.', 'No zone yet. Tap two faces.');
     return `<h3>${t('Im Bild', 'In the picture')} (0)</h3><p class="note">${hint}</p>`;
   }
   const data = (z: ShownZone) => {
@@ -356,6 +359,6 @@ export function measureData(state: AppState, v: View, crystal: string): string {
       : t(`${face(a)} und ${face(last)} sind parallel und liegen in vielen Zonen zugleich. Eine Fläche wählen, die nicht parallel zu ${face(a)} ist.`, `${face(a)} and ${face(last)} are parallel and lie in many zones at once. Choose a face that is not parallel to ${face(a)}.`)}</p>`;
   return `${head(t('Zonen', 'Zones'))}${parallel}${picture(v)}
     <h3 class="cataloguehead">${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>
-    <p class="note">${t('Antippen legt eine Zone ins Bild oder nimmt sie weg.', 'Tap a zone to put it into the picture or to take it away.')}</p>
+    ${zones.families.length ? `<p class="note">${t('Antippen legt eine Zone ins Bild oder nimmt sie weg.', 'Tap a zone to put it into the picture or to take it away.')}</p>` : ''}
     ${familyList(state, v)}`;
 }

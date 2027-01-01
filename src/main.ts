@@ -622,14 +622,24 @@ function crystalName(v: View) {
 function keyData(v: View, col: Colors) {
   if (v.zones) {
     const info = $('info');
-    // a button of the list keeps the focus; what a × takes away gives it to a neighbour
+    // a button of the list keeps the focus; after a × the entry that moved into its place takes it, not the × itself,
+    // so that a second press of Enter takes nothing else away
     const active = info.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
     const { family, zone, measured, current, drop, unmeasure } = active?.dataset ?? {};
     const name = active?.closest('li')?.querySelector<HTMLElement>('button[data-family]')?.dataset.family;
-    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, current && `[data-current="${current}"]`, drop && `[data-zone="${drop}"]`, drop && '[data-current]', drop && '[data-family]', unmeasure && '[data-measured]', name && `[data-family="${name}"]`].filter(Boolean) as string[];
+    const kind = drop ? 'current' : unmeasure ? 'measured' : '';
+    const at = kind ? [...info.querySelectorAll(drop ? '[data-drop]' : '[data-unmeasure]')].indexOf(active!) : -1;
+    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, current && `[data-current="${current}"]`, name && `[data-family="${name}"]`].filter(Boolean) as string[];
     info.innerHTML = measureData(state, v, crystalName(v));
     placeHelp();
-    refocus.map((s) => info.querySelector<HTMLElement>(s)).find(Boolean)?.focus({ preventScroll: true });
+    const neighbours = kind ? info.querySelectorAll<HTMLElement>(`[data-${kind}]`) : undefined;
+    // with nothing left there, the list of the faces below the drawings
+    const target = kind ? neighbours![Math.min(at, neighbours!.length - 1)] ?? $('face-add') : refocus.map((s) => info.querySelector<HTMLElement>(s)).find(Boolean);
+    if (target) {
+      target.focus({ preventScroll: true });
+      // what has the focus stays in sight, also when the entries above it have grown
+      target.scrollIntoView({ block: 'nearest' });
+    }
     return;
   }
   const g = v.group;
