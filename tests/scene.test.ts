@@ -236,3 +236,27 @@ test('face symmetry pattern: the triangles do not touch each other and lie insid
     }
   }
 });
+
+test('face symmetry pattern: it follows the lattice without jumps', () => {
+  // the triangles as a set: their corners, moved by little while c/a changes by a hundredth
+  const moved = (a: Vec3[][], b: Vec3[][]) => Math.max(...a.map((t) => Math.min(...b.map((u) => Math.max(...t.map((p, i) => length(sub(p, u[i]))))))));
+  const corners = (a: Vec3[], b: Vec3[]) => Math.max(...a.map((p) => Math.min(...b.map((q) => length(sub(p, q))))));
+  let compared = 0;
+  for (const [group, form] of [['-1', '1,1,1'], ['4/m', '1,1,1'], ['-62m', '2,1,0'], ['mm2', '0,1,1'], ['4mm', '1,0,1'], ['6mm', '2,1,1'], ['mb', '1,1,1'], ['2/mb', '0,1,0']] as const) {
+    const at = (ca: number) => {
+      const v = viewOf({ ...DEFAULT_STATE, mode: 'forms', group, form, facePattern: true, lattices: { triclinic: { ca }, monoclinic: { ca }, orthorhombic: { ca }, tetragonal: { ca }, hexagonal: { ca } } }, col);
+      return { pattern: v.pattern!, body: v.crystal!.faces.filter((f) => !f.closing).flatMap((f) => f.verts) };
+    };
+    let before = at(0.8);
+    for (let i = 1; i <= 80; i++) {
+      const now = at(0.8 + i / 100);
+      // where other faces close the body from one step to the next, the faces themselves jump
+      if (Math.max(corners(before.body, now.body), corners(now.body, before.body)) < 0.05) {
+        assert.ok(moved(before.pattern, now.pattern) < 0.08, `${group} ${form} at ${(0.8 + i / 100).toFixed(2)}: ${moved(before.pattern, now.pattern)}`);
+        compared++;
+      }
+      before = now;
+    }
+  }
+  assert.ok(compared > 500, `${compared}`);
+});

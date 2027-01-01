@@ -362,7 +362,8 @@ export function viewOf(state: AppState, col: Colors): View {
   // with a distortion that lowers the symmetry a₃ is not equivalent to a₁ and a₂ any more
   const four = state.fourIndices && group.hexagonalAxes && !(distortion && !distortion.keeps);
   const written: View['written'] = (hkl) => writtenIndices(hkl, four);
-  const pattern = state.mode === 'forms' && state.facePattern && crystal ? facePattern(crystal.faces, group.operations) : null;
+  const turned = (v: Vec3) => (turn ? mulVec(turn, v) : v);
+  const pattern = state.mode === 'forms' && state.facePattern && crystal ? facePattern(crystal.faces, group.operations, { up: turned([0, 0, 1]), side: turned([1, 0, 0]) }) : null;
   const scene: Scene = {
     col,
     wulff: state.wulff ? { rot: state.wulffRot } : undefined,

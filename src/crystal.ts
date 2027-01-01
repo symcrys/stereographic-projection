@@ -296,39 +296,64 @@ function clearanceOf(verts: readonly Vec3[], normal: Vec3, centre: Vec3): (p: Ve
 }
 
 /**
+ * The centre of area of a face. Unlike the mean of the corners it moves little when a short edge appears, which happens
+ * where another face begins to cut this one.
+ */
+function centroid(verts: readonly Vec3[]): Vec3 {
+  let area = 0, sum: Vec3 = [0, 0, 0];
+  for (let i = 1; i + 1 < verts.length; i++) {
+    const part = length(cross(sub(verts[i], verts[0]), sub(verts[i + 1], verts[0])));
+    area += part;
+    sum = add(sum, scale(add(add(verts[0], verts[i]), verts[i + 1]), part / 3));
+  }
+  return scale(sum, 1 / area);
+}
+
+/** The frame of the crystal in the drawing: c and a, as the projection direction turns them. */
+export type PatternFrame = { up: Vec3, side: Vec3 };
+
+/**
  * A triangle without symmetry of its own on a face, small and placed such that its images by the operations that keep
  * the face do not touch it: inside one of the sectors into which these operations cut the face around its centre.
+ * Everything is measured from the frame of the crystal, not from the corners of the face, so that the triangle does not
+ * jump when the lattice or the distances change.
  */
-function patternTriangle({ verts, normal }: Face, operations: readonly Mat3[]): [Vec3, Vec3, Vec3] {
-  const centre = scale(verts.reduce(add, [0, 0, 0]), 1 / verts.length);
-  const e1 = normalize(sub(verts[0], centre)), e2 = cross(normal, e1);
+function patternTriangle({ verts, normal }: Face, operations: readonly Mat3[], { up, side }: PatternFrame): [Vec3, Vec3, Vec3] {
+  const centre = centroid(verts);
+  // c as seen in the face; a where the face is perpendicular to c
+  const from = length(cross(normal, up)) > 1e-6 ? up : side;
+  const e1 = normalize(sub(from, scale(normal, dot(from, normal)))), e2 = cross(normal, e1);
   const towards = (angle: number) => add(scale(e1, Math.cos(angle)), scale(e2, Math.sin(angle)));
   const own = operations.filter((m) => length(sub(mulVec(m, normal), normal)) < 1e-6);
   const mirrors = own.filter((m) => dot(cross(mulVec(m, e1), mulVec(m, e2)), normal) < 0);
   const clearance = clearanceOf(verts, normal, centre);
   const inradius = clearance(centre);
-  // without any symmetry the whole face is free: the middle of it, with a fixed orientation
+  // without any symmetry the whole face is free: the middle of it
   let best = { room: inradius, angle: 0, at: centre };
   if (own.length > 1) {
     // half the angle of one sector
     const half = Math.PI / own.length;
-    let angles: number[];
+    let angle = 0.31;
     if (mirrors.length) {
-      // the middle between two mirror lines; e + m·e lies on the line of m
-      const onLine = [e1, e2].map((e) => add(e, mulVec(mirrors[0], e))).sort((a, b) => length(b) - length(a))[0];
-      angles = [Math.atan2(dot(onLine, e2), dot(onLine, e1)) + half];
-    } else angles = Array.from({ length: 12 }, (_, i) => 0.31 + (i * 2 * Math.PI) / (12 * own.length));
-    // the place in the sector with the most room
+      // the directions of the mirror lines from e1, in [0, π); the sector starts at the first of them
+      const lines = mirrors.map((m) => {
+        // e + m·e lies on the line of m
+        const onLine = [e1, e2].map((e) => add(e, mulVec(m, e))).sort((a, b) => length(b) - length(a))[0];
+        const at = (Math.atan2(dot(onLine, e2), dot(onLine, e1)) + 2 * Math.PI) % Math.PI;
+        return at > Math.PI - 1e-6 ? 0 : at;
+      });
+      angle = Math.min(...lines) + half;
+    }
+    // the place on this ray with the most room
     const reach = Math.max(...verts.map((v) => length(sub(v, centre))));
-    best = { room: 0, angle: angles[0], at: centre };
-    for (const angle of angles) {
-      for (let i = 0; i <= 60; i++) {
-        const r = (i / 60) * reach;
-        const at = add(centre, scale(towards(angle), r));
-        // outside the face the room is negative
-        const room = Math.min(clearance(at), r * Math.sin(Math.min(half, Math.PI / 2)));
-        if (room > best.room + 1e-9) best = { room, angle, at };
-      }
+    best = { room: 0, angle, at: centre };
+    for (let i = 0; i <= 60; i++) {
+      const r = (i / 60) * reach;
+      const at = add(centre, scale(towards(angle), r));
+      // outside the face the room is negative
+      const room = Math.min(clearance(at), r * Math.sin(Math.min(half, Math.PI / 2)));
+      // the nearest such place: along a long face the room stays the same, and noise would pick one at random
+      if (room > best.room + 1e-4) best = { room, angle, at };
     }
   }
   // inside the circle of this radius, with sides 1 : √3 : 2, just above the face
@@ -342,20 +367,20 @@ function patternTriangle({ verts, normal }: Face, operations: readonly Mat3[]): 
  * The pattern that shows the face symmetry: a triangle on one face of each form, mapped by every operation of the
  * group. Forms are told apart by `form`.
  */
-export function facePattern(faces: readonly Face[], operations: readonly Mat3[]): [Vec3, Vec3, Vec3][] {
+export function facePattern(faces: readonly Face[], operations: readonly Mat3[], frame: PatternFrame): [Vec3, Vec3, Vec3][] {
   // the search is repeated only for another body: every redraw asks, whatever has changed
-  const key = JSON.stringify([faces.map((f) => [f.closing, f.form, f.verts]), operations]);
-  if (lastPattern?.key !== key) lastPattern = { key, triangles: patternOf(faces, operations) };
+  const key = JSON.stringify([faces.map((f) => [f.closing, f.form, f.verts]), operations, frame]);
+  if (lastPattern?.key !== key) lastPattern = { key, triangles: patternOf(faces, operations, frame) };
   return lastPattern.triangles;
 }
 
 let lastPattern: { key: string, triangles: [Vec3, Vec3, Vec3][] } | null = null;
 
-function patternOf(faces: readonly Face[], operations: readonly Mat3[]): [Vec3, Vec3, Vec3][] {
+function patternOf(faces: readonly Face[], operations: readonly Mat3[], frame: PatternFrame): [Vec3, Vec3, Vec3][] {
   const seeds = new Map<number, Face>();
   for (const face of faces) if (!face.closing && !seeds.has(face.form ?? 0)) seeds.set(face.form ?? 0, face);
   return [...seeds.values()].flatMap((face) => {
-    const triangle = patternTriangle(face, operations);
+    const triangle = patternTriangle(face, operations, frame);
     return operations.map((m) => triangle.map((v) => mulVec(m, v)) as [Vec3, Vec3, Vec3]);
   });
 }
