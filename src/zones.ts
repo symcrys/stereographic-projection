@@ -7,11 +7,12 @@ import { zoneAxisOf } from './core.ts';
 import type { Vec3 } from './vectors.ts';
 
 /**
- * The zones listed for a crystal have at least this many faces, so that their parallel edges can be seen. Two faces that
- * are not parallel fix a zone already (Borchardt-Ott & Sowa 2018, 5.2).
+ * The zones listed for a crystal have at least this many faces; else almost every pair of faces would be listed. Two
+ * faces that are not parallel fix a zone already (Borchardt-Ott & Sowa 2018, 5.2).
  */
 export const ZONE_MIN_FACES = 3;
 
+// the zone law is computed here until symcrys offers the test (manganite/symcrys#451)
 export const inZone = (hkl: Vec3, uvw: Vec3) => hkl[0] * uvw[0] + hkl[1] * uvw[1] + hkl[2] * uvw[2] === 0;
 
 /** [uvw] and its opposite are one axis: written with the last index that is not zero positive. */

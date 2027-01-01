@@ -50,6 +50,8 @@ export type Content = {
   tinted?: ReadonlyMap<string, string>,
   /** faces named by their indices where the poles are not drawn */
   named?: ReadonlySet<string>,
+  /** faces whose normals, poles and indices are drawn in any case; not set: none */
+  normals?: { faces: Set<string>, color: string } | null,
 };
 
 /** The indices (hkl) at a face pole, the minus sign as a bar above the digit; only numbers go into the markup. */
@@ -459,7 +461,7 @@ export class View3D {
       this.content.add(mesh);
       this.body.push(mesh);
       this.bodyFaces.push(closing ? null : hkl);
-      if (!content.poles && !closing && content.named?.has(hkl.join(','))) {
+      if (!content.poles && !closing && content.named?.has(hkl.join(',')) && !content.normals?.faces.has(hkl.join(','))) {
         // at the middle of the face, a little in front of it
         const middle = verts.reduce((sum, v) => sum.add(vector(v)), new THREE.Vector3()).divideScalar(verts.length);
         const object = indicesLabel(hkl, normal);
@@ -472,16 +474,35 @@ export class View3D {
       if (!closing) normals.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
     }
     this.content.add(this.lines(edges, col.edge, 1));
+    this.addFaceNormals(content, crystal);
     if (!content.poles) return;
     const own = crystal.faces.filter((f) => !f.closing), poles = own.map((f) => f.normal);
     this.content.add(this.lines(normals, col.muted, 0.8));
     for (const f of own) this.content.add(this.ball(0.022, f.form === undefined ? col.upper : formColor(f.form), f.normal));
     for (const f of content.indices ? own : []) {
+      if (content.normals?.faces.has(f.hkl.join(','))) continue;
       const object = indicesLabel(f.hkl, f.normal);
       this.indexLabels.push({ object, pole: vector(f.normal) });
       this.content.add(object);
     }
     if (content.rays) this.addRays(poles, col);
+  }
+
+  /** The normals of some faces of the crystal, each with its pole and its indices. */
+  private addFaceNormals({ normals, poles }: Content, crystal: NonNullable<Content['crystal']>) {
+    if (!normals) return;
+    const lines: number[] = [];
+    for (const { verts, closing, normal, hkl } of crystal.faces) {
+      if (closing || !normals.faces.has(hkl.join(','))) continue;
+      const d = dot(normal, verts[0]);
+      lines.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
+      // larger than the ball of the pole in grey or its colour, which it covers
+      this.content.add(this.ball(poles ? 0.032 : 0.028, normals.color, normal));
+      const object = indicesLabel(hkl, normal);
+      this.indexLabels.push({ object, pole: vector(normal) });
+      this.content.add(object);
+    }
+    this.content.add(this.lines(lines, normals.color, 1));
   }
 
   /** A zone: the circle in the plane of the face normals, and the zone axis. */
@@ -572,7 +593,7 @@ export class View3D {
       ctx.textBaseline = 'middle';
       const x = (r.left - origin.left + r.width / 2) * sx;
       // the halo of the indices, so that they stay readable over edges and symmetry elements
-      if (el.classList.contains('lbl-hkl')) {
+      if (el.classList.contains('lbl-hkl') || el.classList.contains('lbl-angle')) {
         ctx.strokeStyle = css.getPropertyValue('--paper');
         ctx.lineWidth = 3 * sy;
         ctx.lineJoin = 'round';

@@ -180,7 +180,8 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
   const normalOf = (hkl: Vec3) => form.find((f) => sameFace(f.hkl, hkl))!.normal;
   let zone: ZoneView['zone'] = null;
   if (state.tool === 'zone') {
-    const chosen = state.zone ? faceOf(state.zone) : picked.length === 2 ? zoneAxisOf(picked[0], picked[1]) : undefined;
+    // two faces chosen that are not parallel fix the zone; else the zone chosen by its axis
+    const chosen = (picked.length === 2 ? zoneAxisOf(picked[0], picked[1]) : undefined) ?? (state.zone ? faceOf(state.zone) : undefined);
     if (chosen) {
       const axis = canonicalAxis(chosen);
       const along = normalize(combined(stateLattice(state, state.group).basis, axis));
@@ -189,7 +190,8 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
       // from the first face chosen, where it lies in the zone
       const start = picked.find((h) => inZone(h, axis));
       if (start) own.sort((a, b) => Number(sameFace(b, start)) - Number(sameFace(a, start)));
-      zone = { axis, dir, faces: aroundAxis(own, dir, normalOf) };
+      // an axis of a link without two faces of this crystal that are not parallel is no zone of it
+      if (own.some((f) => !sameLine(normalOf(f), normalOf(own[0])))) zone = { axis, dir, faces: aroundAxis(own, dir, normalOf) };
     }
   }
   const angle = picked.length === 2 && state.tool !== 'face' ? faceAngle(stateParams(state, state.group), picked[0], picked[1]) : null;

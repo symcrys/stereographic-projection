@@ -14,7 +14,7 @@ const OTHER: AppState = {
   lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
-  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', measured: ['-1,1,0'], allIndices: true, zoneSphere: true, zoneElements: true,
+  tool: 'angle', picked: ['1,1,0', '1,-1,0'], zone: '0,0,1', measured: ['-1,1,0'], allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true,
 };
 /** All parameters free: then the factor is that of no stretching, and the link names the free lattice. */
 const FREE: AppState = { ...OTHER, distort: 'free', factor: 1, freeLattice: { ba: 1.2, ca: 2.5, alpha: 85, beta: 95, gamma: 100 }, lattices: {} };

@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 - Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces) and lists the
   zones of the crystal, “Angle” the angle between two face normals (with the interfacial angle), “Face” azimuth φ
-  and pole distance ρ face by face, building up the stereogram. With Wulff net, link addresses, explanations (ⓘ)
+  and pole distance ρ face by face, building up the stereogram. With Wulff net, the face normals of a zone in 3D, link addresses, explanations (ⓘ)
   and a section on the help page. Not on the phone.
 - Help page behind “?” in English and German: what the app is for, the controls of both modes with numbered
   pictures, short instructions, the background on the subject and common questions; “More in Help” in every

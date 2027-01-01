@@ -21,8 +21,6 @@ const FORM = '#m=forms&g=m-3m&f=1,1,1';
 const DISTORTED = '#m=forms&g=m-3m&f=1,1,1&distort=001&factor=1.4';
 const QUARTZ = '#m=forms&ex=quartz-right';
 const ZONE = '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,1,1&zone=-1,1,0';
-const ANGLE = '#m=zones&g=2/m&ex=gypsum&tool=angle&sel=-1,1,1;-1,-1,1';
-const FACES = '#m=zones&g=m-3m&ex=galena&tool=face&faces=0,0,1;1,0,0;0,1,0;1,1,1';
 
 /** The controls of the toolbar that both modes have. */
 const TOOLBAR = [
@@ -219,7 +217,7 @@ export const HELP: HelpData = {
       text: t(p('Jeder Pol ist die Normale einer Fläche. Die Pole einer Zone liegen auf dem Zonenkreis; die übrigen sind dann blass.'),
         p('Each pole is the normal of a face. The poles of a zone lie on the zone circle; the others are then faded.')),
       entryList: [
-        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche, nochmals Antippen wählt sie ab. Bei zwei übereinanderliegenden Polen kommt zuerst der obere.', 'Tap a pole to choose the face, tap again to drop it. Of two poles on top of each other the upper one comes first.') },
+        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche, nochmals Antippen wählt sie ab. Liegen zwei Pole übereinander, nimmt das erste Antippen den oberen und das zweite den unteren.', 'Tap a pole to choose the face, tap again to drop it. Where two poles lie on top of each other, the first tap takes the upper one and the second the lower one.') },
         { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
         { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung.', 'A short explanation of this drawing.') },
       ],
@@ -241,11 +239,12 @@ export const HELP: HelpData = {
         p('“Measure” has three tools: “Zone”, “Angle” and “Face”. The hint below says what to do. “Show” sets what is drawn in addition.')),
       entryList: [
         { showIt: '#tools', name: t('Werkzeug', 'Tool'), text: t('„Zone“: zwei nicht parallele Flächen legen eine Zone fest. „Winkel“: zwei Flächen, der Winkel dazwischen. „Fläche“: Fläche für Fläche, mit φ und ρ; so entsteht das Stereogramm.', '“Zone”: two faces that are not parallel fix a zone. “Angle”: two faces and the angle between them. “Face”: face by face, with φ and ρ; this builds up the stereogram.') },
-        { showIt: '#face-add', name: t('Fläche wählen', 'Choose a face'), text: t('Dasselbe wie Antippen, aus der Liste, auch mit der Tastatur.', 'The same as tapping, from a list, also with the keyboard.') },
+        { showIt: '#face-add', name: t('Fläche wählen', 'Choose a face'), text: t('Dasselbe wie Antippen, aus der Liste. Mit der Tastatur: mit den Pfeiltasten wählen, dann Eingabetaste.', 'The same as tapping, from a list. With the keyboard: step through it with the arrow keys, then press Enter.') },
         { showIt: '#tool-clear', name: t('Löschen bzw. Von vorn', 'Clear or Start again'), text: t('Verwirft die Wahl bzw. die Messungen; bei „Fläche“ zeigt „Alle zeigen“ alle Flächen auf einmal.', 'Discards the choice or the measurements; with “Face”, “Show all” shows all faces at once.') },
         { showIt: '#zone-wulff', name: t('Wulffsches Netz', 'Wulff net'), text: t('Unter dem Stereogramm, mit „Netz drehen“; darauf liest man Winkel auf Grosskreisen ab.', 'Under the stereogram, turned with “Turn the net”; on it you read angles on great circles.') },
         { showIt: '#opt-all', name: t('Alle Indizes', 'All indices'), text: t('Beschriftet alle Pole.', 'Labels all poles.') },
         { showIt: '#opt-ball', name: t('Umkugel und Pole', 'Sphere and poles'), text: t('Zeigt in 3D die Kugel mit den Flächennormalen und Polen.', 'Shows in 3D the sphere with the face normals and poles.') },
+        { showIt: '#opt-normals', name: t('Normalen der Zone', 'Zone normals'), text: t('Zeigt in 3D nur für die Flächen der gewählten Zone die Normalen, Pole und Indizes. Die Pole liegen auf dem Zonenring.', 'Shows in 3D the normals, poles and indices of the faces of the chosen zone only. The poles lie on the zone ring.') },
       ],
     },
     {
@@ -320,7 +319,7 @@ export const HELP: HelpData = {
     { id: 'greyed', question: t('Warum sind „Flächenpole“ oder „Einrasten“ grau?', 'Why are “Face poles” or “Snap” greyed out?'), answer: t(p('Bei den Punktgruppen gehören die Pole zum Objekt: Ohne „Objekt“ lassen sich die Flächenpole nicht einschalten. „Einrasten“ braucht beides, „Objekt“ und „Flächenpole“, denn ohne Pol gibt es nichts zu ziehen.'), p('In point groups the poles belong to the object: without “Object”, the face poles cannot be switched on. “Snap” needs both, “Object” and “Face poles”, since without a pole there is nothing to drag.')) },
     { id: 'locked-sliders', question: t('Warum lassen sich manche Regler im Gitter nicht bewegen?', 'Why can some sliders of the lattice not be moved?'), answer: t(p('Das Kristallsystem legt diese Werte fest, zum Beispiel alle Winkel auf 90° im kubischen System. Neben „Gitter“ steht, was gilt. Bei den Formen kann man unter „Verzerrung“ alle Parameter freigeben und sehen, wie die Symmetrie sinkt.'), p('The crystal system fixes these values, for example all angles to 90° in the cubic system. Next to “Lattice” you can see what holds. For the forms you can set all parameters free under “Distortion” and watch the symmetry drop.')) },
     { id: 'same-stereogram', question: t('Warum ändert sich das Stereogramm nicht, wenn ich Grösse oder Abstand ändere?', 'Why does the stereogram not change when I change size or distance?'), app: FORM, answer: t(p('Die Pole hängen nur von den Richtungen der Flächennormalen ab. Ändern lässt sich das Stereogramm über die Winkel und Achsenverhältnisse des Gitters. Eine Ausnahme: Wird beim Beispielkristall eine Fläche ganz weggeschnitten, verschwindet auch ihr Pol.'), p('The poles depend on the directions of the face normals only. The stereogram changes with the angles and axial ratios of the lattice. One exception: if in an example crystal a face is cut away completely, its pole disappears too.')) },
-    { id: 'missing-zone', question: t('Warum fehlt eine Zone in der Liste?', 'Why is a zone missing from the list?'), app: ZONE, answer: t(p('Die Liste nennt nur Zonen mit drei oder mehr Flächen dieses Kristalls, weil man erst dann mehrere parallele Kanten sieht. Zwei nicht parallele Flächen legen aber immer eine Zone fest: Man wählt sie an, dann zeigt die App Achse und Zonenkreis.'), p('The list names only the zones with three or more faces of this crystal, since only then several parallel edges are seen. Two faces that are not parallel always fix a zone, though: choose them, and the app shows the axis and the zone circle.')) },
+    { id: 'missing-zone', question: t('Warum fehlt eine Zone in der Liste?', 'Why is a zone missing from the list?'), app: ZONE, answer: t(p('Die Liste nennt nur Zonen mit drei oder mehr Flächen dieses Kristalls; sonst bekäme fast jedes Flächenpaar eine eigene Zeile. Zwei nicht parallele Flächen legen aber immer eine Zone fest: Man wählt sie an, dann zeigt die App Achse und Zonenkreis.'), p('The list names only the zones with three or more faces of this crystal, otherwise almost every pair of faces would have a row of its own. Two faces that are not parallel always fix a zone, though: choose them, and the app shows the axis and the zone circle.')) },
   ],
   replaced: {
     'toolbar-drawings': t(

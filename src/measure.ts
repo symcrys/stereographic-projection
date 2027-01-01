@@ -38,7 +38,8 @@ export function chosen(state: AppState, hkl: Vec3): Partial<AppState> {
   if (state.tool === 'face') return { measured: [...state.measured.filter((f) => f !== k), k] };
   // a third face starts anew
   const picked = state.picked.includes(k) ? state.picked.filter((f) => f !== k) : state.picked.length >= 2 ? [k] : [...state.picked, k];
-  if (state.tool !== 'zone') return { picked };
+  // another tool than 'zone' leaves no zone behind: it would not be the zone of the faces chosen now
+  if (state.tool !== 'zone') return { picked, zone: '' };
   const [a, b] = picked.map((f) => f.split(',').map(Number) as Vec3);
   const axis = a && b && zoneAxisOf(a, b);
   return { picked, zone: axis ? key(canonicalAxis(axis)) : '' };
@@ -62,17 +63,36 @@ export function setUpMeasure(app: App) {
     const b = (e.target as Element).closest<HTMLElement>('button[data-tool]');
     if (b) app.change({ tool: b.dataset.tool as Tool });
   });
+  const choose = (hkl: Vec3) => {
+    // a face that the distances of the forms have cut away is no longer chosen
+    const state = app.state();
+    app.change(chosen({ ...state, picked: state.tool === 'face' ? state.picked : app.view().zones!.picked.map(key) }, hkl));
+  };
   button('tool-clear').addEventListener('click', () => app.change(app.state().tool === 'face' ? { measured: [] } : { picked: [], zone: '' }));
   button('tool-all').addEventListener('click', () => app.change({ measured: app.view().zones!.faces.map(key) }));
-  selection('face-add').addEventListener('change', () => {
-    const value = selection('face-add').value;
-    selection('face-add').value = '';
-    if (value) app.change(chosen(app.state(), value.split(',').map(Number) as Vec3));
+  // From the list a face is chosen at once. With the arrow keys a closed list changes its value at every press; such a
+  // value is chosen with Enter, so that every face can be reached.
+  const list = selection('face-add');
+  let stepping = false;
+  const take = () => {
+    const value = list.value;
+    list.value = '';
+    stepping = false;
+    if (value) choose(value.split(',').map(Number) as Vec3);
+  };
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && stepping) { e.preventDefault(); take(); }
+    else if (/^(Arrow|Home$|End$|Page)/.test(e.key) && !e.altKey) stepping = true;
+    else if (e.key.length === 1 && e.key !== ' ') stepping = true;
   });
+  list.addEventListener('pointerdown', () => { stepping = false; });
+  list.addEventListener('change', () => { if (!stepping) take(); });
+  list.addEventListener('blur', () => { stepping = false; list.value = ''; });
   input_('zone-wulff').addEventListener('change', () => app.change({ wulff: input_('zone-wulff').checked }));
   input_('zone-wulff-rot').addEventListener('input', () => app.change({ wulffRot: Number(input_('zone-wulff-rot').value) }));
   input_('opt-all').addEventListener('change', () => app.change({ allIndices: input_('opt-all').checked }));
   input_('opt-ball').addEventListener('change', () => app.change({ zoneSphere: input_('opt-ball').checked }));
+  input_('opt-normals').addEventListener('change', () => app.change({ zoneNormals: input_('opt-normals').checked }));
 
   // a tap, not a drag that turns or moves a drawing, and not with a second finger
   const taps = (el: Element, tapped: (x: number, y: number) => void) => {
@@ -90,11 +110,11 @@ export function setUpMeasure(app: App) {
   };
   taps(graphic('image-a'), (x, y) => {
     const hkl = poleAt(app, x, y);
-    if (hkl) app.change(chosen(app.state(), hkl));
+    if (hkl) choose(hkl);
   });
   taps($('image-b'), (x, y) => {
     const hkl = app.pickFace3d(x, y);
-    if (hkl) app.change(chosen(app.state(), hkl));
+    if (hkl) choose(hkl);
   });
 
   // the zones of the key data and the measured faces
@@ -120,7 +140,7 @@ function poleAt(app: App, x: number, y: number): Vec3 | null {
   // at least 22 px on the screen around a pole, for a finger
   if (!near.length || near[0].d > Math.max(RADIUS / 25, SIZE / 520 * 22 / (m.a || 1))) return null;
   const there = near.filter((p) => Math.hypot(p.q.x - near[0].q.x, p.q.y - near[0].q.y) < 2).sort((a, b) => Number(b.q.upper) - Number(a.q.upper));
-  const state = app.state(), taken = state.tool === 'face' ? state.measured : state.picked;
+  const state = app.state(), taken = state.tool === 'face' ? state.measured : app.view().zones!.picked.map(key);
   return (there.find((p) => !taken.includes(key(p.pole.hkl!))) ?? there[0]).pole.hkl ?? null;
 }
 
@@ -138,7 +158,7 @@ export function syncMeasure(state: AppState, v: View) {
   button('tool-all').hidden = !measuring;
   button('tool-all').disabled = zones.measured.length === zones.faces.length;
   button('tool-clear').textContent = measuring ? t('Von vorn', 'Start again') : t('Löschen', 'Clear');
-  button('tool-clear').disabled = measuring ? !state.measured.length : !state.picked.length && !(state.tool === 'zone' && state.zone);
+  button('tool-clear').disabled = measuring ? !state.measured.length : !zones.picked.length && !(state.tool === 'zone' && state.zone);
   // the faces as a list, for the keyboard and for faces that are hard to hit
   const select = selection('face-add');
   // an option holds text only: the bar of a negative index as a combining mark
@@ -154,6 +174,8 @@ export function syncMeasure(state: AppState, v: View) {
   $('zone-wulff-rot-out').textContent = degrees(state.wulffRot);
   input_('opt-all').checked = state.allIndices;
   input_('opt-ball').checked = state.zoneSphere;
+  input_('opt-normals').checked = state.zoneNormals;
+  input_('opt-normals').disabled = !zones.zone;
 }
 
 const fact = (k: FactKey, name: string, value: string) => `<div data-fact="${k}" data-tip="${FACTS[k].tip}"><dt>${name}</dt><dd>${value}</dd></div>`;
@@ -177,7 +199,7 @@ function familyList(state: AppState, v: View) {
     const n = f.zones.length, faces = f.zones[0].faces.length;
     const count = n === 1 ? t(`1 Zone · ${faces} Flächen`, `1 zone · ${faces} faces`) : t(`${n} Zonen · je ${faces} Flächen`, `${n} zones · ${faces} faces each`);
     return `<li><button type="button" class="family" data-family="${key(f.name)}" aria-expanded="${open}"><b>⟨${hklHTML(f.name)}⟩</b><span>${count}</span></button>${
-      open ? `<div class="members">${f.zones.map((z) => `<button type="button" data-zone="${key(z.axis)}" aria-pressed="${key(z.axis) === shown}">${uvw(z.axis)}</button>`).join('')}</div>` : ''}</li>`;
+      open ? `<div class="members"><span class="membershead">${t('Achse wählen', 'Choose an axis')}</span>${f.zones.map((z) => `<button type="button" data-zone="${key(z.axis)}" aria-pressed="${key(z.axis) === shown}">${uvw(z.axis)}</button>`).join('')}</div>` : ''}</li>`;
   };
   return `<ul class="zonelist">${zones.families.map(family).join('')}</ul>`;
 }
@@ -185,7 +207,10 @@ function familyList(state: AppState, v: View) {
 /** The results of the tool as the key data; `crystal` says which crystal is measured. */
 export function measureData(state: AppState, v: View, crystal: string): string {
   const zones = v.zones!;
-  const head = (title: string) => `<div class="info-head"><div class="hm-big">${title}</div><div class="hm-meta"><span>${crystal}</span><span>${t('Punktgruppe', 'point group')} ${hmHTML(pointGroup(v.group.id).symbol)}</span></div></div>`;
+  // a distorted crystal has the symmetry that the distortion leaves
+  const lowered = v.distortion && !v.distortion.keeps ? v.distortion.symbol : '';
+  const group = `${hmHTML(pointGroup(v.group.id).symbol)}${lowered ? ` → ${hmHTML(lowered)} (${t('verzerrt', 'distorted')})` : ''}`;
+  const head = (title: string) => `<div class="info-head"><div class="hm-big">${title}</div><div class="hm-meta"><span>${crystal}</span><span>${t('Punktgruppe', 'point group')} ${group}</span></div></div>`;
   const normal = (hkl: Vec3) => v.crystal!.body.form.find((f) => key(f.hkl) === key(hkl))!.normal;
   if (state.tool === 'face') {
     const current = zones.measured[zones.measured.length - 1];
@@ -205,13 +230,15 @@ export function measureData(state: AppState, v: View, crystal: string): string {
     if (zones.angle === null) return `${head(t('Winkel', 'Angle'))}<p class="note">${a ? t(`Zu ${face(a)} eine zweite Fläche wählen.`, `Choose a second face for ${face(a)}.`) : t('Zwei Flächen wählen.', 'Choose two faces.')}</p>`;
     return `${head(t('Winkel', 'Angle'))}
       <dl class="facts">${fact('anglePair', t('Flächen', 'Faces'), `${face(a)}, ${face(b)}`)}${fact('normalAngle', t('Winkel der Normalen n', 'Angle between the normals n'), degrees(zones.angle))}${fact('interfacial', t('Flächenwinkel 180° − n', 'Interfacial angle 180° − n'), degrees(180 - zones.angle))}</dl>
-      <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them.')}</p>`;
+      <p class="note">${t('Mit dem Wulffschen Netz: Netz drehen, bis beide Pole der oberen Halbkugel auf demselben Grosskreis liegen, dann die Grade dazwischen zählen. Liegt ein Pol auf der unteren Halbkugel, nimmt man den an der Mitte gespiegelten Punkt; abgelesen wird dann 180° − n.', 'With the Wulff net: turn the net until two poles of the upper hemisphere lie on the same great circle, then count the degrees between them. For a pole of the lower hemisphere, take the point mirrored through the centre; the angle read is then 180° − n.')}</p>`;
   }
   const zone = zones.zone;
   const parallel = !zone && a && b && sameLine(normal(a), normal(b))
     ? `<p class="note">${t(`${face(a)} und ${face(b)} sind parallel und liegen in vielen Zonen zugleich. Zwei nicht parallele Flächen wählen.`, `${face(a)} and ${face(b)} are parallel and lie in many zones at once. Choose two faces that are not parallel.`)}</p>` : '';
+  // the faces in the order whose product is the axis as written
+  const order = zone && a && b ? [[a, b], [b, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(zone.axis)) : undefined;
   const facts = zone ? `<dl class="facts">
-      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), a && b ? `${uvw(zone.axis)} = ${face(a)} × ${face(b)}` : uvw(zone.axis))}
+      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(zone.axis)} = ${face(order[0])} × ${face(order[1])}` : uvw(zone.axis))}
       ${zones.angle === null ? '' : fact('normalAngle', t('Winkel der Normalen', 'Angle between the normals'), degrees(zones.angle))}
       ${fact('zoneFaces', t('Flächen in der Zone', 'Faces in the zone'), String(zone.faces.length))}
     </dl><p class="facelist">${zone.faces.map((f) => `<span>${face(f)}</span>`).join(' ')}</p>` : '';

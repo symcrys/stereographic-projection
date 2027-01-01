@@ -208,11 +208,11 @@
         <div class="card measurebox" role="group" aria-labelledby="measure-title">
           <div class="boxhead">
             <h2 class="boxtitle"><span id="measure-title" data-de="Messen">Measure</span></h2>
+            <span id="tool-state" aria-live="polite"></span>
           </div>
           <div class="seg seg-text" id="tools" role="group" aria-label="Tool" data-de-aria-label="Werkzeug"></div>
           <p class="hint" id="tool-hint"></p>
           <div class="toolstate">
-            <span id="tool-state" aria-live="polite"></span>
             <select id="face-add" aria-label="Choose a face" data-de-aria-label="Fläche wählen"></select>
             <button type="button" class="linkbtn" id="tool-all" data-de="Alle zeigen">Show all</button>
             <button type="button" class="linkbtn" id="tool-clear"></button>
@@ -226,6 +226,7 @@
           <div class="range"><label for="zone-wulff-rot" data-de="Netz drehen">Turn the net</label><output id="zone-wulff-rot-out" for="zone-wulff-rot"></output><input type="range" id="zone-wulff-rot" min="0" max="180" step="1"></div>
           <label class="check"><input type="checkbox" id="opt-all"><span data-de="Alle Indizes">All indices</span></label>
           <label class="check"><input type="checkbox" id="opt-ball"><span data-de="Umkugel und Pole">Sphere and poles</span></label>
+          <label class="check"><input type="checkbox" id="opt-normals"><span data-de="Normalen der Zone">Zone normals</span></label>
         </div>
       </div>
       <div class="shapeboxes only-forms not-zones">

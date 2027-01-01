@@ -616,7 +616,15 @@ function crystalName(v: View) {
 
 function keyData(v: View, col: Colors) {
   if (v.zones) {
-    $('info').innerHTML = measureData(state, v, crystalName(v));
+    const info = $('info');
+    // a button of the list keeps the focus; a zone taken back closes its family, whose button takes it then
+    const active = info.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
+    const { family, zone, measured } = active?.dataset ?? {};
+    const name = active?.closest('li')?.querySelector<HTMLElement>('button[data-family]')?.dataset.family;
+    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, name && `[data-family="${name}"]`].filter(Boolean) as string[];
+    info.innerHTML = measureData(state, v, crystalName(v));
+    placeHelp();
+    refocus.map((s) => info.querySelector<HTMLElement>(s)).find(Boolean)?.focus({ preventScroll: true });
     return;
   }
   const g = v.group;
@@ -785,6 +793,7 @@ function showZones(view: View3D, v: View, col: Colors3d) {
     elements: state.zoneElements, poles: ball, indices: ball && state.allIndices, rays: false, globe: false, sphere: ball, plane: false,
     dirColors: state.dirColors, hidden: new Set(state.hidden), mark: null,
     zone: zones.zone ? { axis: zones.zone.dir, color: col.accent } : null,
+    normals: state.zoneNormals && zones.zone ? { faces: new Set(zones.zone.faces.map((f) => f.join(','))), color: col.accent } : null,
     arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
     tinted: new Map(current.map((f) => [f.join(','), col.pick])),
     named: new Set((state.allIndices ? zones.faces : current).map((f) => f.join(','))),
@@ -1062,7 +1071,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
 }
 function exportButtons() {
-  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode !== 'group' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}${state.projection ? `-along-${state.projection}` : ''}${current.zones?.zone ? `-zone-${current.zones.zone.axis.join('')}` : ''}` : ''}.${ending}`;
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode !== 'group' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}${state.projection ? `-along-${state.projection}` : ''}${current.zones?.zone ? `-zone_${current.zones.zone.axis.join(',')}` : ''}` : ''}.${ending}`;
   const name = (ending: string) => file('stereogram', ending);
   exportMenu(button('export-a'), [
     { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },

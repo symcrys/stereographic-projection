@@ -70,7 +70,8 @@ here. This file holds only what is specific to this app.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
 - “Zones” has the menus of “Crystal forms” and under the drawings the boxes “Measure” (the tool as a segmented
-  switch, a hint, what is chosen, a list of the faces) and “Show” (Wulff net, all indices, sphere and poles); the
+  switch, a hint, what is chosen, a list of the faces) and “Show” (Wulff net, all indices, sphere and poles, the normals of the
+  zone); the
   key data hold the results of the tool. A face is chosen by a tap on the crystal or on its pole, and from the list.
   Chosen faces have a colour of their own on the crystal (`--pick`, no form colour); the zone circle, ring, axis
   and arc have the control colour. What does not belong to the choice is faded in the stereogram. Elements are
