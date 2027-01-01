@@ -67,7 +67,7 @@ function change(part: Partial<AppState>) {
   const before = crystal(state);
   state = { ...state, ...part };
   // what was measured belongs to the crystal
-  if (crystal(state) !== before) state = { ...state, picked: part.picked ?? [], zone: part.zone ?? '', measured: part.measured ?? [] };
+  if (crystal(state) !== before) state = { ...state, picked: part.picked ?? [], zone: part.zone ?? '', zonesByAxis: part.zonesByAxis ?? [], measured: part.measured ?? [], atFace: part.atFace ?? '' };
   writeLink = true;
   schedule();
 }
@@ -622,11 +622,11 @@ function crystalName(v: View) {
 function keyData(v: View, col: Colors) {
   if (v.zones) {
     const info = $('info');
-    // a button of the list keeps the focus; a zone taken back closes its family, whose button takes it then
+    // a button of the list keeps the focus; what a × takes away gives it to a neighbour
     const active = info.contains(document.activeElement) ? document.activeElement as HTMLElement : undefined;
-    const { family, zone, measured, current } = active?.dataset ?? {};
+    const { family, zone, measured, current, drop, unmeasure } = active?.dataset ?? {};
     const name = active?.closest('li')?.querySelector<HTMLElement>('button[data-family]')?.dataset.family;
-    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, current && `[data-current="${current}"]`, name && `[data-family="${name}"]`].filter(Boolean) as string[];
+    const refocus = [family && `[data-family="${family}"]`, zone && `[data-zone="${zone}"]`, measured && `[data-measured="${measured}"]`, current && `[data-current="${current}"]`, drop && `[data-zone="${drop}"]`, drop && '[data-current]', drop && '[data-family]', unmeasure && '[data-measured]', name && `[data-family="${name}"]`].filter(Boolean) as string[];
     info.innerHTML = measureData(state, v, crystalName(v));
     placeHelp();
     refocus.map((s) => info.querySelector<HTMLElement>(s)).find(Boolean)?.focus({ preventScroll: true });
@@ -1085,7 +1085,7 @@ bindControls();
 bindShape();
 bindPole();
 bindKeyData();
-setUpMeasure({ state: () => state, change, view: () => current, pickFace3d: (x, y) => view3d?.pickFace(x, y) ?? null });
+setUpMeasure({ state: () => state, change, redraw: schedule, view: () => current, pickFace3d: (x, y) => view3d?.pickFace(x, y) ?? null });
 exportButtons();
 copyLinkButton();
 if (phone) setUpPhoneView();

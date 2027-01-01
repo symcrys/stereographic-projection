@@ -11,10 +11,10 @@ import { rhoOf, TOOLS } from './state.ts';
 import { project, RADIUS, SIZE } from './stereogram.ts';
 import { hklHTML, hmHTML } from './text.ts';
 import { dot, sameLine } from './vectors.ts';
-import { tappedPole, toggled, withAllZones, zoneAfter } from './zones.ts';
+import { tappedPole, toggled, withAllZones, withoutZone, zoneAfter } from './zones.ts';
 
 import type { FactKey } from './help-texts.ts';
-import type { View } from './scene.ts';
+import type { ShownZone, View } from './scene.ts';
 import type { AppState, Tool } from './state.ts';
 import type { Vec3 } from './vectors.ts';
 import type { ZoneFamily } from './zones.ts';
@@ -23,6 +23,8 @@ type App = {
   state: () => AppState,
   change: (part: Partial<AppState>) => void,
   view: () => View,
+  /** draw again without a change of the state */
+  redraw: () => void,
   /** the face of the crystal in the 3D construction under a point of the window */
   pickFace3d: (x: number, y: number) => Vec3 | null,
 };
@@ -48,11 +50,24 @@ function allZones(v: View): string[] | null {
 /** What the tool does with a face: chosen or taken back, or measured. */
 export function chosen(state: AppState, hkl: Vec3): Partial<AppState> {
   const k = key(hkl);
-  if (state.tool === 'face') return { measured: [...state.measured.filter((f) => f !== k), k] };
+  // a measured face tapped again is only marked: the measurements keep their order
+  if (state.tool === 'face') return state.measured.includes(k) ? { atFace: k } : { measured: [...state.measured, k], atFace: k };
   const picked = toggled(state.picked, k, state.tool === 'angle');
   // another tool than 'zone' leaves no zone behind: it would not be the zone of the faces chosen now
-  return { picked, zone: state.tool === 'zone' ? zoneAfter(picked, state.zone, picked.includes(k) ? k : undefined) : '' };
+  return { picked, zone: state.tool === 'zone' ? zoneAfter(picked, state.zone, picked.includes(k) ? k : undefined, state.zonesByAxis) : '' };
 }
+
+/** A zone taken out of the picture: its axis is no longer picked, and the faces that fix it are taken back. */
+function dropZone(state: AppState, v: View, axis: string): Partial<AppState> {
+  const zones = v.zones!;
+  const picked = withoutZone(zones.picked.map(key), axis), zonesByAxis = state.zonesByAxis.filter((a) => a !== axis);
+  const marked = zones.zone ? key(zones.zone.axis) : '';
+  return { picked, zonesByAxis, zone: zoneAfter(picked, marked === axis ? '' : marked, undefined, zonesByAxis) };
+}
+
+/** The families of zones that are open in the list, each with its crystal; which are open is not part of the state. */
+const openFamilies = new Set<string>();
+const familyKey = (state: AppState, family: string) => `${state.group} ${state.example || state.form} ${family}`;
 
 const TOOL_NAMES: Record<Tool, string> = { zone: t('Zone', 'Zone'), angle: t('Winkel', 'Angle'), face: t('Fläche', 'Face') };
 const TOOL_TIPS: Record<Tool, string> = {
@@ -80,11 +95,17 @@ export function setUpMeasure(app: App) {
     const state = app.state();
     app.change(chosen({ ...state, picked: state.tool === 'face' ? state.picked : app.view().zones!.picked.map(key) }, hkl));
   };
-  button('tool-clear').addEventListener('click', () => app.change(app.state().tool === 'face' ? { measured: [] } : { picked: [], zone: '' }));
+  button('tool-clear').addEventListener('click', () => {
+    const tool = app.state().tool;
+    // with 'angle' the zones picked by their axis are not in sight and stay
+    app.change(tool === 'face' ? { measured: [], atFace: '' } : { picked: [], zone: '', ...(tool === 'zone' && { zonesByAxis: [] }) });
+  });
   button('tool-all').addEventListener('click', () => {
-    if (app.state().tool === 'face') return app.change({ measured: app.view().zones!.faces.map(key) });
+    const state = app.state(), zones = app.view().zones!;
+    // those measured keep their place, the others follow, and the mark stays where it is
+    if (state.tool === 'face') return app.change({ measured: [...state.measured, ...zones.faces.map(key).filter((f) => !state.measured.includes(f))], atFace: zones.current ? key(zones.current) : '' });
     const picked = allZones(app.view());
-    if (picked) app.change({ picked, zone: zoneAfter(picked, app.state().zone) });
+    if (picked) app.change({ picked, zone: zoneAfter(picked, zones.zone ? key(zones.zone.axis) : '', undefined, state.zonesByAxis) });
   });
   // A face picked in the opened list, with a pointer or a finger, is chosen at once. On the closed list the arrow keys
   // and other keys would change the value and so choose a face at every press: they only step through it here, and
@@ -147,14 +168,24 @@ export function setUpMeasure(app: App) {
   $('info').addEventListener('click', (e) => {
     const target = e.target as Element, state = app.state();
     if (state.mode !== 'zones') return;
-    const family = target.closest<HTMLElement>('button[data-family]');
-    // an open family closes, as it says to a screen reader
-    if (family) return app.change({ zone: family.getAttribute('aria-expanded') === 'true' ? '' : family.dataset.family!, picked: [] });
-    // of the zones shown one is current
-    const current = target.closest<HTMLElement>('button[data-current]')?.dataset.current;
-    if (current) return app.change({ zone: current });
-    const zone = target.closest<HTMLElement>('button[data-zone]');
-    if (zone) return app.change({ zone: zone.dataset.zone === state.zone ? '' : zone.dataset.zone!, picked: [] });
+    const zoneButton = target.closest<HTMLElement>('button[data-drop], button[data-family], button[data-current], button[data-zone]');
+    if (zoneButton) {
+      const { drop, family, current, zone } = zoneButton.dataset;
+      if (drop) return app.change(dropZone(state, app.view(), drop));
+      // opening or closing a family changes nothing in the picture
+      if (family) {
+        const k = familyKey(state, family);
+        if (!openFamilies.delete(k)) openFamilies.add(k);
+        return app.redraw();
+      }
+      // of the zones shown one is marked
+      if (current) return app.change({ zone: current });
+      // a zone of the list goes into the picture or out of it
+      if (app.view().zones!.shown.some((z) => key(z.axis) === zone)) return app.change(dropZone(state, app.view(), zone!));
+      return app.change({ zonesByAxis: [...state.zonesByAxis, zone!], zone });
+    }
+    const unmeasure = target.closest<HTMLElement>('button[data-unmeasure]')?.dataset.unmeasure;
+    if (unmeasure) return app.change({ measured: state.measured.filter((f) => f !== unmeasure), atFace: state.atFace === unmeasure ? '' : state.atFace });
     const row = target.closest('tr')?.querySelector<HTMLElement>('button[data-measured]');
     if (row) app.change(chosen(state, row.dataset.measured!.split(',').map(Number) as Vec3));
   });
@@ -200,7 +231,7 @@ export function syncMeasure(state: AppState, v: View) {
   button('tool-all').textContent = measuring ? t('Alle zeigen', 'Show all') : t('Alle Zonen', 'All zones');
   button('tool-all').disabled = measuring ? zones.measured.length === zones.faces.length : !allZones(v);
   button('tool-clear').textContent = measuring ? t('Von vorn', 'Start again') : t('Löschen', 'Clear');
-  button('tool-clear').disabled = measuring ? !state.measured.length : !zones.picked.length && !(state.tool === 'zone' && state.zone);
+  button('tool-clear').disabled = measuring ? !state.measured.length : !zones.picked.length && !zones.shown.length;
   // the faces as a list, for the keyboard and for faces that are hard to hit
   const select = selection('face-add');
   // an option holds text only: the bar of a negative index as a combining mark
@@ -239,15 +270,64 @@ function angles(normal: Vec3) {
 function familyList(state: AppState, v: View) {
   const zones = v.zones!;
   if (!zones.families.length) return `<p class="note">${t('Dieser Kristall hat keine Zone mit drei oder mehr Flächen.', 'This crystal has no zone of three or more faces.')}</p>`;
-  const shown = zones.zone && key(zones.zone.axis);
+  const shown = new Set(zones.shown.map((z) => key(z.axis)));
   const family = (f: ZoneFamily) => {
-    const open = f.zones.some((z) => key(z.axis) === shown);
+    const open = openFamilies.has(familyKey(state, key(f.name)));
     const n = f.zones.length, faces = f.zones[0].faces.length;
     const count = n === 1 ? t(`1 Zone · ${faces} Flächen`, `1 zone · ${faces} faces`) : t(`${n} Zonen · je ${faces} Flächen`, `${n} zones · ${faces} faces each`);
     return `<li><button type="button" class="family" data-family="${key(f.name)}" aria-expanded="${open}"><b>⟨${hklHTML(f.name)}⟩</b><span>${count}</span></button>${
-      open ? `<div class="members"><span class="membershead">${t('Achse wählen', 'Choose an axis')}</span>${f.zones.map((z) => `<button type="button" data-zone="${key(z.axis)}" aria-pressed="${key(z.axis) === shown}">${uvw(z.axis)}</button>`).join('')}</div>` : ''}</li>`;
+      open ? `<div class="members">${f.zones.map((z) => `<button type="button" data-zone="${key(z.axis)}" aria-pressed="${shown.has(key(z.axis))}">${uvw(z.axis)}</button>`).join('')}</div>` : ''}</li>`;
   };
-  return `<ul class="zonelist">${zones.families.map(family).join('')}</ul>`;
+  return `<ul class="zonelist catalogue">${zones.families.map(family).join('')}</ul>`;
+}
+
+/** The measurements of the tool 'face', in the order of measuring. */
+function measurements(v: View, head: (title: string) => string, normal: (hkl: Vec3) => Vec3): string {
+  const zones = v.zones!, face = faceWith(v), current = zones.current;
+  const purpose = `<p class="note">${t('Wie am Goniometer wird jede Fläche mit φ und ρ gemessen; so entsteht das Stereogramm Pol für Pol. Nochmals antippen markiert nur, die Reihenfolge bleibt.', 'As on a goniometer, each face is measured by φ and ρ; this builds up the stereogram pole by pole. Tapping again only marks it; the order stays.')}</p>`;
+  if (!current) return `${head(t('Fläche', 'Face'))}<p class="note">${t('Noch keine Fläche gemessen.', 'No face measured yet.')}</p>${purpose}`;
+  const a = angles(normal(current));
+  const rows = zones.measured.map((f, i) => {
+    const b = angles(normal(f));
+    const remove = t(`Messung von (${v.written(f).join(' ')}) wegnehmen`, `Remove the measurement of (${v.written(f).join(' ')})`);
+    return `<tr${key(f) === key(current) ? ' class="on"' : ''}><td class="num">${i + 1}</td><th scope="row"><button type="button" data-measured="${key(f)}">${face(f)}</button></th><td class="num">${b.phi}</td><td class="num">${b.rho}</td><td><button type="button" class="drop" data-unmeasure="${key(f)}" aria-label="${remove}">×</button></td></tr>`;
+  }).join('');
+  const n = zones.measured.length, all = zones.faces.length;
+  return `${head(`${t('Fläche', 'Face')} ${face(current)}`)}
+    <dl class="facts">${fact('azimuth', t('Azimut φ', 'Azimuth φ'), a.phi)}${fact('polarDistance', t('Poldistanz ρ', 'Pole distance ρ'), a.rho)}</dl>
+    <h3>${t(`Messprotokoll: ${n} von ${all} Flächen`, `Measurements: ${n} of ${all} faces`)}</h3>
+    ${purpose}
+    <div class="formscroll"><table class="formtab postab measured"><thead><tr><th scope="col">${t('Nr.', 'No.')}</th><th scope="col">${t('Fläche', 'Face')}</th><th scope="col">φ</th><th scope="col">ρ</th><td></td></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/** The zones in the picture, the marked one with its data. */
+function picture(v: View): string {
+  const zones = v.zones!, face = faceWith(v), zone = zones.zone;
+  const [a] = zones.picked;
+  if (!zones.shown.length) {
+    const hint = a ? t(`Zu ${face(a)} eine zweite Fläche antippen oder unten eine Zone wählen.`, `Tap a second face for ${face(a)} or pick a zone below.`)
+      : t('Noch keine Zone. Zwei Flächen antippen oder unten eine Zone wählen.', 'No zone yet. Tap two faces or pick a zone below.');
+    return `<h3>${t('Im Bild', 'In the picture')} (0)</h3><p class="note">${hint}</p>`;
+  }
+  const data = (z: ShownZone) => {
+    // the faces in the order whose product is the axis as written
+    const by = z.by;
+    const order = a && by ? [[a, by], [by, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(z.axis)) : undefined;
+    return `<dl class="facts">
+      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(z.axis)} = ${three(order[0])} × ${three(order[1])}` : uvw(z.axis))}
+      ${zones.angle === null ? '' : fact('normalAngle', t('Winkel der Normalen', 'Angle between the normals'), degrees(zones.angle))}
+      ${fact('zoneFaces', t('Flächen in der Zone', 'Faces in the zone'), String(z.faces.length))}
+    </dl><p class="facelist">${z.faces.map((f) => `<span>${face(f)}</span>`).join(' ')}</p>`;
+  };
+  const card = (z: ShownZone) => {
+    const from = z.by ? t(`aus den Flächen ${face(a)} und ${face(z.by)}`, `from the faces ${face(a)} and ${face(z.by)}`) : t('direkt gewählt', 'picked directly');
+    const remove = t(`Zone [${z.axis.join(' ')}] wegnehmen`, `Remove the zone [${z.axis.join(' ')}]`);
+    return `<li class="zonecard${z === zone ? ' on' : ''}"><div class="cardhead"><button type="button" class="pickzone" data-current="${key(z.axis)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${from}</span></button><button type="button" class="drop" data-drop="${key(z.axis)}" aria-label="${remove}">×</button></div>${z === zone ? data(z) : ''}</li>`;
+  };
+  const hint = zones.shown.length > 1
+    ? t('Antippen markiert eine Zone: Auf sie beziehen sich der dicke Kreis, der Blick «Zonenachse», Normalen und parallele Kanten. × nimmt eine Zone weg.', 'Tap a zone to mark it: the thick circle, the view “Zone axis”, normals and parallel edges belong to it. × takes a zone away.')
+    : t('× nimmt die Zone weg.', '× takes the zone away.');
+  return `<h3>${t('Im Bild', 'In the picture')} (${zones.shown.length})</h3><ul class="zonelist shownzones">${zones.shown.map(card).join('')}</ul><p class="note">${hint}</p>`;
 }
 
 /** The results of the tool as the key data; `crystal` says which crystal is measured. */
@@ -259,19 +339,7 @@ export function measureData(state: AppState, v: View, crystal: string): string {
   const group = `${hmHTML(pointGroup(v.group.id).symbol)}${lowered ? ` → ${hmHTML(lowered)} (${t('verzerrt', 'distorted')})` : ''}`;
   const head = (title: string) => `<div class="info-head"><div class="hm-big">${title}</div><div class="hm-meta"><span>${crystal}</span><span>${t('Punktgruppe', 'point group')} ${group}</span></div></div>`;
   const normal = (hkl: Vec3) => v.crystal!.body.form.find((f) => key(f.hkl) === key(hkl))!.normal;
-  if (state.tool === 'face') {
-    const current = zones.measured[zones.measured.length - 1];
-    if (!current) return `${head(t('Fläche', 'Face'))}<p class="note">${t('Noch keine Fläche gemessen.', 'No face measured yet.')}</p>`;
-    const a = angles(normal(current));
-    const rows = zones.measured.map((f) => {
-      const b = angles(normal(f));
-      return `<tr${key(f) === key(current) ? ' class="on"' : ''}><th scope="row"><button type="button" data-measured="${key(f)}">${face(f)}</button></th><td class="num">${b.phi}</td><td class="num">${b.rho}</td></tr>`;
-    }).join('');
-    return `${head(`${t('Fläche', 'Face')} ${face(current)}`)}
-      <dl class="facts">${fact('azimuth', t('Azimut φ', 'Azimuth φ'), a.phi)}${fact('polarDistance', t('Poldistanz ρ', 'Pole distance ρ'), a.rho)}</dl>
-      <h3>${t('Gemessene Flächen', 'Measured faces')}</h3>
-      <div class="formscroll"><table class="formtab postab"><thead><tr><th scope="col">${t('Fläche', 'Face')}</th><th scope="col">φ</th><th scope="col">ρ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  }
+  if (state.tool === 'face') return measurements(v, head, normal);
   const [a, b] = zones.picked;
   if (state.tool === 'angle') {
     if (zones.angle === null) return `${head(t('Winkel', 'Angle'))}<p class="note">${a ? t(`Zu ${face(a)} eine zweite Fläche wählen.`, `Choose a second face for ${face(a)}.`) : t('Zwei Flächen wählen.', 'Choose two faces.')}</p>`;
@@ -286,18 +354,8 @@ export function measureData(state: AppState, v: View, crystal: string): string {
     : `<p class="note">${zone
       ? t(`${face(last)} ist parallel zu ${face(a)} und liegt in jeder ihrer Zonen; einen weiteren Zonenkreis gibt es dadurch nicht.`, `${face(last)} is parallel to ${face(a)} and lies in each of its zones; it adds no zone circle.`)
       : t(`${face(a)} und ${face(last)} sind parallel und liegen in vielen Zonen zugleich. Eine Fläche wählen, die nicht parallel zu ${face(a)} ist.`, `${face(a)} and ${face(last)} are parallel and lie in many zones at once. Choose a face that is not parallel to ${face(a)}.`)}</p>`;
-  // the faces in the order whose product is the axis as written
-  const by = zone?.by;
-  const order = zone && a && by ? [[a, by], [by, a]].find(([p, q]) => key(zoneAxisOf(p, q) ?? []) === key(zone.axis)) : undefined;
-  const facts = zone ? `<dl class="facts">
-      ${fact('zoneAxis', t('Zonenachse', 'Zone axis'), order ? `${uvw(zone.axis)} = ${three(order[0])} × ${three(order[1])}` : uvw(zone.axis))}
-      ${zones.angle === null ? '' : fact('normalAngle', t('Winkel der Normalen', 'Angle between the normals'), degrees(zones.angle))}
-      ${fact('zoneFaces', t('Flächen in der Zone', 'Faces in the zone'), String(zone.faces.length))}
-    </dl><p class="facelist">${zone.faces.map((f) => `<span>${face(f)}</span>`).join(' ')}</p>` : '';
-  // several zones: which there are, and which one the above is about
-  const several = zones.shown.length > 1 ? `<h3>${t('Gezeigte Zonen', 'Zones shown')}</h3>
-    <p class="note">${t('Die Angaben oben, der dicke Kreis, der Blick «Zonenachse», Normalen und parallele Kanten gehören zur markierten Zone.', 'The data above, the thick circle, the view “Zone axis”, normals and parallel edges belong to the marked zone.')}</p>
-    <ul class="zonelist shownzones">${zones.shown.map((z) => `<li><button type="button" class="family" data-current="${key(z.axis)}" aria-pressed="${z === zone}"><b>${uvw(z.axis)}</b><span>${three(a)} × ${three(z.by!)} · ${t(`${z.faces.length} Flächen`, `${z.faces.length} faces`)}</span></button></li>`).join('')}</ul>` : '';
-  return `${head(zone ? `Zone ${uvw(zone.axis)}` : t('Zonen', 'Zones'))}${parallel}${facts}${several}
-    <h3>${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>${familyList(state, v)}`;
+  return `${head(t('Zonen', 'Zones'))}${parallel}${picture(v)}
+    <h3 class="cataloguehead">${t('Zonen dieses Kristalls', 'Zones of this crystal')}</h3>
+    <p class="note">${t('Antippen legt eine Zone ins Bild oder nimmt sie weg.', 'Tap a zone to put it into the picture or to take it away.')}</p>
+    ${familyList(state, v)}`;
 }

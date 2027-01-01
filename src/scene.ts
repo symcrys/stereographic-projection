@@ -143,6 +143,8 @@ export type ZoneView = {
   picked: Vec3[],
   /** the faces measured with the tool 'face' */
   measured: Vec3[],
+  /** tool 'face': the measured face that is marked, else the one measured last */
+  current: Vec3 | null,
   /** the zone of the key data and of the view along its axis: the one marked, else that of the face chosen last */
   zone: ShownZone | null,
   /** all zones shown, `zone` among them */
@@ -206,9 +208,10 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
   };
   let shown: ShownZone[] = [], zone: ShownZone | null = null;
   if (state.tool === 'zone') {
-    // each further face chosen that is not parallel to the first fixes a zone with it; else the zone chosen by its axis
+    // each further face chosen that is not parallel to the first fixes a zone with it; the zones picked by their axis
+    // are shown with them
     const [first, ...rest] = picked;
-    const fixed = new Map<string, { axis: Vec3, by: Vec3 }>();
+    const fixed = new Map<string, { axis: Vec3, by: Vec3 | null }>();
     let last = '';
     for (const by of rest) {
       const uvw = zoneAxisOf(first, by);
@@ -217,22 +220,26 @@ function zoneViewOf(state: AppState, form: Crystal['form'], distortion: Distorte
       last = axis.join(',');
       fixed.set(last, { axis, by });
     }
+    for (const key of state.zonesByAxis) {
+      const axis = canonicalAxis(faceOf(key));
+      if (!fixed.has(axis.join(','))) fixed.set(axis.join(','), { axis, by: null });
+    }
     // in the order of their axes, so that marking another one does not move them in their list
-    if (fixed.size) shown = [...fixed.values()].sort((a, b) => naming(a.axis, b.axis)).map(({ axis, by }) => zoneOf(axis, by)!);
-    else if (state.zone) shown = [zoneOf(canonicalAxis(faceOf(state.zone)), null)].filter((z) => z !== null);
-    // the current one: that marked in the list of the zones shown, else that of the face chosen last
+    shown = [...fixed.values()].sort((a, b) => naming(a.axis, b.axis)).map(({ axis, by }) => zoneOf(axis, by)).filter((z) => z !== null);
+    // the current one: that marked, else that of the face chosen last
     zone = shown.find((z) => z.axis.join(',') === state.zone) ?? shown.find((z) => z.axis.join(',') === last) ?? shown[0] ?? null;
   }
-  const pair = zone?.by ? [picked[0], zone.by] : picked.length === 2 ? picked : null;
+  const pair = zone ? (zone.by ? [picked[0], zone.by] : null) : picked.length === 2 ? picked : null;
   const angle = pair ? faceAngle(stateParams(state, state.group), pair[0], pair[1]) : null;
-  return { faces, picked, measured: state.tool === 'face' ? measured : [], zone, shown, angle, families: familiesOf(state, faces, distortion) };
+  const current = state.tool === 'face' ? measured.find((h) => h.join(',') === state.atFace) ?? measured.at(-1) ?? null : null;
+  return { faces, picked, measured: state.tool === 'face' ? measured : [], current, zone, shown, angle, families: familiesOf(state, faces, distortion) };
 }
 
 /** The poles of the mode 'zones': which are drawn, which stand back, which are named and chosen. */
 function zonePoles(state: AppState, zones: ZoneView, form: Crystal['form'], color: (i: number) => string | undefined, written: View['written']): Scene['poles'] {
   const has = (list: Vec3[], hkl: Vec3) => list.some((f) => sameFace(f, hkl));
   return form.flatMap((f, i) => {
-    const current = state.tool === 'face' && zones.measured.length > 0 && sameFace(f.hkl, zones.measured[zones.measured.length - 1]);
+    const current = zones.current !== null && sameFace(f.hkl, zones.current);
     if (state.tool === 'face' && !has(zones.measured, f.hkl)) return [];
     const picked = has(zones.picked, f.hkl);
     const inShown = zones.shown.some((z) => has(z.faces, f.hkl));

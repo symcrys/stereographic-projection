@@ -77,14 +77,22 @@ export function zoneOfChosen(chosen: readonly string[]): string {
 }
 
 /**
- * The current zone after the chosen faces have changed: that of a face just added; else the one marked before, as long
- * as a chosen face still fixes it; else that of the last face.
+ * The current zone after the choice has changed: that of a face just added; else the one marked before, as long as it
+ * is still shown (picked by its axis, `direct`, or fixed by a chosen face); else that of the last face, else the last
+ * one picked by its axis.
  */
-export function zoneAfter(chosen: readonly string[], marked: string, added?: string): string {
+export function zoneAfter(chosen: readonly string[], marked: string, added?: string, direct: readonly string[] = []): string {
   const [first, ...rest] = chosen;
   const own = added && added !== first ? zoneOfChosen([first, added]) : '';
   if (own) return own;
-  return marked && rest.some((f) => zoneOfChosen([first, f]) === marked) ? marked : zoneOfChosen(chosen);
+  if (marked && (direct.includes(marked) || rest.some((f) => zoneOfChosen([first, f]) === marked))) return marked;
+  return zoneOfChosen(chosen) || (direct[direct.length - 1] ?? '');
+}
+
+/** The chosen faces without those that fix the zone `axis` with the first one, which stays. */
+export function withoutZone(chosen: readonly string[], axis: string): string[] {
+  const [first, ...rest] = chosen;
+  return first === undefined ? [] : [first, ...rest.filter((f) => zoneOfChosen([first, f]) !== axis)];
 }
 
 /**
