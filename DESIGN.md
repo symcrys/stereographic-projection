@@ -60,7 +60,8 @@ here. This file holds only what is specific to this app.
   and the box keeps its height. Where the point group is lowered, both drawings show the group left, a form that
   splits has one colour per part (with legend), and the key data say what is left of the group, above the data of
   the undistorted form.
-- Example crystals: one colour per form (the form colours of the family) for poles, faces, legend (swatch
+- Example crystals: one colour per form (the form colours of the family, teal
+  before magenta, which is close to the red of the second form) for poles, faces, legend (swatch
   and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
   chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
   up to eight forms. The menu takes the whole row, so that the form names fit; “Reset” then stands beside the
@@ -71,7 +72,7 @@ here. This file holds only what is specific to this app.
   bottom.
 - “Zones” has the menus of “Crystal forms” and under the drawings the boxes “Measure” (the tool as a segmented
   switch, a hint, what is chosen, a list of the faces) and “Show” (Wulff net, all indices, sphere and poles, the normals of the
-  zone, its parallel edges); the
+  zone, its parallel edges); a fifth view of the 3D construction looks along the zone axis; the
   key data hold the results of the tool. A face is chosen by a tap on the crystal or on its pole, and from the list.
   Chosen faces have a colour of their own (`--pick`, no form colour), on the crystal and as a disc under their
   poles in the stereogram; the zone circle, ring, axis and arc have the control colour. What does not belong to the choice is faded in the stereogram; with a

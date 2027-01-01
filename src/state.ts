@@ -9,6 +9,8 @@ import { crystalForms, faceOrbit, FREE_RANGE, freeParams, isCell, isGroupId, LAT
 import type { GroupId, LatticeParams, System } from './core.ts';
 
 export const TOOLS = ['zone', 'angle', 'face'] as const;
+/** The view of the 3D construction along the axis of the zone shown; 1 to 3 are along viewing directions, 0 is oblique. */
+export const ZONE_VIEW = 4;
 /** What the mode 'zones' measures. */
 export type Tool = (typeof TOOLS)[number];
 
@@ -207,7 +209,7 @@ export function checkState(raw: unknown): AppState {
   }
   for (const k of BOOLEANS) if (typeof r[k] === 'boolean') s[k] = r[k];
   if (Array.isArray(r.hidden)) s.hidden = [0, 1, 2].filter((k) => (r.hidden as unknown[]).includes(k));
-  if (r.view === 1 || r.view === 2 || r.view === 3) s.view = r.view;
+  if (r.view === 1 || r.view === 2 || r.view === 3 || (r.view === ZONE_VIEW && s.mode === 'zones')) s.view = r.view;
   s.tool = TOOLS.find((k) => k === r.tool) ?? 'zone';
   const faces = facesOf(s);
   s.picked = keptFaces(r.picked, faces).slice(0, 2);

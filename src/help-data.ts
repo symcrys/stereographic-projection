@@ -230,6 +230,7 @@ export const HELP: HelpData = {
       entryList: [
         { showIt: '#image-b', name: t('Fläche antippen', 'Tap a face'), text: t('Wählt die Fläche; Ziehen dreht den Kristall, Mausrad oder zwei Finger vergrössern.', 'Chooses the face; drag to turn the crystal, mouse wheel or two fingers to zoom.') },
         { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },
+        { showIt: '#view-zone', name: t('Zonenachse', 'Zone axis'), text: t('Blickt entlang der Achse der gewählten Zone. Der Zonenkreis erscheint dann als Kreis, und die Flächennormalen der Zone liegen in der Bildebene: Die Winkel zwischen ihnen sieht man unverzerrt.', 'Looks along the axis of the chosen zone. The zone circle is then seen as a circle, and the face normals of the zone lie in the image plane: the angles between them are seen undistorted.') },
       ],
     },
     {

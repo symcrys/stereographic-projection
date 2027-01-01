@@ -90,7 +90,7 @@ Shared fonts, styles and controls come from
 | `rot` | turn of the Wulff net, degrees |
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
 | `mark` | point groups: the direction [uvw] whose symmetry elements are picked out, e.g. `1,1,0` |
-| `view` | 3D view along viewing direction `1`, `2` or `3` |
+| `view` | 3D view along viewing direction `1`, `2` or `3`; `4`: along the zone axis (mode `zones`) |
 | `tool` | Zones: `zone` (default), `angle` or `face` |
 | `sel` | Zones: up to two chosen faces, e.g. `0,0,1;1,1,1` |
 | `zone` | Zones: the axis of the zone shown, `u,v,w` |

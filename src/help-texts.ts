@@ -67,6 +67,7 @@ export const TIPS: Record<string, string> = {
   'opt-rays': t('Strahlen von den Flächenpolen zum Süd- bzw. Nordpol zeigen.', 'Show the rays from the face poles to the south or north pole.'),
   'export-b': t('3D-Ansicht kopieren oder speichern.', 'Copy or save the 3D view.'),
   'view-oblique': t('Schräger Blick. Ziehen dreht die Konstruktion.', 'Oblique view. Drag to turn the construction.'),
+  'view-zone': t('Blick entlang der Zonenachse: Der Zonenkreis erscheint als Kreis, die Flächennormalen der Zone liegen in der Bildebene.', 'Along the zone axis: the zone circle is seen as a circle, and the face normals of the zone lie in the image plane.'),
   'zoom-a-out': t('Verkleinern.', 'Zoom out.'),
   'zoom-a-in': t('Vergrössern.', 'Zoom in.'),
   'zoom-a-fit': t('Wieder ganz zeigen.', 'Show the whole again.'),
@@ -184,7 +185,7 @@ export const SECTIONS: Section[] = [
   { heading: PANEL_B, mode: 'zones', overlay: true, help: 'zones-construction', intro: [
       t('Der Kristall, dessen Flächen man antippt. Bei einer Zone zeigt der Ring den Zonenkreis und der Stab die Zonenachse; beim Winkel stehen die beiden Flächennormalen mit dem Bogen dazwischen.', 'The crystal whose faces you tap. For a zone the ring shows the zone circle and the rod the zone axis; for an angle the two face normals are shown with the arc between them.'),
       BUTTONS_B,
-    ], ids: ['view-oblique', 'export-b'] },
+    ], ids: ['view-oblique', 'view-zone', 'export-b'] },
   { heading: '.measurebox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: [
       t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0.'),
       t('<b>Winkel:</b> der Winkel zwischen den Flächennormalen, wie ihn das Reflexionsgoniometer misst.', '<b>Angle:</b> the angle between the face normals, as a reflecting goniometer measures it.'),

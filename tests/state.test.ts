@@ -169,4 +169,7 @@ test('invalid input keeps the default', () => {
   assert.equal(stateOfHash(''), null);
   assert.equal(stateOfHash('#m=unknown&g=mmm'), null);
   assert.deepEqual(stateOfHash('#m=group&g=%3Cb%3E&rho=&az=abc&axes=yes'), DEFAULT_STATE);
+  // the view along a zone axis belongs to the mode of the zones
+  assert.equal(checkState({ mode: 'zones', view: 4 }).view, 4);
+  assert.equal(checkState({ mode: 'forms', view: 4 }).view, 0);
 });
