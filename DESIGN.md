@@ -6,8 +6,9 @@ here. This file holds only what is specific to this app.
 
 - Icon: `public/icons/favicon.svg`
 - Family colours: `css/family.css`; rules of this app: `css/index.css`
-- Header, toolbar and menus come from [`@symcrys/app-kit`](https://github.com/symcrys/app-kit)
-  (`css/header.css`, `css/menus.css`, `js/menus.js`) and are changed there.
+- Header, toolbar, menus and the frame around the drawings (one drawing alone, full screen, a phone held sideways) come
+  from [`@symcrys/app-kit`](https://github.com/symcrys/app-kit) (`css/header.css`, `css/menus.css`, `css/frame.css`,
+  `js/menus.js`, `js/frame.js`) and are changed there.
 - The rules of the drawings for narrow windows and phones are those of the
   [plane-groups app](https://github.com/symcrys/plane-groups), with the same class names and HTML structure.
   A change of either is made for both apps; where this app differs, the content demands it.

@@ -1,11 +1,11 @@
 /* Styles of index.html: first the shared ones, then its own (they override). Header, toolbar and menus come from @symcrys/app-kit.
-   Drawings and the layout by size and orientation are the rules of the plane-groups app (css/index.css
-   there), with the same class names; a change here goes there too, until they are shared in @symcrys/app-kit. */
+   So does the frame around the drawings: one panel of two, full screen, the two columns of a phone held sideways. */
 @import '@symcrys/app-kit/fonts/fonts.css';
 @import '@symcrys/app-kit/css/base.css';
 @import '@symcrys/app-kit/css/app.css';
 @import '@symcrys/app-kit/css/header.css';
 @import '@symcrys/app-kit/css/menus.css';
+@import '@symcrys/app-kit/css/frame.css';
 @import './family.css';
 @import './drawings.css';
 body { margin: 0; padding: 0; font-size: 14px; }
@@ -85,23 +85,8 @@ body[data-mode="group"] .split:has(#opt-poles) > .chip { border-radius: 7px; bor
 #settings button { white-space: nowrap; height: var(--target, 34px); }
 #settings:not(.seg-text) button { font: 600 15px var(--font-display); }
 
-/* Drawings */
-.p-a, .p-b, .info { grid-area: auto; } /* app.css puts named areas of its own layout */
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
-.figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; gap: 2px 12px; font-size: 12px; color: var(--muted); }
-.figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
-body.large-a .p-b, body.large-b .p-a { display: none; }
-body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
-.figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
-.panel-head { position: relative; min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
-.panel-head .t { font-size: 13px; line-height: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
-.panel-head .button { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
-.panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
-.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+/* Drawings: what the shared frame (@symcrys/app-kit/css/frame.css) leaves to the app */
+.zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
 /* The ⓘ of the areas and their explanations (as in the plane-groups app). In a panel head and in the boxes they lie
    over the page; in the key data between the head and the facts */
@@ -117,7 +102,6 @@ body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; 
 /* the button takes no height of its own, so that the boxes and with them the drawings keep their size */
 .boxhead > .infobtn { margin-block: calc(7px - var(--target, 28px) / 2); }
 .panel-head select { min-width: 0; height: var(--target, 28px); min-height: var(--target, 28px); padding: 0 4px; font: inherit; font-size: 12px; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 7px; }
-.image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 /* one finger on the drawing scrolls the page, two zoom; zoomed, one finger moves the drawing */
 #image-a { cursor: crosshair; touch-action: pan-x pan-y; }
 #image-a.zoomed { touch-action: none; }
@@ -287,7 +271,6 @@ html[data-phone] .zoneboxes, body.fullscreen .zoneboxes { display: none; }
 .postab tr.on > * { background: color-mix(in srgb, var(--ink) 9%, transparent); font-weight: 600; }
 @media (pointer: coarse) { .oplist .mark, .postab th button { min-height: 34px; } }
 footer { padding: 0 14px 10px; font-size: 12px; }
-.back { display: none; }
 /* the symmetry elements under the drawings, where the window has room for them (main.ts, roomForBox) */
 .elementsbox { display: none; }
 
@@ -296,12 +279,9 @@ body[data-mode="group"] .only-forms, body:not([data-mode="group"]) .only-group, 
 body:not([data-mode="zones"]) .only-zones { display: none !important; }
 
 /* The legend has room for two lines and takes a further one if it needs it. While a pointer is down it keeps its
-   height (frame.ts), so nothing moves under the finger during a drag */
+   height (js/frame.js of @symcrys/app-kit), so nothing moves under the finger during a drag */
 @media (min-width: 720px) {
-  .figs > .legend { min-height: 33px; overflow: auto; align-content: flex-start; gap: 1px 7px; padding: 1px 2px; font-size: 10.5px; line-height: 1.3; }
-  .figs > .legend .lg { gap: 3px; }
   .figs > .legend svg { width: 13px; height: 13px; }
-  .figs > .figswitch { display: none; }
 }
 
 /* iPad landscape and laptop: everything on one screen; only the key data scroll inside themselves */
@@ -311,7 +291,6 @@ body:not([data-mode="zones"]) .only-zones { display: none !important; }
   body.learn-home { height: auto; min-height: 100dvh; overflow: visible; }
   body > main { flex: 1; min-height: 0; display: flex; width: 100%; }
   .work { height: 100%; }
-  .workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
   .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
   .figs > .panel { min-height: 0; grid-row: 1; }
   .figs > .panel > .image, .stage > .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
@@ -343,51 +322,21 @@ body:not([data-mode="zones"]) .only-zones { display: none !important; }
   .figs > .legend { min-height: 38px; gap: 2px 14px; font-size: 13px; }
   .figs > .legend svg { width: 14px; height: 14px; }
 }
-@media (min-width: 1180px) and (min-height: 620px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; } }
 /* Portrait and narrow: the page scrolls */
 @media not all and (min-width: 1000px) and (min-height: 620px) {
-  /* a low window: the drawing alone stays within it */
-  body.large-a .image, body.large-b .image { max-height: max(260px, calc(100dvh - 130px)); }
+  /* a low window: the drawing alone stays within it; in full screen the frame gives its height */
+  body:not(.fullscreen):is(.large-a, .large-b) .image { max-height: max(260px, calc(100dvh - 130px)); }
 }
 @media (max-width: 719px) {
-  .figs { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
-  .figs > .figswitch { display: flex; justify-content: center; width: max-content; margin: 0 auto 4px; }
-  body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
-  .image { width: min(100%, 46svh); margin-inline: auto; }
   .large { display: none; }
 }
 
 /* Full screen: only the drawings with their legend and the pole sliders, and the toolbar */
 body.fullscreen > .header, body.fullscreen .info, body.fullscreen footer,
 body.fullscreen .resetSlot, body.fullscreen #fullscreen-on { display: none !important; }
-body.fullscreen .back { display: inline-flex; flex: none; }
-body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 body.fullscreen > main { flex: 1; min-height: 0; display: flex; width: 100%; }
-body.fullscreen .work { height: 100%; max-width: none; padding: 8px; }
-body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-body.fullscreen .links { min-height: 0; }
-body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
-body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
 body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
-body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
 body.fullscreen .stage { flex: 1; min-height: 0; }
-body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
-@media (orientation: portrait) and (min-width: 720px) {
-  body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
-}
-/* narrow window in full screen: both drawings, one above the other */
-@media (max-width: 719px) {
-  body.fullscreen .figs { position: static; box-shadow: none; }
-  body.fullscreen .figs > .figswitch, body.fullscreen .figs > .legend { display: none; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .panel { display: flex !important; position: relative; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
-  body.fullscreen .figs > .panel > .panel-head { top: 4px; right: 4px; bottom: auto; z-index: 3; }
-  body.fullscreen .image { width: 100%; }
-  body.fullscreen .back { min-width: 30px; justify-content: center; padding-inline: 8px; font-size: 0; }
-  body.fullscreen .back::before { content: '✕'; font-size: 16px; line-height: 1; } /* not ‹: that steps through the groups */
-}
 
 /* Phone (narrow portrait, low landscape): menus as sheets. iPad and laptop stay as they are. */
 @media (max-width: 719px), (max-height: 500px) {
@@ -396,36 +345,27 @@ body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none
 @media (max-width: 719px) {
   .work { padding-inline: 10px; }
   #m-display { margin-left: auto; }
-  #fullscreen-on, #fullscreen-off { margin-left: auto; } /* “Back” stands where “Full screen” was */
   #m-display ~ #fullscreen-on, #m-display ~ #fullscreen-off { margin-left: 0; }
   #picker .sysrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  /* The buttons of the left panel sit next to the switch instead of in a row of their own */
-  .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
-  .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
   /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
   body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
   body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 @media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
-/* narrow phones: smaller switch of the drawings */
+/* narrow phones */
 @media (max-width: 379px) {
-  .figs > .figswitch button { padding-inline: 6px; font-size: 12px; }
   #settings button { padding-inline: 6px; }
 }
 @media (max-width: 339px) {
-  .figs > .figswitch button { padding-inline: 4px; }
   #settings button { padding-inline: 3px; }
   .seg#settings { gap: 2px; }
   .choice { gap: 2px; }
 }
-/* landscape: menus as a sheet on the right, so that the drawing stays visible; the drawing fills the height and is not
-   pinned */
+/* landscape: menus as a sheet on the right, so that the drawing stays visible */
 @media (max-height: 500px) and (orientation: landscape) {
   /* the choice of a group stays on the right too (the shared styles give it the whole width) */
   .groupChoice > .menu, #m-system > .menu, #m-form > .menu { top: 0; left: auto; width: min(340px, 60%); }
-  .figs { position: static; }
-  .image { width: 100%; max-height: calc(100dvh - 20px); }
 }
 /* a phone lying flat: no export and “Copy link” either */
 @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
@@ -434,23 +374,13 @@ body.fullscreen .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none
 
 /* A phone held sideways (phone.js): two columns. The drawing stands still on the left, everything else scrolls on the
    right. */
-html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
-html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
 html[data-sideways] .work { padding: 6px 8px; }
-html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
-html[data-sideways] :is(.links, .figs) { display: contents; }
-html[data-sideways] .figs > * { order: -2; }
 html[data-sideways] .info { order: -1; }
-html[data-sideways] .figs > .figswitch { display: flex; width: max-content; margin: 0; }
 html[data-sideways] :is(.figs > .legend, .info, .controls) { flex: 1 0 100%; }
 html[data-sideways] .info .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* the drawing: a column of the height of the screen */
-html[data-sideways] .figs > .panel { position: fixed; z-index: 5; top: 0; bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); width: var(--col); margin: 0; border-radius: 0; border-width: 0 1px 0 0; }
-html[data-sideways] body[data-fig="a"] .figs > .p-b, html[data-sideways] body[data-fig="b"] .figs > .p-a { display: none; }
-html[data-sideways] .figs > .panel > .image, html[data-sideways] .figs > .panel > .stage > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+html[data-sideways] .figs > .panel > .stage > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
 html[data-sideways] .figs > .panel > .stage { flex: 1; min-height: 0; }
-html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
-html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
 html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
 html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 html[data-sideways] .top3d { right: 112px; }
