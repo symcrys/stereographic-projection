@@ -16,7 +16,7 @@ import type { Vec3 } from './vectors.ts';
 /** Colours of the 3D construction (CSS variables of the shared styles). */
 export type Colors3d = {
   paper: string, ink: string, muted: string, net: string, accent: string, accent2: string, upper: string, ray: string,
-  mirror: string, dir: string[],
+  mirror: string, dir: string[], pick: string,
   /** the colours of the forms of an example crystal */
   forms: string[],
   /** faces of a crystal form, faces that only close it, edges */
@@ -42,6 +42,14 @@ export type Content = {
   hidden: ReadonlySet<number>,
   /** the direction whose elements are picked out, the others faded; null: none */
   mark: Vec3 | null,
+  /** a zone: its circle and its axis */
+  zone?: { axis: Vec3, color: string } | null,
+  /** the angle between two face normals, with its value */
+  arc?: { from: Vec3, to: Vec3, color: string, text: string } | null,
+  /** faces of the crystal, as 'h,k,l', picked out in a colour */
+  tinted?: ReadonlyMap<string, string>,
+  /** faces named by their indices where the poles are not drawn */
+  named?: ReadonlySet<string>,
 };
 
 /** The indices (hkl) at a face pole, the minus sign as a bar above the digit; only numbers go into the markup. */
@@ -94,6 +102,8 @@ export class View3D {
   /** the faces of the crystal and the index labels with their poles: a label is hidden while the body hides its pole */
   private body: THREE.Mesh[] = [];
   private indexLabels: { object: CSS2DObject, pole: THREE.Vector3 }[] = [];
+  /** the indices of the faces of `body`, in its order; null: a face that only closes the body */
+  private bodyFaces: (Vec3 | null)[] = [];
   private readonly ray = new THREE.Raycaster();
   private destroyed = false;
 
@@ -276,6 +286,7 @@ export class View3D {
     this.clear(this.base);
     this.clear(this.content);
     this.body = [];
+    this.bodyFaces = [];
     this.indexLabels = [];
     this.renderer.setClearColor(new THREE.Color(col.paper), this.transparent ? 0 : 1);
     this.planeMaterial.opacity = content.crystal ? 0.55 : 0.9; // a crystal lies half below the plane
@@ -283,6 +294,8 @@ export class View3D {
     if (content.elements || content.mark) this.addElements(content, col);
     if (content.orbit) this.addObjects(content, content.orbit, col);
     if (content.crystal) this.addCrystal(content, content.crystal, col);
+    this.addZone(content);
+    this.addArc(content);
     this.addAxisLabels(content.axisLabels, col);
     this.requestRender();
   }
@@ -429,7 +442,8 @@ export class View3D {
     const edges: number[] = [], normals: number[] = [];
     // the faces of an example have the colour of their form, mixed with the paper so that the edges stay visible
     const formColor = (i: number) => col.forms[i % col.forms.length];
-    for (const { verts, closing, normal, form } of crystal.faces) {
+    for (const { verts, closing, normal, form, hkl } of crystal.faces) {
+      const tint = closing ? undefined : content.tinted?.get(hkl.join(','));
       const triangles: number[] = [];
       for (let i = 1; i < verts.length - 1; i++) triangles.push(...verts[0], ...verts[i], ...verts[i + 1]);
       verts.forEach((a, i) => edges.push(...a, ...verts[(i + 1) % verts.length]));
@@ -437,13 +451,22 @@ export class View3D {
       g.setAttribute('position', new THREE.Float32BufferAttribute(triangles, 3));
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: form === undefined ? new THREE.Color(closing ? col.crystal2 : col.crystal)
+        color: tint ? new THREE.Color(tint).lerp(new THREE.Color(col.paper), 0.2) : form === undefined ? new THREE.Color(closing ? col.crystal2 : col.crystal)
           : new THREE.Color(formColor(form)).lerp(new THREE.Color(col.paper), 0.38), side: THREE.DoubleSide, roughness: 0.45, metalness: 0,
         polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       }));
       mesh.renderOrder = 2; // after the equator plane, which it pierces
       this.content.add(mesh);
       this.body.push(mesh);
+      this.bodyFaces.push(closing ? null : hkl);
+      if (!content.poles && !closing && content.named?.has(hkl.join(','))) {
+        // at the middle of the face, a little in front of it
+        const middle = verts.reduce((sum, v) => sum.add(vector(v)), new THREE.Vector3()).divideScalar(verts.length);
+        const object = indicesLabel(hkl, normal);
+        object.position.copy(middle);
+        this.indexLabels.push({ object, pole: middle });
+        this.content.add(object);
+      }
       // the normal from the foot of the perpendicular on the face to the face pole
       const d = dot(normal, verts[0]);
       if (!closing) normals.push(normal[0] * d, normal[1] * d, normal[2] * d, ...normal);
@@ -459,6 +482,44 @@ export class View3D {
       this.content.add(object);
     }
     if (content.rays) this.addRays(poles, col);
+  }
+
+  /** A zone: the circle in the plane of the face normals, and the zone axis. */
+  private addZone({ zone }: Content) {
+    if (!zone) return;
+    const material = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(zone.color) });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 160), material());
+    ring.lookAt(vector(zone.axis));
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 2.9, 8), material());
+    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vector(zone.axis).normalize());
+    this.content.add(ring, rod);
+  }
+
+  /** The two face normals and the arc between them on the unit sphere. */
+  private addArc({ arc }: Content) {
+    if (!arc) return;
+    const a = vector(arc.from).normalize(), b = vector(arc.to).normalize();
+    const omega = a.angleTo(b), n = new THREE.Vector3().crossVectors(a, b);
+    this.content.add(this.lines([0, 0, 0, ...a.toArray(), 0, 0, 0, ...b.toArray()], arc.color, 1));
+    for (const end of [a, b]) this.content.add(this.ball(0.03, arc.color, end.toArray()));
+    // opposite normals lie on many great circles: no arc and no value
+    if (n.lengthSq() < 1e-12) return;
+    n.normalize();
+    const points = Array.from({ length: 49 }, (_, i) => a.clone().applyAxisAngle(n, (omega * i) / 48));
+    const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 96, 0.014, 8);
+    this.content.add(new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: new THREE.Color(arc.color) })));
+    const value = label('lbl-angle', arc.text);
+    value.position.copy(a.clone().applyAxisAngle(n, omega / 2).multiplyScalar(1.16));
+    this.content.add(value);
+  }
+
+  /** The indices of the face of the crystal under a point of the window; null: none, or a face that only closes it. */
+  pickFace(x: number, y: number): Vec3 | null {
+    const box = this.renderer.domElement.getBoundingClientRect();
+    if (!box.width || !box.height) return null;
+    this.ray.setFromCamera(new THREE.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), this.camera);
+    const [hit] = this.ray.intersectObjects(this.body, false);
+    return hit ? this.bodyFaces[this.body.indexOf(hit.object as THREE.Mesh)] : null;
   }
 
   /** Projection rays: upper poles to the south pole, lower ones to the north pole; their points in the equator plane. */

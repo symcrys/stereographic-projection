@@ -29,7 +29,8 @@ here. This file holds only what is specific to this app.
   symmetry elements alone, whatever “Elements” says (hidden viewing directions stay hidden), or the form alone.
   The stereogram and the other switches stay as they are. Without any axis or mirror plane (1, -1) the sphere
   stays, so that the panel is not empty.
-- Two modes: tabs in the header, a menu below 720 px and on a phone. “Crystal forms” has two menus in place
+- Three modes: tabs in the header, a menu below 720 px; on a phone without “Zones” (a link to it opens “Crystal
+  forms”). “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per
   point group), and two boxes
   under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
@@ -68,6 +69,12 @@ here. This file holds only what is specific to this app.
   pages. Where a value or a figure stands is noted in `src/examples.ts`.
 - Switches that change only the 3D construction lie on it: viewing directions at the top, views at the
   bottom.
+- “Zones” has the menus of “Crystal forms” and under the drawings the boxes “Measure” (the tool as a segmented
+  switch, a hint, what is chosen, a list of the faces) and “Show” (Wulff net, all indices, sphere and poles); the
+  key data hold the results of the tool. A face is chosen by a tap on the crystal or on its pole, and from the list.
+  Chosen faces have a colour of their own on the crystal (`--pick`, no form colour); the zone circle, ring, axis
+  and arc have the control colour. What does not belong to the choice is faded in the stereogram. Elements are
+  off at first, and what “View” sets only for the other modes is hidden there.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
   while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar; unlike there, the pole sliders stay in full screen.

@@ -26,8 +26,12 @@ distance of each form, the table of the forms, habit, an explanation and the lit
 The help page behind “?” (`help.html`) says what the app is for, how to use it, with numbered pictures of the
 controls, and gives the background on the subject.
 
-Zones, the learning units, notes and quiz are still to come. Also not there yet from the app before:
-measuring angles between poles; for crystal forms
+Mode **Zones**: a crystal (an example crystal, or a form) is measured with three tools. “Zone” finds the zone of
+two faces with its circle, axis and faces, and lists the zones of the crystal; “Angle” gives the angle between two
+face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
+the phone.
+
+The learning units, notes and quiz are still to come. Also not there yet from the app before: for crystal forms
 face symmetry patterns, four indices (hkil).
 
 ## Commands
@@ -65,7 +69,8 @@ Shared fonts, styles and controls come from
 ## Link addresses
 
 `#m=group&g=<group>` for a point group, `#m=forms&g=<group>&f=<h,k,l>` for a crystal form,
-`#m=forms&g=<group>&ex=<id>` for an example crystal, and, only where they differ from the start state:
+`#m=forms&g=<group>&ex=<id>` for an example crystal, `#m=zones&g=<group>&ex=<id>` for a crystal measured in
+“Zones”, and, only where they differ from the start state:
 
 | Key | Meaning |
 |---|---|
@@ -86,6 +91,11 @@ Shared fonts, styles and controls come from
 | `hide` | viewing directions whose elements the 3D construction leaves out, e.g. `1,3` |
 | `mark` | point groups: the direction [uvw] whose symmetry elements are picked out, e.g. `1,1,0` |
 | `view` | 3D view along viewing direction `1`, `2` or `3` |
+| `tool` | Zones: `zone` (default), `angle` or `face` |
+| `sel` | Zones: up to two chosen faces, e.g. `0,0,1;1,1,1` |
+| `zone` | Zones: the axis of the zone shown, `u,v,w` |
+| `faces` | Zones, tool `face`: the faces measured so far, in their order, `;` between them |
+| `allhkl`, `zsphere`, `zelements` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, `0` or `1` |
 
 ## Licence
 

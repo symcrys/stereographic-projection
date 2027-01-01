@@ -11,7 +11,7 @@ import type { AppState } from '../src/state.ts';
 import type { Colors } from '../src/stereogram.ts';
 import type { Vec3 } from '../src/vectors.ts';
 
-const COL: Colors = { paper: '', ink: '', muted: '', net: '', accent: '', accent2: '', upper: '', dir: ['', '', ''], forms: ['', '', '', '', '', '', '', ''] };
+const COL: Colors = { paper: '', ink: '', muted: '', net: '', accent: '', accent2: '', upper: '', dir: ['', '', ''], pick: '', forms: ['', '', '', '', '', '', '', ''] };
 const near = (a: Vec3, b: Vec3) => a.every((x, i) => Math.abs(x - b[i]) < 1e-6);
 
 test('every projection is a rotation that turns its direction to the viewer and keeps c (or [001]) upwards', () => {

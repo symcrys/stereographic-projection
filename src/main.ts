@@ -12,6 +12,7 @@ import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2
 import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import { crystalForms, faceNormalOf, symmetryDirections, formAt, formInSetting, formOfFace, freeParams, LATTICE_PARAMS, latticeDefaults, latticeParams, nearestCell, groupSymbols, MAX_SNAP, pointGroup, ratioSteps, settingsOf, snapPole, SYSTEMS, FREE_RANGE, LATTICE_RANGE, stretchDirections } from './core.ts';
 import { faceWritten, habitOf } from './crystal.ts';
+import { measureData, setUpMeasure, syncMeasure } from './measure.ts';
 import { exampleById, EXAMPLES, REFERENCES } from './examples.ts';
 import { formName } from './form-names.ts';
 import { setUpFrame } from './frame.ts';
@@ -20,7 +21,7 @@ import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, vie
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, hashOf, RHO_STEP, stateOfHash, STORAGE_KEY } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
-import { hmHTML, schoenfliesHTML } from './text.ts';
+import { hklHTML, hmHTML, schoenfliesHTML } from './text.ts';
 import { angleBetween, normalize } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
@@ -45,9 +46,11 @@ const phone = initPhone();
 function storedState(): AppState {
   try { return checkState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return { ...DEFAULT_STATE }; }
 }
+/** A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms. */
+const forDevice = (s: AppState): AppState => (phone && s.mode === 'zones' ? { ...s, mode: 'forms' } : s);
 // the link takes precedence over the storage
 const fromLink = stateOfHash(location.hash);
-let state: AppState = fromLink ?? storedState();
+let state: AppState = forDevice(fromLink ?? storedState());
 let writeLink = fromLink !== null;
 
 function store() {
@@ -59,7 +62,11 @@ function store() {
 
 function change(part: Partial<AppState>) {
   if (part.group && part.group !== state.group) part = newGroup(state, part.group, part);
+  const crystal = (s: AppState) => `${s.group} ${s.form} ${s.example}`;
+  const before = crystal(state);
   state = { ...state, ...part };
+  // what was measured belongs to the crystal
+  if (crystal(state) !== before) state = { ...state, picked: part.picked ?? [], zone: part.zone ?? '', measured: part.measured ?? [] };
   writeLink = true;
   schedule();
 }
@@ -75,7 +82,7 @@ function schedule() {
 function colorsOf(el: Element): Colors {
   const css = getComputedStyle(el);
   const c = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], forms: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => c(`fc${i}`)) };
+  return { paper: c('paper'), ink: c('ink'), muted: c('muted'), net: c('net'), accent: c('accent'), accent2: c('accent2'), upper: c('upper'), dir: [c('dir1'), c('dir2'), c('dir3')], pick: c('pick'), forms: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => c(`fc${i}`)) };
 }
 function colors3dOf(el: Element): Colors3d {
   const css = getComputedStyle(el);
@@ -405,8 +412,17 @@ const SWITCHES = {
   'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-open': 'openForm', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
 } as const;
 
+/** The switch of the symmetry elements has its own field among the zones, where they are off at the start. */
+const fieldOf = (field: (typeof SWITCHES)[keyof typeof SWITCHES]) => (field === 'elements' && state.mode === 'zones' ? 'zoneElements' : field);
+
+/** The change to the mode of the zones: where no crystal has been chosen yet, galena, which has many zones. */
+function toZones(): Partial<AppState> {
+  const untouched = !state.example && state.group === DEFAULT_STATE.group && state.form === DEFAULT_STATE.form;
+  return untouched ? { mode: 'zones', ...showExample(exampleById('galena')!) } : { mode: 'zones' };
+}
+
 function bindControls() {
-  for (const [id, field] of Object.entries(SWITCHES)) input_(id).addEventListener('change', () => change({ [field]: input_(id).checked }));
+  for (const [id, field] of Object.entries(SWITCHES)) input_(id).addEventListener('change', () => change({ [fieldOf(field)]: input_(id).checked }));
   input_('wulff-rot').addEventListener('input', () => change({ wulffRot: Number(input_('wulff-rot').value) }));
   input_('pole-rho').addEventListener('input', () => change({ theta: Number(input_('pole-rho').value) }));
   input_('pole-az').addEventListener('input', () => change({ az: Number(input_('pole-az').value) % 360 }));
@@ -416,12 +432,13 @@ function bindControls() {
   });
   button('tab-group').addEventListener('click', () => change({ mode: 'group' }));
   button('tab-forms').addEventListener('click', () => change({ mode: 'forms' }));
+  button('tab-zones').addEventListener('click', () => change(toZones()));
   button('form-back').addEventListener('click', () => stepForm(-1));
   button('form-forward').addEventListener('click', () => stepForm(1));
   button('group-back').addEventListener('click', () => step(-1));
   button('group-forward').addEventListener('click', () => step(1));
   // the initial settings include the settings of the groups not shown
-  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); turnTo(0); drawingZoom?.reset(); });
+  confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
@@ -429,13 +446,12 @@ function bindControls() {
 const degrees = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}°`;
 
 function syncControls(v: View) {
-  for (const [id, field] of Object.entries(SWITCHES)) input_(id).checked = state[field];
+  for (const [id, field] of Object.entries(SWITCHES)) input_(id).checked = state[fieldOf(field)];
   input_('wulff-rot').value = String(state.wulffRot);
   input_('wulff-rot').disabled = !state.wulff;
   $('wulff-rot-out').textContent = degrees(state.wulffRot);
-  const forms = state.mode === 'forms';
-  button('tab-group').setAttribute('aria-selected', String(!forms));
-  button('tab-forms').setAttribute('aria-selected', String(forms));
+  const forms = state.mode !== 'group';
+  for (const mode of ['group', 'forms', 'zones']) button(`tab-${mode}`).setAttribute('aria-selected', String(state.mode === mode));
   input_('opt-poles').disabled = !forms && !state.object;
   input_('opt-hands').disabled = !(state.object && state.poles);
   input_('opt-indices').disabled = !state.poles;
@@ -448,6 +464,7 @@ function syncControls(v: View) {
   button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-snap').disabled = !(state.object && state.poles);
+  syncMeasure(state, v);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
   // slider runs from the north pole over the equator to the south pole
   const shown = anglesOf(v.site.p);
@@ -478,7 +495,8 @@ function legend(v: View, col: Colors) {
     if (v.crystal.example) {
       v.crystal.body.forms.forEach((f, i) => { if (f.present) items.push(swatch(i, f.hkl)); });
     } else if (v.crystal.parts.length > 1) v.crystal.parts.forEach((faces, i) => items.push(swatch(i, faceWritten(faces))));
-    if (state.poles) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
+    if (state.poles || v.zones) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
+    if (v.scene.zone) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.accent}" stroke-width="3" stroke-linecap="round"/></svg>${t('Zonenkreis', 'zone circle')}`);
     if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
     items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
@@ -494,7 +512,7 @@ function legend(v: View, col: Colors) {
     }
     items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="${col.ink}" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><circle cx="7" cy="7" r="2" fill="${col.ink}"/></svg>${t('Ausgangspol', 'starting pole')}`);
   }
-  if ((state.elements || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
+  if (((!v.zones && state.elements) || elementsShown()) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
   if ((v.scene.mirrors.length || elementsShown()) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
@@ -512,8 +530,6 @@ function axisText(symbol: AxisSymbol, n: number) {
 }
 const mirrorIcon = (color: string) => `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19L19 3" stroke="${color}" stroke-width="3" stroke-linecap="round"/></svg>`;
 
-/** Indices with bars for the key data. */
-const hklHTML = (hkl: number[]) => hkl.map((x) => hmHTML(String(x))).join('');
 /** The pattern of symcrys, e.g. 'h,0,-h,l'; with hexagonal axes without the redundant third index, as the faces are named. */
 const patternText = (pattern: string) => {
   const parts = pattern.split(',');
@@ -590,7 +606,19 @@ function exampleData(v: View, example: Example, body: Combination, col: Colors) 
     <ul class="refs">${example.refs.map((key) => `<li>${exampleText(REFERENCES[key])}</li>`).join('')}</ul>`;
 }
 
+/** Which crystal the tools measure: the example, or the form. */
+function crystalName(v: View) {
+  const example = v.crystal!.example;
+  if (example) return `${t(...example.name)}${example.formula ? ` · ${example.formula}` : ''}`;
+  const kind = v.crystal!.kind!;
+  return `{${hklHTML(kind.hkl)}} ${formName(kind)}`;
+}
+
 function keyData(v: View, col: Colors) {
+  if (v.zones) {
+    $('info').innerHTML = measureData(state, v, crystalName(v));
+    return;
+  }
   const g = v.group;
   if (v.crystal?.example) return exampleData(v, v.crystal.example, v.crystal.body, col);
   if (v.crystal && !v.crystal.example) { formData(v, v.crystal.kind, v.crystal.body, v.crystal.parts, col); return; }
@@ -723,11 +751,15 @@ function bindKeyData() {
 const svgFile = (content: string, size = SIZE, viewBox = `0 0 ${SIZE} ${SIZE}`) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${size}" height="${size}">${content}</svg>`;
 
 /** Whether the 3D construction draws the symmetry elements. */
-const elementsShown = () => (state.bare ? state.mode === 'group' : state.elements);
+const elementsShown = () => (state.mode === 'zones' ? state.zoneElements : state.bare ? state.mode === 'group' : state.elements);
 
 /** Fill a 3D view with the state; resolves when the stereogram in the equator plane is drawn. */
 function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
   const drawn = view.setStereogram(svgFile(drawStereogram(v.plane)));
+  if (v.zones) {
+    showZones(view, v, col);
+    return drawn;
+  }
   // “bare”: the symmetry elements alone, or the form alone, whatever the other switches say
   const on = (shown: boolean) => shown && !state.bare;
   view.show({
@@ -741,6 +773,22 @@ function show3d(view: View3D, v: View, col: Colors3d): Promise<void> {
     plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden), mark: v.mark,
   }, col);
   return drawn;
+}
+
+/** The 3D construction of the mode of the zones: the crystal, and what is measured on it. */
+function showZones(view: View3D, v: View, col: Colors3d) {
+  const zones = v.zones!, ball = state.zoneSphere;
+  const current = state.tool === 'face' ? zones.measured.slice(-1) : zones.picked;
+  const arc = v.scene.arc;
+  view.show({
+    group: v.group, orbit: null, crystal: { faces: v.crystal!.faces }, axisLabels: state.axes ? v.axes : [],
+    elements: state.zoneElements, poles: ball, indices: ball && state.allIndices, rays: false, globe: false, sphere: ball, plane: false,
+    dirColors: state.dirColors, hidden: new Set(state.hidden), mark: null,
+    zone: zones.zone ? { axis: zones.zone.dir, color: col.accent } : null,
+    arc: arc ? { from: arc.from, to: arc.to, color: col.accent, text: `${zones.angle!.toFixed(1)}°` } : null,
+    tinted: new Map(current.map((f) => [f.join(','), col.pick])),
+    named: new Set((state.allIndices ? zones.faces : current).map((f) => f.join(','))),
+  }, col);
 }
 
 let view3d: View3D | null = null;
@@ -902,11 +950,13 @@ function render() {
   const lowered = current.distortion && !current.distortion.keeps ? current.distortion.symbol : '';
   const drawn = (de: boolean) => (lowered ? `${lowered} (${de ? 'verzerrt aus' : 'distorted from'} ${current!.group.id})` : current!.group.id);
   const what = x ? `, ${t(...x.name)}` : current.crystal ? t(`, Form ${formName(current.crystal.kind!)}`, `, form ${formName(current.crystal.kind!)}`) : '';
-  const turned = state.mode === 'forms' && state.projection ? projectionName(current.group, state.projection) : '';
+  const turned = state.mode !== 'group' && state.projection ? projectionName(current.group, state.projection) : '';
   // with another projection direction the crystal is turned: the axes no longer lie as named
   const frameDe = turned ? `Projektion entlang ${turned}` : `${hex ? 'a₁ nach links unten, a₂ nach rechts' : 'a nach unten, b nach rechts'}, c zum Betrachter`;
   const frameEn = turned ? `projection along ${turned}` : `${hex ? 'a₁ to the lower left, a₂ to the right' : 'a down, b to the right'}, c towards the viewer`;
-  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}, ${frameDe}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}, ${frameEn}; + and − zoom, when zoomed the arrow keys move the view`));
+  const zone = current.zones?.zone ? `[${current.zones.zone.axis.join(' ')}]` : '';
+  const zoneDe = zone ? `, Zone ${zone}` : '', zoneEn = zone ? `, zone ${zone}` : '';
+  graphic('image-a').setAttribute('aria-label', t(`Stereogramm der Punktgruppe ${drawn(true)}${what}${zoneDe}, ${frameDe}; + und − zoomen, mit Zoom verschieben die Pfeiltasten den Ausschnitt`, `Stereogram of point group ${drawn(false)}${what}${zoneEn}, ${frameEn}; + and − zoom, when zoomed the arrow keys move the view`));
   syncControls(current);
   legend(current, col);
   keyData(current, col);
@@ -1012,7 +1062,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG failed'))), 'image/png'));
 }
 function exportButtons() {
-  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode === 'forms' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}${state.projection ? `-along-${state.projection}` : ''}` : ''}.${ending}`;
+  const file = (what: string, ending: string) => `${what}-${state.group.replace('/', '_')}${state.mode !== 'group' ? `-${exampleOf(state)?.id ?? state.form.replace(/,/g, '')}${state.projection ? `-along-${state.projection}` : ''}${current.zones?.zone ? `-zone-${current.zones.zone.axis.join('')}` : ''}` : ''}.${ending}`;
   const name = (ending: string) => file('stereogram', ending);
   exportMenu(button('export-a'), [
     { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },
@@ -1044,6 +1094,7 @@ bindControls();
 bindShape();
 bindPole();
 bindKeyData();
+setUpMeasure({ state: () => state, change, view: () => current, pickFace3d: (x, y) => view3d?.pickFace(x, y) ?? null });
 exportButtons();
 copyLinkButton();
 if (phone) setUpPhoneView();
@@ -1067,7 +1118,7 @@ window.addEventListener('hashchange', () => {
   if (!s) return;
   // back from a form to the point group, or forward again: the lattices of other crystal systems are not in the link
   if (at) s.lattices = { ...state.lattices, ...s.lattices };
-  state = s;
+  state = forDevice(s);
   writeLink = true;
   views = viewsOf(state, state.group);
   turnTo(state.view);

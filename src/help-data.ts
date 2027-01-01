@@ -1,7 +1,8 @@
 // Data of the help page (built by @symcrys/app-kit js/help-page; shared guide §5.3): what the app is for, how to use it
 // and the background on the subject. The explanations of the subject are those of the ⓘ (help-texts.ts, sources there);
 // controls are described as the app behaves. That a stereogram keeps the angles between the face normals, whatever the
-// size of the faces: Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018), 5.4.
+// size of the faces: Borchardt-Ott & Sowa, Kristallographie, 9th ed. (2018), 5.4. Zones, zone law and goniometry: the
+// same book, 5.2, 3.5 and 5.4 to 5.6.
 
 import type { HelpData } from '@symcrys/app-kit/js/help-page.js';
 import { t } from '@symcrys/app-kit/js/language.js';
@@ -19,6 +20,9 @@ const SETTINGS = '#m=group&g=321';
 const FORM = '#m=forms&g=m-3m&f=1,1,1';
 const DISTORTED = '#m=forms&g=m-3m&f=1,1,1&distort=001&factor=1.4';
 const QUARTZ = '#m=forms&ex=quartz-right';
+const ZONE = '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,1,1&zone=-1,1,0';
+const ANGLE = '#m=zones&g=2/m&ex=gypsum&tool=angle&sel=-1,1,1;-1,-1,1';
+const FACES = '#m=zones&g=m-3m&ex=galena&tool=face&faces=0,0,1;1,0,0;0,1,0;1,1,1';
 
 /** The controls of the toolbar that both modes have. */
 const TOOLBAR = [
@@ -34,11 +38,12 @@ export const HELP: HelpData = {
   modes: [
     { id: 'group', name: t('Punktgruppen', 'Point groups'), hash: GROUP, purpose: t('Zu jeder der 32 Punktgruppen die Symmetrieelemente, ein Objekt in allgemeiner oder spezieller Lage mit seinen Bildern, die Symmetrieoperationen und alle Lagen.', 'For each of the 32 point groups the symmetry elements, an object in general or special position with its images, the symmetry operations and all positions.') },
     { id: 'forms', name: t('Kristallformen', 'Crystal forms'), hash: FORM, purpose: t('Die Flächenformen jeder Punktgruppe mit ihren Indizes, Verzerrungen des Gitters und Beispielkristalle wie Quarz oder Topas, die mehrere Formen kombinieren.', 'The face forms of each point group with their indices, distortions of the lattice and example crystals such as quartz or topaz that combine several forms.') },
+    { id: 'zones', name: t('Zonen', 'Zones'), hash: ZONE, purpose: t('Einen Kristall vermessen: Zonen, Winkel zwischen zwei Flächen und die Lage jeder Fläche, wie am Goniometer.', 'Measure a crystal: zones, angles between two faces and the position of each face, as with a goniometer.') },
   ],
   purpose: t(
-    p('Mit dieser App kann man ansehen, wie die stereographische Projektion die Symmetrie eines Kristalls in eine flache Zeichnung bringt. Links steht das Stereogramm, daneben dasselbe räumlich in der Umkugel, so dass man beides immer vergleichen kann. Rechts stehen die Kenndaten zu dem, was gezeigt wird.',
+    p('Mit dieser App kann man ansehen, wie die stereographische Projektion die Symmetrie eines Kristalls in eine flache Zeichnung bringt. Links steht das Stereogramm, daneben dasselbe räumlich in der Umkugel, so dass man beides immer vergleichen kann. Rechts stehen die Kenndaten zu dem, was gezeigt wird. Im Modus „Zonen“ vermisst man die Flächen eines Kristalls und baut so sein Stereogramm auf.',
       `Behandelt werden alle 32 kristallographischen Punktgruppen und ihre Flächenformen, dazu zwölf Beispielkristalle. Gerechnet wird mit der Bibliothek <a href="https://github.com/manganite/symcrys">symcrys</a>; die App ist eine von mehreren Anwendungen, die darauf aufbauen; das Portal dazu ist <a href="https://symcrys.org/">symcrys.org</a>. Sie ist noch in Entwicklung. Fehler und Vorschläge kann man als <a href="${ISSUES}">Issue auf GitHub</a> melden.`),
-    p('With this app you can see how the stereographic projection puts the symmetry of a crystal into a flat drawing. The stereogram is on the left, next to it the same thing in space inside the sphere, so that you can always compare the two. The key data on the right describe what is shown.',
+    p('With this app you can see how the stereographic projection puts the symmetry of a crystal into a flat drawing. The stereogram is on the left, next to it the same thing in space inside the sphere, so that you can always compare the two. The key data on the right describe what is shown. In the mode “Zones” you measure the faces of a crystal and so build up its stereogram.',
       `It covers all 32 crystallographic point groups and their face forms, together with twelve example crystals. The calculations are done with the library <a href="https://github.com/manganite/symcrys">symcrys</a>; the app is one of several applications that build on it; their portal is <a href="https://symcrys.org/">symcrys.org</a>. It is still in development. Mistakes and suggestions can be reported as an <a href="${ISSUES}">issue on GitHub</a>.`)),
   overview: {
     id: 'layout',
@@ -46,14 +51,14 @@ export const HELP: HelpData = {
     viewport: 'body',
     urlState: GROUP,
     entryList: [
-      { showIt: '#mode-slot', name: t('Modus', 'Mode'), text: t('Punktgruppen oder Kristallformen.', 'Point groups or crystal forms.') },
+      { showIt: '#mode-slot', name: t('Modus', 'Mode'), text: t('Punktgruppen, Kristallformen oder Zonen.', 'Point groups, crystal forms or zones.') },
       { showIt: '.headtools', name: t('Kopfzeile', 'Header'), text: t('Hell oder Dunkel, Sprache und diese Hilfe.', 'Light or dark, language and this help.') },
       { showIt: '.bars', name: t('Werkzeugzeile', 'Toolbar'), text: t('Was gezeigt wird.', 'What is shown.') },
       { showIt: '.p-a', name: t('Stereogramm', 'Stereogram'), text: t('Die flache Zeichnung.', 'The flat drawing.') },
       { showIt: '.p-b', name: t('3D-Konstruktion', '3D construction'), text: t('Dasselbe räumlich.', 'The same in space.') },
       { showIt: '#legend', name: t('Legende', 'Legend'), text: t('Die Zeichen der Zeichnungen.', 'The symbols of the drawings.') },
       { showIt: '.controls', name: t('Ausgangspol', 'Starting pole'), text: t('Seine Lage mit zwei Reglern (Punktgruppen).', 'Its position with two sliders (point groups).') },
-      { showIt: '#elements-box', name: t('Symmetrieelemente', 'Symmetry elements'), text: t('Liste nach Blickrichtungen (Punktgruppen). Bei den Kristallformen stehen hier Gitter und Gestalt.', 'List by viewing direction (point groups). In crystal forms, lattice and shape are here.') },
+      { showIt: '#elements-box', name: t('Symmetrieelemente', 'Symmetry elements'), text: t('Liste nach Blickrichtungen (Punktgruppen). Bei den Kristallformen stehen hier Gitter und Gestalt, bei den Zonen „Messen“ und „Anzeigen“.', 'List by viewing direction (point groups). In crystal forms, lattice and shape are here, in zones “Measure” and “Show”.') },
       { showIt: '#info', name: t('Kenndaten', 'Key data'), text: t('Was die Zeichnungen zeigen, als Text und Tabellen.', 'What the drawings show, as text and tables.') },
     ],
   },
@@ -197,6 +202,61 @@ export const HELP: HelpData = {
         { showIt: '#info .facts', name: t('Flächen und Habitus', 'Faces and habit'), text: t('Darunter folgen eine Beschreibung des Kristalls und die Literatur.', 'Below follow a description of the crystal and the references.') },
       ],
     },
+    {
+      mode: 'zones', id: 'toolbar', viewport: '.bars', urlState: ZONE,
+      title: t('Werkzeugzeile', 'Toolbar'),
+      entryList: [
+        { showIt: '#m-system', name: t('Kristallsystem', 'Crystal system'), text: t('Schränkt die Auswahl der Kristalle ein.', 'Restricts the choice of crystals.') },
+        { showIt: '#ctl-form', name: t('Kristall', 'Crystal'), text: t('Wie bei den Kristallformen: oben die Beispielkristalle, darunter die Formen. Der Modus beginnt mit Galenit.', 'As in crystal forms: the example crystals at the top, the forms below. The mode starts with galena.') },
+        { showIt: '.split:has(#opt-elements)', name: t('Elemente', 'Elements'), text: t('Die Symmetrieelemente in beiden Zeichnungen; hier zu Beginn aus.', 'The symmetry elements in both drawings; off at first in this mode.') },
+        { showIt: '#m-display', name: t('Darstellung', 'View'), text: t('Die Namen der Kristallachsen.', 'The names of the crystal axes.') },
+        ...TOOLBAR.slice(1),
+      ],
+    },
+    {
+      mode: 'zones', id: 'stereogram', viewport: '.p-a', urlState: ZONE,
+      title: t('Stereogramm', 'Stereogram'),
+      text: t(p('Jeder Pol ist die Normale einer Fläche. Die Pole einer Zone liegen auf dem Zonenkreis; die übrigen sind dann blass.'),
+        p('Each pole is the normal of a face. The poles of a zone lie on the zone circle; the others are then faded.')),
+      entryList: [
+        { showIt: '#image-a', name: t('Flächen wählen', 'Choose faces'), text: t('Antippen eines Pols wählt die Fläche, nochmals Antippen wählt sie ab. Bei zwei übereinanderliegenden Polen kommt zuerst der obere.', 'Tap a pole to choose the face, tap again to drop it. Of two poles on top of each other the upper one comes first.') },
+        { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
+        { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung.', 'A short explanation of this drawing.') },
+      ],
+    },
+    {
+      mode: 'zones', id: 'construction', viewport: '.p-b', urlState: ZONE,
+      title: t('Kristall', 'Crystal'),
+      text: t(p('Der Kristall, dessen Flächen man antippt. Gewählte Flächen sind gelb. Eine Zone zeigt er mit Ring und Achse, einen Winkel mit den beiden Flächennormalen und dem Bogen dazwischen.'),
+        p('The crystal whose faces you tap. Chosen faces are yellow. It shows a zone with a ring and an axis, an angle with the two face normals and the arc between them.')),
+      entryList: [
+        { showIt: '#image-b', name: t('Fläche antippen', 'Tap a face'), text: t('Wählt die Fläche; Ziehen dreht den Kristall, Mausrad oder zwei Finger vergrössern.', 'Chooses the face; drag to turn the crystal, mouse wheel or two fingers to zoom.') },
+        { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },
+      ],
+    },
+    {
+      mode: 'zones', id: 'measure', viewport: '.zoneboxes', urlState: ZONE,
+      title: t('Messen und Anzeigen', 'Measure and show'),
+      text: t(p('Unter „Messen“ stehen drei Werkzeuge: „Zone“, „Winkel“ und „Fläche“. Der Hinweis darunter sagt, was zu tun ist. Unter „Anzeigen“ steht, was zusätzlich gezeichnet wird.'),
+        p('“Measure” has three tools: “Zone”, “Angle” and “Face”. The hint below says what to do. “Show” sets what is drawn in addition.')),
+      entryList: [
+        { showIt: '#tools', name: t('Werkzeug', 'Tool'), text: t('„Zone“: zwei nicht parallele Flächen legen eine Zone fest. „Winkel“: zwei Flächen, der Winkel dazwischen. „Fläche“: Fläche für Fläche, mit φ und ρ; so entsteht das Stereogramm.', '“Zone”: two faces that are not parallel fix a zone. “Angle”: two faces and the angle between them. “Face”: face by face, with φ and ρ; this builds up the stereogram.') },
+        { showIt: '#face-add', name: t('Fläche wählen', 'Choose a face'), text: t('Dasselbe wie Antippen, aus der Liste, auch mit der Tastatur.', 'The same as tapping, from a list, also with the keyboard.') },
+        { showIt: '#tool-clear', name: t('Löschen bzw. Von vorn', 'Clear or Start again'), text: t('Verwirft die Wahl bzw. die Messungen; bei „Fläche“ zeigt „Alle zeigen“ alle Flächen auf einmal.', 'Discards the choice or the measurements; with “Face”, “Show all” shows all faces at once.') },
+        { showIt: '#zone-wulff', name: t('Wulffsches Netz', 'Wulff net'), text: t('Unter dem Stereogramm, mit „Netz drehen“; darauf liest man Winkel auf Grosskreisen ab.', 'Under the stereogram, turned with “Turn the net”; on it you read angles on great circles.') },
+        { showIt: '#opt-all', name: t('Alle Indizes', 'All indices'), text: t('Beschriftet alle Pole.', 'Labels all poles.') },
+        { showIt: '#opt-ball', name: t('Umkugel und Pole', 'Sphere and poles'), text: t('Zeigt in 3D die Kugel mit den Flächennormalen und Polen.', 'Shows in 3D the sphere with the face normals and poles.') },
+      ],
+    },
+    {
+      mode: 'zones', id: 'keydata', viewport: '#info', urlState: ZONE,
+      title: t('Kenndaten', 'Key data'),
+      text: t(p('Die Ergebnisse des gewählten Werkzeugs. Ein ⓘ oben erklärt jede Angabe.'), p('The results of the chosen tool. The ⓘ at the top explains each entry.')),
+      entryList: [
+        { showIt: '#info .facts', name: t('Ergebnis', 'Result'), text: t('Zonenachse und Flächen der Zone, die beiden Winkel oder φ und ρ.', 'Zone axis and faces of the zone, the two angles, or φ and ρ.') },
+        { showIt: '#info .zonelist', name: t('Zonen dieses Kristalls', 'Zones of this crystal'), text: t('Alle Zonen mit drei oder mehr Flächen, gleichwertige Achsen ⟨<i>uvw</i>⟩ zusammen. Eine Zeile öffnet die Achsen; ein Knopf zeigt diese Zone.', 'All zones with three or more faces, equivalent axes ⟨<i>uvw</i>⟩ together. A row opens the axes; a button shows that zone.') },
+      ],
+    },
   ],
   firstStepsList: [],
   experiments: [],
@@ -216,6 +276,15 @@ export const HELP: HelpData = {
       steps: [
         { question: t('Das Oktaeder {111} in <i>m</i><span class="ov">3</span><i>m</i> wählen: acht gleichwertige Flächen.', 'Choose the octahedron {111} in <i>m</i><span class="ov">3</span><i>m</i>: eight equivalent faces.'), action: { text: t('Oktaeder', 'Octahedron'), hash: FORM } },
         { question: t('Unter „Gitter“ die Verzerrung entlang [001] wählen und den Faktor ändern. Die Symmetrie sinkt auf 4/<i>mmm</i>, aus dem Oktaeder wird eine tetragonale Dipyramide.', 'Under “Lattice”, choose the distortion along [001] and change the factor. The symmetry drops to 4/<i>mmm</i>, and the octahedron becomes a tetragonal dipyramid.'), showIt: '#distort', image: DISTORTED, action: { text: t('Entlang [001] gestreckt', 'Stretched along [001]'), hash: DISTORTED } },
+      ],
+    },
+    {
+      id: 'zone', mode: 'zones',
+      title: t('Eine Zone finden und messen', 'Finding and measuring a zone'),
+      steps: [
+        { question: t('Den Modus „Zonen“ öffnen. Er beginnt mit einem Galenitkristall aus Würfel, Oktaeder und Rhombendodekaeder.', 'Open the mode “Zones”. It starts with a galena crystal of cube, octahedron and rhombic dodecahedron.'), action: { text: t('Galenit', 'Galena'), hash: '#m=zones&g=m-3m&ex=galena' } },
+        { question: t('Mit dem Werkzeug „Zone“ die Würfelfläche (001) und die Oktaederfläche (111) antippen. Die Kenndaten nennen die Zonenachse und alle Flächen, die in dieser Zone liegen.', 'With the tool “Zone”, tap the cube face (001) and the octahedron face (111). The key data name the zone axis and all faces that lie in this zone.'), showIt: '#image-b', image: ZONE, action: { text: t('Die Zone zeigen', 'Show the zone'), hash: ZONE } },
+        { question: t('Das Wulffsche Netz einschalten und drehen, bis beide Pole auf einem Grosskreis liegen: Die Grade dazwischen sind der Winkel der Normalen, hier 54,7°.', 'Switch on the Wulff net and turn it until both poles lie on a great circle: the degrees between them are the angle between the normals, here 54.7°.') },
       ],
     },
     {
@@ -239,6 +308,9 @@ export const HELP: HelpData = {
         { id: 'classes', title: t('Laue-Klasse, Enantiomorphie, Polarität', 'Laue class, enantiomorphism, polarity'), entryList: [], text: p(term(['Laue-Klasse', 'Laue class'], FACTS.laue.more!), term(['Zentrosymmetrisch', 'Centrosymmetric'], FACTS.centro.tip), term(['Enantiomorph', 'Enantiomorphic'], FACTS.enantio.more!), term(['Polar', 'Polar'], FACTS.polar.more!)) },
         { id: 'forms', title: t('Flächenformen', 'Face forms'), entryList: [], text: p(t('Eine Form besteht aus allen Flächen, die durch die Symmetrie der Punktgruppe auseinander hervorgehen.', 'A form consists of all faces that the symmetry of the point group maps onto one another.'), term(['Allgemeine und spezielle Lage', 'General and special position'], FACTS.position.tip), term(['Offene und geschlossene Formen', 'Open and closed forms'], FACTS.closed.more!), term(['Eigensymmetrie', 'Eigensymmetry'], FACTS.eigen.tip)) },
         { id: 'habit', title: t('Tracht und Habitus', 'Combination of forms and habit'), entryList: [], text: p(t('Die Tracht ist die Gesamtheit der Formen, die ein Kristall kombiniert; der Habitus ist seine Gestalt nach den Ausdehnungen.', 'The combination of forms is the set of forms a crystal shows; the habit is its shape by its extents.'), HABIT_TYPES) },
+        { id: 'zones', title: t('Zonen und Winkel', 'Zones and angles'), entryList: [], text: p(
+          t('Eine Zone ist eine Schar von Flächen, deren Schnittkanten parallel sind; die Richtung der Kanten ist die Zonenachse [<i>uvw</i>]. Schon zwei nicht parallele Flächen legen eine Zone fest. Eine Fläche (<i>hkl</i>) gehört dazu, wenn <i>hu</i> + <i>kv</i> + <i>lw</i> = 0 (Zonengleichung). Die Flächennormalen einer Zone liegen in einer Ebene, ihre Pole also auf einem Grosskreis.', 'A zone is a set of faces whose intersection edges are parallel; the direction of the edges is the zone axis [<i>uvw</i>]. Two faces that are not parallel already fix a zone. A face (<i>hkl</i>) belongs to it if <i>hu</i> + <i>kv</i> + <i>lw</i> = 0 (zone law). The face normals of a zone lie in one plane, so their poles lie on a great circle.'),
+          t('Das Reflexionsgoniometer misst den Winkel zwischen zwei Flächennormalen. Er ist 180° minus der Winkel zwischen den Flächen. Mit dem zweikreisigen Goniometer erhält man für jede Fläche Azimut φ und Poldistanz ρ, die man mit dem Wulffschen Netz in das Stereogramm einträgt.', 'A reflecting goniometer measures the angle between two face normals. It is 180° minus the angle between the faces. With a two-circle goniometer you get azimuth φ and pole distance ρ for each face, which you plot in the stereogram with the Wulff net.')) },
       ],
     },
   ],
@@ -248,6 +320,7 @@ export const HELP: HelpData = {
     { id: 'greyed', question: t('Warum sind „Flächenpole“ oder „Einrasten“ grau?', 'Why are “Face poles” or “Snap” greyed out?'), answer: t(p('Bei den Punktgruppen gehören die Pole zum Objekt: Ohne „Objekt“ lassen sich die Flächenpole nicht einschalten. „Einrasten“ braucht beides, „Objekt“ und „Flächenpole“, denn ohne Pol gibt es nichts zu ziehen.'), p('In point groups the poles belong to the object: without “Object”, the face poles cannot be switched on. “Snap” needs both, “Object” and “Face poles”, since without a pole there is nothing to drag.')) },
     { id: 'locked-sliders', question: t('Warum lassen sich manche Regler im Gitter nicht bewegen?', 'Why can some sliders of the lattice not be moved?'), answer: t(p('Das Kristallsystem legt diese Werte fest, zum Beispiel alle Winkel auf 90° im kubischen System. Neben „Gitter“ steht, was gilt. Bei den Formen kann man unter „Verzerrung“ alle Parameter freigeben und sehen, wie die Symmetrie sinkt.'), p('The crystal system fixes these values, for example all angles to 90° in the cubic system. Next to “Lattice” you can see what holds. For the forms you can set all parameters free under “Distortion” and watch the symmetry drop.')) },
     { id: 'same-stereogram', question: t('Warum ändert sich das Stereogramm nicht, wenn ich Grösse oder Abstand ändere?', 'Why does the stereogram not change when I change size or distance?'), app: FORM, answer: t(p('Die Pole hängen nur von den Richtungen der Flächennormalen ab. Ändern lässt sich das Stereogramm über die Winkel und Achsenverhältnisse des Gitters. Eine Ausnahme: Wird beim Beispielkristall eine Fläche ganz weggeschnitten, verschwindet auch ihr Pol.'), p('The poles depend on the directions of the face normals only. The stereogram changes with the angles and axial ratios of the lattice. One exception: if in an example crystal a face is cut away completely, its pole disappears too.')) },
+    { id: 'missing-zone', question: t('Warum fehlt eine Zone in der Liste?', 'Why is a zone missing from the list?'), app: ZONE, answer: t(p('Die Liste nennt nur Zonen mit drei oder mehr Flächen dieses Kristalls, weil man erst dann mehrere parallele Kanten sieht. Zwei nicht parallele Flächen legen aber immer eine Zone fest: Man wählt sie an, dann zeigt die App Achse und Zonenkreis.'), p('The list names only the zones with three or more faces of this crystal, since only then several parallel edges are seen. Two faces that are not parallel always fix a zone, though: choose them, and the app shows the axis and the zone circle.')) },
   ],
   replaced: {
     'toolbar-drawings': t(
@@ -272,8 +345,8 @@ export const HELP: HelpData = {
       p('Das Menü „Teilen“ speichert das Stereogramm als PNG oder SVG oder legt es als Bild in die Zwischenablage; die 3D-Konstruktion gibt es als PNG. Exportiert wird immer in den hellen Farben mit durchsichtigem Hintergrund. Auf dem Telefon gibt es das Menü nicht.'),
       p('The “Share” menu saves the stereogram as PNG or SVG or puts it on the clipboard as an image; the 3D construction is available as PNG. Export always uses the light colours with a transparent background. On a phone the menu is not there.')),
     'devices': t(
-      p('Gedacht ist die App für Laptop und iPad; auf dem Telefon kann man sie ansehen. Mit der Maus erscheint ein Tooltip nach kurzem Verweilen; mit Touch stehen die Erklärungen im ⓘ der Bereiche. In schmalen oder niedrigen Fenstern liegen Sprache, Hell/Dunkel, Hilfe und „Zurücksetzen“ im Menü „☰“. Auf dem Telefon wählt man den Modus in einem Menü, sieht eine Zeichnung und findet Schalter und Polregler unter „Ansicht“.'),
-      p('The app is meant for laptop and iPad; on a phone you can look at it. With the mouse a tooltip appears after resting briefly; with touch the explanations are in the ⓘ of the areas. In narrow or low windows, language, light or dark, help and “Reset” are in the “☰” menu. On a phone you choose the mode in a menu, one drawing is shown, and switches and pole sliders are under “View”.')),
+      p('Gedacht ist die App für Laptop und iPad; auf dem Telefon kann man sie ansehen. Mit der Maus erscheint ein Tooltip nach kurzem Verweilen; mit Touch stehen die Erklärungen im ⓘ der Bereiche. In schmalen oder niedrigen Fenstern liegen Sprache, Hell/Dunkel, Hilfe und „Zurücksetzen“ im Menü „☰“. Auf dem Telefon wählt man den Modus in einem Menü, sieht eine Zeichnung und findet Schalter und Polregler unter „Ansicht“; den Modus „Zonen“ gibt es dort nicht.'),
+      p('The app is meant for laptop and iPad; on a phone you can look at it. With the mouse a tooltip appears after resting briefly; with touch the explanations are in the ⓘ of the areas. In narrow or low windows, language, light or dark, help and “Reset” are in the “☰” menu. On a phone you choose the mode in a menu, one drawing is shown, and switches and pole sliders are under “View”; the mode “Zones” is not there.')),
     'keyboard': t(
       p('Die Tabulatortaste führt durch die Bedienelemente; das Element mit dem Fokus zeigt seinen Tooltip, Escape schliesst ihn und ein offenes Menü und verlässt das Vollbild. Liegt der Fokus auf dem Stereogramm, vergrössern + und −, 0 zeigt wieder alles, und die Pfeiltasten verschieben den vergrösserten Ausschnitt. Den Ausgangspol bewegt man mit den Reglern ρ und φ.', 'Die Kenndaten fassen als Text zusammen, was die Zeichnungen zeigen, auch für Screenreader.'),
       p('The tab key moves through the controls; the element with the focus shows its tooltip, Escape closes it and an open menu and leaves full screen. With the focus on the stereogram, + and − zoom, 0 shows everything again, and the arrow keys move the zoomed view. The starting pole is moved with the sliders ρ and φ.', 'The key data sum up as text what the drawings show, also for screen readers.')),
