@@ -203,7 +203,7 @@ export const SECTIONS: Section[] = [
   // the mode "Zones" stands first: the first section that fits counts, and some below are for every mode
   { heading: PANEL_A, mode: 'zones', overlay: true, help: 'zones-stereogram', intro: [
       STEREOGRAM_CRYSTAL,
-      t('Die Flächen einer Zone haben ihre Pole auf einem Grosskreis, dem Zonenkreis: durchgezogen auf der oberen Halbkugel, gestrichelt auf der unteren. Die Zonenachse steht senkrecht auf ihm.', 'The faces of a zone have their poles on one great circle, the zone circle: solid on the upper hemisphere, dashed on the lower one. The zone axis is perpendicular to it.'),
+      t('Die Flächen einer Zone haben ihre Pole auf einem Grosskreis, dem Zonenkreis: durchgezogen auf der oberen Halbkugel, gestrichelt auf der unteren. Die Zonenachse steht senkrecht auf ihm; das × zeigt, wo sie die Kugel durchstösst.', 'The faces of a zone have their poles on one great circle, the zone circle: solid on the upper hemisphere, dashed on the lower one. The zone axis is perpendicular to it; the × shows where it pierces the sphere.'),
       t('Antippen eines Pols wählt die Fläche. Liegen zwei Pole übereinander, wählt das erste Antippen den oberen, das nächste den unteren.', 'Tap a pole to choose the face. Where two poles lie on top of each other, the first tap chooses the upper one, the next the lower one.'),
       CONSTRUCTION, FRAME, TURNED, ZOOM_A,
     ], ids: ['projection', 'opt-elements', 'opt-colors', 'export-a'] },

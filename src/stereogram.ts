@@ -52,6 +52,8 @@ export type Scene = {
   poles: ScenePole[],
   /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
   zones?: { normal: Vec3, color: string, current: boolean }[],
+  /** the upper ends of the axes of those zones, marked × where they pierce the sphere, the current one in bold; with `uvw` also named */
+  zoneAxes?: { dir: Vec3, uvw?: Vec3, color: string, current: boolean }[],
   /** shaded spherical polygons, each within the upper or the lower hemisphere, the sides great circles; where an upper and a lower one lie on each other the tint is stronger */
   areas?: Vec3[][],
   /** the great circle through two face poles, with the arc between them */
@@ -260,14 +262,14 @@ const cross_ = (x: number, y: number, r: number) =>
   `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
 
 /** Widths of the characters of indices in IBM Plex Sans, in em. */
-const glyphWidth = (ch: string) => (ch === '(' || ch === ')' ? 0.335 : 0.6);
+const glyphWidth = (ch: string) => ('()[]'.includes(ch) ? 0.335 : 0.6);
 
 /**
- * Indices (hkl) with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
+ * Indices (hkl), or [uvw] with other brackets, with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
  * an SVG text-decoration would sit much too high.
  */
-export function indicesText(hkl: readonly number[], x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
-  const parts = ['(', ...hkl.map((v) => String(Math.abs(v))), ')'];
+export function indicesText(hkl: readonly number[], x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string, [open, close] = '()'): string {
+  const parts = [open, ...hkl.map((v) => String(Math.abs(v))), close];
   const widths = parts.map((p) => [...p].reduce((sum, ch) => sum + glyphWidth(ch), 0) * size);
   const total = widths.reduce((a, b) => a + b, 0);
   let left = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
@@ -282,11 +284,36 @@ export function indicesText(hkl: readonly number[], x: number, y: number, size: 
   return out;
 }
 
+/** Size of the indices and the distance of two lines of them. */
+const INDEX_SIZE = 14, INDEX_LINE = INDEX_SIZE * 1.1;
+
+type Anchor = 'start' | 'middle' | 'end';
+type Box = { left: number, right: number, top: number, bottom: number };
+
+const anchorTowards = (dx: number): Anchor => (dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle');
+
+/** Where the name of a crystal axis stands: beside its tick outside the primitive circle, otherwise beside its mark. */
+function axisNamePlace({ x, y, onPrimitive }: { x: number, y: number, onPrimitive: boolean }) {
+  const ux = (x - CENTRE) / RADIUS, uy = (y - CENTRE) / RADIUS;
+  return onPrimitive ? { x: CENTRE + ux * (RADIUS + 24) - uy * 14, y: CENTRE + uy * (RADIUS + 24) + ux * 14 + 5 } : { x: x + 8, y: y - 7 };
+}
+
+/** The space three indices in brackets take with the anchor at x, y. */
+function indicesBox(hkl: readonly number[], x: number, y: number, anchor: Anchor): Box {
+  const width = [...`(${hkl.map(Math.abs).join('')})`].reduce((sum, ch) => sum + glyphWidth(ch), 0) * INDEX_SIZE;
+  const left = anchor === 'middle' ? x - width / 2 : anchor === 'end' ? x - width : x;
+  return { left, right: left + width, top: y - INDEX_SIZE * 0.95, bottom: y + INDEX_SIZE * 0.15 };
+}
+
+/** The common area of two boxes. */
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
 /**
- * The indices beside the poles, away from the centre — towards it where the name of a crystal axis stands outside the
- * pole. Poles on top of each other get theirs one below the other.
+ * The places of the indices beside the poles, away from the centre — towards it where the name of a crystal axis stands
+ * outside the pole. Poles on top of each other get theirs one below the other.
  */
-function poleLabels(scene: Scene, col: Colors, font: string): string {
+function poleLabelPlaces(scene: Scene) {
   const places: { x: number, y: number, items: { hkl: readonly number[], upper: boolean }[] }[] = [];
   for (const pole of scene.poles) {
     if (!pole.label) continue;
@@ -295,21 +322,67 @@ function poleLabels(scene: Scene, col: Colors, font: string): string {
     if (!place) places.push(place = { x: q.x, y: q.y, items: [] });
     place.items.push({ hkl: pole.label, upper: q.upper });
   }
-  const size = 14, line = size * 1.1;
   const named = scene.axisLabels.map((a) => project(a.dir)).filter((q) => q.onPrimitive);
-  return places.map(({ x, y, items }) => {
+  return places.flatMap(({ x, y, items }) => {
     items.sort((a, b) => Number(b.upper) - Number(a.upper));
     let dx = x - CENTRE, dy = y - CENTRE;
     const l = Math.hypot(dx, dy);
     [dx, dy] = l < 1 ? [0.6, 0.8] : [dx / l, dy / l];
     if (named.some((q) => Math.hypot(q.x - x, q.y - y) < 2)) [dx, dy] = [-dx, -dy];
-    const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
-    let base = y + dy * line + size * 0.31;
-    if (dy < -0.35) base -= (items.length - 1) * line;
-    else if (Math.abs(dy) <= 0.35) base -= ((items.length - 1) * line) / 2;
-    return items.map((item, k) => indicesText(item.hkl, x + dx * line, base + k * line, size, anchor, item.upper ? col.ink : col.muted,
-      `font-family="${font}" paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`)).join('');
-  }).join('');
+    let base = y + dy * INDEX_LINE + INDEX_SIZE * 0.31;
+    if (dy < -0.35) base -= (items.length - 1) * INDEX_LINE;
+    else if (Math.abs(dy) <= 0.35) base -= ((items.length - 1) * INDEX_LINE) / 2;
+    return items.map((item, k) => ({ ...item, x: x + dx * INDEX_LINE, y: base + k * INDEX_LINE, anchor: anchorTowards(dx) }));
+  });
+}
+
+/** The indices beside the poles. */
+const poleLabels = (scene: Scene, col: Colors, font: string) => poleLabelPlaces(scene).map(({ hkl, upper, x, y, anchor }) =>
+  indicesText(hkl, x, y, INDEX_SIZE, anchor, upper ? col.ink : col.muted,
+    `font-family="${font}" paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`)).join('');
+
+/**
+ * The zone axes as × where they pierce the sphere; on the primitive circle at both ends. The name stands on the side of
+ * the centre, as the indices of a pole at the same place stand outside; where it would cover indices, a pole, another
+ * × or its name, on the side with the least in the way.
+ */
+function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, scene: Scene, col: Colors, font: string): string {
+  const taken = poleLabelPlaces(scene).map((l) => indicesBox(l.hkl, l.x, l.y, l.anchor));
+  for (const pole of scene.poles) {
+    const { x, y } = project(pole.p);
+    taken.push({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 });
+  }
+  for (const { dir } of scene.axisLabels) {
+    const q = project(dir), at = axisNamePlace(q);
+    taken.push(q.onPrimitive ? { left: at.x - 9, right: at.x + 9, top: at.y - 13, bottom: at.y + 4 } : { left: at.x, right: at.x + 18, top: at.y - 13, bottom: at.y + 4 });
+  }
+  for (const { dir } of axes) for (const end of [dir, scale(dir, -1)]) {
+    const { x, y, upper, onPrimitive } = project(end);
+    if (upper || onPrimitive) taken.push({ left: x - 8, right: x + 8, top: y - 8, bottom: y + 8 });
+  }
+  const crosses: string[] = [], names: string[] = [];
+  // the current one first, so that its name has the choice, and on top of the others
+  for (const { dir, uvw, color, current } of [...axes].sort((a, b) => Number(b.current) - Number(a.current))) {
+    const q = project(dir);
+    const ends = q.onPrimitive ? [q, project(scale(dir, -1))] : [q];
+    const width = current ? 2.8 : 1.6;
+    crosses.unshift(...[`stroke="${col.paper}" stroke-width="${width + 3}"`, `stroke="${color}" stroke-width="${width}"`]
+      .map((stroke) => `<g ${stroke} stroke-linecap="round">${ends.map((e) => cross_(e.x, e.y, 7)).join('')}</g>`));
+    if (!uvw) continue;
+    let ux = CENTRE - q.x, uy = CENTRE - q.y;
+    const l = Math.hypot(ux, uy);
+    [ux, uy] = l < 1 ? [-0.6, -0.8] : [ux / l, uy / l];
+    const line = (uy < -0.35 ? -1 : 1) * INDEX_LINE;
+    const place = [[ux, uy, 0], [-ux, -uy, 0], [ux, uy, line], [-uy, ux, 0], [uy, -ux, 0]].map(([dx, dy, further]) => {
+      const x = q.x + dx * 16, y = q.y + dy * 16 + further + INDEX_SIZE * 0.31, anchor = anchorTowards(dx);
+      const box = indicesBox(uvw, x, y, anchor);
+      return { x, y, anchor, box, covers: taken.reduce((sum, t) => sum + overlap(box, t), 0) };
+    }).reduce((best, next) => (next.covers < best.covers ? next : best));
+    taken.push(place.box);
+    names.push(indicesText(uvw, place.x, place.y, INDEX_SIZE, place.anchor, color,
+      `font-family="${font}"${current ? ' font-weight="600"' : ''} paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`, '[]'));
+  }
+  return crosses.join('') + names.join('');
 }
 
 /**
@@ -418,17 +491,17 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
 
   // crystal axes; one below the projection plane (the a axis of an oblique lattice) is marked like a lower pole
   for (const { name, dir } of scene.axisLabels) {
-    const q = project(dir);
+    const q = project(dir), at = axisNamePlace(q);
     const label = `font-family="${font}" font-style="italic" fill="${col.muted}"`;
     if (q.onPrimitive) {
       const ux = (q.x - CENTRE) / RADIUS, uy = (q.y - CENTRE) / RADIUS;
       out.push(`<line x1="${f(CENTRE + ux * (RADIUS + 3))}" y1="${f(CENTRE + uy * (RADIUS + 3))}" x2="${f(CENTRE + ux * (RADIUS + 11))}" y2="${f(CENTRE + uy * (RADIUS + 11))}" stroke="${col.muted}" stroke-width="1.4"/>`);
-      out.push(`<text x="${f(CENTRE + ux * (RADIUS + 24) - uy * 14)}" y="${f(CENTRE + uy * (RADIUS + 24) + ux * 14 + 5)}" ${label} font-size="16" text-anchor="middle">${name}</text>`);
+      out.push(`<text x="${f(at.x)}" y="${f(at.y)}" ${label} font-size="16" text-anchor="middle">${name}</text>`);
     } else {
       out.push(q.upper
         ? `<g stroke="${col.muted}" stroke-width="1.4">${cross_(q.x, q.y, 5)}</g>`
         : `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.5" fill="none" stroke="${col.muted}" stroke-width="1.4"/>`);
-      out.push(`<text x="${f(q.x + 8)}" y="${f(q.y - 7)}" ${label} font-size="15">${name}</text>`);
+      out.push(`<text x="${f(at.x)}" y="${f(at.y)}" ${label} font-size="15">${name}</text>`);
     }
   }
 
@@ -450,6 +523,8 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, false, col.ink, col.paper, true)}</g>`);
   for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
+
+  if (scene.zoneAxes) out.push(zoneAxisMarks(scene.zoneAxes, scene, col, font));
 
   // a ring in the colour of the chosen faces, under the indices and the poles: the pole itself stays on the paper, where
   // it can be told apart in both themes

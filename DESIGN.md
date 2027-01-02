@@ -100,7 +100,8 @@ here. This file holds only what is specific to this app.
   zone, its parallel edges); a fifth view of the 3D construction looks along the zone axis; the
   key data hold the results of the tool. With several zones all their circles are drawn, the current one thicker; normals and parallel edges are its own. A face is chosen by a tap on the crystal or on its pole, and from the list.
   Chosen faces have a colour of their own (`--pick`, no form colour), on the crystal and as a ring around their
-  poles in the stereogram; the zone circle, ring, axis and arc have the control colour. What does not belong to the choice is faded in the stereogram; with a
+  poles in the stereogram; the zone circle, ring, axis and arc have the control colour. In the stereogram a × marks the upper end of each
+  zone axis (both ends on the primitive circle), with the name [uvw] of that direction on the side of the centre, elsewhere where it would cover indices; with more than three zones only the current one is named. What does not belong to the choice is faded in the stereogram; with a
   zone the other faces of the crystal are paled too, each keeping its hue. Elements are
   off at first, and what “View” sets only for the other modes is hidden there.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
