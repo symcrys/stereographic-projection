@@ -1168,7 +1168,7 @@
           <h4>Remember</h4>
           <p>The general form has as many faces as the point group has operations; its poles lie on no symmetry element. The poles of special forms lie on symmetry elements, and their number of faces is smaller.</p>
         </div>
-        <p>The number of faces of a form is also called its <span class="term">multiplicity</span>. In galena (point group <i>m</i><span class="ov">3</span><i>m</i>, Fig. 6.5) the cube {100} has the multiplicity 6, the octahedron {111} 8 and the rhombic dodecahedron {110} 12; the general form {<i>hkl</i>}, the hexoctahedron, has 48 faces. The poles of {100} lie on the 4-fold axes, those of {111} on the <span class="ov">3</span> axes, those of {110} on the 2-fold axes along ⟨110⟩. The same holds for directions: in the cube the family ⟨111⟩ comprises 8 directions, the four body diagonals with both senses.</p>
+        <p>The number of faces of a form is also called its <span class="term">multiplicity</span>. In galena (point group <i>m</i><span class="ov">3</span><i>m</i>, Fig. 6.6) the cube {100} has the multiplicity 6, the octahedron {111} 8 and the rhombic dodecahedron {110} 12; the general form {<i>hkl</i>}, the hexoctahedron, has 48 faces. The poles of {100} lie on the 4-fold axes, those of {111} on the <span class="ov">3</span> axes, those of {110} on the 2-fold axes along ⟨110⟩. The same holds for directions: in the cube the family ⟨111⟩ comprises 8 directions, the four body diagonals with both senses.</p>
         <p>The number of faces can be determined in two ways. The first works in every point group: enter one pole of the form into the symmetry diagram, apply all symmetry operations (chapter 4) and count the different images. For the tetragonal dipyramid {111} in 4/<i>mmm</i> (Fig. 6.4b) this gives 8 poles, although the point group has 16 operations: because the pole lies on a mirror plane, two operations each take it to the same place.</p>
         <p>In <i>m</i><span class="ov">3</span><i>m</i> it is quicker to use the indices. The 48 operations of this point group permute the three indices in every order and change their signs in every combination (6 orders times 8 sign combinations). One therefore counts how many different orders the three numbers give (6 if all are different, 3 if two are equal, 1 if all are equal) and multiplies by 2 for every non-zero index, because only its sign can change:</p>
         <div class="tabwrap">
@@ -1191,73 +1191,94 @@
           <p>Why does a special form have fewer faces, and how can forms with the same number of faces be arranged differently? This needs the face symmetry, which chapter 10 develops, and the concept of the limiting form.</p>
           <p>Decisive is the <span class="term">face symmetry</span>: the symmetry that a single face still has within the point group. The faces of a general form have the face symmetry 1, those of a special form a higher one. The poles of a general form can be moved in two directions without losing the form (two degrees of freedom).</p>
           <p>A <span class="term">limiting form</span> is a special case of a general or special form, with the same number of faces and face symmetry but a different arrangement of the faces. If in the point group 4 the poles of the tetragonal pyramid {<i>hkl</i>} move onto the primitive circle, the tetragonal prism {<i>hk</i>0} results.</p>
-          <p>How large the part of the sphere is that “counts” for a point group is stated by the <span class="term">asymmetric face unit</span>: the smallest part of the surface of the sphere that gives the whole sphere under the symmetry operations. For 4/<i>mmm</i> it is a spherical triangle between the poles of (001), (100) and (110), that is one sixteenth of the sphere. In 4/<i>mmm</i> all sides of this triangle are mirror planes: a pole inside it gives the general form, a pole on a side or at a corner a special form.</p>
           <p>The same geometric form can occur in several point groups. The cube occurs in all five cubic point groups; its poles always lie in the same way, but its faces have different face symmetry, in <i>m</i><span class="ov">3</span><i>m</i> e.g. 4<i>m</i>.<i>m</i>, in 23 only 2.. (a 2-fold axis); how to read these symbols and how the number of faces follows from the face symmetry is explained in chapter 10. The app makes this visible: with “Face symmetry pattern” every face carries a pattern in general position (<a href="index.html#m=forms&amp;g=23&amp;f=1,0,0&amp;elements=0&amp;pattern=1">cube in 23</a>, <a href="index.html#m=forms&amp;g=m-3m&amp;f=1,0,0&amp;elements=0&amp;pattern=1">cube in <i>m</i><span class="ov">3</span><i>m</i></a>).</p>
+        </div>
+        <div class="box advanced">
+          <h4>In depth · <b>The asymmetric face unit</b></h4>
+          <p>Equivalent places on the sphere give the same form. To find all forms of a point group, a part of the sphere is therefore enough: the <span class="term">asymmetric face unit</span>, the smallest part of the surface of the sphere from which the symmetry operations generate the whole sphere.</p>
+          <p>Its size follows from the number of operations. 4/<i>mmm</i> has 16 operations; each takes the face unit to a different place, and together the 16 images cover the sphere without gaps and without overlap. The face unit is thus one sixteenth of the sphere, and a pole in general position has exactly one image in each sixteenth (Fig. 6.5a).</p>
+          <p>The mirror planes help to find it: none can pass through the interior of the face unit, otherwise places on its two sides would be equivalent, and a smaller part would be enough. In 4/<i>mmm</i> all its sides lie on mirror planes: it is the spherical triangle between the poles of (001), (100) and (110). In <i>mmm</i> the diagonal mirror planes are missing. Two triangles that such a plane separates in 4/<i>mmm</i> here together form the face unit, which is twice as large (Fig. 6.5b).</p>
+          <p>In 4/<i>m</i> no mirror plane passes through the 4-fold axis. With 8 operations the face unit is as large as in <i>mmm</i>, a sector of 90° on the upper hemisphere; but where it begins can be chosen freely (Fig. 6.5c). If, as in the point group 4, the mirror plane in the projection plane is missing too, the sector reaches from (001) to (00<span class="ov">1</span>), and the face unit is one quarter of the sphere.</p>
+          <div class="fig-row fig-row3">
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;1,0,0;1,1,0" data-app="#m=group&amp;g=4/mmm&amp;rho=60&amp;az=70" data-alt="4/mmm: one spherical triangle with an angle of 45° is shaded, 16 poles">
+              <div class="fig-art"></div>
+              <figcaption><b>Fig. 6.5a</b> 4/<i>mmm</i>, 16 operations: one sixteenth of the sphere.</figcaption>
+            </figure>
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;1,0,0;0,1,0" data-app="#m=group&amp;g=mmm&amp;rho=60&amp;az=70" data-alt="mmm: a sector of 90° between two mirror planes is shaded, 8 poles">
+              <div class="fig-art"></div>
+              <figcaption><b>Fig. 6.5b</b> <i>mmm</i>, 8 operations: one eighth of the sphere, bounded by mirror planes.</figcaption>
+            </figure>
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;2,-1,0;1,2,0" data-app="#m=group&amp;g=4/m&amp;rho=60&amp;az=70" data-alt="4/m: a sector of 90° with a freely chosen beginning is shaded, 8 poles">
+              <div class="fig-art"></div>
+              <figcaption><b>Fig. 6.5c</b> 4/<i>m</i>, 8 operations: one eighth of the sphere, beginning of the sector chosen freely.</figcaption>
+            </figure>
+          </div>
+          <p>The position of the pole in the face unit determines the form. In 4/<i>mmm</i> a pole inside the triangle gives the general form, a pole on a side or at a corner a special one (chapter 10).</p>
         </div>
       </section>
 
       <section id="lage">
         <h3>Different projection direction, same crystal</h3>
-        <p>The stereogram depends on which direction of the crystal points towards the viewer. Figs. 6.5–6.7 show galena with [001], [111] and [110] as projection direction. The angles between the poles stay the same; only the viewpoint changes. If the crystal is rotated, the poles move on small circles about the axis of rotation.</p>
+        <p>The stereogram depends on which direction of the crystal points towards the viewer. Figs. 6.6–6.8 show galena with [001], [111] and [110] as projection direction. The angles between the poles stay the same; only the viewpoint changes. If the crystal is rotated, the poles move on small circles about the axis of rotation.</p>
         <p>With [111] as projection direction, the pole of an octahedron face lies in the centre and the 3-fold symmetry about this direction becomes visible; with [110] the 2-fold symmetry. In this way the same form can be recognised from different directions.</p>
         <div class="fig-row fig-row3 fig-cols">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Galena in the projection sphere, projection direction [001]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.5a</b> Galena, [001] vertical.</figcaption>
+            <figcaption><b>Fig. 6.6a</b> Galena, [001] vertical.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;indices=0" data-alt="Galena, projection direction [001]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.5b</b> Stereogram, [001] ∥ projection direction.</figcaption>
+            <figcaption><b>Fig. 6.6b</b> Stereogram, [001] ∥ projection direction.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=111&amp;rays=0&amp;normals=0" data-alt="Galena in the projection sphere, projection direction [111]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.6a</b> Galena, [111] vertical.</figcaption>
+            <figcaption><b>Fig. 6.7a</b> Galena, [111] vertical.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=111&amp;indices=0" data-alt="Galena, projection direction [111]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.6b</b> Stereogram, [111] ∥ projection direction.</figcaption>
+            <figcaption><b>Fig. 6.7b</b> Stereogram, [111] ∥ projection direction.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=110&amp;rays=0&amp;normals=0" data-alt="Galena in the projection sphere, projection direction [110]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.7a</b> Galena, [110] vertical.</figcaption>
+            <figcaption><b>Fig. 6.8a</b> Galena, [110] vertical.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=110&amp;indices=0" data-alt="Galena, projection direction [110]">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.7b</b> Stereogram, [110] ∥ projection direction.</figcaption>
+            <figcaption><b>Fig. 6.8b</b> Stereogram, [110] ∥ projection direction.</figcaption>
           </figure>
         </div>
       </section>
 
       <section id="pyrit">
         <h3>Same cube, different symmetry: pyrite and galena</h3>
-        <p>Pyrite (FeS₂), like galena (PbS), often forms cubes, and both are cubic. Pyrite, however, has the point group <i>m</i><span class="ov">3</span>, written in full 2/<i>m</i> <span class="ov">3</span>, galena <i>m</i><span class="ov">3</span><i>m</i>. <i>m</i><span class="ov">3</span> is a subgroup of <i>m</i><span class="ov">3</span><i>m</i> (chapter 3) with 24 instead of 48 operations. What remains are the three mirror planes perpendicular to ⟨100⟩, the <span class="ov">3</span> axes along ⟨111⟩ and the inversion centre. The axes along ⟨100⟩ are only 2-fold, and the third viewing direction ⟨110⟩ is empty: the six 2-fold axes and the six mirror planes there are missing (Fig. 6.8b, cf. Figs. 5.4–5.6).</p>
+        <p>Pyrite (FeS₂), like galena (PbS), often forms cubes, and both are cubic. Pyrite, however, has the point group <i>m</i><span class="ov">3</span>, written in full 2/<i>m</i> <span class="ov">3</span>, galena <i>m</i><span class="ov">3</span><i>m</i>. <i>m</i><span class="ov">3</span> is a subgroup of <i>m</i><span class="ov">3</span><i>m</i> (chapter 3) with 24 instead of 48 operations. What remains are the three mirror planes perpendicular to ⟨100⟩, the <span class="ov">3</span> axes along ⟨111⟩ and the inversion centre. The axes along ⟨100⟩ are only 2-fold, and the third viewing direction ⟨110⟩ is empty: the six 2-fold axes and the six mirror planes there are missing (Fig. 6.9b, cf. Figs. 5.4–5.6).</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;ex=pyrite&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Pyrite: cube with pentagon-dodecahedron">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.8a</b> Pyrite, example crystal of the app: cube {100} with pentagon-dodecahedron {210}.</figcaption>
+            <figcaption><b>Fig. 6.9a</b> Pyrite, example crystal of the app: cube {100} with pentagon-dodecahedron {210}.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3&amp;ex=pyrite&amp;indices=0" data-alt="Stereogram of pyrite above the symmetry diagram of m3̄">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.8b</b> The corresponding stereogram above the symmetry diagram of <i>m</i><span class="ov">3</span>: 2-fold axes along ⟨100⟩, <span class="ov">3</span> axes, three mirror planes.</figcaption>
+            <figcaption><b>Fig. 6.9b</b> The corresponding stereogram above the symmetry diagram of <i>m</i><span class="ov">3</span>: 2-fold axes along ⟨100⟩, <span class="ov">3</span> axes, three mirror planes.</figcaption>
           </figure>
         </div>
-        <p>The cube alone does not show the difference. In both point groups its poles lie on the axes along ⟨100⟩, and it has 6 faces in both. Not so the second form of pyrite, {210}. In <i>m</i><span class="ov">3</span><i>m</i> (210) and (120) are equivalent, because the mirror plane perpendicular to [1<span class="ov">1</span>0] interchanges <i>h</i> and <i>k</i>. In <i>m</i><span class="ov">3</span> this mirror plane is missing. There {210} therefore has only 12 faces and forms a <span class="term">pentagon-dodecahedron</span> (Fig. 6.9a, b); the faces (120), (012), (201) etc. form a second form {120}, rotated by 90°. In <i>m</i><span class="ov">3</span><i>m</i> both belong to one form, the tetrakis hexahedron with 24 faces (Fig. 6.9c, d).</p>
+        <p>The cube alone does not show the difference. In both point groups its poles lie on the axes along ⟨100⟩, and it has 6 faces in both. Not so the second form of pyrite, {210}. In <i>m</i><span class="ov">3</span><i>m</i> (210) and (120) are equivalent, because the mirror plane perpendicular to [1<span class="ov">1</span>0] interchanges <i>h</i> and <i>k</i>. In <i>m</i><span class="ov">3</span> this mirror plane is missing. There {210} therefore has only 12 faces and forms a <span class="term">pentagon-dodecahedron</span> (Fig. 6.10a, b); the faces (120), (012), (201) etc. form a second form {120}, rotated by 90°. In <i>m</i><span class="ov">3</span><i>m</i> both belong to one form, the tetrakis hexahedron with 24 faces (Fig. 6.10c, d).</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;f=0,1,2&amp;elements=0&amp;rays=0&amp;normals=0" data-face="0,2,1" data-link="off" data-alt="Pentagon-dodecahedron">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.9a</b> {210} in <i>m</i><span class="ov">3</span>: pentagon-dodecahedron, 12 faces.</figcaption>
+            <figcaption><b>Fig. 6.10a</b> {210} in <i>m</i><span class="ov">3</span>: pentagon-dodecahedron, 12 faces.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3&amp;f=0,1,2" data-face="0,2,1" data-link="off" data-alt="Stereogram of the pentagon-dodecahedron above m3̄">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.9b</b> The corresponding stereogram: 12 poles on the mirror planes perpendicular to ⟨100⟩.</figcaption>
+            <figcaption><b>Fig. 6.10b</b> The corresponding stereogram: 12 poles on the mirror planes perpendicular to ⟨100⟩.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;f=0,1,2&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Tetrakis hexahedron">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.9c</b> {210} in <i>m</i><span class="ov">3</span><i>m</i>: tetrakis hexahedron, 24 faces.</figcaption>
+            <figcaption><b>Fig. 6.10c</b> {210} in <i>m</i><span class="ov">3</span><i>m</i>: tetrakis hexahedron, 24 faces.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;f=0,1,2" data-alt="Stereogram of the tetrakis hexahedron above m3̄m">
             <div class="fig-art"></div>
-            <figcaption><b>Fig. 6.9d</b> The corresponding stereogram: for every pole of {210} the pole of {120}.</figcaption>
+            <figcaption><b>Fig. 6.10d</b> The corresponding stereogram: for every pole of {210} the pole of {120}.</figcaption>
           </figure>
         </div>
         <p>The pentagons of the pentagon-dodecahedron are not regular: four of their edges are equally long, the fifth is not. How long it is depends on the indices {<i>hk</i>0}. In {210} it is longer than the other four, about 1.3 times; in {320} it is shorter, about 0.87 times. All five edges would be equal only for <i>h</i> : <i>k</i> = (1 + √5)/2 ≈ 1.618, the golden ratio. This ratio is irrational and therefore cannot occur according to the law of rational indices (chapter 1). This fits with the fact that a regular pentagon-dodecahedron would have 5-fold axes, and these do not exist in crystals (chapter 3).</p>
@@ -1268,15 +1289,15 @@
         <div class="box advanced">
           <h4>In depth · <b>The cube face of pyrite</b></h4>
           <p>The cube of pyrite, too, is not quite the same as that of galena. Its face symmetry shows this (chapter 10).</p>
-          <p>In <i>m</i><span class="ov">3</span><i>m</i> a 4-fold axis passes through the cube face (100), and four mirror planes stand perpendicular to the face: face symmetry 4<i>m</i>.<i>m</i>. In <i>m</i><span class="ov">3</span> the axis is only 2-fold, and of the mirror planes the two perpendicular to [010] and [001] remain: face symmetry 2<i>mm</i>.. (Fig. 6.10). The symbol is an oriented symbol (chapter 10) with one position for each viewing direction: in the first position, for the directions ⟨100⟩, stands 2<i>mm</i>, the 2-fold axis along [100] and the two mirror planes perpendicular to [010] and [001]. The two dots mean that no symmetry element of the viewing directions ⟨111⟩ and ⟨110⟩ passes through the face. In the same way one reads 4<i>m</i>.<i>m</i> in <i>m</i><span class="ov">3</span><i>m</i>: 4<i>m</i> for ⟨100⟩, nothing for ⟨111⟩, <i>m</i> for ⟨110⟩. That in 4<i>m</i> only one <i>m</i> stands for the two mirror planes perpendicular to [010] and [001] is due to the 4-fold axis: it takes the two planes into each other, and equivalent elements are written only once. In <i>m</i><span class="ov">3</span> this rotation is missing; no operation that keeps the face fixed takes the two planes into each other, so they are written separately: 2<i>mm</i>. The face is indeed a square, but its symmetry is that of a rectangle. On the crystal this can be seen in the <span class="term">striations</span>: the cube faces of pyrite are often finely striated, on each face in one direction only. A 4-fold axis would require striations in two directions, diagonal mirror planes striations along the diagonals. The striations thus rule out <i>m</i><span class="ov">3</span><i>m</i>, 432 and <span class="ov">4</span>3<i>m</i>; they fit <i>m</i><span class="ov">3</span> (and 23).</p>
+          <p>In <i>m</i><span class="ov">3</span><i>m</i> a 4-fold axis passes through the cube face (100), and four mirror planes stand perpendicular to the face: face symmetry 4<i>m</i>.<i>m</i>. In <i>m</i><span class="ov">3</span> the axis is only 2-fold, and of the mirror planes the two perpendicular to [010] and [001] remain: face symmetry 2<i>mm</i>.. (Fig. 6.11). The symbol is an oriented symbol (chapter 10) with one position for each viewing direction: in the first position, for the directions ⟨100⟩, stands 2<i>mm</i>, the 2-fold axis along [100] and the two mirror planes perpendicular to [010] and [001]. The two dots mean that no symmetry element of the viewing directions ⟨111⟩ and ⟨110⟩ passes through the face. In the same way one reads 4<i>m</i>.<i>m</i> in <i>m</i><span class="ov">3</span><i>m</i>: 4<i>m</i> for ⟨100⟩, nothing for ⟨111⟩, <i>m</i> for ⟨110⟩. That in 4<i>m</i> only one <i>m</i> stands for the two mirror planes perpendicular to [010] and [001] is due to the 4-fold axis: it takes the two planes into each other, and equivalent elements are written only once. In <i>m</i><span class="ov">3</span> this rotation is missing; no operation that keeps the face fixed takes the two planes into each other, so they are written separately: 2<i>mm</i>. The face is indeed a square, but its symmetry is that of a rectangle. On the crystal this can be seen in the <span class="term">striations</span>: the cube faces of pyrite are often finely striated, on each face in one direction only. A 4-fold axis would require striations in two directions, diagonal mirror planes striations along the diagonals. The striations thus rule out <i>m</i><span class="ov">3</span><i>m</i>, 432 and <span class="ov">4</span>3<i>m</i>; they fit <i>m</i><span class="ov">3</span> (and 23).</p>
           <div class="fig-row">
             <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;f=1,0,0&amp;elements=0&amp;pattern=1&amp;size=1.2&amp;sphere=0&amp;plane=0&amp;poles=0&amp;rays=0&amp;normals=0" data-alt="Cube in m3̄ with face pattern">
               <div class="fig-art"></div>
-              <figcaption><b>Fig. 6.10a</b> Cube in <i>m</i><span class="ov">3</span>: face symmetry 2<i>mm</i>..</figcaption>
+              <figcaption><b>Fig. 6.11a</b> Cube in <i>m</i><span class="ov">3</span>: face symmetry 2<i>mm</i>..</figcaption>
             </figure>
             <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;f=1,0,0&amp;elements=0&amp;pattern=1&amp;size=1.2&amp;sphere=0&amp;plane=0&amp;poles=0&amp;rays=0&amp;normals=0" data-alt="Cube in m3̄m with face pattern">
               <div class="fig-art"></div>
-              <figcaption><b>Fig. 6.10b</b> Cube in <i>m</i><span class="ov">3</span><i>m</i>: face symmetry 4<i>m</i>.<i>m</i>.</figcaption>
+              <figcaption><b>Fig. 6.11b</b> Cube in <i>m</i><span class="ov">3</span><i>m</i>: face symmetry 4<i>m</i>.<i>m</i>.</figcaption>
             </figure>
           </div>
           <div class="box app">
@@ -1299,13 +1320,14 @@
         <h5>In depth</h5>
         <ul>
           <li>The general form has the face symmetry 1, special forms a higher one. Limiting forms: same number of faces and face symmetry, different arrangement.</li>
+          <li>Asymmetric face unit: the smallest piece of the sphere from which the operations generate the whole sphere. Its size is the surface of the sphere divided by the number of operations.</li>
           <li>In <i>m</i><span class="ov">3</span> the cube face has only the face symmetry 2<i>mm</i>..; in pyrite the striations show this.</li>
         </ul>
       </div>
       <div class="sources">
         <h4>Sources</h4>
         <ul>
-          <li>Borchardt-Ott &amp; Sowa (2018), Sects. 5.2 (crystal form and combination of forms, p. 35), 5.4 (Fig. 5.13, p. 43), 5.6 (rotation of an octahedron, Fig. 5.23, p. 49), 9.2 (crystal form, general and special form, limiting form, asymmetric face unit, pp. 142–149, Figs. 9.5–9.9; face symmetries Tab. 9.5–9.8), 9.1 (number of faces of the general form and order of the group, Fig. 9.3, p. 130), Fig. 15.2 (the 47 crystal forms, pp. 358–360).</li>
+          <li>Borchardt-Ott &amp; Sowa (2018), Sects. 5.2 (crystal form and combination of forms, p. 35), 5.4 (Fig. 5.13, p. 43), 5.6 (rotation of an octahedron, Fig. 5.23, p. 49), 9.2 (crystal form, general and special form, limiting form, asymmetric face unit, Eq. 9.1, pp. 142–150, Figs. 9.5–9.10; face symmetries Tab. 9.5–9.8), 9.1 (number of faces of the general form and order of the group, Fig. 9.3, p. 130), Fig. 15.2 (the 47 crystal forms, pp. 358–360).</li>
           <li>Borchardt-Ott &amp; Sowa (2018), Tab. 9.4 no. 29 (pyrite with striations on the cube faces, p. 141), Sects. 9.4 (cube in all cubic point groups, striated cube faces of pyrite, p. 168), 9.7 (regular pentagon-dodecahedron not crystallographic, Tab. 9.13, pp. 175–176), Fig. 15.2 no. 37 (pentagon-dodecahedron, pyritohedron, p. 360).</li>
           <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), Sects. 2.1 (pyrite: cube, pentagon-dodecahedron, pp. 36–37), 8.3 (pentagon-dodecahedron of pyrite without 5-fold axes, p. 271).</li>
           <li>W. Kleber, J. Bohm, D. Klimm, M. Mühlberg, B. Winkler, <i>Einführung in die Kristallographie</i>, 20th ed., De Gruyter, Berlin/Boston (2020), Sect. 1.6, crystal class <i>m</i><span class="ov">3</span> (pentagon-dodecahedron {<i>hk</i>0}, Fig. 1.89m, p. 79; pyrite, Fig. 1.90, p. 80).</li>
@@ -1747,7 +1769,7 @@
         </ul>
         <p>The operations that keep a pole fixed form its <span class="term">site symmetry</span>. It always contains the identity, and if two of them are carried out one after the other, the pole again stays in its place: the site symmetry is a subgroup of the point group. If the pole is the pole of a face, it is called <span class="term">face symmetry</span> (chapter 6).</p>
         <p>The inversion and the rotoinversions <span class="ov">3</span>, <span class="ov">4</span> and <span class="ov">6</span> as operations keep no pole fixed, because they take it to the other side of the sphere. (The rotoinversion <span class="ov">2</span> is the reflection; it keeps the poles on its mirror plane fixed.) The site symmetry of a pole therefore contains only rotations about the line through the pole and reflections in planes that contain this line. Thus only 1, 2, 3, 4, 6, <i>m</i>, 2<i>mm</i>, 3<i>m</i>, 4<i>mm</i> and 6<i>mm</i>, the ten plane point groups, come into question as site symmetry. This holds for poles, that is for directions. For points in space it does not hold: a point on an inversion centre is kept fixed by the inversion, and a lattice point in a lattice with the symmetry 4/<i>mmm</i> has the full site symmetry 4/<i>mmm</i> (outlook at the end of the chapter). The pole of (001) has in 4/<i>mmm</i> the site symmetry 4<i>mm</i>, not 4/<i>mmm</i>; a pole on the <span class="ov">4</span> axis in the point group <span class="ov">4</span> has only the site symmetry 2, the rotation by 180° that is contained in <span class="ov">4</span>.</p>
-        <p>As described in chapter 6, it is enough to consider the <span class="term">asymmetric face unit</span>, the smallest part of the sphere from which the operations generate the whole sphere. In 4/<i>mmm</i> it is a spherical triangle with the corners (001), (100) and (110), whose sides lie on mirror planes. For the position of a pole in it there are seven possibilities: in the interior, on one of the three sides or at one of the three corners (Fig. 10.1).</p>
+        <p>As described in chapter 6, it is enough to consider the <span class="term">asymmetric face unit</span>, the smallest part of the sphere from which the operations generate the whole sphere. In 4/<i>mmm</i> it is a spherical triangle with the corners (001), (100) and (110), whose sides lie on mirror planes (Fig. 6.5a). For the position of a pole in it there are seven possibilities: in the interior, on one of the three sides or at one of the three corners (Fig. 10.1).</p>
         <ul>
           <li>In the interior it has two degrees of freedom and the site symmetry 1: the general form, 16 poles.</li>
           <li>On a side it has one degree of freedom and the site symmetry <i>m</i>: it may move on the mirror plane without the number of poles changing, 8 poles each.</li>

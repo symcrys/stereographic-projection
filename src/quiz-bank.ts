@@ -986,7 +986,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Eine andere Projektionsrichtung dreht den Kristall auf der Umkugel: Die Pole wandern an andere Stellen, die Winkel zwischen den Flächennormalen bleiben gleich.', 'A different projection direction rotates the crystal on the projection sphere: the poles move to other places, the angles between the face normals stay the same.'),
     notes: 'lage', app: '#m=forms&g=m-3m&ex=galena&elements=0&proj=111',
-    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 49 (Drehung eines Oktaeders, Abb. 5.23); Skript Abb. 6.5–6.7', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 49 (rotation of an octahedron, Fig. 5.23); Notes Figs. 6.5–6.7'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 49 (Drehung eines Oktaeders, Abb. 5.23); Skript Abb. 6.6–6.8', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 49 (rotation of an octahedron, Fig. 5.23); Notes Figs. 6.6–6.8'),
     status: 'reviewed',
   },
   {
@@ -1006,7 +1006,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Entlang [111] liegt eine <span class="ov">3</span>-Achse des Galenits. Mit [111] als Projektionsrichtung liegt der Pol der Oktaederfläche (111) im Mittelpunkt, und die Pole ordnen sich dreizählig um ihn an. Ohne Rücksicht auf ● und ○ wirkt das Muster sechszählig, weil <span class="ov">3</span> ein Inversionszentrum enthält.', 'Along [111] lies a <span class="ov">3</span> axis of galena. With [111] as projection direction the pole of the octahedron face (111) lies in the centre, and the poles are arranged three-fold around it. Disregarding ● and ○ the pattern looks six-fold, because <span class="ov">3</span> contains an inversion centre.'),
     notes: 'lage', app: '#m=forms&g=m-3m&ex=galena&elements=0&proj=111',
-    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 49 (Abb. 5.23); Skript Abb. 6.5–6.7', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 49 (Fig. 5.23); Notes Figs. 6.5–6.7'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 49 (Abb. 5.23); Skript Abb. 6.6–6.8', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 49 (Fig. 5.23); Notes Figs. 6.6–6.8'),
     status: 'reviewed',
   },
   {
@@ -1070,7 +1070,7 @@ export const BANK: Question[] = [
       null,
       t('Auf einem Grosskreis durch (100) würde sich der Winkel zu (100) ändern. Eine Drehung lässt aber den Winkel jedes Pols zur Drehachse gleich.', 'On a great circle through (100) the angle to (100) would change. A rotation, however, keeps the angle of every pole to the axis of rotation the same.'),
       t('Auf dem Grundkreis bleiben Pole nur bei einer Drehung um die Projektionsrichtung. Hier liegt die Drehachse in der Projektionsebene.', 'Poles stay on the primitive circle only for a rotation about the projection direction. Here the axis of rotation lies in the projection plane.'),
-      t('Erhalten bleiben die Winkel zwischen den Polen. Ihre Lage im Stereogramm ändert sich (Abb. 6.5–6.7 im Skript).', 'What is preserved are the angles between the poles. Their position in the stereogram changes (Figs. 6.5–6.7 in the notes).'),
+      t('Erhalten bleiben die Winkel zwischen den Polen. Ihre Lage im Stereogramm ändert sich (Abb. 6.6–6.8 im Skript).', 'What is preserved are the angles between the poles. Their position in the stereogram changes (Figs. 6.6–6.8 in the notes).'),
     ],
     explanation: t('Bei einer Drehung bleibt der Winkel jedes Pols zur Drehachse gleich: Der Pol wandert auf einem Kleinkreis um die Achse. Kubisch liegt der Pol von (100) auf der Achse [100]; (111) bildet mit ihm 54,74°. Nur Pole, die 90° von der Achse entfernt sind, wie (010) oder (011), wandern auf einem Grosskreis.', 'In a rotation the angle of every pole to the axis of rotation stays the same: the pole moves on a small circle about the axis. In the cubic system the pole of (100) lies on the axis [100]; (111) makes 54.74° with it. Only poles 90° from the axis, such as (010) or (011), move on a great circle.'),
     notes: 'lage',
@@ -1162,7 +1162,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die asymmetrische Flächeneinheit ist der kleinste Teil der Kugel, aus dem die Operationen die ganze Kugel erzeugen. 4/<i>mmm</i> hat 16 Operationen, also ist sie ein Sechzehntel: das sphärische Dreieck zwischen den Polen von (001), (100) und (110), dessen Seiten auf Spiegelebenen liegen.', 'The asymmetric face unit is the smallest part of the sphere from which the operations generate the whole sphere. 4/<i>mmm</i> has 16 operations, so it is one sixteenth: the spherical triangle between the poles of (001), (100) and (110), whose sides lie on mirror planes.'),
     notes: 'allgemein', app: '#m=group&g=4/mmm&object=0',
-    source: t('Skript Kap. 6 (Vertiefung Flächensymmetrie, Freiheitsgrade und Grenzformen); Borchardt-Ott & Sowa (2018), Abschn. 9.2.1, Gl. 9.1, S. 142–150', 'Notes Ch. 6 (In depth: Face symmetry, degrees of freedom and limiting forms); Borchardt-Ott & Sowa (2018), Sect. 9.2.1, Eq. 9.1, pp. 142–150'),
+    source: t('Skript Kap. 6 (Vertiefung Die asymmetrische Flächeneinheit); Borchardt-Ott & Sowa (2018), Abschn. 9.2.1, Gl. 9.1, S. 142–150', 'Notes Ch. 6 (In depth: The asymmetric face unit); Borchardt-Ott & Sowa (2018), Sect. 9.2.1, Eq. 9.1, pp. 142–150'),
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 4
@@ -3167,7 +3167,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('In <i>m</i><span class="ov">3</span><i>m</i> sind (210) und (120) gleichwertig, und {210} ist das Tetrakishexaeder mit 24 Flächen. In <i>m</i><span class="ov">3</span> fehlt die Spiegelung, die <i>h</i> und <i>k</i> vertauscht: {210} hat nur 12 Flächen, das Pentagondodekaeder des Pyrits.', 'In <i>m</i><span class="ov">3</span><i>m</i> (210) and (120) are equivalent, and {210} is the tetrakis hexahedron with 24 faces. <i>m</i><span class="ov">3</span> lacks the reflection that interchanges <i>h</i> and <i>k</i>: {210} has only 12 faces, the pentagon-dodecahedron of pyrite.'),
     notes: 'pyrit', app: '#m=forms&g=m-3&ex=pyrite',
-    source: t('Skript Kap. 6 (Pyrit und Galenit, Abb. 6.9); Hoffmann (2016), Abschn. 2.1, S. 36–37', 'Notes Ch. 6 (Pyrite and galena, Fig. 6.9); Hoffmann (2016), Sect. 2.1, pp. 36–37'),
+    source: t('Skript Kap. 6 (Pyrit und Galenit, Abb. 6.10); Hoffmann (2016), Abschn. 2.1, S. 36–37', 'Notes Ch. 6 (Pyrite and galena, Fig. 6.10); Hoffmann (2016), Sect. 2.1, pp. 36–37'),
     status: 'reviewed',
   },
   {

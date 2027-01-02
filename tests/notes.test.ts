@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkSectionLinks } from '@symcrys/app-kit/js/notes-core.js';
-import { crystalForms } from '../src/core.ts';
+import { crystalForms, pointGroup } from '../src/core.ts';
 import { figureView, type Figure } from '../src/figures.ts';
 import { hashOf, stateOfHash } from '../src/state.ts';
-import { drawStereogram } from '../src/stereogram.ts';
+import { drawStereogram, project } from '../src/stereogram.ts';
 
 import type { Colors } from '../src/stereogram.ts';
+import { cross, dot, mulVec, type Vec3 } from '../src/vectors.ts';
 
 const read = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
 const PAGES = { en: read('notes.html'), de: read('notes.de.html') };
@@ -20,7 +21,7 @@ const unescape = (s: string) => s.replaceAll('&amp;', '&').replaceAll('&quot;', 
 function figures(html: string): (Figure & { link: boolean })[] {
   return [...html.matchAll(/<figure\b[^>]*\bdata-app="[^>]*>/g)].map(([tag]) => {
     const get = (name: string) => { const m = new RegExp(` data-${name}="([^"]*)"`).exec(tag); return m ? unescape(m[1]) : undefined; };
-    return { app: get('app')!, face: get('face'), zones: get('zones'), dirs: get('dirs'), closing: get('closing'), marks: get('marks'), link: get('link') !== 'off' };
+    return { app: get('app')!, face: get('face'), zones: get('zones'), dirs: get('dirs'), closing: get('closing'), marks: get('marks'), unit: get('unit'), link: get('link') !== 'off' };
   });
 }
 /** Every link into the app: those of the figures that offer one, and those in the text. */
@@ -54,6 +55,36 @@ for (const [lang, html] of Object.entries(PAGES)) {
       for (const z of zones) {
         const on = view.crystal!.body.form.filter((f) => Math.abs(f.normal.reduce((sum, x, k) => sum + x * z.axis[k], 0)) < 1e-6);
         assert.ok(on.length >= 2, `zone of ${figure.app}`);
+      }
+    }
+  });
+
+  test(`${lang}: a shaded asymmetric face unit has the size sphere / order and holds one pole of a general form`, () => {
+    const units = figures(html).filter((f) => f.unit);
+    assert.ok(units.length > 0);
+    for (const figure of units) {
+      const { state, view } = figureView(figure, COL);
+      const { operations } = pointGroup(state.group);
+      const areas = view.scene.areas!;
+      const solidAngle = ([a, b, c]: Vec3[]) => 2 * Math.atan2(Math.abs(dot(a, cross(b, c))), 1 + dot(a, b) + dot(b, c) + dot(c, a));
+      const sum = areas.reduce((total, corners) => total + solidAngle(corners), 0);
+      assert.ok(Math.abs(sum * operations.length - 4 * Math.PI) < 1e-9, `size in ${figure.app}`);
+      // drawn: one tinted path for each part, through the projections of its corners
+      const paths = [...drawStereogram(view.scene).matchAll(/<path d="M ([^"]*) Z" fill="#123" fill-opacity="0.2"/g)].map((m) => m[1].split(' L ').map((q) => q.split(',').map(Number)));
+      assert.equal(paths.length, areas.length, `tinted parts of ${figure.app}`);
+      areas.forEach((corners, i) => {
+        for (const c of corners) {
+          const q = project(c);
+          assert.ok(paths[i].some(([x, y]) => Math.hypot(x - q.x, y - q.y) < 0.1), `corner drawn in ${figure.app}`);
+        }
+      });
+      const inside = (p: Vec3, corners: Vec3[]) => {
+        const turn = Math.sign(dot(corners[0], cross(corners[1], corners[2])));
+        return corners.every((a, i) => turn * dot(p, cross(a, corners[(i + 1) % 3])) > 0);
+      };
+      for (const pole of [[0.3, 0.1, 0.9], [-0.2, 0.7, 0.4], [0.5, -0.9, -0.3]] as Vec3[]) {
+        const images = operations.map((o) => mulVec(o, pole));
+        assert.equal(images.filter((q) => areas.some((corners) => inside(q, corners))).length, 1, `poles in the unit of ${figure.app}`);
       }
     }
   });

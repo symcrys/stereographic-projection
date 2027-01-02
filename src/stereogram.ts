@@ -3,7 +3,7 @@
 // Poles of the upper hemisphere are dots, those of the lower one circles. Mirror planes are bold lines (great circles).
 // Without DOM, so that the tests run in Node and the export needs no page.
 
-import { cross, dot, normalize, scale } from './vectors.ts';
+import { add, cross, dot, normalize, scale } from './vectors.ts';
 
 import type { AxisSymbol } from './core.ts';
 import type { Vec3 } from './vectors.ts';
@@ -52,6 +52,8 @@ export type Scene = {
   poles: ScenePole[],
   /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
   zones?: { normal: Vec3, color: string, current: boolean }[],
+  /** shaded spherical polygons, each within the upper or the lower hemisphere, the sides great circles; where an upper and a lower one lie on each other the tint is stronger */
+  areas?: Vec3[][],
   /** the great circle through two face poles, with the arc between them */
   arc?: { from: Vec3, to: Vec3, color: string },
   axisLabels: { name: string, dir: Vec3 }[],
@@ -135,6 +137,16 @@ function zoneCircle(normal: Vec3, color: string, [upperWidth, lowerWidth] = [4, 
     return `${f(CENTRE + (RADIUS * p[1]) / d)},${f(CENTRE + (RADIUS * p[0]) / d)}`;
   });
   return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M ${lower.join(' L ')}" stroke-width="${lowerWidth}" stroke-dasharray="6 6"/><path d="${upper}" stroke-width="${upperWidth}"/></g>`;
+}
+
+/** A spherical polygon within the upper or the lower hemisphere, its sides arcs of great circles. */
+function areaPath(corners: Vec3[]): string {
+  const steps = 32;
+  const points = corners.flatMap((a, i) => {
+    const b = corners[(i + 1) % corners.length];
+    return Array.from({ length: steps }, (_, k) => project(normalize(add(scale(a, 1 - k / steps), scale(b, k / steps)))));
+  });
+  return `M ${points.map((q) => `${f(q.x)},${f(q.y)}`).join(' L ')} Z`;
 }
 
 /** The arc between two face poles on their great circle, its angle that of the normals. */
@@ -355,6 +367,7 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   const col = scene.col;
   const out: string[] = [];
   out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${RADIUS}" fill="${col.paper}"/>`);
+  for (const corners of scene.areas ?? []) out.push(`<path d="${areaPath(corners)}" fill="${col.accent}" fill-opacity="0.2"/>`);
   if (scene.wulff) out.push(wulffNet(scene.wulff.rot, col));
 
   // thin lines: axes in the plane as diameters, and the circles of the cubic system

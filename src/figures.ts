@@ -20,6 +20,8 @@ export type Figure = {
   closing?: string,
   /** data-marks: zone axes marked with their symbol [uvw] in the stereogram, "u,v,w;u,v,w" */
   marks?: string,
+  /** data-unit: the asymmetric face unit, shaded: spherical triangles, each within the upper or the lower hemisphere, their corners [uvw], "u,v,w;…|…" */
+  unit?: string,
 };
 
 /** The state of a figure; null: the address is not one of the app. */
@@ -44,6 +46,7 @@ export function figureView(figure: Figure, col: Colors): { state: AppState, view
   const { basis } = stateLattice(state, state.group);
   const uvws = (list?: string) => list?.split(';').map((uvw) => uvw.split(',').map(Number)) ?? [];
   const direction = (uvw: number[]) => normalize([0, 1, 2].map((k) => uvw[0] * basis[0][k] + uvw[1] * basis[1][k] + uvw[2] * basis[2][k]) as Vec3);
+  if (figure.unit) view.scene.areas = figure.unit.split('|').map((polygon) => uvws(polygon).map(direction));
   const axes = uvws(figure.zones);
   // many circles are drawn thinner
   const zones = axes.map((uvw) => ({ axis: direction(uvw), color: col.accent, current: axes.length <= 3 }));

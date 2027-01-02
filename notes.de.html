@@ -1168,7 +1168,7 @@
           <h4>Merke</h4>
           <p>Die allgemeine Form hat so viele Flächen, wie die Punktgruppe Operationen hat; ihre Pole liegen auf keinem Symmetrieelement. Die Pole spezieller Formen liegen auf Symmetrieelementen, ihre Flächenzahl ist kleiner.</p>
         </div>
-        <p>Die Flächenzahl einer Form heisst auch ihre <span class="term">Multiplizität</span>. Beim Galenit (Punktgruppe <i>m</i><span class="ov">3</span><i>m</i>, Abb. 6.5) hat der Würfel {100} die Multiplizität 6, das Oktaeder {111} 8 und das Rhombendodekaeder {110} 12; die allgemeine Form {<i>hkl</i>}, das Hexakisoktaeder, hat 48 Flächen. Die Pole von {100} liegen auf den 4-zähligen Achsen, die von {111} auf den <span class="ov">3</span>-Achsen, die von {110} auf den 2-zähligen Achsen entlang ⟨110⟩. Für Richtungen gilt dasselbe: Zur Familie ⟨111⟩ gehören im Würfel 8 Richtungen, die vier Raumdiagonalen mit beiden Richtungssinnen.</p>
+        <p>Die Flächenzahl einer Form heisst auch ihre <span class="term">Multiplizität</span>. Beim Galenit (Punktgruppe <i>m</i><span class="ov">3</span><i>m</i>, Abb. 6.6) hat der Würfel {100} die Multiplizität 6, das Oktaeder {111} 8 und das Rhombendodekaeder {110} 12; die allgemeine Form {<i>hkl</i>}, das Hexakisoktaeder, hat 48 Flächen. Die Pole von {100} liegen auf den 4-zähligen Achsen, die von {111} auf den <span class="ov">3</span>-Achsen, die von {110} auf den 2-zähligen Achsen entlang ⟨110⟩. Für Richtungen gilt dasselbe: Zur Familie ⟨111⟩ gehören im Würfel 8 Richtungen, die vier Raumdiagonalen mit beiden Richtungssinnen.</p>
         <p>Die Flächenzahl lässt sich auf zwei Wegen bestimmen. Der erste geht in jeder Punktgruppe: Man trägt einen Pol der Form in das Symmetriegerüst ein, wendet alle Symmetrieoperationen an (Kapitel 4) und zählt die verschiedenen Bilder. Für die tetragonale Dipyramide {111} in 4/<i>mmm</i> (Abb. 6.4b) ergibt das 8 Pole, obwohl die Punktgruppe 16 Operationen hat: Weil der Pol auf einer Spiegelebene liegt, bringen je zwei Operationen ihn an dieselbe Stelle.</p>
         <p>In <i>m</i><span class="ov">3</span><i>m</i> geht es schneller über die Indizes. Die 48 Operationen dieser Punktgruppe vertauschen die drei Indizes in jeder Reihenfolge und ändern ihre Vorzeichen in jeder Kombination (6 Reihenfolgen mal 8 Vorzeichenkombinationen). Man zählt deshalb, wie viele verschiedene Reihenfolgen die drei Zahlen ergeben (6, wenn alle verschieden sind, 3, wenn zwei gleich sind, 1, wenn alle gleich sind), und multipliziert mit 2 für jeden von null verschiedenen Index, denn nur dessen Vorzeichen kann wechseln:</p>
         <div class="tabwrap">
@@ -1191,73 +1191,94 @@
           <p>Warum hat eine spezielle Form weniger Flächen, und wie können Formen mit derselben Flächenzahl verschieden angeordnet sein? Dafür braucht man die Flächensymmetrie, die Kapitel 10 ausbaut, und den Begriff der Grenzform.</p>
           <p>Entscheidend ist die <span class="term">Flächensymmetrie</span>: die Symmetrie, die eine einzelne Fläche innerhalb der Punktgruppe noch besitzt. Die Flächen einer allgemeinen Form haben die Flächensymmetrie 1, die einer speziellen Form eine höhere. Die Pole einer allgemeinen Form lassen sich in zwei Richtungen verschieben, ohne dass die Form verloren geht (zwei Freiheitsgrade).</p>
           <p>Eine <span class="term">Grenzform</span> ist ein Spezialfall einer allgemeinen oder speziellen Form, mit gleicher Flächenzahl und Flächensymmetrie, aber anderer Anordnung der Flächen. Wandern in der Punktgruppe 4 die Pole der tetragonalen Pyramide {<i>hkl</i>} auf den Grundkreis, so entsteht das tetragonale Prisma {<i>hk</i>0}.</p>
-          <p>Wie gross der Teil der Kugel ist, der für eine Punktgruppe „zählt“, sagt die <span class="term">asymmetrische Flächeneinheit</span>: der kleinste Teil der Kugeloberfläche, der unter den Symmetrieoperationen die ganze Kugel ergibt. Bei 4/<i>mmm</i> ist sie ein sphärisches Dreieck zwischen den Polen von (001), (100) und (110), also ein Sechzehntel der Kugel. Bei 4/<i>mmm</i> sind alle Seiten dieses Dreiecks Spiegelebenen: Ein Pol im Inneren ergibt die allgemeine Form, ein Pol auf einer Seite oder Ecke eine spezielle Form.</p>
           <p>Dieselbe geometrische Form kann in mehreren Punktgruppen vorkommen. Der Würfel tritt in allen fünf kubischen Punktgruppen auf; seine Pole liegen immer gleich, aber seine Flächen haben verschiedene Flächensymmetrie, in <i>m</i><span class="ov">3</span><i>m</i> z. B. 4<i>m</i>.<i>m</i>, in 23 nur 2.. (eine 2-zählige Achse); wie man diese Symbole liest und wie aus der Flächensymmetrie die Flächenzahl folgt, erklärt Kapitel 10. Die App macht das sichtbar: Mit „Muster der Flächensymmetrie“ trägt jede Fläche ein Muster in allgemeiner Lage (<a href="index.html#m=forms&amp;g=23&amp;f=1,0,0&amp;elements=0&amp;pattern=1">Würfel in 23</a>, <a href="index.html#m=forms&amp;g=m-3m&amp;f=1,0,0&amp;elements=0&amp;pattern=1">Würfel in <i>m</i><span class="ov">3</span><i>m</i></a>).</p>
+        </div>
+        <div class="box advanced">
+          <h4>Vertiefung · <b>Die asymmetrische Flächeneinheit</b></h4>
+          <p>Gleichwertige Stellen der Kugel ergeben dieselbe Form. Um alle Formen einer Punktgruppe zu finden, genügt deshalb ein Teil der Kugel: die <span class="term">asymmetrische Flächeneinheit</span>, der kleinste Teil der Kugeloberfläche, aus dem die Symmetrieoperationen die ganze Kugel erzeugen.</p>
+          <p>Ihre Grösse folgt aus der Zahl der Operationen. 4/<i>mmm</i> hat 16 Operationen; jede bringt die Flächeneinheit an eine andere Stelle, und zusammen bedecken die 16 Bilder die Kugel lückenlos und ohne Überlappung. Die Flächeneinheit ist also ein Sechzehntel der Kugel, und ein Pol in allgemeiner Lage hat in jedem Sechzehntel genau ein Bild (Abb. 6.5a).</p>
+          <p>Beim Finden helfen die Spiegelebenen: Durch das Innere der Flächeneinheit kann keine gehen, sonst wären Stellen auf beiden Seiten von ihr gleichwertig, und ein kleinerer Teil würde genügen. In 4/<i>mmm</i> liegen alle ihre Seiten auf Spiegelebenen: Sie ist das sphärische Dreieck zwischen den Polen von (001), (100) und (110). In <i>mmm</i> fehlen die diagonalen Spiegelebenen. Zwei Dreiecke, die in 4/<i>mmm</i> eine solche Ebene trennt, bilden hier zusammen die Flächeneinheit, sie ist doppelt so gross (Abb. 6.5b).</p>
+          <p>In 4/<i>m</i> geht keine Spiegelebene durch die 4-zählige Achse. Mit 8 Operationen ist die Flächeneinheit so gross wie in <i>mmm</i>, ein Sektor von 90° auf der oberen Halbkugel; wo er beginnt, kann man aber frei wählen (Abb. 6.5c). Fehlt wie in der Punktgruppe 4 auch die Spiegelebene in der Projektionsebene, reicht der Sektor von (001) bis (00<span class="ov">1</span>), und die Flächeneinheit ist ein Viertel der Kugel.</p>
+          <div class="fig-row fig-row3">
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;1,0,0;1,1,0" data-app="#m=group&amp;g=4/mmm&amp;rho=60&amp;az=70" data-alt="4/mmm: Ein sphärisches Dreieck mit einem Winkel von 45° ist eingefärbt, 16 Pole">
+              <div class="fig-art"></div>
+              <figcaption><b>Abb. 6.5a</b> 4/<i>mmm</i>, 16 Operationen: ein Sechzehntel der Kugel.</figcaption>
+            </figure>
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;1,0,0;0,1,0" data-app="#m=group&amp;g=mmm&amp;rho=60&amp;az=70" data-alt="mmm: Ein Sektor von 90° zwischen zwei Spiegelebenen ist eingefärbt, 8 Pole">
+              <div class="fig-art"></div>
+              <figcaption><b>Abb. 6.5b</b> <i>mmm</i>, 8 Operationen: ein Achtel der Kugel, begrenzt von Spiegelebenen.</figcaption>
+            </figure>
+            <figure class="fig-card" data-kind="stereo" data-unit="0,0,1;2,-1,0;1,2,0" data-app="#m=group&amp;g=4/m&amp;rho=60&amp;az=70" data-alt="4/m: Ein Sektor von 90° mit frei gewähltem Anfang ist eingefärbt, 8 Pole">
+              <div class="fig-art"></div>
+              <figcaption><b>Abb. 6.5c</b> 4/<i>m</i>, 8 Operationen: ein Achtel der Kugel, Anfang des Sektors frei gewählt.</figcaption>
+            </figure>
+          </div>
+          <p>Die Lage des Pols in der Flächeneinheit bestimmt die Form. In 4/<i>mmm</i> ergibt ein Pol im Inneren des Dreiecks die allgemeine Form, ein Pol auf einer Seite oder in einer Ecke eine spezielle (Kapitel 10).</p>
         </div>
       </section>
 
       <section id="lage">
         <h3>Andere Projektionsrichtung, gleicher Kristall</h3>
-        <p>Das Stereogramm hängt davon ab, welche Richtung des Kristalls zum Betrachter zeigt. Abb. 6.5–6.7 zeigen den Galenit mit [001], [111] und [110] als Projektionsrichtung. Die Winkel zwischen den Polen bleiben dabei gleich; nur der Blickwinkel ändert sich. Dreht man den Kristall, so wandern die Pole auf Kleinkreisen um die Drehachse.</p>
+        <p>Das Stereogramm hängt davon ab, welche Richtung des Kristalls zum Betrachter zeigt. Abb. 6.6–6.8 zeigen den Galenit mit [001], [111] und [110] als Projektionsrichtung. Die Winkel zwischen den Polen bleiben dabei gleich; nur der Blickwinkel ändert sich. Dreht man den Kristall, so wandern die Pole auf Kleinkreisen um die Drehachse.</p>
         <p>Mit [111] als Projektionsrichtung liegt der Pol einer Oktaederfläche im Mittelpunkt, und die dreizählige Symmetrie um diese Richtung wird sichtbar; mit [110] die zweizählige. So lässt sich dieselbe Form aus verschiedenen Richtungen erkennen.</p>
         <div class="fig-row fig-row3 fig-cols">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Galenit in der Umkugel, Projektionsrichtung [001]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.5a</b> Galenit, [001] senkrecht.</figcaption>
+            <figcaption><b>Abb. 6.6a</b> Galenit, [001] senkrecht.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;indices=0" data-alt="Galenit, Projektionsrichtung [001]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.5b</b> Stereogramm, [001] ∥ Projektionsrichtung.</figcaption>
+            <figcaption><b>Abb. 6.6b</b> Stereogramm, [001] ∥ Projektionsrichtung.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=111&amp;rays=0&amp;normals=0" data-alt="Galenit in der Umkugel, Projektionsrichtung [111]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.6a</b> Galenit, [111] senkrecht.</figcaption>
+            <figcaption><b>Abb. 6.7a</b> Galenit, [111] senkrecht.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=111&amp;indices=0" data-alt="Galenit, Projektionsrichtung [111]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.6b</b> Stereogramm, [111] ∥ Projektionsrichtung.</figcaption>
+            <figcaption><b>Abb. 6.7b</b> Stereogramm, [111] ∥ Projektionsrichtung.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=110&amp;rays=0&amp;normals=0" data-alt="Galenit in der Umkugel, Projektionsrichtung [110]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.7a</b> Galenit, [110] senkrecht.</figcaption>
+            <figcaption><b>Abb. 6.8a</b> Galenit, [110] senkrecht.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;ex=galena&amp;elements=0&amp;proj=110&amp;indices=0" data-alt="Galenit, Projektionsrichtung [110]">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.7b</b> Stereogramm, [110] ∥ Projektionsrichtung.</figcaption>
+            <figcaption><b>Abb. 6.8b</b> Stereogramm, [110] ∥ Projektionsrichtung.</figcaption>
           </figure>
         </div>
       </section>
 
       <section id="pyrit">
         <h3>Gleicher Würfel, andere Symmetrie: Pyrit und Galenit</h3>
-        <p>Pyrit (FeS₂) bildet wie Galenit (PbS) oft Würfel, und beide sind kubisch. Pyrit hat aber die Punktgruppe <i>m</i><span class="ov">3</span>, ausgeschrieben 2/<i>m</i> <span class="ov">3</span>, Galenit <i>m</i><span class="ov">3</span><i>m</i>. <i>m</i><span class="ov">3</span> ist eine Untergruppe von <i>m</i><span class="ov">3</span><i>m</i> (Kapitel 3) mit 24 statt 48 Operationen. Geblieben sind die drei Spiegelebenen senkrecht zu ⟨100⟩, die <span class="ov">3</span>-Achsen entlang ⟨111⟩ und das Inversionszentrum. Die Achsen entlang ⟨100⟩ sind nur noch 2-zählig, und die dritte Blickrichtung ⟨110⟩ ist leer: Die sechs 2-zähligen Achsen und die sechs Spiegelebenen dort fehlen (Abb. 6.8b, vgl. Abb. 5.4–5.6).</p>
+        <p>Pyrit (FeS₂) bildet wie Galenit (PbS) oft Würfel, und beide sind kubisch. Pyrit hat aber die Punktgruppe <i>m</i><span class="ov">3</span>, ausgeschrieben 2/<i>m</i> <span class="ov">3</span>, Galenit <i>m</i><span class="ov">3</span><i>m</i>. <i>m</i><span class="ov">3</span> ist eine Untergruppe von <i>m</i><span class="ov">3</span><i>m</i> (Kapitel 3) mit 24 statt 48 Operationen. Geblieben sind die drei Spiegelebenen senkrecht zu ⟨100⟩, die <span class="ov">3</span>-Achsen entlang ⟨111⟩ und das Inversionszentrum. Die Achsen entlang ⟨100⟩ sind nur noch 2-zählig, und die dritte Blickrichtung ⟨110⟩ ist leer: Die sechs 2-zähligen Achsen und die sechs Spiegelebenen dort fehlen (Abb. 6.9b, vgl. Abb. 5.4–5.6).</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;ex=pyrite&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Pyrit: Würfel mit Pentagondodekaeder">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.8a</b> Pyrit, Beispielkristall der App: Würfel {100} mit Pentagondodekaeder {210}.</figcaption>
+            <figcaption><b>Abb. 6.9a</b> Pyrit, Beispielkristall der App: Würfel {100} mit Pentagondodekaeder {210}.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3&amp;ex=pyrite&amp;indices=0" data-alt="Stereogramm des Pyrits über dem Symmetriegerüst von m3̄">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.8b</b> Stereogramm dazu über dem Symmetriegerüst von <i>m</i><span class="ov">3</span>: 2-zählige Achsen entlang ⟨100⟩, <span class="ov">3</span>-Achsen, drei Spiegelebenen.</figcaption>
+            <figcaption><b>Abb. 6.9b</b> Stereogramm dazu über dem Symmetriegerüst von <i>m</i><span class="ov">3</span>: 2-zählige Achsen entlang ⟨100⟩, <span class="ov">3</span>-Achsen, drei Spiegelebenen.</figcaption>
           </figure>
         </div>
-        <p>Dem Würfel allein sieht man den Unterschied nicht an. Seine Pole liegen in beiden Punktgruppen auf den Achsen entlang ⟨100⟩, und er hat in beiden 6 Flächen. Anders die zweite Form des Pyrits, {210}. In <i>m</i><span class="ov">3</span><i>m</i> sind (210) und (120) gleichwertig, denn die Spiegelebene senkrecht zu [1<span class="ov">1</span>0] vertauscht <i>h</i> und <i>k</i>. In <i>m</i><span class="ov">3</span> fehlt diese Spiegelebene. Dort hat {210} deshalb nur 12 Flächen und bildet ein <span class="term">Pentagondodekaeder</span> (Abb. 6.9a, b); die Flächen (120), (012), (201) usw. bilden eine zweite, um 90° gedrehte Form {120}. In <i>m</i><span class="ov">3</span><i>m</i> gehören beide zu einer Form, dem Tetrakishexaeder mit 24 Flächen (Abb. 6.9c, d).</p>
+        <p>Dem Würfel allein sieht man den Unterschied nicht an. Seine Pole liegen in beiden Punktgruppen auf den Achsen entlang ⟨100⟩, und er hat in beiden 6 Flächen. Anders die zweite Form des Pyrits, {210}. In <i>m</i><span class="ov">3</span><i>m</i> sind (210) und (120) gleichwertig, denn die Spiegelebene senkrecht zu [1<span class="ov">1</span>0] vertauscht <i>h</i> und <i>k</i>. In <i>m</i><span class="ov">3</span> fehlt diese Spiegelebene. Dort hat {210} deshalb nur 12 Flächen und bildet ein <span class="term">Pentagondodekaeder</span> (Abb. 6.10a, b); die Flächen (120), (012), (201) usw. bilden eine zweite, um 90° gedrehte Form {120}. In <i>m</i><span class="ov">3</span><i>m</i> gehören beide zu einer Form, dem Tetrakishexaeder mit 24 Flächen (Abb. 6.10c, d).</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;f=0,1,2&amp;elements=0&amp;rays=0&amp;normals=0" data-face="0,2,1" data-link="off" data-alt="Pentagondodekaeder">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.9a</b> {210} in <i>m</i><span class="ov">3</span>: Pentagondodekaeder, 12 Flächen.</figcaption>
+            <figcaption><b>Abb. 6.10a</b> {210} in <i>m</i><span class="ov">3</span>: Pentagondodekaeder, 12 Flächen.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3&amp;f=0,1,2" data-face="0,2,1" data-link="off" data-alt="Stereogramm des Pentagondodekaeders über m3̄">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.9b</b> Stereogramm dazu: 12 Pole auf den Spiegelebenen senkrecht zu ⟨100⟩.</figcaption>
+            <figcaption><b>Abb. 6.10b</b> Stereogramm dazu: 12 Pole auf den Spiegelebenen senkrecht zu ⟨100⟩.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;f=0,1,2&amp;elements=0&amp;rays=0&amp;normals=0" data-alt="Tetrakishexaeder">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.9c</b> {210} in <i>m</i><span class="ov">3</span><i>m</i>: Tetrakishexaeder, 24 Flächen.</figcaption>
+            <figcaption><b>Abb. 6.10c</b> {210} in <i>m</i><span class="ov">3</span><i>m</i>: Tetrakishexaeder, 24 Flächen.</figcaption>
           </figure>
           <figure class="fig-card" data-kind="stereo" data-app="#m=forms&amp;g=m-3m&amp;f=0,1,2" data-alt="Stereogramm des Tetrakishexaeders über m3̄m">
             <div class="fig-art"></div>
-            <figcaption><b>Abb. 6.9d</b> Stereogramm dazu: zu jedem Pol von {210} der Pol von {120}.</figcaption>
+            <figcaption><b>Abb. 6.10d</b> Stereogramm dazu: zu jedem Pol von {210} der Pol von {120}.</figcaption>
           </figure>
         </div>
         <p>Die Fünfecke des Pentagondodekaeders sind nicht regelmässig: Vier ihrer Kanten sind gleich lang, die fünfte nicht. Wie lang sie ist, hängt von den Indizes {<i>hk</i>0} ab. Bei {210} ist sie länger als die vier anderen, rund 1,3-mal; bei {320} ist sie kürzer, rund 0,87-mal. Gleich lang wären alle fünf Kanten erst bei <i>h</i> : <i>k</i> = (1 + √5)/2 ≈ 1,618, dem Goldenen Schnitt. Dieses Verhältnis ist irrational und kann deshalb nach dem Gesetz der rationalen Indizes (Kapitel 1) nicht vorkommen. Damit passt zusammen, dass ein regelmässiges Pentagondodekaeder 5-zählige Achsen hätte, und die gibt es in Kristallen nicht (Kapitel 3).</p>
@@ -1268,15 +1289,15 @@
         <div class="box advanced">
           <h4>Vertiefung · <b>Die Würfelfläche des Pyrits</b></h4>
           <p>Auch der Würfel des Pyrits ist nicht ganz derselbe wie der des Galenits. Das zeigt seine Flächensymmetrie (Kapitel 10).</p>
-          <p>In <i>m</i><span class="ov">3</span><i>m</i> geht durch die Würfelfläche (100) eine 4-zählige Achse, und vier Spiegelebenen stehen senkrecht auf ihr: Flächensymmetrie 4<i>m</i>.<i>m</i>. In <i>m</i><span class="ov">3</span> ist die Achse nur 2-zählig, und von den Spiegelebenen bleiben die beiden senkrecht zu [010] und [001]: Flächensymmetrie 2<i>mm</i>.. (Abb. 6.10). Das Symbol ist ein orientiertes Symbol (Kapitel 10) mit einer Stelle je Blickrichtung: An der ersten Stelle, für die Richtungen ⟨100⟩, steht 2<i>mm</i>, die 2-zählige Achse entlang [100] und die beiden Spiegelebenen senkrecht zu [010] und [001]. Die beiden Punkte heissen, dass durch die Fläche kein Symmetrieelement der Blickrichtungen ⟨111⟩ und ⟨110⟩ geht. Ebenso liest man 4<i>m</i>.<i>m</i> in <i>m</i><span class="ov">3</span><i>m</i>: 4<i>m</i> für ⟨100⟩, nichts für ⟨111⟩, <i>m</i> für ⟨110⟩. Dass in 4<i>m</i> nur ein <i>m</i> für die beiden Spiegelebenen senkrecht zu [010] und [001] steht, liegt an der 4-zähligen Achse: Sie führt die beiden Ebenen ineinander über, und gleichwertige Elemente schreibt man nur einmal. In <i>m</i><span class="ov">3</span> fehlt diese Drehung; keine Operation, die die Fläche festhält, führt die beiden Ebenen ineinander über, deshalb werden sie einzeln geschrieben: 2<i>mm</i>. Die Fläche ist zwar ein Quadrat, aber ihre Symmetrie ist die eines Rechtecks. Am Kristall sieht man das an der <span class="term">Streifung</span>: Die Würfelflächen des Pyrits sind oft fein gerieft, auf jeder Fläche nur in einer Richtung. Eine 4-zählige Achse würde Riefen in zwei Richtungen verlangen, diagonale Spiegelebenen Riefen entlang der Diagonalen. So schliesst die Streifung <i>m</i><span class="ov">3</span><i>m</i>, 432 und <span class="ov">4</span>3<i>m</i> aus; sie passt zu <i>m</i><span class="ov">3</span> (und zu 23).</p>
+          <p>In <i>m</i><span class="ov">3</span><i>m</i> geht durch die Würfelfläche (100) eine 4-zählige Achse, und vier Spiegelebenen stehen senkrecht auf ihr: Flächensymmetrie 4<i>m</i>.<i>m</i>. In <i>m</i><span class="ov">3</span> ist die Achse nur 2-zählig, und von den Spiegelebenen bleiben die beiden senkrecht zu [010] und [001]: Flächensymmetrie 2<i>mm</i>.. (Abb. 6.11). Das Symbol ist ein orientiertes Symbol (Kapitel 10) mit einer Stelle je Blickrichtung: An der ersten Stelle, für die Richtungen ⟨100⟩, steht 2<i>mm</i>, die 2-zählige Achse entlang [100] und die beiden Spiegelebenen senkrecht zu [010] und [001]. Die beiden Punkte heissen, dass durch die Fläche kein Symmetrieelement der Blickrichtungen ⟨111⟩ und ⟨110⟩ geht. Ebenso liest man 4<i>m</i>.<i>m</i> in <i>m</i><span class="ov">3</span><i>m</i>: 4<i>m</i> für ⟨100⟩, nichts für ⟨111⟩, <i>m</i> für ⟨110⟩. Dass in 4<i>m</i> nur ein <i>m</i> für die beiden Spiegelebenen senkrecht zu [010] und [001] steht, liegt an der 4-zähligen Achse: Sie führt die beiden Ebenen ineinander über, und gleichwertige Elemente schreibt man nur einmal. In <i>m</i><span class="ov">3</span> fehlt diese Drehung; keine Operation, die die Fläche festhält, führt die beiden Ebenen ineinander über, deshalb werden sie einzeln geschrieben: 2<i>mm</i>. Die Fläche ist zwar ein Quadrat, aber ihre Symmetrie ist die eines Rechtecks. Am Kristall sieht man das an der <span class="term">Streifung</span>: Die Würfelflächen des Pyrits sind oft fein gerieft, auf jeder Fläche nur in einer Richtung. Eine 4-zählige Achse würde Riefen in zwei Richtungen verlangen, diagonale Spiegelebenen Riefen entlang der Diagonalen. So schliesst die Streifung <i>m</i><span class="ov">3</span><i>m</i>, 432 und <span class="ov">4</span>3<i>m</i> aus; sie passt zu <i>m</i><span class="ov">3</span> (und zu 23).</p>
           <div class="fig-row">
             <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3&amp;f=1,0,0&amp;elements=0&amp;pattern=1&amp;size=1.2&amp;sphere=0&amp;plane=0&amp;poles=0&amp;rays=0&amp;normals=0" data-alt="Würfel in m3̄ mit Flächenmuster">
               <div class="fig-art"></div>
-              <figcaption><b>Abb. 6.10a</b> Würfel in <i>m</i><span class="ov">3</span>: Flächensymmetrie 2<i>mm</i>..</figcaption>
+              <figcaption><b>Abb. 6.11a</b> Würfel in <i>m</i><span class="ov">3</span>: Flächensymmetrie 2<i>mm</i>..</figcaption>
             </figure>
             <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=m-3m&amp;f=1,0,0&amp;elements=0&amp;pattern=1&amp;size=1.2&amp;sphere=0&amp;plane=0&amp;poles=0&amp;rays=0&amp;normals=0" data-alt="Würfel in m3̄m mit Flächenmuster">
               <div class="fig-art"></div>
-              <figcaption><b>Abb. 6.10b</b> Würfel in <i>m</i><span class="ov">3</span><i>m</i>: Flächensymmetrie 4<i>m</i>.<i>m</i>.</figcaption>
+              <figcaption><b>Abb. 6.11b</b> Würfel in <i>m</i><span class="ov">3</span><i>m</i>: Flächensymmetrie 4<i>m</i>.<i>m</i>.</figcaption>
             </figure>
           </div>
           <div class="box app">
@@ -1299,13 +1320,14 @@
         <h5>Zur Vertiefung</h5>
         <ul>
           <li>Die allgemeine Form hat die Flächensymmetrie 1, spezielle Formen eine höhere. Grenzformen: gleiche Flächenzahl und Flächensymmetrie, andere Anordnung.</li>
+          <li>Asymmetrische Flächeneinheit: das kleinste Stück der Kugel, aus dem die Operationen die ganze Kugel erzeugen. Seine Grösse ist die Kugeloberfläche geteilt durch die Zahl der Operationen.</li>
           <li>Die Würfelfläche hat in <i>m</i><span class="ov">3</span> nur die Flächensymmetrie 2<i>mm</i>..; am Pyrit zeigt das die Streifung.</li>
         </ul>
       </div>
       <div class="sources">
         <h4>Quellen</h4>
         <ul>
-          <li>Borchardt-Ott &amp; Sowa (2018), Abschn. 5.2 (Kristallform und Tracht, S. 35), 5.4 (Abb. 5.13, S. 43), 5.6 (Drehung eines Oktaeders, Abb. 5.23, S. 49), 9.2 (Kristallform, allgemeine und spezielle Form, Grenzform, asymmetrische Flächeneinheit, S. 142–149, Abb. 9.5–9.9; Flächensymmetrien Tab. 9.5–9.8), 9.1 (Flächenzahl der allgemeinen Form und Ordnung der Gruppe, Abb. 9.3, S. 130), Abb. 15.2 (die 47 Kristallformen, S. 358–360).</li>
+          <li>Borchardt-Ott &amp; Sowa (2018), Abschn. 5.2 (Kristallform und Tracht, S. 35), 5.4 (Abb. 5.13, S. 43), 5.6 (Drehung eines Oktaeders, Abb. 5.23, S. 49), 9.2 (Kristallform, allgemeine und spezielle Form, Grenzform, asymmetrische Flächeneinheit, Gl. 9.1, S. 142–150, Abb. 9.5–9.10; Flächensymmetrien Tab. 9.5–9.8), 9.1 (Flächenzahl der allgemeinen Form und Ordnung der Gruppe, Abb. 9.3, S. 130), Abb. 15.2 (die 47 Kristallformen, S. 358–360).</li>
           <li>Borchardt-Ott &amp; Sowa (2018), Tab. 9.4 Nr. 29 (Pyrit mit Streifung auf den Würfelflächen, S. 141), Abschn. 9.4 (Würfel in allen kubischen Punktgruppen, geriefte Würfelflächen des Pyrits, S. 168), 9.7 (regelmässiges Pentagondodekaeder nicht kristallographisch, Tab. 9.13, S. 175–176), Abb. 15.2 Nr. 37 (Pentagondodekaeder, Pyritoeder, S. 360).</li>
           <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), Abschn. 2.1 (Pyrit: Würfel, Pentagondodekaeder, S. 36–37), 8.3 (Pentagondodekaeder des Pyrits ohne 5-zählige Achsen, S. 271).</li>
           <li>W. Kleber, J. Bohm, D. Klimm, M. Mühlberg, B. Winkler, <i>Einführung in die Kristallographie</i>, 20. Aufl., De Gruyter, Berlin/Boston (2020), Abschn. 1.6, Kristallklasse <i>m</i><span class="ov">3</span> (Pentagondodekaeder {<i>hk</i>0}, Abb. 1.89m, S. 79; Pyrit, Abb. 1.90, S. 80).</li>
@@ -1747,7 +1769,7 @@
         </ul>
         <p>Die Operationen, die einen Pol festhalten, bilden seine <span class="term">Lagesymmetrie</span>. Sie enthält immer die Identität, und führt man zwei von ihnen nacheinander aus, bleibt der Pol wieder an seiner Stelle: Die Lagesymmetrie ist eine Untergruppe der Punktgruppe. Ist der Pol der Pol einer Fläche, heisst sie <span class="term">Flächensymmetrie</span> (Kapitel 6).</p>
         <p>Die Inversion und die Drehinversionen <span class="ov">3</span>, <span class="ov">4</span> und <span class="ov">6</span> als Operationen halten keinen Pol fest, denn sie bringen ihn auf die andere Seite der Kugel. (Die Drehinversion <span class="ov">2</span> ist die Spiegelung; sie hält die Pole auf ihrer Spiegelebene fest.) Die Lagesymmetrie eines Pols enthält deshalb nur Drehungen um die Gerade durch den Pol und Spiegelungen an Ebenen, die diese Gerade enthalten. Als Lagesymmetrie kommen damit nur 1, 2, 3, 4, 6, <i>m</i>, 2<i>mm</i>, 3<i>m</i>, 4<i>mm</i> und 6<i>mm</i> in Frage, die zehn ebenen Punktgruppen. Das gilt für Pole, also für Richtungen. Für Punkte im Raum gilt es nicht: Ein Punkt auf einem Inversionszentrum wird von der Inversion festgehalten, und ein Gitterpunkt in einem Gitter mit der Symmetrie 4/<i>mmm</i> hat die volle Lagesymmetrie 4/<i>mmm</i> (Ausblick am Ende des Kapitels). Der Pol von (001) hat in 4/<i>mmm</i> die Lagesymmetrie 4<i>mm</i>, nicht 4/<i>mmm</i>; ein Pol auf der <span class="ov">4</span>-Achse in der Punktgruppe <span class="ov">4</span> hat nur die Lagesymmetrie 2, die Drehung um 180°, die in <span class="ov">4</span> enthalten ist.</p>
-        <p>Wie in Kapitel 6 beschrieben, genügt es, die <span class="term">asymmetrische Flächeneinheit</span> zu betrachten, den kleinsten Teil der Kugel, aus dem die Operationen die ganze Kugel erzeugen. In 4/<i>mmm</i> ist sie ein sphärisches Dreieck mit den Ecken (001), (100) und (110), dessen Seiten auf Spiegelebenen liegen. Für die Lage eines Pols darin gibt es sieben Möglichkeiten: im Inneren, auf einer der drei Seiten oder auf einer der drei Ecken (Abb. 10.1).</p>
+        <p>Wie in Kapitel 6 beschrieben, genügt es, die <span class="term">asymmetrische Flächeneinheit</span> zu betrachten, den kleinsten Teil der Kugel, aus dem die Operationen die ganze Kugel erzeugen. In 4/<i>mmm</i> ist sie ein sphärisches Dreieck mit den Ecken (001), (100) und (110), dessen Seiten auf Spiegelebenen liegen (Abb. 6.5a). Für die Lage eines Pols darin gibt es sieben Möglichkeiten: im Inneren, auf einer der drei Seiten oder auf einer der drei Ecken (Abb. 10.1).</p>
         <ul>
           <li>Im Inneren hat er zwei Freiheitsgrade und die Lagesymmetrie 1: die allgemeine Form, 16 Pole.</li>
           <li>Auf einer Seite hat er einen Freiheitsgrad und die Lagesymmetrie <i>m</i>: Er darf auf der Spiegelebene wandern, ohne dass sich die Zahl der Pole ändert, je 8 Pole.</li>
