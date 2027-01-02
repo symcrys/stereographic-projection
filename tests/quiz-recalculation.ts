@@ -227,6 +227,12 @@ const GIVEN: Record<string, string> = {
   'verz-3-02': '[110] m-3m', 'verz-3-04': '[111] {111}', 'verz-3-05': '[001] m-3m', 'verz-3-07': '4mm m-3m',
   'form-2-10': '[001]', 'form-2-08': 'm-3m {112}',
   'hex-2-06': '[111] m-3m',
+  'proj-3-04': '20 50 mm mm', 'proj-3-05': '120°', 'proj-3-06': '0° 45° 90°', 'pg-2-03': '-4', 'pg-2-04': '-6',
+  'pg-2-05': '2', 'pg-2-06': '4/mmm 90°', 'sym-2-07': '2', 'form-1-11': 'm-3 m-3m',
+  'form-3-05': '(001) (001) (100) (110) (110) 4/mmm', 'zon-2-09': '(001) (100)', 'zon-3-03': '[001] [111]',
+  'zon-3-04': '0° 30°', 'zon-3-05': '(010) (012) (100) (101)', 'zon-3-06': '(101) 2a [101]', 'hex-1-09': '32',
+  'hex-2-07': '32', 'hex-3-06': '51.8° 54.74° [111] {101}', 'lag-3-09': 'm-3m', 'verz-3-09': '3 [001]',
+  'verz-3-10': '[001] {111}',
 };
 const CHECKS: Record<string, Check> = {
   // projection
@@ -378,13 +384,6 @@ const CHECKS: Record<string, Check> = {
   // symmetry elements
   'sym-1-03': image('mc', 'same'),
   'sym-1-04': image('2b', 'reflected'),
-  'sym-1-05': (q) => {
-    const reflections = ops('mm2').filter((m) => det(m) < 0), { axes, mirrors } = elementsOf(generated(reflections));
-    assert.equal(reflections.length, 2);
-    assert.deepEqual([axes.map((a) => a.symbol), mirrors.length], [['2'], 2]);
-    assert.ok(mirrors.every((m) => same(dot(m, axes[0].dir), 0)) && same(dot(mirrors[0], mirrors[1]), 0));
-    only(q, (a) => /^(Eine 2-zählige Drehachse|A 2-fold rotation axis)$/.test(a));
-  },
   'sym-1-06': (q) => {
     const quarter: Mat3 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]];
     for (const [id, changes] of [['-4', true], ['4', false]] as const) {
@@ -581,6 +580,163 @@ const CHECKS: Record<string, Check> = {
   },
   'form-2-08': count(faces(GALENA, [1, 1, 2])),
   'hex-2-06': symmetry(kept([1, 1, 1], true)),
+
+  // later questions, in the order of the chapters
+  'proj-3-04': (q) => {
+    const rho = (2 * Math.atan(20 / 50) * 180) / Math.PI, { x, y } = project(pole(0, rho));
+    assert.ok(same(Math.hypot(x - CENTRE, y - CENTRE) / RADIUS, 20 / 50), q.id);
+    only(q, (a) => same(numberIn(a), rho, 0.05));
+  },
+  'proj-3-05': (q) => {
+    const { x, y } = project(pole(0, -60)), [wrong, correct] = [Math.tan(Math.PI / 3), Math.hypot(x - CENTRE, y - CENTRE) / RADIUS];
+    assert.ok(same(numberIn(answersOf(q)[1]), correct, 0.005), q.id);
+    only(q, (a) => same(numberIn(a), wrong, 0.005));
+  },
+  'proj-3-06': (q) => {
+    const [a, b] = [pole(0, 45), pole(90, 45)];
+    assert.ok(near(a, normal(GALENA, [0, 1, 1])) && near(b, normal(GALENA, [1, 0, 1])), q.id);
+    angle(a, b)(q);
+  },
+  'pg-2-03': (q) => {
+    const quarter = ops('-4').find((m) => det(m) < 0)!;
+    assert.ok(equal(mulMat(quarter, quarter), [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]), q.id);
+    only(q, (a) => /^(Eine Drehung um|A rotation by) 180°$/.test(a));
+  },
+  'pg-2-04': (q) => {
+    const poles = imagesOf(ops('-6'), GENERAL), up = poles.filter(upper);
+    assert.deepEqual([poles.length, up.length], [6, 3]);
+    assert.ok(up.every((p) => poles.some((o) => lower(o) && samePlace(o, p))), q.id);
+    only(q, (a) => /^(An drei Stellen, je 120°|At three places, 120°)/.test(a));
+  },
+  'pg-2-05': symmetry(() => generated(ops('222').filter((m) => !equal(m, E)).slice(0, 2))),
+  'pg-2-06': (q) => only(q, (a) => a === pointGroup('4/mmm').system),
+  'pg-3-03': symmetry(() => generated([...ops('3'), ...ops('mc')])),
+  'sym-1-09': (q) => {
+    const reflections = ops('mm2').filter((m) => det(m) < 0), { axes, mirrors } = elementsOf(generated(reflections));
+    assert.equal(reflections.length, 2);
+    assert.deepEqual([axes.map((a) => a.symbol), mirrors.length], [['2'], 2]);
+    assert.ok(mirrors.every((m) => same(dot(m, axes[0].dir), 0)) && same(dot(mirrors[0], mirrors[1]), 0));
+    only(q, (a) => /^(Eine 2-zählige Drehachse|A 2-fold rotation axis) /.test(a));
+  },
+  'sym-1-10': (q) => only(q, (a) => generated([...ops(a[0] === '2' ? '2c' : groupOf(a[0])), ...ops('mc')]).some((m) => equal(m, INVERSION))),
+  'sym-1-11': (q) => {
+    assert.ok([pole(0, 40), pole(90, 40), pole(0, 0)].every((p) => imagesOf(ops('mmm'), p).length < 8), q.id);
+    assert.deepEqual([imagesOf(ops('mmm'), pole(20, 40)).length, ops('mmm').length], [8, 8]);
+    only(q, (answer) => /^(Alle Pole, die entstehen|All poles that arise)/.test(answer));
+  },
+  'sym-2-07': (q) => {
+    const all = generated([...ops('2c'), ...ops('mb')]), { axes, mirrors } = elementsOf(all);
+    assert.deepEqual([kind(all), axes.length, mirrors.length], [kindOf('mm2'), 1, 2]);
+    assert.ok(mirrors.every((m) => same(dot(m, axes[0].dir), 0)) && same(dot(mirrors[0], mirrors[1]), 0), q.id);
+    only(q, (a) => /^(Eine zweite Spiegelebene, die die Achse enthält|A second mirror plane that contains the axis)/.test(a));
+  },
+  'sym-2-08': (q) => only(q, (a) => ops(groupOf(a)).some((m) => equal(m, INVERSION))),
+  'form-1-11': (q) => {
+    const cubic = [...new Set(GROUP_IDS.filter((id) => pointGroup(id).system === 'cubic'))];
+    assert.deepEqual(cubic.map((id) => faces(id, [1, 0, 0])), [6, 6, 6, 6, 6]);
+    assert.deepEqual([pointGroup('m-3').order, pointGroup(GALENA).order, faces('m-3', [2, 1, 0]), faces(GALENA, [2, 1, 0])], [24, 48, 12, 24]);
+    only(q, (a) => /^(Nein, der Würfel|No, the cube)/.test(a));
+  },
+  'form-3-05': (q) => {
+    // a pole between (001) and (110), and a face of each form of the answers
+    const p = normalize(add(normal('4/mmm', [0, 0, 1]), scale(normal('4/mmm', [1, 1, 0]), 0.7)));
+    const forms: Record<string, Vec3> = { '{hhl}': [1, 1, 1], '{hkl}': [2, 1, 1], '{hk0}': [2, 1, 0], '{110}': [1, 1, 0] };
+    only(q, (a) => {
+      const face = forms[a.match(/\{.*\}/)![0]];
+      assert.equal(Number(a.match(/(\d+) (Flächen|faces)/)![1]), faces('4/mmm', face), a);
+      return face[0] === face[1] && face[2] !== 0 && imagesOf(ops('4/mmm'), p).length === faces('4/mmm', face);
+    });
+  },
+  'form-3-06': (q) => only(q, (a) => {
+    // striations along c on the face (100); the operations that keep the face must keep their direction
+    const id = groupOf(a), along: Vec3 = [0, 0, 1];
+    assert.ok(imagesOf(ops(id), [1, 0, 0]).length === 6, id);
+    return keeping(id, [1, 0, 0]).every((m) => sameLine(mulVec(m, along), along));
+  }),
+  'zon-2-09': (q) => only(q, (a) => dot(facesIn(a)[0], cross([0, 0, 1], [1, 0, 0])) === 0),
+  'zon-2-10': (q) => {
+    const [axis] = zonesIn(q.app!), { x, y } = project(direction(GALENA, axis));
+    assert.ok(same(x, CENTRE + RADIUS) && same(y, CENTRE), q.id);
+    for (const rho of [-70, -20, 0, 50, 90]) for (const phi of [90, 270]) {
+      assert.ok(same(degrees(pole(phi, rho), direction(GALENA, axis)), 90) && same(project(pole(phi, rho)).x, CENTRE), q.id);
+    }
+    only(q, (a) => /^(Eine senkrechte Gerade|A vertical straight line)/.test(a));
+  },
+  'zon-3-03': angle([0, 0, 1], normalize([1, 1, 1])),
+  'zon-3-04': (q) => {
+    const axis = pole(0, 30), on = (p: Vec3) => same(dot(p, axis), 0), side = pole(90, 90), nearest = pole(180, 60);
+    assert.ok(on(side) && on(nearest), q.id);
+    for (let t = 1; t < 180; t++) {
+      const s = (t * Math.PI) / 180;
+      assert.ok(degrees(add(scale(nearest, Math.cos(s)), scale(side, Math.sin(s))), [0, 0, 1]) > 60, q.id);
+    }
+    only(q, (a) => { const m = a.match(/φ = (\d+)°, ρ = (\d+)°/); return near(m ? pole(number(m[1]), number(m[2])) : [0, 0, 1], nearest); });
+  },
+  'zon-3-05': (q) => only(q, (a) => parallel(facesIn(a)[0], cross(cross([1, 0, 0], [0, 1, 2]), cross([0, 1, 0], [1, 0, 1])))),
+  'zon-3-06': (q) => {
+    const c: Vec3 = [0, 0, 1], wanted = [degrees(normalize([1, 0, 2]), c), degrees(normalize([1, 0, 1 / 2]), c)];
+    only(q, (a) => {
+      const n = [...a.matchAll(/(\d+(?:[.,]\d+)?)°/g)].map((m) => number(m[1]));
+      return [n[0], n[1] ?? n[0]].every((x, i) => same(x, wanted[i], 0.05));
+    });
+  },
+  'hex-1-08': (q) => {
+    const axis = normalize([1, 1, 1]), parts = split(imagesOf(ops(GALENA), [1, 0, 0]), kept([1, 1, 1], true)());
+    assert.deepEqual(parts.map((p) => p.length), [6]);
+    assert.ok(parts[0].every((p) => { const d = Math.abs(dot(p, axis)); return d > 0.1 && d < 0.9; }), q.id);
+    only(q, (a) => /^(Ein Rhomboeder|A rhombohedron)$/.test(a));
+  },
+  'hex-1-09': (q) => {
+    const axes = pointGroup('321').axes;
+    assert.deepEqual(axes.map((a) => a.symbol).sort(), ['2', '2', '2', '3']);
+    only(q, (a) => a.toLowerCase().startsWith(pointGroup('321').system));
+  },
+  'hex-2-07': (q) => {
+    const [r, z] = ([[1, 0, 1], [0, 1, 1]] as Vec3[]).map((hkl) => imagesOf(ops('321'), normal('321', hkl)));
+    assert.ok(!r.some((p) => z.some((o) => near(o, p))) && same(r[0][2] ** 2, z[0][2] ** 2), q.id);
+    assert.deepEqual([r, z].map((list) => list.filter(upper).length), [3, 3]);
+    only(q, (a) => /zwei verschiedenen Rhomboedern|two different rhombohedra/.test(a));
+  },
+  'hex-3-05': (q) => {
+    // the operations that map prism and each rhombohedron onto themselves
+    const forms = ([[1, 0, 0], [1, 0, 1], [0, 1, 1]] as Vec3[]).map((hkl) => imagesOf(ops('321'), normal('321', hkl)));
+    const own = symmetryOf(forms.flat()).filter((m) => forms.every((f) => f.every((p) => f.some((o) => near(o, mulVec(m, p))))));
+    assert.equal(kind(own), kindOf('-3m'));
+    assert.ok(ops('321').every((m) => det(m) > 0));
+    only(q, (a) => /hat Spiegelebenen und|has mirror planes and/.test(a));
+  },
+  'hex-3-06': (q) => {
+    const face = normal('321', [1, 0, 1]), rho = degrees(face, [0, 0, 1]), cube = degrees(normalize([1, 1, 1]), [1, 0, 0]);
+    assert.ok(same(rho, 51.8, 0.05) && same(cube, 54.74, 0.005), q.id);
+    // the edges at the corner on the axis
+    const [a, b, c] = imagesOf(ops('3'), face), alpha = degrees(normalize(cross(a, b)), normalize(cross(b, c)));
+    assert.equal(Math.round(alpha), 94);
+    only(q, (x) => /^(Ein stumpfes|An obtuse)/.test(x) === rho < cube);
+  },
+  'lag-3-09': (q) => only(q, (a) => {
+    const [symbol, n] = a.match(/^\S+(?: symmetry)? (\S+), (\d+)/)!.slice(1);
+    const forms = crystalForms(GALENA).filter((f) => f.faceSymmetry === symbol);
+    assert.ok(forms.length > 0, a);
+    return forms.every((f) => {
+      const list = crystalOf(GALENA, f.face).faces, edges = list[0].verts.map((v, i, all) => length(sub(v, all[(i + 1) % all.length])));
+      assert.equal(list.length, Number(n), a);
+      return edges.length === 3 && !same(edges[0], edges[1]) && !same(edges[1], edges[2]) && !same(edges[0], edges[2]);
+    });
+  }),
+  'lag-3-10': (q) => only(q, (a) => formOfFace(groupOf(a), [1, 1, 1]).name === 'tetragonal pyramid'),
+  'verz-3-09': (q) => {
+    const threefold = ops(GALENA).filter((m) => det(m) > 0 && same(m[0][0] + m[1][1] + m[2][2], 0)), group = kept([0, 0, 1], true)();
+    assert.equal(threefold.length, 8);
+    assert.ok(threefold.every((m) => same(mulVec(m, [0, 0, 1])[2], 0) && !group.some((g) => equal(g, m))), q.id);
+    assert.ok(group.some((m) => equal(m, INVERSION)));
+    only(q, (a) => /^(Jede Drehung um 120°|Every rotation by 120°)/.test(a));
+  },
+  'verz-3-10': (q) => {
+    const group = kept([0, 0, 1], true)();
+    assert.equal(kind(group), kindOf('4/mmm'));
+    assert.deepEqual(split(imagesOf(ops(GALENA), normalize([1, 1, 1])), group).map((p) => p.length), [8]);
+    only(q, (a) => /^(Eine tetragonale Dipyramide aus 8|A tetragonal dipyramid with 8)/.test(a));
+  },
 };
 
 export function quizRecalculation(written: readonly Question[], notesFile: string) {

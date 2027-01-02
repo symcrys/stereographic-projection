@@ -34,6 +34,12 @@ test('units: every question stands in exactly one unit of its chapter, every uni
   }
 });
 
+test('units: every level of a unit has at least three questions', () => {
+  for (const [n, all] of questionsPerUnit(candidates(BANK, GENERATORS))) {
+    for (const l of levelsOfUnit(all, () => false)) assert.ok(l.list.length >= 3, `unit ${n}, level ${l.level}: ${l.list.length}`);
+  }
+});
+
 test('units: anchors and progress', () => {
   assert.equal(unitOfSection('umkugel'), 2);
   assert.equal(unitOfSection('gibt-es-not'), 0);
@@ -46,7 +52,7 @@ test('units: anchors and progress', () => {
 test('units: a round has five questions, at least two of them generated where there are any', () => {
   const per = questionsPerUnit(candidates(BANK, GENERATORS)), none = () => false;
   const generatedIn = (n: number) => levelsOfUnit(per.get(n)!, none).map((l) => roundOf(l.list, () => 0, (x) => x).filter((k) => k.gen).length);
-  // [written by hand + generated] 6: 4+28, 1+58 · 11: 8+16, 9+8, 2+0 · 12: 2+0, 2+18, 2+0 · 18: 3+27 · 19: 4+59
+  // [written by hand + generated] 6: 4+28, 1+58 · 11: 8+16, 9+8, 3+0 · 12: 3+0, 2+18, 3+0 · 18: 3+27 · 19: 4+59
   assert.deepEqual([6, 11, 12, 18, 19].map(generatedIn), [[2, 4], [2, 2, 0], [0, 3, 0], [2], [2]]);
   for (const [n, all] of per) {
     for (const l of levelsOfUnit(all, none)) {
