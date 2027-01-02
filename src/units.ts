@@ -67,8 +67,8 @@ export function questionsPerUnit(candidates: readonly Candidate[]): Map<number, 
 /**
  * A round through a level of a unit has this many questions, fewer where the level has fewer; at least
  * GENERATED_PER_ROUND of them are generated where there are any, and generated ones fill up where those written by hand
- * are too few. Generators make up to 59 of one kind, far more than a unit needs; the others come in further rounds and
- * in the whole quiz.
+ * are too few or already correct. Generators make up to 59 of one kind, far more than a unit needs; the others come in
+ * further rounds and in the whole quiz.
  */
 export const QUESTIONS_PER_ROUND = 5, GENERATED_PER_ROUND = 2;
 
