@@ -6,7 +6,7 @@ import { candidates } from '@symcrys/app-kit/js/quiz-core.js';
 import { BANK } from '../src/quiz-bank.ts';
 import { GENERATORS } from '../src/quiz-gen.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
-import { progressOfUnit, questionsPerUnit, UNITS, unitOfSection } from '../src/units.ts';
+import { GENERATED_PER_LEVEL, levelsOfUnit, progressOfUnit, questionsPerUnit, roundOf, startLevel, UNITS, unitOfSection } from '../src/units.ts';
 
 import type { Candidate } from '@symcrys/app-kit/js/quiz-core.js';
 
@@ -41,4 +41,26 @@ test('units: anchors and progress', () => {
   const q = (key: string, level: number) => ({ key, level }) as Candidate;
   assert.deepEqual(progressOfUnit([q('a', 1), q('b', 2), q('c', 3)], (k) => k !== 'b'), { total: 2, done: 1 });
   assert.deepEqual(progressOfUnit([q('c', 3)], () => true), { total: 1, done: 1 });
+});
+
+test('units: of the generated questions only a few per level, the others in further rounds', () => {
+  const per = questionsPerUnit(candidates(BANK, GENERATORS)), none = () => false;
+  const numbers = (n: number) => levelsOfUnit(per.get(n)!, none).map((l) => l.total);
+  assert.deepEqual([6, 11, 12, 18, 19].map(numbers), [[9, 6], [13, 14, 2], [2, 7, 2], [8], [9]]);
+  for (const [n, all] of per) {
+    for (const l of levelsOfUnit(all, none)) {
+      const written = l.list.filter((k) => !k.gen), round = roundOf(l.list, () => 0, (x) => x);
+      assert.equal(round.length, l.total, `unit ${n}, level ${l.level}`);
+      assert.ok(written.every((k) => round.includes(k)) && round.length - written.length <= GENERATED_PER_LEVEL);
+      // a round answered correctly completes the level, and the next one starts with other generated questions
+      const done = new Set(round.map((k) => k.key)), after = levelsOfUnit(l.list, (key) => done.has(key))[0];
+      assert.equal(after.done, after.total);
+      const next = roundOf(l.list, (key) => (done.has(key) ? 2 : 0), (x) => x).filter((k) => k.gen && !done.has(k.key));
+      const left = l.list.filter((k) => k.gen && !done.has(k.key)).length;
+      assert.equal(next.length, Math.min(left, GENERATED_PER_LEVEL), `unit ${n}, level ${l.level}`);
+    }
+  }
+  const six = per.get(6)!, basics = new Set(roundOf(six.filter((k) => k.level === 1), () => 0, (x) => x).map((k) => k.key));
+  assert.equal(startLevel(levelsOfUnit(six, (key) => basics.has(key))), 2);
+  assert.deepEqual(progressOfUnit(six, (key) => basics.has(key)), { total: 15, done: 9 });
 });

@@ -10,7 +10,7 @@ import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { chapterTitle, walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
 import { colors3dOf } from './content3d.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
-import { levelsOfUnit, questionsPerUnit, startLevel, UNITS, unitOfExperiment, unitOfSection } from './units.ts';
+import { levelsOfUnit, questionsPerUnit, roundOf, startLevel, UNITS, unitOfExperiment, unitOfSection } from './units.ts';
 
 import type { Candidate, ImageOptions, Level } from '@symcrys/app-kit/js/quiz-core.js';
 import type { AppState } from './state.ts';
@@ -391,7 +391,7 @@ export function setUpUnit(app: UnitApp) {
   /** “3/5” on each switch of a level, ✓ when it is complete. */
   function countLevels(group: HTMLElement, levels: ReturnType<typeof levelsOfUnit>) {
     for (const l of levels) {
-      (group.querySelector(`[data-l="${l.level}"] span`) as HTMLElement).innerHTML = `<span aria-hidden="true">${l.done === l.list.length ? '✓' : `${l.done}/${l.list.length}`}</span><span class="sr">${t(`${l.done} von ${l.list.length} richtig`, `${l.done} of ${l.list.length} right`)}</span>`;
+      (group.querySelector(`[data-l="${l.level}"] span`) as HTMLElement).innerHTML = `<span aria-hidden="true">${l.done === l.total ? '✓' : `${l.done}/${l.total}`}</span><span class="sr">${t(`${l.done} von ${l.total} richtig`, `${l.done} of ${l.total} right`)}</span>`;
     }
   }
 
@@ -439,7 +439,7 @@ export function setUpUnit(app: UnitApp) {
     let round = rounds.get(`${n}:${level}`);
     if (!round) {
       const list = levels.find((l) => l.level === level)!.list;
-      round = { i: 0, sequence: shuffle(list, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
+      round = { i: 0, sequence: roundOf(list, (key) => priority(snapshot, key), (l) => shuffle(l, Math.random)) };
       rounds.set(`${n}:${level}`, round);
     }
     const r = round;
@@ -516,8 +516,10 @@ export function setUpUnit(app: UnitApp) {
         (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
       } else if (b.dataset.do === 'check') evaluate();
       else if (b.dataset.do === 'next') {
-        r.i = (r.i + 1) % r.sequence.length;
+        r.i += 1;
         r.box = undefined;
+        // “Start over”: a new round, with other generated questions
+        if (r.i === r.sequence.length) rounds.delete(`${n}:${level}`);
         // the button goes with its question: on to the first answer of the next one
         void question().then(() => content.querySelector<HTMLElement>('.e-answers button')?.focus({ preventScroll: true }));
       }

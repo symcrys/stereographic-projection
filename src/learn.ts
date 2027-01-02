@@ -6,7 +6,7 @@ import { t } from '@symcrys/app-kit/js/language.js';
 import { $, button } from '@symcrys/app-kit/js/page.js';
 import { candidates, progressFrom } from '@symcrys/app-kit/js/quiz-core.js';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
-import { inDepth, progressOfUnit, questionsPerUnit, UNITS } from './units.ts';
+import { inDepth, levelsOfUnit, progressOfUnit, questionsPerUnit, UNITS } from './units.ts';
 
 import type { AppState } from './state.ts';
 
@@ -40,7 +40,8 @@ export function setUpLearn(app: LearnApp) {
       const parts = [t('Lesen', 'Read')];
       const experiments = UNITS[Number(card.dataset.unit) - 1].experiments.length;
       if (experiments) parts.push(experiments === 1 ? t('1 Experiment', '1 experiment') : t(`${experiments} Experimente`, `${experiments} experiments`));
-      if (all.length) parts.push(all.length === 1 ? t('1 Frage', '1 question') : t(`${all.length} Fragen`, `${all.length} questions`));
+      const count = levelsOfUnit(all, () => false).reduce((n, l) => n + l.total, 0);
+      if (count) parts.push(count === 1 ? t('1 Frage', '1 question') : t(`${count} Fragen`, `${count} questions`));
       (card.querySelector('.lh-meta') as HTMLElement).textContent = parts.join(' · ');
       const state = card.querySelector('.lh-state') as HTMLElement;
       const complete = list.total > 0 && list.done === list.total;
