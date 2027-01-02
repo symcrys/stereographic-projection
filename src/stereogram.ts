@@ -52,7 +52,7 @@ export type Scene = {
   poles: ScenePole[],
   /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
   zones?: { normal: Vec3, color: string, current: boolean }[],
-  /** shaded spherical polygons, the sides great circles; where an upper and a lower one lie on each other it is darker */
+  /** shaded spherical polygons, each within the upper or the lower hemisphere, the sides great circles; where an upper and a lower one lie on each other the tint is stronger */
   areas?: Vec3[][],
   /** the great circle through two face poles, with the arc between them */
   arc?: { from: Vec3, to: Vec3, color: string },
@@ -139,7 +139,7 @@ function zoneCircle(normal: Vec3, color: string, [upperWidth, lowerWidth] = [4, 
   return `<g fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="M ${lower.join(' L ')}" stroke-width="${lowerWidth}" stroke-dasharray="6 6"/><path d="${upper}" stroke-width="${upperWidth}"/></g>`;
 }
 
-/** A spherical polygon within one hemisphere, its sides arcs of great circles. */
+/** A spherical polygon within the upper or the lower hemisphere, its sides arcs of great circles. */
 function areaPath(corners: Vec3[]): string {
   const steps = 32;
   const points = corners.flatMap((a, i) => {

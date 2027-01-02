@@ -7,7 +7,7 @@ import { checkSectionLinks } from '@symcrys/app-kit/js/notes-core.js';
 import { crystalForms, pointGroup } from '../src/core.ts';
 import { figureView, type Figure } from '../src/figures.ts';
 import { hashOf, stateOfHash } from '../src/state.ts';
-import { drawStereogram } from '../src/stereogram.ts';
+import { drawStereogram, project } from '../src/stereogram.ts';
 
 import type { Colors } from '../src/stereogram.ts';
 import { cross, dot, mulVec, type Vec3 } from '../src/vectors.ts';
@@ -69,6 +69,15 @@ for (const [lang, html] of Object.entries(PAGES)) {
       const solidAngle = ([a, b, c]: Vec3[]) => 2 * Math.atan2(Math.abs(dot(a, cross(b, c))), 1 + dot(a, b) + dot(b, c) + dot(c, a));
       const sum = areas.reduce((total, corners) => total + solidAngle(corners), 0);
       assert.ok(Math.abs(sum * operations.length - 4 * Math.PI) < 1e-9, `size in ${figure.app}`);
+      // drawn: one tinted path for each part, through the projections of its corners
+      const paths = [...drawStereogram(view.scene).matchAll(/<path d="M ([^"]*) Z" fill="#123" fill-opacity="0.2"/g)].map((m) => m[1].split(' L ').map((q) => q.split(',').map(Number)));
+      assert.equal(paths.length, areas.length, `tinted parts of ${figure.app}`);
+      areas.forEach((corners, i) => {
+        for (const c of corners) {
+          const q = project(c);
+          assert.ok(paths[i].some(([x, y]) => Math.hypot(x - q.x, y - q.y) < 0.1), `corner drawn in ${figure.app}`);
+        }
+      });
       const inside = (p: Vec3, corners: Vec3[]) => {
         const turn = Math.sign(dot(corners[0], cross(corners[1], corners[2])));
         return corners.every((a, i) => turn * dot(p, cross(a, corners[(i + 1) % 3])) > 0);

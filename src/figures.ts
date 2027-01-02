@@ -20,7 +20,7 @@ export type Figure = {
   closing?: string,
   /** data-marks: zone axes marked with their symbol [uvw] in the stereogram, "u,v,w;u,v,w" */
   marks?: string,
-  /** data-unit: the asymmetric face unit, shaded: convex spherical polygons of at most a hemisphere, their corners [uvw], "u,v,w;…|…" */
+  /** data-unit: the asymmetric face unit, shaded: spherical triangles, each within the upper or the lower hemisphere, their corners [uvw], "u,v,w;…|…" */
   unit?: string,
 };
 
