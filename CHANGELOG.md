@@ -34,7 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - ⓘ at the areas of the app (both drawings, the box of the symmetry elements, key data, lattice and shape) with
   explanations in English and German, also of the facts of the key data (laptop: as tooltips too).
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,
-  draggable pole with optional snapping onto axes and mirror planes, symmetry elements by viewing
+  draggable pole with optional snapping onto axes and mirror planes, a button that tints the asymmetric face unit in both drawings, symmetry elements by viewing
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing
   alone, a button for the symmetry elements alone in 3D, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
   oblique axes for the triclinic and monoclinic groups, in

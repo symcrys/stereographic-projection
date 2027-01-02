@@ -27,6 +27,7 @@ import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, stateOfHash, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
+import { faceUnit } from './face-unit.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
@@ -470,6 +471,7 @@ function bindControls() {
   // the initial settings include the settings of the groups not shown
   confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit, unit: state.unit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
+  button('tool-unit').addEventListener('click', () => change({ faceUnit: !state.faceUnit }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
 
@@ -497,6 +499,7 @@ function syncControls(v: View) {
   syncProjection(v);
   button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
+  button('tool-unit').setAttribute('aria-pressed', String(state.faceUnit));
   button('tool-snap').disabled = !(state.object && state.poles);
   syncMeasure(state, v);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
@@ -548,6 +551,10 @@ function legend(v: View, col: Colors) {
   }
   if (((!v.zones && state.elements) || elementsShown(state)) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
   if ((v.scene.mirrors.length || elementsShown(state)) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if (v.scene.areas) {
+    const where = faceUnit(v.group.id).both ? t('asymmetrische Flächeneinheit (oben und unten)', 'asymmetric face unit (above and below)') : t('asymmetrische Flächeneinheit (oben)', 'asymmetric face unit (above)');
+    items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="${col.accent}" fill-opacity="0.3" stroke="${col.accent}"/></svg>${where}`);
+  }
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 

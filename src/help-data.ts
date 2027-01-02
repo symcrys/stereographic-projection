@@ -105,6 +105,7 @@ export const HELP: HelpData = {
         p('The symmetry elements and the poles seen from above. Dot: pole on the upper hemisphere, circle: on the lower one.')),
       entryList: [
         { showIt: '#image-a', name: t('Ausgangspol ziehen', 'Drag the starting pole'), text: t('Der gestrichelte Ring lässt sich ziehen; Antippen setzt ihn auf die andere Halbkugel. Die anderen Pole folgen.', 'The dashed ring can be dragged; a tap puts it on the other hemisphere. The other poles follow.') },
+        { showIt: '#tool-unit', name: t('Asymmetrische Einheit', 'Asymmetric unit'), text: t('Tönt in beiden Zeichnungen die asymmetrische Flächeneinheit: den Teil der Kugel, aus dem die Gruppe alles Übrige erzeugt. Jede allgemeine Form hat genau einen Pol darin.', 'Tints the asymmetric face unit in both drawings: the part of the sphere from which the group generates all the rest. Every general form has exactly one pole in it.') },
         { showIt: '#tool-snap', name: t('Einrasten', 'Snap'), text: t('Der gezogene Pol springt auf nahe Achsen und Spiegelebenen, so trifft man die speziellen Lagen genau.', 'The dragged pole jumps onto axes and mirror planes nearby, so you hit the special positions exactly.') },
         { showIt: '[data-large="a"]', name: t('Allein zeigen', 'Show alone'), text: t('Nur das Stereogramm; nochmals für beide.', 'The stereogram only; again for both.') },
         { showIt: '.p-a .infobtn', name: 'ⓘ', text: t('Kurze Erklärung zu dieser Zeichnung und ihren Zeichen.', 'A short explanation of this drawing and its symbols.') },

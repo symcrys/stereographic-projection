@@ -34,7 +34,7 @@ export function phoneHelp(help: HelpData): HelpData {
       case '.split:has(#opt-poles)': return mode === 'group' ? add(e, inView) : say(e,
         `Die Normalen der Flächen auf der Kugel und im Stereogramm. ${inView} Dort auch die Indizes (hkl), bei hexagonalen Achsen auf Wunsch (hkil), und die Flächennormalen in 3D.`,
         `The normals of the faces on the sphere and in the stereogram. ${inView} There also the indices (hkl), with hexagonal axes on request (hkil), and the face normals in 3D.`);
-      case '#m-display': case '#tool-snap': case '#pole-rho': case '#pole-az': return add(e, inView);
+      case '#m-display': case '#tool-unit': case '#tool-snap': case '#pole-rho': case '#pole-az': return add(e, inView);
       case '#reset-all': return add(e, inMenu);
       case '#settings': case '#ctl-form': return add(e, ownLine);
       case '#elements-box': return add(e, inData);

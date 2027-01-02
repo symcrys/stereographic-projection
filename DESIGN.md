@@ -99,7 +99,7 @@ here. This file holds only what is specific to this app.
   zone the other faces of the crystal are paled too, each keeping its hue. Elements are
   off at first, and what “View” sets only for the other modes is hidden there.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
-  while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
+  while zoomed), snapping, the asymmetric (face) unit and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar; unlike there, the pole sliders stay in full screen.
 - Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
   to the lower left and a₂ right; with another projection direction the axes as turned). It shows the axes of the lattice (in “Point groups” of the lattice the group
