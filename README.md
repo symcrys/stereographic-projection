@@ -107,6 +107,7 @@ Shared fonts, styles and controls come from
 | `size`, `aux`, `open` | size of the crystal, distance of the closing faces, open form shown open (`0` or `1`) |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
+| `au` | `1`: the asymmetric face unit tinted (point groups) |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |
 | `normals` | crystal forms: the face normals in 3D, `0` or `1` |
 | `pattern` | crystal forms: the pattern of the face symmetry on the faces, `0` or `1` |

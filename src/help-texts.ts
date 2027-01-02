@@ -76,6 +76,7 @@ export const TIPS: Record<string, string> = {
   'projection': t('Die Richtung, die zum Betrachter zeigt: der Kristall dreht sich in der Umkugel.', 'The direction that points to the viewer: the crystal turns inside the sphere.'),
   'shape-reset': t('Die Anfangswerte der Gestalt.', 'The initial shape.'),
   'tool-snap': t('Der gezogene Pol rastet auf nahen Achsen und Spiegelebenen ein.', 'The dragged pole snaps onto axes and mirror planes nearby.'),
+  'tool-unit': t('Asymmetrische Flächeneinheit tönen: Von jeder allgemeinen Form liegt ein Pol darin oder gleichwertige auf ihrem Rand.', 'Tint the asymmetric face unit: of every general form one pole lies in it, or equivalent ones on its edge.'),
   'copy-link': t('Adresse dieses Zustands kopieren.', 'Copy the address of this state.'),
   'export-a': t('Stereogramm kopieren oder speichern.', 'Copy or save the stereogram.'),
   'fullscreen-on': t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile.', 'The drawings as large as possible, with the toolbar.'),
@@ -218,7 +219,7 @@ export const SECTIONS: Section[] = [
       CONSTRUCTION, SYMBOLS, FRAME,
       t('Der gestrichelte Ring ist der Ausgangspol. Ziehen verschiebt ihn, Antippen setzt ihn auf die andere Halbkugel.', 'The dashed ring is the starting pole. Drag to move it, tap it to put it on the other hemisphere.'),
       ZOOM_A,
-    ], ids: ['opt-elements', 'opt-colors', 'opt-object', 'opt-hands', 'opt-poles', 'opt-axes', 'opt-wulff', 'wulff-rot', 'tool-snap', 'pole-rho', 'pole-az', 'export-a'] },
+    ], ids: ['opt-elements', 'opt-colors', 'opt-object', 'opt-hands', 'opt-poles', 'opt-axes', 'opt-wulff', 'wulff-rot', 'tool-unit', 'tool-snap', 'pole-rho', 'pole-az', 'export-a'] },
   { heading: PANEL_A, overlay: true, help: 'forms-stereogram', intro: [STEREOGRAM_CRYSTAL, CONSTRUCTION, SYMBOLS, FRAME, TURNED, ZOOM_A], ids: IDS_A },
   { heading: PANEL_B, mode: 'group', overlay: true, help: 'group-construction', intro: [
       t('Dasselbe räumlich: die Umkugel mit den Symmetrieelementen und ein Objekt ohne eigene Symmetrie, das jede Operation abbildet. Die Projektionsstrahlen zeigen, wie aus einem Pol auf der Kugel der Punkt im Stereogramm wird.', 'The same in space: the sphere with the symmetry elements and an object without symmetry of its own, mapped by every operation. The projection rays show how a pole on the sphere becomes the point in the stereogram.'),

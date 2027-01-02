@@ -38,6 +38,8 @@ export type Content = {
   sphere: boolean,
   globe: boolean,
   plane: boolean,
+  /** triangles on the sphere to be tinted: the asymmetric face unit; null: none */
+  faceUnit?: { triangles: Vec3[][], color: string } | null,
   dirColors: boolean,
   hidden: ReadonlySet<number>,
   /** the direction whose elements are picked out, the others faded; null: none */
@@ -303,6 +305,7 @@ export class View3D {
     this.renderer.setClearColor(new THREE.Color(col.paper), this.transparent ? 0 : 1);
     this.planeMaterial.opacity = content.crystal ? 0.55 : 0.9; // a crystal lies half below the plane
     this.buildSphere(content, col);
+    this.addFaceUnit(content);
     if (content.elements || content.mark) this.addElements(content, col);
     if (content.orbit) this.addObjects(content, content.orbit, col);
     if (content.crystal) this.addCrystal(content, content.crystal, col);
@@ -362,6 +365,25 @@ export class View3D {
         this.base.add(l);
       }
     }
+  }
+
+  /** The asymmetric face unit as a tinted part of the sphere. */
+  private addFaceUnit({ faceUnit }: Content) {
+    if (!faceUnit) return;
+    const steps = 24;
+    const points: number[] = [];
+    for (const [a, b, c] of faceUnit.triangles) {
+      const at = (i: number, j: number) => vector(a).multiplyScalar(steps - i - j).addScaledVector(vector(b), i).addScaledVector(vector(c), j).setLength(1.002).toArray();
+      for (let i = 0; i < steps; i++) for (let j = 0; i + j < steps; j++) {
+        points.push(...at(i, j), ...at(i + 1, j), ...at(i, j + 1));
+        if (i + j < steps - 1) points.push(...at(i + 1, j), ...at(i + 1, j + 1), ...at(i, j + 1));
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    const patch = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(faceUnit.color), transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+    patch.renderOrder = OVER_PLANE;
+    this.content.add(patch);
   }
 
   /** Mirror planes as discs, rotation axes with their symbols at both ends, the inversion centre. */

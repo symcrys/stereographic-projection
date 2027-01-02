@@ -4,6 +4,7 @@
 import { crystalForms, directionOrbit, distorted, elementsOf, faceAngle, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf, facePattern } from './crystal.ts';
 import { exampleById } from './examples.ts';
+import { faceUnit } from './face-unit.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
 import { writtenIndices } from './text.ts';
 import { angleBetween, cross, dot, mulVec, normalize, sameLine, scale, sub } from './vectors.ts';
@@ -382,6 +383,7 @@ export function viewOf(state: AppState, col: Colors): View {
     axisLabels: state.axes ? axes : [],
     // with hexagonal axes a₃ is left out: two basis vectors in the plane and c
     cross: axes.filter((a) => a.name !== 'a₃'),
+    areas: state.faceUnit && state.mode === 'group' ? faceUnit(state.group).parts : undefined,
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
   // the zones of the tool 'zone' and, for an angle, the great circle through both normals

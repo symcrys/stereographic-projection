@@ -1,6 +1,7 @@
 // What the drawings take from a state, for the app and the figures of the notes: the colours of the page, and what the
 // 3D construction shows.
 
+import { faceUnit } from './face-unit.ts';
 import type { View } from './scene.ts';
 import type { AppState } from './state.ts';
 import { SIZE, type Colors } from './stereogram.ts';
@@ -38,6 +39,7 @@ export function contentOf(state: AppState, v: View, col: Colors3d): Content {
     // without an axis or a mirror plane (1, -1) “bare” would leave nothing to see: the sphere stays
     sphere: on(state.sphere) || (state.bare && !v.crystal && !v.group.axes.length && !v.group.mirrors.length),
     plane: on(state.plane), dirColors: state.dirColors, hidden: new Set(state.hidden), mark: v.mark,
+    faceUnit: state.mode === 'group' && on(state.faceUnit) ? { triangles: faceUnit(state.group).triangles, color: col.accent } : null,
   };
 }
 
