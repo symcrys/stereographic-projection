@@ -180,7 +180,7 @@ export const DIAGRAM: Gen = {
       answerNotes: [null, ...wrong.map((x) => difference(g, x, hmHTML(x.symbol)))],
       explanation: t(`Das Gerüst enthält ${elementsText(g)} (Kristallsystem ${SYSTEM[g.system]}).`, `The diagram contains ${elementsText(g)} (crystal system: ${SYSTEM[g.system]}).`) + symbolText(g),
       notes: 'elemente', app: diagramLink(g.id),
-      source: t('nach Borchardt-Ott & Sowa (2018), Aufg. 9.9 (S. 180) und Abb. 7.8–7.13', 'after Borchardt-Ott & Sowa (2018), Exercise 9.9 (p. 180) and Figs. 7.8–7.13'),
+      source: t('Borchardt-Ott & Sowa (2018), Abb. 7.8–7.13; die Frage folgt Aufg. 9.9 (S. 180)', 'Borchardt-Ott & Sowa (2018), Figs. 7.8–7.13; the question is based on Exercise 9.9 (p. 180)'),
     };
   },
 };
@@ -307,7 +307,7 @@ export const FACE_SYMMETRY: Gen = {
       type: 'image-text',
       learningGoal: t('ein orientiertes Symbol der Flächensymmetrie lesen, z. B. 4m.m oder ..m', 'to read an oriented symbol of the face symmetry, e.g. 4m.m or ..m'),
       question: t(`Das Stereogramm zeigt die Form ${indices(f)} der Punktgruppe ${settingSymbol(g)} über ihrem Symmetriegerüst. Welche Flächensymmetrie haben ihre Flächen?`, `The stereogram shows the form ${indices(f)} of the point group ${settingSymbol(g)} over its symmetry diagram. Which face symmetry do its faces have?`),
-      image: `${formLink(f)}&indices=0&open=1`, imageAlt: t(`Stereogramm einer Form der Punktgruppe ${g.symbol} über dem Symmetriegerüst`, `Stereogram of a form of the point group ${g.symbol} over the symmetry diagram`),
+      image: `${formLink(f)}&indices=0`, imageAlt: t(`Stereogramm einer Form der Punktgruppe ${g.symbol} über dem Symmetriegerüst`, `Stereogram of a form of the point group ${g.symbol} over the symmetry diagram`),
       answers: [f, ...wrong].map((x) => hmHTML(x.faceSymmetry)),
       correct: [0],
       answerNotes: [null, ...wrong.map((x) => t(`${hmHTML(x.faceSymmetry)} ist die Flächensymmetrie der Form ${indices(x)} (${x.faces} Flächen).`, `${hmHTML(x.faceSymmetry)} is the face symmetry of the form ${indices(x)} (${x.faces} faces).`) + ` ${overlapText(f, x)}`)],
@@ -347,9 +347,9 @@ export const BODIES = {
     shown: pattern(t(`vier Pole auf dem Grundkreis (auf den Diagonalen) und vier Punkte im Kreis bei ${rho(45)} (oben, unten, links, rechts)`, `four poles on the primitive circle (on the diagonals) and four dots in circles at ${rho(45)} (top, bottom, left, right)`), 0, 4, 4, 0) },
   tetrahedron: { app: '#m=forms&g=-43m&f=1,1,1', name: t('das Tetraeder {111}', 'the tetrahedron {111}'), of: t('des Tetraeders {111}', 'of the tetrahedron {111}'),
     shown: pattern(t('vier Pole auf den Diagonalen, abwechselnd ● (obere Halbkugel) und ○ (untere Halbkugel)', 'four poles on the diagonals, alternately ● (upper hemisphere) and ○ (lower hemisphere)'), 0, 0, 0, 4) },
-  tetragonalPrism: { app: '#m=forms&g=4/mmm&f=1,0,0', name: t('das tetragonale Prisma {100} mit Pinakoid {001}', 'the tetragonal prism {100} with pinacoid {001}'), of: t('des tetragonalen Prismas {100} mit Pinakoid {001}', 'of the tetragonal prism {100} with pinacoid {001}'), closed: true,
+  tetragonalPrism: { app: '#m=forms&g=4/mmm&f=1,0,0&open=0', name: t('das tetragonale Prisma {100} mit Pinakoid {001}', 'the tetragonal prism {100} with pinacoid {001}'), of: t('des tetragonalen Prismas {100} mit Pinakoid {001}', 'of the tetragonal prism {100} with pinacoid {001}'), closed: true,
     shown: pattern(t('vier Pole auf dem Grundkreis im Abstand von 90° und der graue Punkt im Kreis des Pinakoids in der Mitte', 'four poles on the primitive circle, 90° apart, and the grey dot in a circle of the pinacoid in the centre'), 1, 4, 0, 0) },
-  hexagonalPrism: { app: '#m=forms&g=6/mmm&f=1,0,0', name: t('das hexagonale Prisma {100} mit Pinakoid {001}', 'the hexagonal prism {100} with pinacoid {001}'), of: t('des hexagonalen Prismas {100} mit Pinakoid {001}', 'of the hexagonal prism {100} with pinacoid {001}'), closed: true,
+  hexagonalPrism: { app: '#m=forms&g=6/mmm&f=1,0,0&open=0', name: t('das hexagonale Prisma {100} mit Pinakoid {001}', 'the hexagonal prism {100} with pinacoid {001}'), of: t('des hexagonalen Prismas {100} mit Pinakoid {001}', 'of the hexagonal prism {100} with pinacoid {001}'), closed: true,
     shown: pattern(t('sechs Pole auf dem Grundkreis im Abstand von 60° und der graue Punkt im Kreis des Pinakoids in der Mitte', 'six poles on the primitive circle, 60° apart, and the grey dot in a circle of the pinacoid in the centre'), 1, 6, 0, 0) },
   tetragonalDipyramid: { app: '#m=forms&g=4/mmm&f=1,1,1&ca=1.8', name: t('die tetragonale Dipyramide {111}', 'the tetragonal dipyramid {111}'), of: t('der tetragonalen Dipyramide {111}', 'of the tetragonal dipyramid {111}'),
     shown: pattern(t(`vier Punkte im Kreis auf den Diagonalen, bei ${rho(68.6)} (spitze Dipyramide, ${ca(1.8)})`, `four dots in circles on the diagonals, at ${rho(68.6)} (steep dipyramid, ${ca(1.8)})`), 0, 0, 4, 0) },
@@ -357,7 +357,7 @@ export const BODIES = {
     shown: pattern(t(`sechs Punkte im Kreis im Abstand von 60°, bei ${rho(51.8)} (${ca(1.1)})`, `six dots in circles, 60° apart, at ${rho(51.8)} (${ca(1.1)})`), 0, 0, 6, 0) },
   rhombohedron: { app: '#m=forms&g=-3m1&f=1,0,1', name: t('das Rhomboeder {101}', 'the rhombohedron {101}'), of: t('des Rhomboeders {101}', 'of the rhombohedron {101}'),
     shown: pattern(t(`sechs Pole im Abstand von 60°, abwechselnd ● und ○, bei ${rho(51.8)} (${ca(1.1)})`, `six poles, 60° apart, alternately ● and ○, at ${rho(51.8)} (${ca(1.1)})`), 0, 0, 0, 6) },
-  trigonalPrism: { app: '#m=forms&g=-6m2&f=1,0,0', name: t('das trigonale Prisma {100} mit Pinakoid {001}', 'the trigonal prism {100} with pinacoid {001}'), of: t('des trigonalen Prismas {100} mit Pinakoid {001}', 'of the trigonal prism {100} with pinacoid {001}'), closed: true,
+  trigonalPrism: { app: '#m=forms&g=-6m2&f=1,0,0&open=0', name: t('das trigonale Prisma {100} mit Pinakoid {001}', 'the trigonal prism {100} with pinacoid {001}'), of: t('des trigonalen Prismas {100} mit Pinakoid {001}', 'of the trigonal prism {100} with pinacoid {001}'), closed: true,
     shown: pattern(t('drei Pole auf dem Grundkreis im Abstand von 120° und der graue Punkt im Kreis des Pinakoids in der Mitte', 'three poles on the primitive circle, 120° apart, and the grey dot in a circle of the pinacoid in the centre'), 1, 3, 0, 0) },
   rhombicDipyramid: { app: '#m=forms&g=mmm&f=1,1,1&ba=1.4&ca=0.6', name: t('die rhombische Dipyramide {111}', 'the rhombic dipyramid {111}'), of: t('der rhombischen Dipyramide {111}', 'of the rhombic dipyramid {111}'),
     shown: pattern(t(`vier Punkte im Kreis bei ${rho(36.4)} (flache Dipyramide, ${ca(0.6)}), als Rechteck statt Quadrat angeordnet, weil a ≠ b: Die Pole liegen näher bei der kürzeren Achse a (oben und unten)`, `four dots in circles at ${rho(36.4)} (flat dipyramid, ${ca(0.6)}), arranged as a rectangle instead of a square because a ≠ b: the poles lie closer to the shorter axis a (top and bottom)`), 0, 0, 4, 0) },
@@ -436,7 +436,7 @@ export const BODY: Gen = {
       correct: [0],
       explanation: [t(`Der Kristall ist ${name}. Stereogramm dazu: ${shown.text}.`, `The crystal is ${name}. Its stereogram: ${shown.text}.`), ...(shown.count.centre || shown.count.primitive ? [RULE] : []), ...(closed ? [GREY] : [])].join(' '),
       notes: 'form', app: bodyLink(task.body),
-      source: t('Formen nach Borchardt-Ott & Sowa (2018), Abschn. 5.2 (S. 35), 5.4 (Abb. 5.13, S. 43) und Abb. 15.2 (S. 358–360)', 'Forms after Borchardt-Ott & Sowa (2018), Sect. 5.2 (p. 35), 5.4 (Fig. 5.13, p. 43) and Fig. 15.2 (pp. 358–360)'),
+      source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.2 (S. 35), 5.4 (Abb. 5.13, S. 43) und Abb. 15.2 (S. 358–360)', 'Borchardt-Ott & Sowa (2018), Sect. 5.2 (p. 35), 5.4 (Fig. 5.13, p. 43) and Fig. 15.2 (pp. 358–360)'),
     };
     const all = [task.body, ...task.others], [image, answer] = from === 'd' ? [drawing, stereogram] : [stereogram, drawing];
     const shownImage = image(task.body);
@@ -573,7 +573,7 @@ export const SPACE_DIAGRAM: Gen = {
       answerNotes: [null, ...wrong.map((x) => difference(g, x))],
       explanation: `${t(`Das ist das Symmetriegerüst von ${settingSymbol(g)}: ${elementsText(g)}.`, `This is the symmetry diagram of ${settingSymbol(g)}: ${elementsText(g)}.`)} ${appearanceText(g)}`,
       notes: 'elemente', app: diagramLink(g.id),
-      source: t('nach Borchardt-Ott & Sowa (2018), Abschn. 5.4 (S. 43) und Abb. 7.8–7.13', 'after Borchardt-Ott & Sowa (2018), Sect. 5.4 (p. 43) and Figs. 7.8–7.13'),
+      source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4 (S. 43) und Abb. 7.8–7.13', 'Borchardt-Ott & Sowa (2018), Sect. 5.4 (p. 43) and Figs. 7.8–7.13'),
     };
   },
 };

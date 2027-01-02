@@ -10,7 +10,7 @@ export function setUpPhoneView() {
   // dragging is left among the point groups only
   const snap = button('tool-snap');
   snap.classList.add('only-group');
-  chips.append(snap);
+  chips.append(button('tool-unit'), snap);
   list.append(chips);
   // as in the plane-groups app: no controls below the drawings, the sliders stand with the options of the object
   const controls = element('.controls', HTMLElement);

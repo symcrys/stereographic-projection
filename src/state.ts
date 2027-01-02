@@ -79,6 +79,8 @@ export type AppState = {
   wulffRot: number;
   /** A dragged pole is set onto the axes and mirror planes near it. */
   snap: boolean;
+  /** Mode 'group': the asymmetric face unit, tinted in both drawings. */
+  faceUnit: boolean;
   /** 3D construction: sphere with its grid, equator with N and S, stereogram in the equator plane, projection rays. */
   sphere: boolean;
   globe: boolean;
@@ -123,8 +125,8 @@ export type AppState = {
 
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   learn: false, lastUnit: 0, unit: 0, mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
-  axes: false, wulff: false, wulffRot: 0, snap: true, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
-  lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
+  axes: false, wulff: false, wulffRot: 0, snap: true, faceUnit: false, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
+  lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: true,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
   tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', zonesByAxis: Object.freeze([]) as unknown as string[], hiddenZones: Object.freeze([]) as unknown as string[], measured: Object.freeze([]) as unknown as string[], atFace: '',
@@ -144,13 +146,13 @@ export const rhoOf = (theta: number) => (theta > 90 + 1e-9 ? theta - 180 : theta
 export const thetaOf = (rho: number) => (rho < 0 || Object.is(rho, -0) ? 180 + rho : rho);
 
 const BOOLEANS = [
-  'learn', 'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'indices', 'faceNormals', 'facePattern', 'fourIndices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
+  'learn', 'elements', 'object', 'poles', 'hands', 'dirColors', 'axes', 'wulff', 'snap', 'faceUnit', 'indices', 'faceNormals', 'facePattern', 'fourIndices', 'sphere', 'globe', 'plane', 'rays', 'openForm', 'bare',
   'allIndices', 'zoneSphere', 'zoneElements', 'zoneNormals', 'zoneEdges',
 ] as const;
 type BooleanField = (typeof BOOLEANS)[number];
 /** Link key of each switch. */
 const BOOLEAN_KEYS: Record<BooleanField, string> = {
-  learn: 'learn', elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', indices: 'indices', faceNormals: 'normals', facePattern: 'pattern', fourIndices: 'hkil',
+  learn: 'learn', elements: 'elements', object: 'object', poles: 'poles', hands: 'hands', dirColors: 'colors', axes: 'axes', wulff: 'wulff', snap: 'snap', faceUnit: 'au', indices: 'indices', faceNormals: 'normals', facePattern: 'pattern', fourIndices: 'hkil',
   sphere: 'sphere', globe: 'globe', plane: 'plane', rays: 'rays', openForm: 'open', bare: 'bare',
   allIndices: 'allhkl', zoneSphere: 'zsphere', zoneElements: 'zelements', zoneNormals: 'znormals', zoneEdges: 'zedges',
 };

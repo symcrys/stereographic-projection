@@ -17,10 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   at the figures, and “Test” with the questions of the unit at three levels (the progress of the quiz), at most
   five per round and new ones in each further round as long as there are any. The unit stands in the link address.
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
-  by the code of the app and “Open in the app” at the figures; usable offline.
-- Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions written by hand and 214 generated from
+  by the code of the app and “Open in the app” at the figures; usable offline. The asymmetric face unit has a section
+  of its own with three figures (chapter 6). Chapter 5 ends with what the symmetry allows and
+  forbids (Neumann's principle, piezoelectricity).
+- Quiz (`quiz.html`) on the learning objectives of the notes: 183 questions written by hand and 214 generated from
   the data of the groups and forms (read a symmetry diagram, match drawings in space and stereograms, number of faces,
-  face symmetry), on three levels, with pictures drawn by the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
+  face symmetry), on three levels, with pictures drawn by the app, explanation, references for further reading and link into notes and app after each answer. Progress stays in the browser. Each
   chapter of the notes links to its questions.
 - Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zones with all chosen
   ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
@@ -33,7 +35,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - ⓘ at the areas of the app (both drawings, the box of the symmetry elements, key data, lattice and shape) with
   explanations in English and German, also of the facts of the key data (laptop: as tooltips too).
 - Mode "Point groups": stereogram and coupled 3D construction of the 32 crystallographic point groups,
-  draggable pole with optional snapping onto axes and mirror planes, symmetry elements by viewing
+  draggable pole with optional snapping onto axes and mirror planes, a button that tints the asymmetric face unit in both drawings, symmetry elements by viewing
   direction, key data, link addresses with “Copy link”, image export, zoom of both drawings, one drawing
   alone, a button for the symmetry elements alone in 3D, full screen, an axis cross (a, b, c) at the upper left of the stereogram, with
   oblique axes for the triclinic and monoclinic groups, in
@@ -43,10 +45,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   special positions of a face pole with site symmetry, face form and indices, and a tap on a row moves the pole
   there; the name of a form leads to that form in the mode “Crystal forms”.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
-  poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
+  poles and their indices in both drawings, the body with face normals in 3D (open forms as such; the button “Open form” closes them with grey faces), key data,
   link addresses and image export. Boxes under the drawings set the free lattice parameters of the crystal system
-  (b/a, c/a, α, β, γ), the size of the crystal, the distance of the closing faces and show an open form open.
+  (b/a, c/a, α, β, γ), the size of the crystal and the distance of the closing faces where it changes the shape.
   The projection direction (c, a, b; cubic [001], [111], [110]) turns the form inside the sphere.
+- On a laptop, or a tablet in landscape, the drawings with boxes under them are at most square, and the boxes take the
+  height that is left.
 - Example crystals in the mode "Crystal forms", listed in the menu of their crystal system: galena, pyrite,
   two tetragonal dipyramids, rutile, an orthorhombic-pyramidal crystal, topaz, gypsum, a triclinic-pinacoidal
   crystal, magnesium, left and right quartz and tourmaline. One colour per form, the distance of each form

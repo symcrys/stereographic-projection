@@ -20,7 +20,7 @@ import type { Vec3 } from './vectors.ts';
 import type { View3D } from './view3d.ts';
 
 const art = (fig: Element) => fig.querySelector('.fig-art') as HTMLElement;
-const figureOf = (fig: HTMLElement): Figure => ({ app: fig.dataset.app as string, face: fig.dataset.face, zones: fig.dataset.zones, dirs: fig.dataset.dirs, closing: fig.dataset.closing, marks: fig.dataset.marks });
+const figureOf = (fig: HTMLElement): Figure => ({ app: fig.dataset.app as string, face: fig.dataset.face, zones: fig.dataset.zones, dirs: fig.dataset.dirs, closing: fig.dataset.closing, marks: fig.dataset.marks, unit: fig.dataset.unit });
 const svg = (content: string, label: string) => `<svg viewBox="0 0 520 520" role="img" aria-label="${label.replaceAll('"', '&quot;')}">${content}</svg>`;
 
 function renderStereo(fig: HTMLElement) {

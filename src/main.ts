@@ -27,6 +27,7 @@ import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, stateOfHash, ZONE_VIEW } from './state.ts';
 import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, CENTRE, RADIUS } from './stereogram.ts';
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
+import { faceUnit } from './face-unit.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
 import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
@@ -58,8 +59,9 @@ if (experiment !== null) {
 }
 
 // ------------------------------------------------------------------ state
+/** Without `openForm`: without a link every visit starts with open forms open. */
 function storedState(): AppState {
-  try { return checkState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return { ...DEFAULT_STATE }; }
+  try { return checkState({ ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'), openForm: true }); } catch { return { ...DEFAULT_STATE }; }
 }
 /**
  * A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms, and it has the
@@ -312,7 +314,7 @@ function bindShape() {
   });
   selection('factor-form').addEventListener('change', () => { factorForm = Number(selection('factor-form').value); schedule(); });
   selection('projection').addEventListener('change', () => change({ projection: selection('projection').value }));
-  button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
+  button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance }));
 }
 /** The form of an example whose distance the slider changes. */
 let factorForm = 0;
@@ -397,10 +399,7 @@ function syncShape(v: View) {
 /** The slider of the distance: of the faces that close an open form, or of one form of an example. */
 function syncDistance(v: View) {
   const example = v.crystal?.example ?? null;
-  // only an open form is closed by further faces
-  const open = !example && !!v.crystal?.body.closing.length;
   const slider = input_('distance');
-  element('.crystalbox .check', HTMLElement).hidden = !!example;
   $('factor-pick').hidden = !example;
   const [min, max] = example ? FACTOR_RANGE : DISTANCE_RANGE;
   // the range before the value, which the browser would else cut to the old one
@@ -425,17 +424,16 @@ function syncDistance(v: View) {
     return;
   }
   factorExample = '';
-  input_('opt-open').disabled = !open;
-  slider.disabled = !open || state.openForm;
+  slider.disabled = !v.crystal?.body.adjustable;
   slider.value = String(state.distance);
   $('distance-out').textContent = state.distance.toFixed(2);
-  button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance && state.openForm === DEFAULT_STATE.openForm;
+  button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance;
 }
 
 // ------------------------------------------------------------------ controls
 const SWITCHES = {
   'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
-  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-open': 'openForm', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
   'opt-facenormals': 'faceNormals', 'opt-pattern': 'facePattern', 'opt-fourindex': 'fourIndices',
 } as const;
 
@@ -470,6 +468,8 @@ function bindControls() {
   // the initial settings include the settings of the groups not shown
   confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit, unit: state.unit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
+  button('tool-unit').addEventListener('click', () => change({ faceUnit: !state.faceUnit }));
+  button('tool-open').addEventListener('click', () => change({ openForm: !state.openForm }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
 
@@ -495,8 +495,12 @@ function syncControls(v: View) {
   syncForms(v);
   syncShape(v);
   syncProjection(v);
+  // only an open form is closed by further faces
+  button('tool-open').hidden = !v.crystal?.body.closing.length;
+  button('tool-open').setAttribute('aria-pressed', String(state.openForm));
   button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
+  button('tool-unit').setAttribute('aria-pressed', String(state.faceUnit));
   button('tool-snap').disabled = !(state.object && state.poles);
   syncMeasure(state, v);
   // the starting pole as placed on its elements; at the north and south pole there is no azimuth to show. The ρ
@@ -548,6 +552,10 @@ function legend(v: View, col: Colors) {
   }
   if (((!v.zones && state.elements) || elementsShown(state)) && v.group.centrosymmetric) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="3.6" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.3"/></svg>${t('Inversionszentrum', 'inversion centre')}`);
   if ((v.scene.mirrors.length || elementsShown(state)) && v.group.mirrors.length) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.ink}" stroke-width="3" stroke-linecap="round"/></svg>${t('Spiegelebene', 'mirror plane')}`);
+  if (v.scene.areas) {
+    const where = faceUnit(v.group.id).both ? t('asymmetrische Flächeneinheit (oben und unten)', 'asymmetric face unit (above and below)') : t('asymmetrische Flächeneinheit (oben)', 'asymmetric face unit (above)');
+    items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="${col.accent}" fill-opacity="0.3" stroke="${col.accent}"/></svg>${where}`);
+  }
   $('legend').innerHTML = items.map((i) => `<span class="lg">${i}</span>`).join('');
 }
 
@@ -942,12 +950,14 @@ function placeCross() {
 
 /** Heights under the drawings that the box of the symmetry elements needs beside the sliders: legend, box, gaps. */
 const LEGEND_HEIGHT = 38, BOX_HEIGHT = 96, GAPS = 18;
+/** The drawings give way to the box by up to a tenth of their side. */
+const LOWEST_DRAWING = 0.9;
 /** Narrower, the three columns of the box wrap their lines. */
 const BOX_WIDTH = 760;
 const oneScreen = window.matchMedia('(min-width: 1000px) and (min-height: 620px)');
 
 /**
- * Whether the box of the symmetry elements fits under two square drawings. It depends on the window only, never on the
+ * Whether the box of the symmetry elements fits under the two drawings. It depends on the window only, never on the
  * group, so that the drawings keep their size.
  */
 function roomForBox() {
@@ -959,7 +969,7 @@ function roomForBox() {
   if (links.clientWidth < BOX_WIDTH) return false;
   const side = (links.clientWidth - 8) / 2;
   const fixed = element('.p-a > .panel-head', HTMLElement).offsetHeight + element('.links > .controls', HTMLElement).offsetHeight;
-  return links.clientHeight >= side + fixed + LEGEND_HEIGHT + BOX_HEIGHT + GAPS;
+  return links.clientHeight >= LOWEST_DRAWING * side + fixed + LEGEND_HEIGHT + BOX_HEIGHT + GAPS;
 }
 /** A window that changes, full screen and one drawing alone can make or take the room. */
 function watchRoom() {

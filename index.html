@@ -193,6 +193,7 @@
             <span class="t" data-de="Stereogramm">Stereogram</span>
             <div class="headerButtons">
               <select class="only-forms" id="projection" aria-label="Projection direction" data-de-aria-label="Projektionsrichtung"></select>
+              <button type="button" class="button only-group" id="tool-unit" aria-pressed="false" data-de="Asym. Flächeneinheit">Asym. face unit</button>
               <button type="button" class="button sym only-group" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg><span class="only-phone" data-de="Einrasten">Snap</span></button>
               <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the stereogram only" data-de-aria-label="Stereogramm allein zeigen" data-tip="Show the stereogram only; again for both." data-de-data-tip="Nur das Stereogramm zeigen; nochmals für beide.">⤢</button>
             </div>
@@ -202,8 +203,9 @@
         </figure>
         <figure class="panel card p-b" style="padding:0">
           <figcaption class="panel-head">
-            <span class="t" data-de="3D-Konstruktion">3D construction</span>
+            <span class="t"><span class="wide" data-de="3D-Konstruktion">3D construction</span><span class="narrow" aria-hidden="true">3D</span></span>
             <div class="headerButtons">
+              <button type="button" class="button only-forms" id="tool-open" aria-pressed="true" data-de="Offene Form" hidden>Open form</button>
               <button type="button" class="button not-zones" id="tool-bare" aria-pressed="false"><span class="only-group" data-de="Nur Gerüst">Framework only</span><span class="only-forms" data-de="Nur Form">Form only</span></button>
               <button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the 3D construction only" data-de-aria-label="3D-Konstruktion allein zeigen" data-tip="Show the 3D construction only; again for both." data-de-data-tip="Nur die 3D-Konstruktion zeigen; nochmals für beide.">⤢</button></div>
           </figcaption>
@@ -270,7 +272,6 @@
           </div>
           <div class="range"><label for="size" data-de="Grösse">Size</label><output id="size-out" for="size"></output><input type="range" id="size" min="0.3" max="1.2" step="0.01"></div>
           <div class="range"><label for="distance" data-de="Abstand">Distance</label><output id="distance-out" for="distance"></output><input type="range" id="distance" min="0.3" max="3" step="0.05"></div>
-          <label class="check"><input type="checkbox" id="opt-open"><span data-de="Offene Form">Open form</span></label>
           <span class="formpick" id="factor-pick" hidden><i class="sw" id="factor-swatch" aria-hidden="true"></i><select id="factor-form" aria-label="Form whose distance the slider changes" data-de-aria-label="Form, deren Abstand der Regler ändert"></select></span>
           <button type="button" class="linkbtn" id="shape-reset" data-de="Zurücksetzen">Reset</button>
         </div>

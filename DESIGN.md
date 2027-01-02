@@ -15,7 +15,7 @@ here. This file holds only what is specific to this app.
 - Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
-- “Point groups” on such a screen: where the window has room, the drawings are square and a third box under
+- “Point groups” on such a screen: where the window has room, the drawings are at most square and a third box under
   them holds the symmetry elements by viewing direction, the inversion centre beside its title; else they stay
   with the key data. This depends on the window only, never on the group, and the box keeps its height.
   On a wide screen the legend is larger than in the plane-groups app.
@@ -50,6 +50,8 @@ here. This file holds only what is specific to this app.
   point group), and two boxes
   under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
   fixes is shown disabled. They are left out on a phone and in full screen.
+- With boxes under them, the drawings are never higher than wide; the boxes take the height that is left, and on a low
+  window their rows move closer together.
 - Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).
@@ -66,9 +68,12 @@ here. This file holds only what is specific to this app.
   of a form is cut off first), and the legend keeps two lines from
   720 px width. Below 720 px and on a phone the toolbar takes more lines; a setting switch has a line of its
   own on a phone.
-- Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
-  grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
-  lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
+- Crystal forms: an open form is shown open at the start. The button “Open form” in the panel header of the 3D
+  construction (on a phone in the corner of the drawing; only with an open form, in “Zones” too) closes it with
+  grey faces (also in the legend), which do not belong to the form. Where the header is narrow, its title is “3D” then.
+  The slider “Distance” is disabled where the distance changes nothing in the drawing, as with a pyramid.
+- Crystal forms: the body is opaque in the crystal colours of the family; the indices stand beside the
+  poles, away from the centre, upper hemisphere above lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
 - Crystal forms: a menu in the panel header of the stereogram turns the form inside the sphere: the projection
   direction c, a or b (cubic: [001], [111], [110]), with c upwards for the others. Axes, elements, poles and the
   views of the 3D construction turn with the crystal; the sphere and its equator plane stay. A change of crystal
@@ -81,8 +86,8 @@ here. This file holds only what is specific to this app.
 - Example crystals: one colour per form (the form colours of the family, teal
   before magenta, which is close to the red of the second form) for poles, faces, legend (swatch
   and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
-  chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
-  up to eight forms. The menu takes the whole row, so that the form names fit; “Reset” then stands beside the
+  chosen in a menu, so that the box keeps its height with up to eight forms. The menu takes
+  the whole row, so that the form names fit; “Reset” then stands beside the
   title of the box. An example has no “Setting” switch.
 - Under the key data of an example: a text that reads on its own, then what the habit means, then the books without
   pages. Where a value or a figure stands is noted in `src/examples.ts`.
@@ -97,7 +102,7 @@ here. This file holds only what is specific to this app.
   zone the other faces of the crystal are paled too, each keeping its hue. Elements are
   off at first, and what “View” sets only for the other modes is hidden there.
 - As in the plane-groups app: zoom by wheel or two fingers (− / + / fit only for the keyboard, “fit” also
-  while zoomed), snapping and “show alone” in the panel headers, export and “Copy link” under “Share”,
+  while zoomed), snapping, the asymmetric face unit (there: the asymmetric unit) and “show alone” in the panel headers, export and “Copy link” under “Share”,
   full screen with the toolbar; unlike there, the pole sliders stay in full screen.
 - Stereogram: an axis cross at the upper left gives the orientation (a down, b right, c towards the viewer; with hexagonal axes a₁
   to the lower left and a₂ right; with another projection direction the axes as turned). It shows the axes of the lattice (in “Point groups” of the lattice the group

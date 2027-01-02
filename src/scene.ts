@@ -4,6 +4,7 @@
 import { crystalForms, directionOrbit, distorted, elementsOf, faceAngle, formInSetting, latticeDefaults, latticeOf, latticeParams, pointGroup, poleOrbit, sitePosition, stretchDirections, stretchedParams, symmetryDirections } from './core.ts';
 import { combinationOf, crystalOf, facePattern } from './crystal.ts';
 import { exampleById } from './examples.ts';
+import { faceUnit } from './face-unit.ts';
 import { projectionMatrix, turnedBody, turnedGroup } from './projection.ts';
 import { writtenIndices } from './text.ts';
 import { angleBetween, cross, dot, mulVec, normalize, sameLine, scale, sub } from './vectors.ts';
@@ -12,7 +13,6 @@ import { canonicalAxis, inZone, naming, zoneFamilies, zoneOfChosen, zonesOf, zon
 import type { CrystalFormKind, Distorted, GroupId, Lattice, LatticeParams, Pole, PointGroup } from './core.ts';
 import type { Combination, Crystal, Face, Shape } from './crystal.ts';
 import type { Example } from './examples.ts';
-import { DEFAULT_STATE } from './state.ts';
 import type { AppState } from './state.ts';
 import type { Colors, Scene } from './stereogram.ts';
 import type { Vec3 } from './vectors.ts';
@@ -332,7 +332,7 @@ export function viewOf(state: AppState, col: Colors): View {
     const lattice = stateLattice(state, state.group);
     const closingLattice = !isDistorted(state) ? lattice
       : latticeOf(state.group, state.distort === 'free' ? latticeDefaults(state.group) : latticeParams(state.group, state.lattices[full.system]));
-    const body = bodyOf(group, state.form, { lattice, closingLattice, size: state.size, distance: state.openForm ? DEFAULT_STATE.distance : state.distance, parts });
+    const body = bodyOf(group, state.form, { lattice, closingLattice, size: state.size, distance: state.distance, parts });
     crystal = { example: null, kind, body, parts, faces: state.openForm ? body.faces.filter((f) => !f.closing) : body.faces };
   }
   // another projection direction turns the crystal inside the sphere, with its axes and elements
@@ -382,6 +382,7 @@ export function viewOf(state: AppState, col: Colors): View {
     axisLabels: state.axes ? axes : [],
     // with hexagonal axes a₃ is left out: two basis vectors in the plane and c
     cross: axes.filter((a) => a.name !== 'a₃'),
+    areas: state.faceUnit && state.mode === 'group' ? faceUnit(state.group).parts : undefined,
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
   // the zones of the tool 'zone' and, for an angle, the great circle through both normals

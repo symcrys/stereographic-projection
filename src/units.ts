@@ -18,7 +18,7 @@ export const UNITS: readonly Unit[] = [
   { chapter: 4, title: t('Symmetriesätze', 'Symmetry theorems'), sections: ['symmetriesaetze'], experiments: ['inversion-2m'] },
   { chapter: 4, title: t('Bahn und spezielle Pole', 'Orbit and special poles'), sections: ['bahn', 'speziell'], experiments: ['mirrors-of-3bar'] },
   { chapter: 5, title: t('Blickrichtungen und Symbol', 'Viewing directions and symbol'), sections: ['blick-def', 'symbol', 'kurz', 'aufstellung-pg'], experiments: ['symbol-432'] },
-  { chapter: 5, title: t('Was die Punktgruppe verrät', 'What the point group reveals'), sections: ['eigenschaften'], experiments: ['chiral', 'laue'] },
+  { chapter: 5, title: t('Was die Punktgruppe verrät', 'What the point group reveals'), sections: ['eigenschaften', 'erlaubt'], experiments: ['chiral', 'laue'] },
   { chapter: 6, title: t('Kristallform, allgemein und speziell', 'Crystal form, general and special'), sections: ['form', 'allgemein'], experiments: ['prism-pyramid', 'face-symmetry'] },
   { chapter: 6, title: t('Projektionsrichtung und Pyrit', 'Projection direction and pyrite'), sections: ['lage', 'pyrit'], experiments: ['cube-along-111'] },
   { chapter: 7, title: t('Zone und Zonenkreis', 'Zone and zone circle'), sections: ['zone', 'zonenkreis'], experiments: ['zone-axis'] },

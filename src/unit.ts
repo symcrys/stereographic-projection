@@ -29,6 +29,8 @@ const EMBEDDING = `
   main, article { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
   article { padding: 2px 14px 14px; }
   article section { margin: 0 !important; padding-inline: 0 !important; padding-block: 0 !important; border-top: 0 !important; }
+  article > section[data-level="advanced"] { padding-left: 16px !important; }
+  section > section[data-level="advanced"] { margin-block: 16px !important; padding: 4px 16px 12px !important; }
   article h2, article h3 { margin-top: 10px !important; }
   .fig-row3, .fig-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 `;
@@ -242,7 +244,7 @@ export function setUpUnit(app: UnitApp) {
     }
   }
 
-  /** Parts of the unit in the notes: where applicable the introduction of the chapter, the sections, the review. */
+  /** Parts of the unit in the notes: where applicable the introduction of the chapter, the sections, summary and further reading. */
   function parts() {
     const unit = UNITS[app.state().unit - 1];
     const ofChapter = UNITS.filter((u) => u.chapter === unit.chapter);
@@ -251,7 +253,7 @@ export function setUpUnit(app: UnitApp) {
     if (ofChapter[0] === unit) list.unshift({ id: 'intro', name: t('Einstieg', 'Introduction') });
     const chapter = d?.getElementById(CHAPTERS[unit.chapter - 1].anchor);
     const last = [...(chapter?.querySelectorAll(':scope > section') ?? [])].at(-1);
-    if (ofChapter.at(-1) === unit && last?.nextElementSibling) list.push({ id: 'recap', name: t('Rückblick', 'Review') });
+    if (ofChapter.at(-1) === unit && last?.nextElementSibling) list.push({ id: 'recap', name: t('Zusammenfassung und Literatur', 'Summary and further reading') });
     return list;
   }
 
@@ -505,7 +507,7 @@ export function setUpUnit(app: UnitApp) {
       const feedback = box.querySelector('.e-feedback') as HTMLElement;
       feedback.innerHTML = `<p><b>${ok ? t('Richtig.', 'Right.') : partly ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.')}</b></p>${why}${correct}<p>${q.explanation}</p>
         <p class="e-links">${q.notes && unitOfSection(q.notes) ? `<button type="button" data-read="${q.notes}">${t('Im Skript nachlesen', 'Read it up in the notes')}</button>` : ''}${q.app ? `<button type="button" data-app="${q.app.replaceAll('&', '&amp;')}">${t('In der Zeichnung zeigen', 'Show in the drawing')}</button>` : ''}</p>
-        ${q.source ? `<p class="e-source">${t('Quelle', 'Source')}: ${q.source}</p>` : ''}`;
+        ${q.source ? `<p class="e-source">${t('Zum Nachlesen', 'Read more')}: ${q.source}</p>` : ''}`;
       feedback.hidden = false;
       (box.querySelector('[data-do="check"]') as HTMLElement).hidden = true;
       // as on the quiz page: on to “Next question”, which follows the feedback, and the feedback in view

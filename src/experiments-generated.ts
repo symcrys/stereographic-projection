@@ -111,7 +111,7 @@ function settingText(id: GroupId): string {
 /** A form task: group and indices of the face. */
 export function formTask(param: string) {
   const [id, face] = param.split(':') as [GroupId, string];
-  return { group: pointGroup(id), setting: settingText(id), form: crystalForms(id).find((f) => f.face === face) as CrystalFormKind, hash: `#m=forms&g=${id}&f=${face}&open=1` };
+  return { group: pointGroup(id), setting: settingText(id), form: crystalForms(id).find((f) => f.face === face) as CrystalFormKind, hash: `#m=forms&g=${id}&f=${face}` };
 }
 
 let formParams: string[] | undefined;

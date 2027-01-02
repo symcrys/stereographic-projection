@@ -34,7 +34,7 @@ export function phoneHelp(help: HelpData): HelpData {
       case '.split:has(#opt-poles)': return mode === 'group' ? add(e, inView) : say(e,
         `Die Normalen der Flächen auf der Kugel und im Stereogramm. ${inView} Dort auch die Indizes (hkl), bei hexagonalen Achsen auf Wunsch (hkil), und die Flächennormalen in 3D.`,
         `The normals of the faces on the sphere and in the stereogram. ${inView} There also the indices (hkl), with hexagonal axes on request (hkil), and the face normals in 3D.`);
-      case '#m-display': case '#tool-snap': case '#pole-rho': case '#pole-az': return add(e, inView);
+      case '#m-display': case '#tool-unit': case '#tool-snap': case '#pole-rho': case '#pole-az': return add(e, inView);
       case '#reset-all': return add(e, inMenu);
       case '#settings': case '#ctl-form': return add(e, ownLine);
       case '#elements-box': return add(e, inData);
@@ -65,7 +65,7 @@ export function phoneHelp(help: HelpData): HelpData {
 
   // in place of the concepts that describe controls of larger screens
   const concept: Record<string, { title?: string, text: string }> = {
-    'one-state': { text: p('Stereogramm und 3D-Konstruktion gehören zusammen: Gruppe bzw. Form, Elemente, Objekt, Pole und Ausgangspol wirken auf beide, und die Kenndaten beschreiben das Ergebnis. Das Wulffsche Netz und der Zoom des Stereogramms betreffen nur dieses; Drehen, Blickrichtung und Zoom der 3D-Ansicht, ihre Teile unter „Darstellung“, ausgeblendete Blickrichtungen und „Nur Gerüst“ bzw. „Nur Form“ nur die 3D-Konstruktion.', 'The stereogram and the 3D construction belong together: group or form, elements, object, poles and the starting pole act on both, and the key data describe the result. The Wulff net and the zoom of the stereogram concern only that one; turning, viewing direction and zoom of the 3D view, its parts under “View”, hidden viewing directions and “Framework only” or “Form only” concern only the 3D construction.') },
+    'one-state': { text: p('Stereogramm und 3D-Konstruktion gehören zusammen: Gruppe bzw. Form, Elemente, Objekt, Pole und Ausgangspol wirken auf beide, und die Kenndaten beschreiben das Ergebnis. Das Wulffsche Netz und der Zoom des Stereogramms betreffen nur dieses; Drehen, Blickrichtung und Zoom der 3D-Ansicht, ihre Teile unter „Darstellung“, ausgeblendete Blickrichtungen, „Offene Form“ und „Nur Gerüst“ bzw. „Nur Form“ nur die 3D-Konstruktion.', 'The stereogram and the 3D construction belong together: group or form, elements, object, poles and the starting pole act on both, and the key data describe the result. The Wulff net and the zoom of the stereogram concern only that one; turning, viewing direction and zoom of the 3D view, its parts under “View”, hidden viewing directions, “Open form” and “Framework only” or “Form only” concern only the 3D construction.') },
     zoom: { title: t('Vergrössern', 'Zoom'), text: p('Beide Zeichnungen lassen sich mit zwei Fingern vergrössern; „Einpassen“ zeigt wieder alles. Im vergrösserten Stereogramm verschiebt Ziehen neben dem Kreis den Ausschnitt. Es ist eine Zeichnung zu sehen; ein Umschalter wechselt zur anderen.', 'Both drawings can be zoomed with two fingers; “Fit” shows everything again. In the zoomed stereogram, dragging beside the circle moves the view. One drawing is shown; a switch changes to the other.') },
   };
   // the shared texts that name units, sliders of the lattice, “Share” or a wide window

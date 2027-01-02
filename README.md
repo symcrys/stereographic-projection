@@ -18,8 +18,8 @@ as images.
 
 Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
 poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
-form. An open form is closed in the drawing by further faces, shown in grey. The projection direction turns
-the form inside the sphere. In every crystal system also
+form. An open form is shown open; on request further faces close it in the drawing, shown in grey. The
+projection direction turns the form inside the sphere. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
 distance of each form, the table of the forms, habit, an explanation and the literature. On request a pattern on
 every face shows the face symmetry, the face normals can be left out, and with hexagonal axes the faces are written
@@ -36,7 +36,7 @@ the phone.
 The notes (`notes.html`, German `notes.de.html`): the script of the subject with 127 figures, which the page
 draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
-The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions written by hand
+The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 183 questions written by hand
 and 214 generated from the data of the point groups and forms, on three levels; each chapter of the notes links to its
 questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
 the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
@@ -107,6 +107,7 @@ Shared fonts, styles and controls come from
 | `size`, `aux`, `open` | size of the crystal, distance of the closing faces, open form shown open (`0` or `1`) |
 | `rho`, `az` | pole distance ρ (−90…90, negative: lower hemisphere) and azimuth φ from b, clockwise, in degrees |
 | `elements`, `object`, `poles`, `hands`, `colors`, `axes`, `wulff`, `snap` | switches, `0` or `1` |
+| `au` | `1`: the asymmetric face unit tinted (point groups) |
 | `sphere`, `globe`, `plane`, `rays` | parts of the 3D construction, `0` or `1` |
 | `normals` | crystal forms: the face normals in 3D, `0` or `1` |
 | `pattern` | crystal forms: the pattern of the face symmetry on the faces, `0` or `1` |
