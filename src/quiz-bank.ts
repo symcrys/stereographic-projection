@@ -3544,7 +3544,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Über das Kristallsystem entscheidet die Symmetrie. Im tetragonalen System darf <i>c</i> zufällig gleich lang sein wie <i>a</i>. Erzwungen sind gleiche Achsen mit rechten Winkeln nur durch die vier 3-zähligen Achsen des kubischen Systems.', 'It is the symmetry that decides on the crystal system. In the tetragonal system <i>c</i> may happen to be as long as <i>a</i>. Equal axes at right angles are enforced only by the four 3-fold axes of the cubic system.'),
     notes: 'kristallsysteme', app: '#m=forms&g=4/mmm&f=1,0,0&elements=0&ca=1',
-    source: t('Skript Kap. 3 (Kristallsysteme und Kristallklassen); Borchardt-Ott & Sowa (2018), Kap. 8, Tab. 8.1 mit Fussnote, S. 125–126; Schwarzenbach (2001), Abschn. 2.5.8, S. 61', 'Notes Ch. 3 (Crystal systems and crystal classes); Borchardt-Ott & Sowa (2018), Ch. 8, Table 8.1 with footnote, pp. 125–126; Schwarzenbach (2001), Sect. 2.5.8, p. 61'),
+    source: t('Skript Kap. 3 (Kristallsysteme und Kristallklassen) und Kap. 11 (Streckung entlang ⟨110⟩); Borchardt-Ott & Sowa (2018), Kap. 8, Tab. 8.1 mit Fussnote, S. 125–126; Schwarzenbach (2001), Abschn. 2.5.8, S. 61', 'Notes Ch. 3 (Crystal systems and crystal classes) and Ch. 11 (Stretching along ⟨110⟩); Borchardt-Ott & Sowa (2018), Ch. 8, Table 8.1 with footnote, pp. 125–126; Schwarzenbach (2001), Sect. 2.5.8, p. 61'),
     status: 'reviewed',
   },
   {
@@ -3695,7 +3695,7 @@ export const BANK: Question[] = [
     answerNotes: [
       null,
       t('Der Würfel kommt in allen fünf kubischen Punktgruppen vor.', 'The cube occurs in all five cubic point groups.'),
-      t('Auch Pyrit ist kubisch. Die Winkel zwischen den Flächen sind dieselben.', 'Pyrite is cubic too. The angles between the faces are the same.'),
+      t('Auch Pyrit ist kubisch. Seine 3-zähligen Achsen machen die drei Kantenrichtungen gleichwertig.', 'Pyrite is cubic too. Its 3-fold axes make the three edge directions equivalent.'),
       t('Pyrit hat die Punktgruppe <i>m</i><span class="ov">3</span> mit 24 Operationen, Galenit <i>m</i><span class="ov">3</span><i>m</i> mit 48.', 'Pyrite has the point group <i>m</i><span class="ov">3</span> with 24 operations, galena <i>m</i><span class="ov">3</span><i>m</i> with 48.'),
     ],
     explanation: t('Der Würfel allein verrät die Punktgruppe nicht, denn er kommt in allen fünf kubischen Punktgruppen vor. Andere Formen sagen mehr: Das Pentagondodekaeder {210} gibt es in <i>m</i><span class="ov">3</span>, aber nicht in <i>m</i><span class="ov">3</span><i>m</i>. Auch eine Streifung der Würfelflächen in nur einer Richtung ist in <i>m</i><span class="ov">3</span><i>m</i> nicht möglich.', 'The cube alone does not reveal the point group, because it occurs in all five cubic point groups. Other forms tell more: the pentagon-dodecahedron {210} exists in <i>m</i><span class="ov">3</span> but not in <i>m</i><span class="ov">3</span><i>m</i>. Striations of the cube faces in one direction only are not possible in <i>m</i><span class="ov">3</span><i>m</i> either.'),
@@ -3772,7 +3772,7 @@ export const BANK: Question[] = [
   },
   {
     id: 'zon-2-10', level: 2, chapter: 7, type: 'simple',
-    learningGoal: t('Zonenkreis und Zonenpol einander zuordnen', 'to assign zone circle and zone pole to each other'),
+    learningGoal: t('Die Pole einer Zone liegen auf einem Grosskreis, dem Zonenkreis.', 'The poles of a zone lie on a great circle, the zone circle.'),
     question: t('Der Zonenpol einer Zone liegt ganz rechts auf dem Grundkreis. Wie sieht ihr Zonenkreis im Stereogramm aus?', 'The zone pole of a zone lies on the primitive circle at the far right. What does its zone circle look like in the stereogram?'),
     answers: [
       t('Eine senkrechte Gerade durch den Mittelpunkt', 'A vertical straight line through the centre'),
@@ -3789,7 +3789,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Jeder Punkt des Zonenkreises ist 90° vom Zonenpol entfernt. Dazu gehören der Nordpol, also die Mitte des Stereogramms, und die Punkte ganz oben und ganz unten auf dem Grundkreis. Der Grosskreis durch sie erscheint als Gerade.', 'Every point of the zone circle is 90° away from the zone pole. Among these points are the north pole, that is the centre of the stereogram, and the points at the very top and the very bottom of the primitive circle. The great circle through them appears as a straight line.'),
     notes: 'zonenkreis', app: '#m=zones&g=m-3m&ex=galena&zone=0,1,0&zones=0,1,0&allhkl=1',
-    source: t('Skript Kap. 7 (Vertiefung Zonenpol und Zonenkreis konstruieren); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 46–48 (Abb. 5.20)', 'Notes Ch. 7 (In depth: Constructing zone pole and zone circle); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 46–48 (Fig. 5.20)'),
+    source: t('Skript Kap. 7 (Zonenkreis und Zonenpol); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 47–48 (Abb. 5.20)', 'Notes Ch. 7 (Zone circle and zone pole); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 47–48 (Fig. 5.20)'),
     status: 'reviewed',
   },
   {
@@ -3872,7 +3872,7 @@ export const BANK: Question[] = [
     answerNotes: [
       null,
       t('Hier sind die beiden vertauscht. [101] führt um <i>a</i> zur Seite und um <i>c</i> = 2<i>a</i> nach oben, liegt also nahe an der <i>c</i>-Achse.', 'Here the two are interchanged. [101] leads sideways by <i>a</i> and up by <i>c</i> = 2<i>a</i>, so it lies close to the <i>c</i> axis.'),
-      t('Das gilt nur für <i>c</i> = <i>a</i>, also im kubischen System.', 'That holds only for <i>c</i> = <i>a</i>, that is in the cubic system.'),
+      t('Das gilt nur für <i>c</i> = <i>a</i>, wie im kubischen System.', 'That holds only for <i>c</i> = <i>a</i>, as in the cubic system.'),
       t('Zonenachse und Normale fallen ausserhalb des kubischen Systems im Allgemeinen nicht zusammen.', 'Outside the cubic system zone axis and normal generally do not coincide.'),
     ],
     explanation: t('Die Richtung [101] führt um <i>a</i> zur Seite und um <i>c</i> = 2<i>a</i> nach oben. Sie ist also steil: Der Tangens ihres Winkels zur <i>c</i>-Achse ist <i>a</i>/<i>c</i> = 0,5, das ergibt 26,6°. Die Fläche (101) schneidet die Achsen bei <i>a</i> und bei <i>c</i> und ist ebenso steil, auch sie ist um 26,6° gegen die <i>c</i>-Achse geneigt. Ihre Normale steht senkrecht auf der Fläche und liegt deshalb flach: 90° − 26,6° = 63,4°.', 'The direction [101] leads sideways by <i>a</i> and up by <i>c</i> = 2<i>a</i>. It is therefore steep: the tangent of its angle with the <i>c</i> axis is <i>a</i>/<i>c</i> = 0.5, which gives 26.6°. The face (101) cuts the axes at <i>a</i> and at <i>c</i> and is just as steep; it too is inclined to the <i>c</i> axis by 26.6°. Its normal is perpendicular to the face and is therefore shallow: 90° − 26.6° = 63.4°.'),
@@ -3898,7 +3898,7 @@ export const BANK: Question[] = [
       t('Keine Würfelfläche liegt parallel oder senkrecht zur Raumdiagonalen.', 'No cube face is parallel or perpendicular to the body diagonal.'),
       t('Die Zahl der Flächen ändert sich nicht, es bleiben sechs.', 'The number of faces does not change; there are still six.'),
     ],
-    explanation: t('Die 3-zählige Achse entlang der Raumdiagonalen bleibt erhalten und führt die Flächen ineinander über. Alle sechs bleiben gleichwertig und werden zu Rauten: ein Rhomboeder. Der Würfel ist der Sonderfall mit 90°.', 'The 3-fold axis along the body diagonal is preserved and takes the faces into one another. All six remain equivalent and become rhombi: a rhombohedron. The cube is the special case with 90°.'),
+    explanation: t('Die <span class="ov">3</span>-Achse entlang der Raumdiagonalen bleibt erhalten und führt alle sechs Flächen ineinander über. Sie bleiben gleichwertig und werden zu Rauten: ein Rhomboeder. Der Würfel ist der Sonderfall mit 90°.', 'The <span class="ov">3</span> axis along the body diagonal is preserved and takes all six faces into one another. They remain equivalent and become rhombi: a rhombohedron. The cube is the special case with 90°.'),
     notes: 'rhomboeder', app: '#m=forms&g=m-3m&f=1,0,0&elements=0&distort=111&factor=1.3&proj=111',
     source: t('Skript Kap. 9 (Das Rhomboeder, Abb. 9.1); Borchardt-Ott & Sowa (2018), Abschn. 7.3, S. 116; Hoffmann (2016), Abschn. 2.8, S. 86–87', 'Notes Ch. 9 (The rhombohedron, Fig. 9.1); Borchardt-Ott & Sowa (2018), Sect. 7.3, p. 116; Hoffmann (2016), Sect. 2.8, pp. 86–87'),
     status: 'reviewed',

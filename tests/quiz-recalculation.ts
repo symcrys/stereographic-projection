@@ -619,6 +619,11 @@ const CHECKS: Record<string, Check> = {
     only(q, (a) => /^(Eine 2-zählige Drehachse|A 2-fold rotation axis) /.test(a));
   },
   'sym-1-10': (q) => only(q, (a) => generated([...ops(a[0] === '2' ? '2c' : groupOf(a[0])), ...ops('mc')]).some((m) => equal(m, INVERSION))),
+  'sym-1-11': (q) => {
+    assert.ok([pole(0, 40), pole(90, 40), pole(0, 0)].every((p) => imagesOf(ops('mmm'), p).length < 8), q.id);
+    assert.deepEqual([imagesOf(ops('mmm'), pole(20, 40)).length, ops('mmm').length], [8, 8]);
+    only(q, (answer) => /^(Alle Pole, die entstehen|All poles that arise)/.test(answer));
+  },
   'sym-2-07': (q) => {
     const all = generated([...ops('2c'), ...ops('mb')]), { axes, mirrors } = elementsOf(all);
     assert.deepEqual([kind(all), axes.length, mirrors.length], [kindOf('mm2'), 1, 2]);
