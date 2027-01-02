@@ -408,6 +408,7 @@ const CHECKS: Record<string, Check> = {
   'sym-2-03': orbit('-4'),
   'sym-2-04': (q) => {
     const poles = polesOf(q.app!).map((p) => p.p), places = poles.filter((p, i) => poles.findIndex((o) => samePlace(o, p)) === i);
+    assert.ok(imagesOf(ops('mmm'), poles[0]).every((p) => poles.some((o) => near(o, p))), q.id);
     assert.deepEqual([poles.filter(upper).length, poles.filter(lower).length, places.length], [4, 4, 4]);
     for (const p of places) assert.ok(poles.some((o) => samePlace(o, p) && upper(o)) && poles.some((o) => samePlace(o, p) && lower(o)));
     only(q, (a) => /^(Vier Stellen, an jeder ein Punkt im Kreis|Four places, each with a dot in a circle)$/.test(a));
