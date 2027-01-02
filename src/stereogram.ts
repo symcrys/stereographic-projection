@@ -343,8 +343,8 @@ const poleLabels = (scene: Scene, col: Colors, font: string) => poleLabelPlaces(
 
 /**
  * The zone axes as × where they pierce the sphere; on the primitive circle at both ends. The name stands on the side of
- * the centre, as the indices of a pole at the same place stand outside; where it would cover indices, a pole or another
- * name, on the side with the least in the way.
+ * the centre, as the indices of a pole at the same place stand outside; where it would cover indices, a pole, another
+ * × or its name, on the side with the least in the way.
  */
 function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, scene: Scene, col: Colors, font: string): string {
   const taken = poleLabelPlaces(scene).map((l) => indicesBox(l.hkl, l.x, l.y, l.anchor));
@@ -355,6 +355,10 @@ function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, scene: Scene, col: 
   for (const { dir } of scene.axisLabels) {
     const q = project(dir), at = axisNamePlace(q);
     taken.push(q.onPrimitive ? { left: at.x - 9, right: at.x + 9, top: at.y - 13, bottom: at.y + 4 } : { left: at.x, right: at.x + 18, top: at.y - 13, bottom: at.y + 4 });
+  }
+  for (const { dir } of axes) for (const end of [dir, scale(dir, -1)]) {
+    const { x, y, upper, onPrimitive } = project(end);
+    if (upper || onPrimitive) taken.push({ left: x - 8, right: x + 8, top: y - 8, bottom: y + 8 });
   }
   const crosses: string[] = [], names: string[] = [];
   // the current one first, so that its name has the choice, and on top of the others

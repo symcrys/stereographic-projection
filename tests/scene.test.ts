@@ -172,8 +172,8 @@ test('the zone axes are marked × in the stereogram at their upper end, with the
     const crosses = [...svg.matchAll(/<g stroke="#00f" stroke-width="([\d.]+)" stroke-linecap="round">(.*?)<\/g>/g)].flatMap(([, width, lines]) =>
       [...lines.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)].filter((_, i) => i % 2 === 0)
         .map((m) => ({ x: (+m[1] + +m[3]) / 2, y: (+m[2] + +m[4]) / 2, width: +width })));
-    const names = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>(\[\d+\])<\/text>((?:<rect[^>]*>)*)/g)]
-      .map((m) => ({ x: +m[1], y: +m[2], text: m[3], bars: [...m[4].matchAll(/<rect/g)].length }));
+    const names = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="14" text-anchor="(\w+)"[^>]*>(\[\d+\])<\/text>((?:<rect[^>]*>)*)/g)]
+      .map((m) => ({ x: +m[1] + ({ start: 17, middle: 0, end: -17 }[m[3]] ?? NaN), y: +m[2], text: m[4], bars: [...m[5].matchAll(/<rect/g)].length }));
     return { crosses, names };
   };
   const near = (a: { x: number, y: number }, b: { x: number, y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < 0.1;
@@ -222,6 +222,11 @@ test('the zone axes are marked × in the stereogram at their upper end, with the
       assert.ok(n === p || Math.abs(n.x - p.x) > 34 || Math.abs(n.y - p.y) > 13, `${n.text} covers ${p.text}`);
     }
   }
+
+  // nor does it cover the × of another axis
+  const close = drawn(view({ group: 'mmm', example: 'topaz', zonesByAxis: ['-1,-3,2', '-1,-3,1', '4,2,3'] }));
+  assert.equal(close.names.length, 3);
+  for (const n of close.names) for (const c of close.crosses) assert.ok(Math.abs(n.x - c.x) > 20 || Math.abs(n.y - 5 - c.y) > 10, n.text);
 
   // without a zone, with an angle and in the figures of notes and quiz there is none
   assert.equal(view({}).scene.zoneAxes, undefined);
