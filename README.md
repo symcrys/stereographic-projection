@@ -36,7 +36,7 @@ the phone.
 The notes (`notes.html`, German `notes.de.html`): the script of the subject with 127 figures, which the page
 draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
-The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions written by hand
+The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 183 questions written by hand
 and 214 generated from the data of the point groups and forms, on three levels; each chapter of the notes links to its
 questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
 the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
