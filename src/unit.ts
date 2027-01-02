@@ -29,6 +29,8 @@ const EMBEDDING = `
   main, article { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
   article { padding: 2px 14px 14px; }
   article section { margin: 0 !important; padding-inline: 0 !important; padding-block: 0 !important; border-top: 0 !important; }
+  article > section[data-level="advanced"] { padding-left: 16px !important; }
+  section > section[data-level="advanced"] { margin-block: 16px !important; padding: 4px 16px 12px !important; }
   article h2, article h3 { margin-top: 10px !important; }
   .fig-row3, .fig-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 `;

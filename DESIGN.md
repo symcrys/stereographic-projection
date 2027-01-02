@@ -15,7 +15,7 @@ here. This file holds only what is specific to this app.
 - Layout: stereogram and 3D construction side by side (from 720 px width), the pole sliders in a box under
   the drawings, one legend for both, key data in a right column from 1000 px width; on a screen of at least
   1000 × 620 px the page does not scroll. Below 720 px one drawing at a time, chosen by a switch.
-- “Point groups” on such a screen: where the window has room, the drawings are square and a third box under
+- “Point groups” on such a screen: where the window has room, the drawings are at most square and a third box under
   them holds the symmetry elements by viewing direction, the inversion centre beside its title; else they stay
   with the key data. This depends on the window only, never on the group, and the box keeps its height.
   On a wide screen the legend is larger than in the plane-groups app.
@@ -50,6 +50,8 @@ here. This file holds only what is specific to this app.
   point group), and two boxes
   under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
   fixes is shown disabled. They are left out on a phone and in full screen.
+- With boxes under them, the drawings are never higher than wide; the boxes take the height that is left, and on a low
+  window their rows move closer together.
 - Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).
