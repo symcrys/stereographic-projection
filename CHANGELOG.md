@@ -17,7 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   at the figures, and “Test” with the questions of the unit at three levels (the progress of the quiz), at most
   five per round and new ones in each further round as long as there are any. The unit stands in the link address.
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
-  by the code of the app and “Open in the app” at the figures; usable offline.
+  by the code of the app and “Open in the app” at the figures; usable offline. The asymmetric face unit has a section
+  of its own with three figures (chapter 6).
 - Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions written by hand and 214 generated from
   the data of the groups and forms (read a symmetry diagram, match drawings in space and stereograms, number of faces,
   face symmetry), on three levels, with pictures drawn by the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
