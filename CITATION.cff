@@ -6,5 +6,24 @@ authors:
   - family-names: Lottermoser
     given-names: Thomas
     affiliation: "ETH Zürich"
+version: 2.0.0
+date-released: 2027-01-03
 license: MIT
 repository-code: "https://github.com/symcrys/stereographic-projection"
+url: "https://symcrys.org/stereographic-projection/"
+abstract: >-
+  Interactive learning app for an introduction to crystallography: the
+  stereographic projection, the 32 crystallographic point groups and their
+  crystal forms, each as a stereogram and in three dimensions side by side, and
+  the zones and angles of a crystal. With notes, experiments and a practice
+  quiz; runs in the browser, as a web app and offline, in English and German. It
+  grew out of the crystallography lecture at ETH Zurich.
+keywords:
+  - Kristallographie
+  - crystallography
+  - stereographische Projektion
+  - stereographic projection
+  - Punktgruppen
+  - point groups
+  - crystal forms
+  - Symmetrie
