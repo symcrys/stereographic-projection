@@ -6,7 +6,7 @@ import { checkState, DEFAULT_STATE } from '../src/state.ts';
 import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } from '../src/stereogram.ts';
 import { crystalForms, GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
 import { EXAMPLES } from '../src/examples.ts';
-import { cross, dot, length, sub } from '../src/vectors.ts';
+import { cross, dot, length, scale, sub } from '../src/vectors.ts';
 import { figureView } from '../src/figures.ts';
 import { naming } from '../src/zones.ts';
 
@@ -164,22 +164,57 @@ test('zones picked by their axis are shown with those of the faces, and a measur
   assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).scene.poles.filter((p) => p.chosen).map((p) => p.hkl), [[0, 1, 0]]);
 });
 
-test('the zone axis is marked in the stereogram: at both ends in the projection plane, with its name for few zones', () => {
+test('the zone axes are marked × in the stereogram at their upper end, with the name of that direction', () => {
   const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
-  const crosses = (v: ReturnType<typeof view>, which: 'scene' | 'plane' = 'scene') => {
-    const marks = [...drawStereogram(v[which]).matchAll(/<g stroke="[^"]+" stroke-width="(?:2\.8|1\.6)" stroke-linecap="round">(.*?)<\/g>/g)];
-    return marks.map((m) => [...m[1].matchAll(/<line/g)].length / 2);
+  /** Centres of the × with their stroke width, and the texts in square brackets with their bars, as drawn. */
+  const drawn = (v: ReturnType<typeof view>) => {
+    const svg = drawStereogram(v.scene);
+    const crosses = [...svg.matchAll(/<g stroke="#00f" stroke-width="([\d.]+)" stroke-linecap="round">(.*?)<\/g>/g)].flatMap(([, width, lines]) =>
+      [...lines.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)].filter((_, i) => i % 2 === 0)
+        .map((m) => ({ x: (+m[1] + +m[3]) / 2, y: (+m[2] + +m[4]) / 2, width: +width })));
+    const names = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>(\[\d+\])<\/text>((?:<rect[^>]*>)*)/g)]
+      .map((m) => ({ x: +m[1], y: +m[2], text: m[3], bars: [...m[4].matchAll(/<rect/g)].length }));
+    return { crosses, names };
   };
-  const along = view({ zonesByAxis: ['0,0,1'] }), flat = view({ zonesByAxis: ['1,0,0'] });
-  assert.deepEqual([crosses(along), crosses(flat)], [[1], [2]]);
-  for (const a of flat.scene.zoneAxes!) for (const hkl of flat.zones!.zone!.faces) {
-    assert.ok(Math.abs(dot(a.dir, flat.crystal!.body.form.find((f) => f.hkl.join() === hkl.join())!.normal)) < 1e-9);
+  const near = (a: { x: number, y: number }, b: { x: number, y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < 0.1;
+
+  const flat = view({ zonesByAxis: ['1,0,0'] });
+  assert.equal(drawn(view({ zonesByAxis: ['0,0,1'] })).crosses.length, 1);
+  assert.equal(drawn(flat).crosses.length, 2);
+
+  // upright, turned with an axis that points down, and hexagonal: 90° from every face of the zone, × and name there
+  for (const part of [
+    { zonesByAxis: ['1,1,1'] }, { zonesByAxis: ['-1,0,1'], projection: '110' },
+    { group: '321', example: 'quartz-right', zonesByAxis: ['0,-1,1'] },
+  ]) {
+    const v = view(part), zone = v.zones!.zone!, [axis] = v.scene.zoneAxes!, { crosses, names } = drawn(v);
+    for (const hkl of zone.faces) {
+      const { normal } = v.crystal!.body.form.find((f) => f.hkl.join() === hkl.join())!;
+      assert.ok(Math.abs(dot(axis.dir, normal)) < 1e-9, JSON.stringify(part));
+    }
+    assert.ok(axis.dir[2] > 0 && crosses.length === 1 && near(crosses[0], project(axis.dir)), JSON.stringify(part));
+    const s = zone.dir[2] < 0 ? -1 : 1;
+    assert.deepEqual(names.map((n) => [n.text, n.bars]), [[`[${zone.axis.map(Math.abs).join('')}]`, zone.axis.filter((x) => x * s < 0).length]]);
   }
-  const names = (v: ReturnType<typeof view>) => v.scene.zoneAxes!.map((a) => a.uvw?.join() ?? null);
-  assert.deepEqual(names(view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0'] })).includes(null), false);
-  const many = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0', '0,1,1'] });
-  assert.deepEqual(names(many).filter(Boolean), [many.zones!.zone!.axis.join()]);
-  assert.ok(many.plane.zoneAxes!.every((a) => a.uvw === undefined));
+  assert.ok(view({ zonesByAxis: ['-1,0,1'], projection: '110' }).zones!.zone!.dir[2] < 0);
+
+  // the current one in bold; with more than three zones only it has a name
+  const few = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0'] }), many = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0', '0,1,1'] });
+  assert.equal(drawn(few).names.length, 3);
+  assert.equal(drawn(many).names.length, 1);
+  for (const c of drawn(few).crosses) {
+    const current = few.scene.zoneAxes!.find((a) => a.current)!.dir;
+    assert.equal(c.width === 2.8, [1, -1].some((s) => near(c, project(scale(current, s)))));
+  }
+
+  // where the name of a crystal axis moves the indices of the pole inwards, the name keeps clear of them
+  const svg = drawStereogram(view({ zonesByAxis: ['1,0,0', '0,1,0'], axes: true }).scene);
+  const at = (text: string) => [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)<\/text>/g)].filter((m) => m[3] === text).map((m) => ({ x: +m[1], y: +m[2] }));
+  for (const [name, pole] of [['[100]', '(100)'], ['[010]', '(010)']]) {
+    assert.equal(at(name).length, 1);
+    for (const p of at(pole)) assert.ok(Math.abs(at(name)[0].x - p.x) > 40 || Math.abs(at(name)[0].y - p.y) > 14, name);
+  }
+
   // without a zone, with an angle and in the figures of notes and quiz there is none
   assert.equal(view({}).scene.zoneAxes, undefined);
   assert.equal(view({ tool: 'angle', picked: ['0,0,1', '1,1,1'] }).scene.zoneAxes, undefined);

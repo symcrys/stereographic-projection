@@ -52,7 +52,7 @@ export type Scene = {
   poles: ScenePole[],
   /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
   zones?: { normal: Vec3, color: string, current: boolean }[],
-  /** the axes of those zones, marked × where they pierce the sphere, the current one in bold; with `uvw` also named */
+  /** the upper ends of the axes of those zones, marked × where they pierce the sphere, the current one in bold; with `uvw` also named */
   zoneAxes?: { dir: Vec3, uvw?: Vec3, color: string, current: boolean }[],
   /** shaded spherical polygons, each within the upper or the lower hemisphere, the sides great circles; where an upper and a lower one lie on each other the tint is stronger */
   areas?: Vec3[][],
@@ -284,6 +284,12 @@ export function indicesText(hkl: readonly number[], x: number, y: number, size: 
   return out;
 }
 
+/** Whether the name of a crystal axis stands outside the primitive circle at a place. */
+function namedOutside(scene: Scene) {
+  const places = scene.axisLabels.map((a) => project(a.dir)).filter((q) => q.onPrimitive);
+  return ({ x, y }: { x: number, y: number }) => places.some((q) => Math.hypot(q.x - x, q.y - y) < 2);
+}
+
 /**
  * The indices beside the poles, away from the centre — towards it where the name of a crystal axis stands outside the
  * pole. Poles on top of each other get theirs one below the other.
@@ -298,13 +304,13 @@ function poleLabels(scene: Scene, col: Colors, font: string): string {
     place.items.push({ hkl: pole.label, upper: q.upper });
   }
   const size = 14, line = size * 1.1;
-  const named = scene.axisLabels.map((a) => project(a.dir)).filter((q) => q.onPrimitive);
+  const named = namedOutside(scene);
   return places.map(({ x, y, items }) => {
     items.sort((a, b) => Number(b.upper) - Number(a.upper));
     let dx = x - CENTRE, dy = y - CENTRE;
     const l = Math.hypot(dx, dy);
     [dx, dy] = l < 1 ? [0.6, 0.8] : [dx / l, dy / l];
-    if (named.some((q) => Math.hypot(q.x - x, q.y - y) < 2)) [dx, dy] = [-dx, -dy];
+    if (named({ x, y })) [dx, dy] = [-dx, -dy];
     const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
     let base = y + dy * line + size * 0.31;
     if (dy < -0.35) base -= (items.length - 1) * line;
@@ -315,24 +321,26 @@ function poleLabels(scene: Scene, col: Colors, font: string): string {
 }
 
 /**
- * The zone axes where they pierce the sphere, as × like the directions in the figures of the notes; on the primitive
- * circle at both ends. The name stands on the side of the centre, as the indices of a pole at the same place stand
- * outside. An axis that points below the projection plane is drawn thinner, like its lower pole.
+ * The zone axes as × where they pierce the sphere; on the primitive circle at both ends. The name stands on the side of
+ * the centre, as the indices of a pole at the same place stand outside, and one line further where the name of a crystal
+ * axis has moved those to the same side.
  */
-function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, col: Colors, font: string): string {
+function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, scene: Scene, col: Colors, font: string): string {
   const size = 14;
+  const named = namedOutside(scene);
   return [...axes].sort((a, b) => Number(a.current) - Number(b.current)).map(({ dir, uvw, color, current }) => {
     const d = normalize(dir);
     const q = project(d);
     const ends = q.onPrimitive ? [q, project(scale(d, -1))] : [q];
-    const width = current && q.upper ? 2.8 : 1.6;
+    const width = current ? 2.8 : 1.6;
     const marks = [`stroke="${col.paper}" stroke-width="${width + 3}"`, `stroke="${color}" stroke-width="${width}"`]
       .map((stroke) => `<g ${stroke} stroke-linecap="round">${ends.map((e) => cross_(e.x, e.y, 7)).join('')}</g>`).join('');
     let dx = CENTRE - q.x, dy = CENTRE - q.y;
     const l = Math.hypot(dx, dy);
     [dx, dy] = l < 1 ? [-0.6, -0.8] : [dx / l, dy / l];
     const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
-    return marks + (uvw ? indicesText(uvw, q.x + dx * 16, q.y + dy * 16 + size * 0.31, size, anchor, color,
+    const further = named(q) ? (dy < -0.35 ? -1 : 1) * size * 1.1 : 0;
+    return marks + (uvw ? indicesText(uvw, q.x + dx * 16, q.y + dy * 16 + further + size * 0.31, size, anchor, color,
       `font-family="${font}"${current ? ' font-weight="600"' : ''} paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`, '[]') : '');
   }).join('');
 }
@@ -476,6 +484,8 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
   for (const s of placed) out.push(`<g transform="${at(s)}${size(s)}"${faded(s)}>${axisSymbol(s.axis.symbol, s.centre, s.axis.color ?? col.ink, col.paper)}</g>`);
   if (scene.centreAtOrigin) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${f(SYM * 0.38)}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.4"/>`);
 
+  if (scene.zoneAxes) out.push(zoneAxisMarks(scene.zoneAxes, scene, col, font));
+
   // a ring in the colour of the chosen faces, under the indices and the poles: the pole itself stays on the paper, where
   // it can be told apart in both themes
   for (const pole of scene.poles) {
@@ -486,7 +496,6 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
 
   // the indices lie under the pole symbols, so that they never hide a pole
   out.push(poleLabels(scene, col, font));
-  if (scene.zoneAxes) out.push(zoneAxisMarks(scene.zoneAxes, col, font));
 
   // poles
   const k = scene.poleScale ?? 1;
