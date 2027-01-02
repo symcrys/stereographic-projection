@@ -205,7 +205,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Normale von (101) liegt in der Ebene von a und c, genau zwischen (100) und (001). Sie bildet mit [001] 45°, also ρ = 45°. Weil a nach unten zeigt und φ vom rechten Rand aus im Uhrzeigersinn gezählt wird, liegt der Pol unten bei φ = 90°.', 'The normal of (101) lies in the plane of a and c, exactly between (100) and (001). It makes 45° with [001], so ρ = 45°. Because a points downwards and φ is counted clockwise from the right-hand edge, the pole is at the bottom, at φ = 90°.'),
     notes: 'koordinaten', app: '#m=forms&g=m-3m&ex=galena&elements=0',
-    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 45–46; nach Aufg. 5.13, Tab. 5.2 (S. 63–64)', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 45–46; after Exercise 5.13, Table 5.2 (pp. 63–64)'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 45–46; Quelle der Werte: Aufg. 5.13, Tab. 5.2 (S. 63–64)', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 45–46; source of the values: Exercise 5.13, Table 5.2 (pp. 63–64)'),
     status: 'reviewed',
   },
   {
@@ -227,7 +227,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('h = 1 legt den Pol nach unten (a zeigt nach unten), k = −1 nach links (b zeigt nach rechts): φ = 135°. Wegen l = −1 liegt er auf der unteren Halbkugel, 54,74° vom Südpol entfernt (ρ = −54,74°), und wird als Kreis ○ gezeichnet.', 'h = 1 puts the pole towards the bottom (a points downwards), k = −1 to the left (b points to the right): φ = 135°. Because l = −1 it lies on the lower hemisphere, 54.74° from the south pole (ρ = −54.74°), and is drawn as a circle ○.'),
     notes: 'koordinaten', app: '#m=forms&g=m-3m&ex=galena&elements=0',
-    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 45–46; nach Aufg. 5.13, Tab. 5.2 (S. 63–64)', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 45–46; after Exercise 5.13, Table 5.2 (pp. 63–64)'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 45–46; Quelle der Werte: Aufg. 5.13, Tab. 5.2 (S. 63–64)', 'Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 45–46; source of the values: Exercise 5.13, Table 5.2 (pp. 63–64)'),
     status: 'reviewed',
   },
   {
@@ -450,7 +450,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Jede Fläche der Zone enthält die Zonenachse. Ihre Normale steht deshalb senkrecht auf der Zonenachse, und alle diese Normalen liegen in einer Ebene senkrecht zur Zonenachse.', 'Every face of the zone contains the zone axis. Its normal is therefore perpendicular to the zone axis, and all these normals lie in a plane perpendicular to the zone axis.'),
     notes: 'zone', app: '#m=zones&g=m-3m&ex=galena&zone=0,0,1&zones=0,0,1&allhkl=1',
-    source: t('nach Borchardt-Ott & Sowa (2018), Aufg. 5.10 (S. 61) mit Lösung (S. 376)', 'after Borchardt-Ott & Sowa (2018), Exercise 5.10 (p. 61) with solution (p. 376)'),
+    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.10 (S. 61) mit Lösung (S. 376), Vorlage der Frage', 'Borchardt-Ott & Sowa (2018), Exercise 5.10 (p. 61) with solution (p. 376), model for the question'),
     status: 'reviewed',
   },
   {
@@ -830,7 +830,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die vier Prismenflächen stehen senkrecht auf der Projektionsebene: Ihre Pole liegen auf dem Grundkreis, je 90° voneinander entfernt. Die beiden Pinakoidflächen liegen parallel zur Projektionsebene; ihre Pole fallen im Mittelpunkt zusammen (● im ○).', 'The four prism faces are perpendicular to the projection plane: their poles lie on the primitive circle, 90° apart. The two faces of the pinacoid are parallel to the projection plane; their poles coincide in the centre (● in ○).'),
     notes: 'form', app: '#m=forms&g=4/mmm&f=1,0,0&elements=0&open=0',
-    source: t('nach Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42–43 (Abb. 5.13a) und Aufg. 5.3 (S. 59)', 'after Borchardt-Ott & Sowa (2018), Sect. 5.4, pp. 42–43 (Fig. 5.13a) and Exercise 5.3 (p. 59)'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42–43 (Abb. 5.13a) und Aufg. 5.3 (S. 59), Vorlage der Frage', 'Borchardt-Ott & Sowa (2018), Sect. 5.4, pp. 42–43 (Fig. 5.13a) and Exercise 5.3 (p. 59), model for the question'),
     status: 'reviewed',
   },
   {
@@ -853,7 +853,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Sechs gleich stark geneigte Flächen der oberen Halbkugel ergeben sechs Pole (●) im gleichen Abstand vom Grundkreis, je 60° auseinander: eine hexagonale Pyramide. Der Kreis ○ in der Mitte ist das Pedion, die Grundfläche, die nach unten zeigt.', 'Six equally inclined faces of the upper hemisphere give six poles (●) at the same distance from the primitive circle, 60° apart: a hexagonal pyramid. The circle ○ in the centre is the pedion, the base, which points downwards.'),
     notes: 'form', app: '#m=forms&g=6mm&f=1,0,1&elements=0&open=0',
-    source: t('nach Borchardt-Ott & Sowa (2018), Aufg. 5.5 (S. 60) mit Lösung (S. 376); Abschn. 5.4, S. 42–43 (Abb. 5.13b)', 'after Borchardt-Ott & Sowa (2018), Exercise 5.5 (p. 60) with solution (p. 376); Sect. 5.4, pp. 42–43 (Fig. 5.13b)'),
+    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.5 (S. 60) mit Lösung (S. 376), Vorlage der Frage; Abschn. 5.4, S. 42–43 (Abb. 5.13b)', 'Borchardt-Ott & Sowa (2018), Exercise 5.5 (p. 60) with solution (p. 376), model for the question; Sect. 5.4, pp. 42–43 (Fig. 5.13b)'),
     status: 'reviewed',
   },
   {
@@ -2677,7 +2677,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Fläche (111) schneidet die Achsen bei 1<i>a</i>, 1<i>b</i>, 1<i>c</i>, gleich wie lang <i>c</i> ist; deshalb behält sie ihre Indizes. Wird <i>c</i> länger, steht sie steiler, und der Winkel ρ ihres Pols zu <i>c</i> wächst (54,7° bei <i>c</i>/<i>a</i> = 1, 70,5° bei <i>c</i>/<i>a</i> = 2).', 'The face (111) cuts the axes at 1<i>a</i>, 1<i>b</i>, 1<i>c</i>, however long <i>c</i> is; it therefore keeps its indices. If <i>c</i> becomes longer, it is steeper, and the angle ρ of its pole to <i>c</i> grows (54.7° at <i>c</i>/<i>a</i> = 1, 70.5° at <i>c</i>/<i>a</i> = 2).'),
     notes: 'indizes-gitter', app: '#m=forms&g=4/mmm&f=1,1,1&elements=0&ca=2',
-    source: t('Skript Kap. 1 (Indizes und Gitter, Abb. 1.2); Winkel mit dem Code der App berechnet', 'Notes Ch. 1 (Indices and lattice, Fig. 1.2); angles computed with the code of the app'),
+    source: t('Skript Kap. 1 (Indizes und Gitter, Abb. 1.2)', 'Notes Ch. 1 (Indices and lattice, Fig. 1.2)'), // angles computed with the code of the app
     status: 'reviewed',
   },
   {
@@ -3189,7 +3189,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Erhalten bleiben die Operationen, die den Quader in sich überführen: die Drehungen um 180° um die drei Kantenrichtungen, die Spiegelungen senkrecht zu ihnen und die Inversion, zusammen <i>mmm</i>. Keine Operation führt mehr <i>a</i> in <i>b</i> über; die sechs Würfelflächen zerfallen deshalb in drei Pinakoide {100}, {010} und {001} mit je 2 Flächen.', 'The operations that map the cuboid onto itself are preserved: the rotations by 180° about the three edge directions, the reflections perpendicular to them and the inversion, together <i>mmm</i>. No operation takes <i>a</i> into <i>b</i> any more; the six cube faces therefore split into three pinacoids {100}, {010} and {001} with 2 faces each.'),
     notes: 'allgemein', app: '#m=forms&g=m-3m&f=1,0,0&elements=0&distort=free&ba=1.2&ca=0.8',
-    source: t('Skript Kap. 6 (Würfel und Quader) und Kap. 11 (Absatz zu allen Gitterparametern); mit der App nachgerechnet; Schwarzenbach (2001), Abschn. 2.5.8, S. 61', 'Notes Ch. 6 (Cube and cuboid) and Ch. 11 (paragraph on all lattice parameters); checked with the app; Schwarzenbach (2001), Sect. 2.5.8, p. 61'),
+    source: t('Skript Kap. 6 (Würfel und Quader) und Kap. 11 (Absatz zu allen Gitterparametern); Schwarzenbach (2001), Abschn. 2.5.8, S. 61', 'Notes Ch. 6 (Cube and cuboid) and Ch. 11 (paragraph on all lattice parameters); Schwarzenbach (2001), Sect. 2.5.8, p. 61'), // checked with the app
     status: 'reviewed',
   },
   {
@@ -3233,7 +3233,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('In <i>m</i><span class="ov">3</span> ändern die Spiegelebenen senkrecht zu ⟨100⟩ Vorzeichen, die <span class="ov">3</span>-Achsen vertauschen die Indizes zyklisch. (120) erreicht man so nicht; dazu braucht es die Spiegelung senkrecht zu [1<span class="ov">1</span>0], die nur <i>m</i><span class="ov">3</span><i>m</i> hat. {120} ist in <i>m</i><span class="ov">3</span> ein zweites, um 90° gedrehtes Pentagondodekaeder.', 'In <i>m</i><span class="ov">3</span> the mirror planes perpendicular to ⟨100⟩ change signs, the <span class="ov">3</span> axes permute the indices cyclically. (120) cannot be reached in this way; that needs the reflection perpendicular to [1<span class="ov">1</span>0], which only <i>m</i><span class="ov">3</span><i>m</i> has. {120} is in <i>m</i><span class="ov">3</span> a second pentagon-dodecahedron, rotated by 90°.'),
     notes: 'pyrit', app: '#m=forms&g=m-3&f=0,1,2',
-    source: t('Skript Kap. 6 (Pyrit und Galenit); mit den Operationen der App nachgerechnet', 'Notes Ch. 6 (Pyrite and galena); checked with the operations of the app'),
+    source: t('Skript Kap. 6 (Pyrit und Galenit)', 'Notes Ch. 6 (Pyrite and galena)'), // checked with the operations of the app
     status: 'reviewed',
   },
   {
@@ -3322,7 +3322,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Jedes Rhomboeder hat oben drei Pole im Abstand von 120°. Die beiden Rhomboeder sind um 60° gegeneinander gedreht und haben bei Quarz denselben Winkel ρ ≈ 51,8° zu <i>c</i>; zusammen ergeben sie sechs Pole. Gleichwertig sind sie nicht, deshalb können ihre Flächen verschieden gross sein.', 'Each rhombohedron has three poles at the top, 120° apart. The two rhombohedra are rotated by 60° with respect to each other and in quartz have the same angle ρ ≈ 51.8° to <i>c</i>; together they give six poles. They are not equivalent, so their faces can be of different size.'),
     notes: 'quarz', app: '#m=forms&g=321&ex=quartz-left&dist=1,1.25,1.15,2,2',
-    source: t('Skript Kap. 9 (Ein Beispiel: Quarz, Abb. 9.2b); mit den Operationen der App nachgerechnet', 'Notes Ch. 9 (An example: quartz, Fig. 9.2b); checked with the operations of the app'),
+    source: t('Skript Kap. 9 (Ein Beispiel: Quarz, Abb. 9.2b)', 'Notes Ch. 9 (An example: quartz, Fig. 9.2b)'), // checked with the operations of the app
     status: 'reviewed',
   },
   {
@@ -3388,7 +3388,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die rhomboedrischen Achsen sind die Kanten des gestreckten Würfels; eine Fläche behält beim Strecken ihre Indizes, die Rhomboederflächen heissen also {100}. In hexagonalen Achsen (<i>c</i> ∥ [111]) heissen dieselben Flächen {101}.', 'The rhombohedral axes are the edges of the stretched cube; a face keeps its indices on stretching, so the rhombohedron faces are called {100}. In hexagonal axes (<i>c</i> ∥ [111]) the same faces are called {101}.'),
     notes: 'rhomboedrisch', app: '#m=forms&g=m-3m&f=1,0,0&elements=0&distort=111&factor=1.3&proj=111&axes=1',
-    source: t('Skript Kap. 9 (Vertiefung Rhomboedrische Achsen, Abb. 9.5 und Tabelle); mit der App nachgerechnet; Hoffmann (2016), Abschn. 2.8, S. 85–90', 'Notes Ch. 9 (In depth: Rhombohedral axes, Fig. 9.5 and table); checked with the app; Hoffmann (2016), Sect. 2.8, pp. 85–90'),
+    source: t('Skript Kap. 9 (Vertiefung Rhomboedrische Achsen, Abb. 9.5 und Tabelle); Hoffmann (2016), Abschn. 2.8, S. 85–90', 'Notes Ch. 9 (In depth: Rhombohedral axes, Fig. 9.5 and table); Hoffmann (2016), Sect. 2.8, pp. 85–90'), // checked with the app
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 2
@@ -3411,7 +3411,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Projiziert wird vom Südpol aus: Der Strahl vom Südpol zum Pol trifft die Projektionsebene im Bildpunkt. Südpol, Mittelpunkt und Bildpunkt bilden ein rechtwinkliges Dreieck. Seine kurzen Seiten sind der Radius <i>R</i> = 50 mm und der Abstand <i>r</i> = 20 mm. Der Winkel am Südpol ist halb so gross wie ρ, denn vom Südpol aus erscheint der Bogen zwischen Nordpol und Pol unter dem halben Winkel wie vom Kugelmittelpunkt aus (Umfangswinkelsatz). Deshalb gilt <i>r</i> = <i>R</i> · tan(ρ/2). Aus tan(ρ/2) = 20/50 = 0,4 folgt ρ/2 = 21,8° und ρ = 43,6°.', 'The projection is made from the south pole: the ray from the south pole to the pole meets the projection plane in the image point. South pole, centre and image point form a right-angled triangle. Its short sides are the radius <i>R</i> = 50 mm and the distance <i>r</i> = 20 mm. The angle at the south pole is half as large as ρ, because from the south pole the arc between north pole and pole is seen at half the angle at which it is seen from the centre of the sphere (inscribed angle theorem). Therefore <i>r</i> = <i>R</i> · tan(ρ/2). From tan(ρ/2) = 20/50 = 0.4 follow ρ/2 = 21.8° and ρ = 43.6°.'),
     notes: 'projizieren', app: '#m=group&g=1&rho=43.6&az=90',
-    source: t('Skript Kap. 2 (Abb. 2.1); Borchardt-Ott & Sowa (2018), Abschn. 5.8, S. 56 (Abb. 5.33); nachgerechnet', 'Notes Ch. 2 (Fig. 2.1); Borchardt-Ott & Sowa (2018), Sect. 5.8, p. 56 (Fig. 5.33); calculated'),
+    source: t('Skript Kap. 2 (Abb. 2.1); Borchardt-Ott & Sowa (2018), Abschn. 5.8, S. 56 (Abb. 5.33)', 'Notes Ch. 2 (Fig. 2.1); Borchardt-Ott & Sowa (2018), Sect. 5.8, p. 56 (Fig. 5.33)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3433,7 +3433,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Der Strahl vom Südpol zum Pol bildet mit der Achse durch Nord- und Südpol den halben Winkel der Poldistanz, hier also 60°. Bei 45° trifft ein solcher Strahl die Ebene genau auf dem Grundkreis. Bei 60° trifft er sie weiter aussen, im Abstand <i>r</i> = <i>R</i> · tan 60° = 1,73 <i>R</i>. So ginge es allen Polen der unteren Halbkugel, und der Südpol selbst läge unendlich weit weg. Deshalb projiziert man sie zum Nordpol hin und zeichnet sie als ○.', 'The ray from the south pole to the pole makes half the angle of the pole distance with the axis through the north and south poles, here 60°. At 45° such a ray meets the plane exactly on the primitive circle. At 60° it meets it further out, at the distance <i>r</i> = <i>R</i> · tan 60° = 1.73 <i>R</i>. The same would happen to all poles of the lower hemisphere, and the south pole itself would lie infinitely far away. This is why they are projected towards the north pole and drawn as ○.'),
     notes: 'projizieren', app: '#m=group&g=1&rho=-60&az=90',
-    source: t('Skript Kap. 2 (Vom Pol zum Stereogramm); Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42, und Abschn. 5.8, S. 56 (Abb. 5.33); nachgerechnet', 'Notes Ch. 2 (From the pole to the stereogram); Borchardt-Ott & Sowa (2018), Sect. 5.4, p. 42, and Sect. 5.8, p. 56 (Fig. 5.33); calculated'),
+    source: t('Skript Kap. 2 (Vom Pol zum Stereogramm); Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42, und Abschn. 5.8, S. 56 (Abb. 5.33)', 'Notes Ch. 2 (From the pole to the stereogram); Borchardt-Ott & Sowa (2018), Sect. 5.4, p. 42, and Sect. 5.8, p. 56 (Fig. 5.33)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3455,7 +3455,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Der Winkel wird auf dem Grosskreis durch beide Pole gemessen. Berechnen lässt er sich mit dem Skalarprodukt: Für zwei Vektoren der Länge 1 ist es der Kosinus des Winkels zwischen ihnen. Eine Normale der Länge 1 reicht um cos ρ nach oben und um sin ρ zur Seite, in die Richtung φ. Die Anteile nach oben tragen cos 45° · cos 45° bei. Die seitlichen Anteile tragen sin 45° · sin 45° bei, multipliziert mit dem Kosinus des Winkels zwischen ihren Richtungen, hier 90°. Zusammen ergibt das cos <i>n</i> = cos 45° · cos 45° + sin 45° · sin 45° · cos 90° = 0,5, also <i>n</i> = 60°. Am Galenit sind das die Flächen (011) und (101). Dort sieht man das Ergebnis auch ohne Rechnung: Die beiden Normalen laufen entlang der Diagonalen zweier Würfelflächen mit einer gemeinsamen Ecke. Zusammen mit der Diagonalen einer dritten Würfelfläche bilden sie ein gleichseitiges Dreieck.', 'The angle is measured on the great circle through both poles. It can be calculated with the scalar product: for two vectors of length 1 this is the cosine of the angle between them. A normal of length 1 reaches up by cos ρ and sideways by sin ρ, in the direction φ. The upward parts contribute cos 45° · cos 45°. The sideways parts contribute sin 45° · sin 45°, multiplied by the cosine of the angle between their directions, here 90°. Together this gives cos <i>n</i> = cos 45° · cos 45° + sin 45° · sin 45° · cos 90° = 0.5, so <i>n</i> = 60°. In galena these are the faces (011) and (101). There the result can be seen without calculating: the two normals run along the diagonals of two cube faces with a common corner. Together with the diagonal of a third cube face they form an equilateral triangle.'),
     notes: 'kreise', app: '#m=zones&g=m-3m&ex=galena&tool=angle&sel=0,1,1;1,0,1',
-    source: t('Skript Kap. 2 (Vertiefung Kleinkreise, Winkel und das Wulffsche Netz); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 47–48 (Abb. 5.19), und Tab. 5.2, S. 63–64; nachgerechnet', 'Notes Ch. 2 (In depth: Small circles, angles and the Wulff net); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 47–48 (Fig. 5.19), and Table 5.2, pp. 63–64; calculated'),
+    source: t('Skript Kap. 2 (Vertiefung Kleinkreise, Winkel und das Wulffsche Netz); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 47–48 (Abb. 5.19), und Tab. 5.2, S. 63–64', 'Notes Ch. 2 (In depth: Small circles, angles and the Wulff net); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 47–48 (Fig. 5.19), and Table 5.2, pp. 63–64'), // recalculated
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 3
@@ -3811,7 +3811,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Ebene eines Zonenkreises steht senkrecht auf ihrer Zonenachse. Zwei solche Ebenen sind deshalb um denselben Winkel gegeneinander geneigt wie ihre Zonenachsen. Hier ist das der Winkel zwischen einer Würfelkante [001] und der Raumdiagonalen [111]. In einem Würfel mit der Kantenlänge 1 ist die Raumdiagonale √3 lang und führt dabei um 1 nach oben. Daraus folgt cos ε = 1/√3, also ε = 54,74°.', 'The plane of a zone circle is perpendicular to its zone axis. Two such planes are therefore inclined to each other by the same angle as their zone axes. Here this is the angle between a cube edge [001] and the body diagonal [111]. In a cube with the edge length 1 the body diagonal is √3 long and rises by 1. From this follows cos ε = 1/√3, so ε = 54.74°.'),
     notes: 'zonenkreis', app: '#m=zones&g=m-3m&ex=galena&zones=0,0,1;1,1,1&allhkl=1',
-    source: t('Skript Kap. 7 (Vertiefung Zonenpol und Zonenkreis konstruieren); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 48 (Abb. 5.21); nachgerechnet', 'Notes Ch. 7 (In depth: Constructing zone pole and zone circle); Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 48 (Fig. 5.21); calculated'),
+    source: t('Skript Kap. 7 (Vertiefung Zonenpol und Zonenkreis konstruieren); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 48 (Abb. 5.21)', 'Notes Ch. 7 (In depth: Constructing zone pole and zone circle); Borchardt-Ott & Sowa (2018), Sect. 5.6, p. 48 (Fig. 5.21)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3833,7 +3833,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Der Zonenkreis ist überall 90° vom Zonenpol entfernt. Geht man vom Zonenpol über die Mitte hinaus, sind es 30° bis zur Mitte und weitere 60° auf der anderen Seite.', 'The zone circle is 90° away from the zone pole everywhere. Going from the zone pole across the centre, it is 30° to the centre and another 60° on the other side.'),
     notes: 'zonenkreis', app: '#m=group&g=1&rho=30&az=0&wulff=1',
-    source: t('Skript Kap. 7 (Vertiefung Zonenpol und Zonenkreis konstruieren); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 47–48 (Abb. 5.20); nachgerechnet', 'Notes Ch. 7 (In depth: Constructing zone pole and zone circle); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 47–48 (Fig. 5.20); calculated'),
+    source: t('Skript Kap. 7 (Vertiefung Zonenpol und Zonenkreis konstruieren); Borchardt-Ott & Sowa (2018), Abschn. 5.6, S. 47–48 (Abb. 5.20)', 'Notes Ch. 7 (In depth: Constructing zone pole and zone circle); Borchardt-Ott & Sowa (2018), Sect. 5.6, pp. 47–48 (Fig. 5.20)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3855,7 +3855,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die gesuchte Fläche ist parallel zu beiden Zonenachsen. Jede Zonenachse ist das Kreuzprodukt der beiden Flächen, die ihre Zone festlegen: [0<span class="ov">2</span>1] für die erste und [10<span class="ov">1</span>] für die zweite Zone. Das Kreuzprodukt der beiden Achsen ergibt die Fläche, die zu beiden parallel ist: (212). Zur Kontrolle hilft die Komplikationsregel: Addiert man Indizes von Flächen einer Zone, bleibt man in dieser Zone. (212) entsteht in der ersten Zone als 2 · (100) + (012) und in der zweiten als (010) + 2 · (101), liegt also in beiden.', 'The face sought is parallel to both zone axes. Each zone axis is the cross product of the two faces that fix its zone: [0<span class="ov">2</span>1] for the first and [10<span class="ov">1</span>] for the second zone. The cross product of the two axes gives the face that is parallel to both: (212). The rule of complication serves as a check: adding indices of faces of a zone, one stays in that zone. (212) arises in the first zone as 2 · (100) + (012) and in the second as (010) + 2 · (101), so it lies in both.'),
     notes: 'schnitt', app: '#m=zones&g=m-3m&f=2,2,1&zones=0,-2,1;-1,0,1&allhkl=1',
-    source: t('Skript Kap. 7 (Flächen im Schnittpunkt zweier Zonen, Vertiefung Die Komplikationsregel); Borchardt-Ott & Sowa (2018), Abschn. 3.5, S. 18–21, und Abschn. 5.7, S. 51–53 (Abb. 5.30); nachgerechnet', 'Notes Ch. 7 (Faces at the intersection of two zones, In depth: The rule of complication); Borchardt-Ott & Sowa (2018), Sect. 3.5, pp. 18–21, and Sect. 5.7, pp. 51–53 (Fig. 5.30); calculated'),
+    source: t('Skript Kap. 7 (Flächen im Schnittpunkt zweier Zonen, Vertiefung Die Komplikationsregel); Borchardt-Ott & Sowa (2018), Abschn. 3.5, S. 18–21, und Abschn. 5.7, S. 51–53 (Abb. 5.30)', 'Notes Ch. 7 (Faces at the intersection of two zones, In depth: The rule of complication); Borchardt-Ott & Sowa (2018), Sect. 3.5, pp. 18–21, and Sect. 5.7, pp. 51–53 (Fig. 5.30)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3877,7 +3877,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Richtung [101] führt um <i>a</i> zur Seite und um <i>c</i> = 2<i>a</i> nach oben. Sie ist also steil: Der Tangens ihres Winkels zur <i>c</i>-Achse ist <i>a</i>/<i>c</i> = 0,5, das ergibt 26,6°. Die Fläche (101) schneidet die Achsen bei <i>a</i> und bei <i>c</i> und ist ebenso steil, auch sie ist um 26,6° gegen die <i>c</i>-Achse geneigt. Ihre Normale steht senkrecht auf der Fläche und liegt deshalb flach: 90° − 26,6° = 63,4°.', 'The direction [101] leads sideways by <i>a</i> and up by <i>c</i> = 2<i>a</i>. It is therefore steep: the tangent of its angle with the <i>c</i> axis is <i>a</i>/<i>c</i> = 0.5, which gives 26.6°. The face (101) cuts the axes at <i>a</i> and at <i>c</i> and is just as steep; it too is inclined to the <i>c</i> axis by 26.6°. Its normal is perpendicular to the face and is therefore shallow: 90° − 26.6° = 63.4°.'),
     notes: 'nichtkubisch', app: '#m=forms&g=4/mmm&f=1,0,1&elements=0&ca=2',
-    source: t('Skript Kap. 7 (Zonenachse und Flächennormale, Vertiefung Ein Beispiel: Topas); nachgerechnet', 'Notes Ch. 7 (Zone axis and face normal, In depth: An example: topaz); calculated'),
+    source: t('Skript Kap. 7 (Zonenachse und Flächennormale, Vertiefung Ein Beispiel: Topas)', 'Notes Ch. 7 (Zone axis and face normal, In depth: An example: topaz)'), // recalculated
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 9
@@ -3966,7 +3966,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Gestalt aus Prisma und Rhomboedern hat die Symmetrie <span class="ov">3</span><i>m</i>, mehr als die Punktgruppe des Quarzes. Erst kleine Flächen der trigonalen Dipyramide oder des Trapezoeders zeigen, ob der Kristall links- oder rechtshändig ist.', 'The shape made of prism and rhombohedra has the symmetry <span class="ov">3</span><i>m</i>, more than the point group of quartz. Only small faces of the trigonal dipyramid or of the trapezohedron show whether the crystal is left- or right-handed.'),
     notes: 'quarz', app: '#m=forms&g=321&ex=quartz-left&elements=0&dist=1,1.25,1.15,2,2',
-    source: t('Skript Kap. 9 (Vertiefung Links- und Rechtsquarz, Abb. 9.4); Kleber u. a. (2020), Einführung in die Kristallographie, Abschn. 1.6, S. 70–71 (Abb. 1.70); nachgerechnet', 'Notes Ch. 9 (In depth: Left and right quartz, Fig. 9.4); Kleber et al. (2020), Einführung in die Kristallographie, Sect. 1.6, pp. 70–71 (Fig. 1.70); calculated'),
+    source: t('Skript Kap. 9 (Vertiefung Links- und Rechtsquarz, Abb. 9.4); Kleber u. a. (2020), Einführung in die Kristallographie, Abschn. 1.6, S. 70–71 (Abb. 1.70)', 'Notes Ch. 9 (In depth: Left and right quartz, Fig. 9.4); Kleber et al. (2020), Einführung in die Kristallographie, Sect. 1.6, pp. 70–71 (Fig. 1.70)'), // recalculated
     status: 'reviewed',
   },
   {
@@ -3988,7 +3988,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Beim Stauchen werden die Flächen flacher, ihre Pole rücken näher an die Achse. ρ = 51,8° ist kleiner als 54,74°, das Rhomboeder ist also gestaucht. Der Winkel α an den Ecken auf der Achse beträgt rund 94° statt 90°.', 'On compression the faces become flatter and their poles move closer to the axis. ρ = 51.8° is smaller than 54.74°, so the rhombohedron is compressed. The angle α at the corners on the axis is about 94° instead of 90°.'),
     notes: 'rhomboeder', app: '#m=forms&g=-3m1&f=1,0,1&elements=0',
-    source: t('Skript Kap. 9 (Das Rhomboeder; Ein Beispiel: Quarz, Abb. 9.2); Borchardt-Ott & Sowa (2018), Abschn. 7.3, S. 116 (Würfel als Sonderfall); nachgerechnet', 'Notes Ch. 9 (The rhombohedron; An example: quartz, Fig. 9.2); Borchardt-Ott & Sowa (2018), Sect. 7.3, p. 116 (cube as a special case); calculated'),
+    source: t('Skript Kap. 9 (Das Rhomboeder; Ein Beispiel: Quarz, Abb. 9.2); Borchardt-Ott & Sowa (2018), Abschn. 7.3, S. 116 (Würfel als Sonderfall)', 'Notes Ch. 9 (The rhombohedron; An example: quartz, Fig. 9.2); Borchardt-Ott & Sowa (2018), Sect. 7.3, p. 116 (cube as a special case)'), // recalculated
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 10
@@ -4078,7 +4078,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die Restgruppe ist 4/<i>mmm</i>. In ihr sind alle acht Flächen {111} weiterhin gleichwertig, das Oktaeder zerfällt also nicht. Es wird nur steiler und heisst jetzt tetragonale Dipyramide.', 'The remaining group is 4/<i>mmm</i>. In it all eight faces {111} are still equivalent, so the octahedron does not split. It only becomes steeper and is now called a tetragonal dipyramid.'),
     notes: 'streck-100', app: '#m=forms&g=m-3m&f=1,1,1&elements=0&distort=001&factor=1.3',
-    source: t('Skript Kap. 11 (Streckung entlang ⟨100⟩) und Kap. 6 (Abb. 6.4); Borchardt-Ott & Sowa (2018), Abschn. 9.2.1, S. 145–147 (Abb. 9.7d), und Abschn. 11.5.1.1, S. 272–276; nachgerechnet', 'Notes Ch. 11 (Stretching along ⟨100⟩) and Ch. 6 (Fig. 6.4); Borchardt-Ott & Sowa (2018), Sect. 9.2.1, pp. 145–147 (Fig. 9.7d), and Sect. 11.5.1.1, pp. 272–276; calculated'),
+    source: t('Skript Kap. 11 (Streckung entlang ⟨100⟩) und Kap. 6 (Abb. 6.4); Borchardt-Ott & Sowa (2018), Abschn. 9.2.1, S. 145–147 (Abb. 9.7d), und Abschn. 11.5.1.1, S. 272–276', 'Notes Ch. 11 (Stretching along ⟨100⟩) and Ch. 6 (Fig. 6.4); Borchardt-Ott & Sowa (2018), Sect. 9.2.1, pp. 145–147 (Fig. 9.7d), and Sect. 11.5.1.1, pp. 272–276'), // recalculated
     status: 'reviewed',
   },
 ];
