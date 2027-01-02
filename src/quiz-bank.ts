@@ -3083,7 +3083,7 @@ export const BANK: Question[] = [
   },
   {
     id: 'blick-3-06', level: 3, chapter: 5, type: 'simple',
-    learningGoal: t('am Symmetriegerüst ablesen, ob eine Punktgruppe zentrosymmetrisch, enantiomorph oder polar ist, und ihre Laue-Klasse angeben', 'to read from the symmetry diagram whether a point group is centrosymmetric, enantiomorphous or polar, and to give its Laue class'),
+    learningGoal: t('mit der Symmetrie begründen, warum eine physikalische Eigenschaft möglich oder verboten ist', 'to justify by the symmetry why a physical property is possible or forbidden'),
     question: t('Quarz (Punktgruppe 32) ist piezoelektrisch, aber nicht pyroelektrisch. Warum?', 'Quartz (point group 32) is piezoelectric but not pyroelectric. Why?'),
     answers: [
       t('32 hat kein Inversionszentrum, aber keine Richtung wird von allen Operationen festgehalten', '32 has no inversion centre, but no direction is kept fixed by all operations'),
@@ -3099,8 +3099,8 @@ export const BANK: Question[] = [
       t('Pyroelektrizität verlangt eine polare Punktgruppe (10 Gruppen), Piezoelektrizität nur das Fehlen eines Inversionszentrums (20 Gruppen; die Ausnahme ist 432).', 'Pyroelectricity requires a polar point group (10 groups), piezoelectricity only the absence of an inversion centre (20 groups; 432 is the exception).'),
     ],
     explanation: t('Piezoelektrisch können alle Punktgruppen ohne Inversionszentrum sein ausser 432. Pyroelektrizität verlangt dagegen ein bleibendes Dipolmoment entlang einer Richtung, die alle Operationen festhalten. In 32 ist das keine: Die 2-zähligen Achsen kehren <i>c</i> um, und senkrecht zu <i>c</i> bewegt die 3-zählige Drehung jede Richtung.', 'All point groups without an inversion centre except 432 can be piezoelectric. Pyroelectricity, in contrast, requires a permanent dipole moment along a direction that all operations keep fixed. In 32 there is none: the 2-fold axes reverse <i>c</i>, and perpendicular to <i>c</i> the 3-fold rotation moves every direction.'),
-    notes: 'eigenschaften', app: '#m=group&g=321&hands=1',
-    source: t('Skript Kap. 5 (Was die Punktgruppe über den Kristall verrät); Borchardt-Ott & Sowa (2018), Abschn. 9.6.2–9.6.3, S. 170–171', 'Notes Ch. 5 (What the point group tells about the crystal); Borchardt-Ott & Sowa (2018), Sects. 9.6.2–9.6.3, pp. 170–171'),
+    notes: 'erlaubt', app: '#m=group&g=321&hands=1',
+    source: t('Skript Kap. 5 (Was die Symmetrie erlaubt und was sie verbietet); Borchardt-Ott & Sowa (2018), Abschn. 9.6.2–9.6.3, S. 170–171', 'Notes Ch. 5 (What the symmetry allows and what it forbids); Borchardt-Ott & Sowa (2018), Sects. 9.6.2–9.6.3, pp. 170–171'),
     status: 'reviewed',
   },
   // ---------------------------------------------------------------- chapter 6
