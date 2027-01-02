@@ -36,12 +36,14 @@ the phone.
 The notes (`notes.html`, German `notes.de.html`): the script of the subject with 127 figures, which the page
 draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
 the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
-The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions on three
-levels; each chapter of the notes links to its questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
+The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 153 questions written by hand
+and 214 generated from the data of the point groups and forms, on three levels; each chapter of the notes links to its
+questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
 the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
 reading text beside the drawings and the key data, in three steps: “Read” (the sections of the notes; “Show in the
 drawing” at a figure), “Try” (28 experiments in all: guess, set the drawing with a button, compare, and read the
-background; two of them set new tasks instead) and “Test” (its questions from the quiz, with the same progress).
+background; two of them set new tasks instead) and “Test” (its questions from the quiz, with the same progress;
+at most five per level and round, two or more of them generated where there are any).
 The help page lists the experiments by mode; `index.html?experiment=<id>` starts one in its unit. On a phone, “Notes” and
 “Quiz” in the header stand in place of “Learn”, and a link to a unit leads to its reading text in the notes.
 
@@ -77,7 +79,8 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
 | `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |
 | `quiz.html`, `css/quiz.css`, `src/quiz.ts` | the quiz page; its logic is in `@symcrys/app-kit` |
-| `src/quiz-bank.ts`, `src/quiz-chapters.ts`, `src/quiz-image.ts` | the questions (their pictures are link addresses of the app), the chapters, the drawing of a picture |
+| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-chapters.ts` | the questions written by hand (their pictures are link addresses of the app), the generators of questions, the chapters |
+| `src/quiz-image.ts`, `src/quiz-drawing.ts` | the picture of a question: a stereogram, or with “3d” before the link address a fixed drawing in space |
 | `src/notes.ts`, `src/figures.ts` | the figures of the notes: a link address of the app (`data-app`) and what is drawn on top of it |
 | `src/content3d.ts` | what the 3D construction shows for a state, used by app and notes |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
