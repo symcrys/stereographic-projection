@@ -37,6 +37,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t('Jetzt wird die <i>c</i>-Achse doppelt so lang, und die Flächen werden steiler. Bekommen sie andere Indizes?', 'Now the <i>c</i> axis becomes twice as long, and the faces become steeper. Do they get other indices?'),
         guess: YES_NO, correct: 1,
+        start: '#m=forms&g=4/mmm&f=1,1,1&ca=1&axes=1', compare: ['<i>c</i>/<i>a</i> = 1', '<i>c</i>/<i>a</i> = 2'],
         action: { text: t('<i>c</i>/<i>a</i> = 2 einstellen', 'Set <i>c</i>/<i>a</i> = 2'), hash: '#m=forms&g=4/mmm&f=1,1,1&ca=2&axes=1' },
         observation: t(`Die Pole rücken nach aussen, die Normale steht jetzt 70,5° von <i>c</i> weg. Die Fläche heisst weiter ${face(1, 1, 1)}.`, `The poles move outwards, the normal is now 70.5° away from <i>c</i>. The face is still called ${face(1, 1, 1)}.`),
         explanation: t('Die Fläche schneidet jede Achse nach wie vor nach einer ganzen Achsenlänge; nur ist die Länge <i>c</i> jetzt grösser.', 'The face still cuts every axis after one whole axis length; only the length <i>c</i> is larger now.'),
@@ -71,6 +72,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Am Oktaeder stossen die Flächen ${face(1, 1, 1)} und ${face(1, 1, -1)} an einer Kante zusammen, im Inneren mit einem Winkel von 109,5°. Wie weit liegen ihre Pole auseinander?`, `On the octahedron, the faces ${face(1, 1, 1)} and ${face(1, 1, -1)} meet in an edge, with an angle of 109.5° inside the crystal. How far apart are their poles?`),
         guess: [t('70,5°', '70.5°'), '90°', t('109,5°', '109.5°')], correct: 0,
+        start: '#m=zones&g=m-3m&f=1,1,1', compare: [t('Oktaeder', 'Octahedron'), t('mit Messung', 'With the angle')],
         action: { text: t('Winkel zwischen den beiden Flächen messen', 'Measure the angle between the two faces'), hash: '#m=zones&g=m-3m&f=1,1,1&tool=angle&sel=1,1,1;1,1,-1' },
         observation: t('70,5° zwischen den Normalen. Die Kenndaten nennen beide Winkel.', '70.5° between the normals. The key data name both angles.'),
         explanation: t('Im Stereogramm stehen die Pole für die Flächennormalen. Normalenwinkel und Flächenwinkel ergänzen sich zu 180°: 180° − 109,5° = 70,5°.', 'In the stereogram the poles stand for the face normals. The angle between the normals and the angle between the faces add up to 180°: 180° − 109.5° = 70.5°.'),
@@ -96,6 +98,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Und ${hm('4/m')}, eine 4-zählige Drehachse mit Spiegelebene senkrecht dazu?`, `And ${hm('4/m')}, a fourfold rotation axis with a mirror plane perpendicular to it?`),
         guess: ['4', '8'], correct: 1,
+        start: '#m=group&g=-4', compare: [hm('-4'), hm('4/m')],
         action: { text: choose('4/m'), hash: '#m=group&g=4/m' },
         observation: t('8 Pole: Um jeden Punkt liegt ein Kreis, das Spiegelbild in der unteren Halbkugel.', '8 poles: around every dot lies a circle, the mirror image in the lower hemisphere.'),
         explanation: t(`${hm('4/m')} hat 8 Operationen: die 4 von ${hm('-4')} und dazu die Drehungen um 90° und 270°, die Spiegelung ${hm('m')} und die Inversion ${hm('-1')}. Deshalb sind es doppelt so viele Pole.`, `${hm('4/m')} has 8 operations: the 4 of ${hm('-4')}, and in addition the rotations by 90° and 270°, the reflection ${hm('m')} and the inversion ${hm('-1')}. That is why there are twice as many poles.`),
@@ -136,6 +139,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       },
       {
         question: t('Zum Vergleich: das Symmetriegerüst von 32.', 'For comparison: the symmetry diagram of 32.'),
+        start: '#m=group&g=6mm', compare: [hm('6mm'), '32'],
         action: { text: choose('32'), hash: '#m=group&g=321' },
         observation: t('Drei 2-zählige Achsen in der Projektionsebene, keine Spiegelebene.', 'Three twofold axes in the projection plane, no mirror plane.'),
       },
@@ -157,6 +161,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       },
       {
         question: t(`Zum Vergleich das Oktaeder in ${hm('m-3m')}.`, `For comparison, the octahedron in ${hm('m-3m')}.`),
+        start: '#m=forms&g=4/mmm&f=1,1,1&ca=1&pattern=1&bare=1', compare: [hm('4/mmm'), hm('m-3m')],
         action: { text: t('Oktaeder mit Flächenmuster', 'Octahedron with the face pattern'), hash: '#m=forms&g=m-3m&f=1,1,1&pattern=1&bare=1' },
         observation: t('Die Pole liegen gleich, aber das Gerüst hat vier 3-zählige Achsen, und das Muster auf jeder Fläche hat eine 3-zählige Achse und drei Spiegelebenen.', 'The poles lie in the same places, but the diagram has four threefold axes, and the pattern on every face has a threefold axis and three mirror planes.'),
       },
@@ -204,7 +209,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
     id: 'mirrors-of-3bar', mode: 'group', chapter: 4, title: t(`Hat ${hm('-3')} Spiegelebenen?`, `Does ${hm('-3')} have mirror planes?`),
     steps: [
       {
-        question: t(`Die 6 Pole von ${hm('-3')} bilden ein Sechseck, abwechselnd oben und unten; das Muster sieht spiegelsymmetrisch aus. Hat ${hm('-3')} Spiegelebenen?`, `The 6 poles of ${hm('-3')} form a hexagon, alternately above and below; the pattern looks mirror-symmetric. Does ${hm('-3')} have mirror planes?`),
+        question: t(`Die 6 Pole von ${hm('-3')} bilden ein Sechseck, abwechselnd oben und unten; dieses Polmuster ist spiegelsymmetrisch. Hat ${hm('-3')} Spiegelebenen?`, `The 6 poles of ${hm('-3')} form a hexagon, alternately above and below; this pattern of poles is mirror-symmetric. Does ${hm('-3')} have mirror planes?`),
         guess: YES_NO, correct: 1,
         action: { text: choose('-3'), hash: '#m=group&g=-3' },
         observation: t(`Das Symmetriegerüst zeigt nur die ${hm('-3')}-Achse in der Mitte, keine Spiegelebene.`, `The symmetry diagram shows only the ${hm('-3')} axis in the centre, no mirror plane.`),
@@ -214,6 +219,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Wie viele Pole ergibt derselbe Ausgangspol in ${hm('-3m')}, das Spiegelebenen hat?`, `How many poles does the same starting pole give in ${hm('-3m')}, which has mirror planes?`),
         guess: ['6', '12'], correct: 1,
+        start: '#m=group&g=-3', compare: [hm('-3'), hm('-3m')],
         action: { text: choose('-3m'), hash: '#m=group&g=-3m1' },
         observation: t('12 Pole.', '12 poles.'),
         explanation: t(`${hm('-3m')} hat 12 Operationen. Hätte ${hm('-3')} Spiegelebenen, ergäbe ein Pol in allgemeiner Lage auch dort 12 Pole.`, `${hm('-3m')} has 12 operations. If ${hm('-3')} had mirror planes, a pole in a general position would give 12 poles there too.`),
@@ -305,6 +311,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Und die Pole der tetragonalen Pyramide ${form(1, 1, 1)} in ${hm('4mm')}?`, `And the poles of the tetragonal pyramid ${form(1, 1, 1)} in ${hm('4mm')}?`),
         guess: [t('auf dem Grundkreis', 'on the primitive circle'), t('nur in der oberen Halbkugel', 'only in the upper hemisphere'), t('oben und unten', 'above and below')], correct: 1,
+        start: '#m=forms&g=4/mmm&f=1,0,0&ca=1&open=1', compare: [t('Prisma', 'Prism'), t('Pyramide', 'Pyramid')],
         action: { text: t('Tetragonale Pyramide zeigen', 'Show the tetragonal pyramid'), hash: '#m=forms&g=4mm&f=1,1,1&open=1' },
         observation: t('Nur oben (Punkte).', 'Only above (dots).'),
         explanation: t(`Keine Operation von ${hm('4mm')} kehrt die Achse um. Die Pyramide ${form(1, 1, 1)} liegt ganz oben, ${form(1, 1, -1)} läge ganz unten.`, `No operation of ${hm('4mm')} reverses the axis. The pyramid ${form(1, 1, 1)} lies entirely above, ${form(1, 1, -1)} would lie entirely below.`),
@@ -313,6 +320,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Und die Pole der tetragonalen Dipyramide ${form(1, 1, 1)} in ${hm('4/mmm')}?`, `And the poles of the tetragonal dipyramid ${form(1, 1, 1)} in ${hm('4/mmm')}?`),
         guess: [t('auf dem Grundkreis', 'on the primitive circle'), t('nur in der oberen Halbkugel', 'only in the upper hemisphere'), t('oben und unten', 'above and below')], correct: 2,
+        start: '#m=forms&g=4mm&f=1,1,1&ca=1&open=1', compare: [t('Pyramide', 'Pyramid'), t('Dipyramide', 'Dipyramid')],
         action: { text: t('Tetragonale Dipyramide zeigen', 'Show the tetragonal dipyramid'), hash: '#m=forms&g=4/mmm&f=1,1,1' },
         observation: t('Oben und unten: Um jeden Punkt liegt ein Kreis.', 'Above and below: around every dot lies a circle.'),
         explanation: t('Die Spiegelebene senkrecht zur Achse bildet die obere Pyramide auf die untere ab.', 'The mirror plane perpendicular to the axis maps the upper pyramid onto the lower one.'),
@@ -334,6 +342,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Hat der Würfel in 23 dieselbe Flächensymmetrie wie in ${hm('m-3m')}?`, `Does the cube in 23 have the same face symmetry as in ${hm('m-3m')}?`),
         guess: YES_NO, correct: 1,
+        start: '#m=forms&g=m-3m&f=1,0,0&pattern=1&bare=1', compare: [hm('m-3m'), '23'],
         action: { text: t('Würfel in 23 mit Flächenmuster', 'Cube in 23 with the face pattern'), hash: '#m=forms&g=23&f=1,0,0&pattern=1&bare=1' },
         observation: t('Das Muster hat nur noch eine 2-zählige Achse. Die Pole liegen wie vorher.', 'The pattern now has only a twofold axis. The poles lie as before.'),
         explanation: t(`Entlang ⟨100⟩ hat ${hm('m-3m')} 4-zählige Achsen mit Spiegelebenen, 23 dagegen nur 2-zählige Achsen.`, `Along ⟨100⟩, ${hm('m-3m')} has fourfold axes with mirror planes, but 23 has only twofold axes.`),
@@ -351,6 +360,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Der Würfel wird so gedreht, dass die Raumdiagonale ${axis(1, 1, 1)} senkrecht zur Projektionsebene steht. Welche Zähligkeit hat die Achse in der Mitte des Stereogramms?`, `The cube is turned so that the body diagonal ${axis(1, 1, 1)} is perpendicular to the projection plane. What is the order of the axis in the centre of the stereogram?`),
         guess: ['4', '3', '2'], correct: 1,
+        start: '#m=forms&g=m-3m&f=1,0,0', compare: [t(`${axis(0, 0, 1)} senkrecht`, `${axis(0, 0, 1)} upright`), t(`${axis(1, 1, 1)} senkrecht`, `${axis(1, 1, 1)} upright`)],
         action: { text: t(`Würfel mit ${axis(1, 1, 1)} senkrecht zeigen`, `Show the cube with ${axis(1, 1, 1)} upright`), hash: '#m=forms&g=m-3m&f=1,0,0&proj=111' },
         observation: t(`In der Mitte eine ${hm('-3')}-Achse. Drei Würfelpole liegen oben, drei unten dazwischen, alle gleich weit von der Mitte.`, `A ${hm('-3')} axis in the centre. Three poles of the cube lie above, three below in between, all at the same distance from the centre.`),
         explanation: t(`Entlang der Raumdiagonalen hat der Würfel ${hm('-3')}-Achsen. Die Pole der Würfelflächen liegen 54,7° von ihnen entfernt.`, `The cube has ${hm('-3')} axes along its body diagonals. The poles of the cube faces are 54.7° away from them.`),
@@ -368,6 +378,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Welche Flächen des Galenits gehören zur Zone ${axis(0, 0, 1)}?`, `Which faces of galena belong to the zone ${axis(0, 0, 1)}?`),
         guess: [t(`die Flächen parallel zu ${axis(0, 0, 1)}`, `the faces parallel to ${axis(0, 0, 1)}`), t(`die Flächen senkrecht zu ${axis(0, 0, 1)}`, `the faces perpendicular to ${axis(0, 0, 1)}`), t(`die Flächen mit Pol nahe ${axis(0, 0, 1)}`, `the faces with a pole near ${axis(0, 0, 1)}`)], correct: 0,
+        start: '#m=zones&g=m-3m&ex=galena', compare: [t('ohne Zone', 'Without zone'), t('mit Zone', 'With zone')],
         action: { text: t(`Zone ${axis(0, 0, 1)} zeigen`, `Show the zone ${axis(0, 0, 1)}`), hash: '#m=zones&g=m-3m&ex=galena&zone=0,0,1' },
         observation: t(`Der Zonenkreis ist der Grundkreis. Auf ihm liegen 8 Pole: 4 von ${form(1, 0, 0)} und 4 von ${form(1, 1, 0)}.`, `The zone circle is the primitive circle. On it lie 8 poles: 4 of ${form(1, 0, 0)} and 4 of ${form(1, 1, 0)}.`),
         explanation: t('Die Normalen dieser Flächen stehen senkrecht auf der Zonenachse, also liegen ihre Pole auf einem Grosskreis.', 'The normals of these faces are perpendicular to the zone axis, so their poles lie on a great circle.'),
@@ -376,6 +387,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Liegen ${face(0, 0, 1)}, ${face(1, 1, 0)} und ${face(1, 1, 1)} in einer gemeinsamen Zone?`, `Do ${face(0, 0, 1)}, ${face(1, 1, 0)} and ${face(1, 1, 1)} lie in a common zone?`),
         guess: YES_NO, correct: 0,
+        start: '#m=zones&g=m-3m&ex=galena', compare: [t('ohne Zone', 'Without zone'), t('mit Zone', 'With zone')],
         action: { text: t(`Zone durch ${face(0, 0, 1)} und ${face(1, 1, 0)} zeigen`, `Show the zone through ${face(0, 0, 1)} and ${face(1, 1, 0)}`), hash: '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,1,0&zone=-1,1,0' },
         observation: t(`Alle drei liegen auf dem Zonenkreis von ${axis(-1, 1, 0)}, einer Geraden durch die Mitte.`, `All three lie on the zone circle of ${axis(-1, 1, 0)}, a straight line through the centre.`),
         explanation: t('Ein Grosskreis durch die Projektionsrichtung erscheint im Stereogramm als Gerade.', 'A great circle through the projection direction appears in the stereogram as a straight line.'),
@@ -415,6 +427,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t('Jetzt rücken die Oktaederflächen nach aussen und werden kleiner. Wandern ihre Pole?', 'Now the octahedron faces move outwards and become smaller. Do their poles move?'),
         guess: YES_NO, correct: 1,
+        start: '#m=forms&g=m-3m&ex=galena&dist=1,0.8,1&bare=1', compare: [t('Oktaeder gross', 'Large octahedron'), t('klein', 'Small')],
         action: { text: t('Oktaeder weiter aussen', 'Octahedron further out'), hash: '#m=forms&g=m-3m&ex=galena&dist=1,1.05,1&bare=1' },
         observation: t('Der Kristall sieht anders aus, das Stereogramm ist gleich geblieben.', 'The crystal looks different, the stereogram has stayed the same.'),
         explanation: t('Ein Pol zeigt nur, wohin eine Fläche gerichtet ist, nicht, wie gross sie ist oder wie weit aussen sie liegt.', 'A pole only shows which way a face points, not how large it is or how far out it lies.'),
@@ -423,6 +436,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t('Und wenn die Oktaederflächen noch weiter nach aussen rücken?', 'And if the octahedron faces move out even further?'),
         guess: [t('Das Stereogramm bleibt gleich', 'The stereogram stays the same'), t('Acht Pole verschwinden', 'Eight poles disappear')], correct: 1,
+        start: '#m=forms&g=m-3m&ex=galena&dist=1,1.05,1&bare=1', compare: [t('Oktaeder klein', 'Small octahedron'), t('verschwunden', 'Gone')],
         action: { text: t('Oktaeder noch weiter aussen', 'Octahedron further out still'), hash: '#m=forms&g=m-3m&ex=galena&dist=1,1.2,1&bare=1' },
         observation: t('Die Oktaederflächen sind vom Kristall verschwunden, und mit ihnen ihre acht Pole.', 'The octahedron faces have disappeared from the crystal, and with them their eight poles.'),
         explanation: t('Die übrigen Flächen schneiden sich schon, bevor sie das Oktaeder erreichen.', 'The other faces already meet before they reach the octahedron.'),
@@ -438,7 +452,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
     id: 'quartz', mode: 'forms', chapter: 9, title: t('Quarz sieht hexagonal aus', 'Quartz looks hexagonal'),
     steps: [
       {
-        question: t('Im Stereogramm dieses Quarzkristalls liegen oben sechs Pole, um je 60° um <i>c</i> gegeneinander gedreht und alle gleich weit von der Mitte. Ist Quarz deshalb hexagonal?', 'In the stereogram of this quartz crystal, six poles lie above, each turned by 60° about <i>c</i> from the next and all at the same distance from the centre. Is quartz therefore hexagonal?'),
+        question: t('Im Stereogramm eines Quarzkristalls können oben sechs Pole liegen, um je 60° um <i>c</i> gegeneinander gedreht und alle gleich weit von der Mitte. Ist Quarz deshalb hexagonal?', 'In the stereogram of a quartz crystal, six poles can lie above, each turned by 60° about <i>c</i> from the next and all at the same distance from the centre. Is quartz therefore hexagonal?'),
         guess: YES_NO, correct: 1,
         action: { text: t('Quarz mit Prisma und zwei Rhomboedern zeigen', 'Show quartz with prism and two rhombohedra'), hash: '#m=forms&g=321&ex=quartz-right&dist=1,1.25,1.15,2,2' },
         observation: t('Das Symmetriegerüst hat in der Mitte eine 3-zählige Achse; die Punktgruppe ist 32.', 'The symmetry diagram has a threefold axis in the centre; the point group is 32.'),
@@ -457,6 +471,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Ein hexagonales Prisma mit der Fläche ${face(1, 1, 0)}. Wie heisst sie mit vier Indizes (<i>hkil</i>)?`, `A hexagonal prism with the face ${face(1, 1, 0)}. What is it called with four indices (<i>hkil</i>)?`),
         guess: [face(1, 1, 0, 0), face(1, 1, -2, 0), face(1, 1, 2, 0)], correct: 1,
+        start: '#m=forms&g=6/mmm&f=1,1,0&open=1', compare: [t('3 Indizes', '3 indices'), t('4 Indizes', '4 indices')],
         action: { text: t('Prisma mit vier Indizes zeigen', 'Show the prism with four indices'), hash: '#m=forms&g=6/mmm&f=1,1,0&hkil=1&open=1' },
         observation: t(`${face(1, 1, -2, 0)}. Alle sechs Prismenflächen haben dieselben Ziffern 1, 1 und 2 in verschiedener Reihenfolge.`, `${face(1, 1, -2, 0)}. All six prism faces have the same digits 1, 1 and 2 in different order.`),
         explanation: t('Der dritte Index folgt aus den beiden ersten: <i>i</i> = −(<i>h</i> + <i>k</i>), hier −2.', 'The third index follows from the first two: <i>i</i> = −(<i>h</i> + <i>k</i>), here −2.'),
@@ -487,6 +502,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t('Wie viele sind es, wenn der Pol auf einer Spiegelebene liegt?', 'How many are there if the pole lies on a mirror plane?'),
         guess: ['8', '4', '2'], correct: 1,
+        start: '#m=group&g=4mm', compare: [t('allgemeine Lage', 'General position'), t('auf <i>m</i>', 'On <i>m</i>')],
         action: { text: t('Pol auf eine Spiegelebene setzen', 'Put the pole on a mirror plane'), hash: '#m=group&g=4mm&az=0' },
         observation: t('4 Pole: Je zwei sind auf der Spiegelebene zusammengefallen.', '4 poles: every two have merged on the mirror plane.'),
         explanation: t('Die Spiegelung hält den Pol fest. Je zwei der 8 Operationen bringen ihn an dieselbe Stelle.', 'The reflection leaves the pole in place. Every two of the 8 operations take it to the same place.'),
@@ -495,6 +511,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t('Und auf der 4-zähligen Drehachse, in der Mitte des Stereogramms?', 'And on the fourfold rotation axis, in the centre of the stereogram?'),
         guess: ['4', '2', '1'], correct: 2,
+        start: '#m=group&g=4mm&az=0', compare: [t('auf <i>m</i>', 'On <i>m</i>'), t('auf der Achse', 'On the axis')],
         action: { text: t('Pol auf die Drehachse setzen', 'Put the pole on the rotation axis'), hash: '#m=group&g=4mm&rho=0' },
         observation: t('Ein einziger Pol: Alle 8 Operationen halten ihn fest.', 'A single pole: all 8 operations leave it in place.'),
         explanation: t(`Das ist die Form ${form(0, 0, 1)}, ein Pedion: eine einzelne Fläche.`, `This is the form ${form(0, 0, 1)}, a pedion: a single face.`),
@@ -544,6 +561,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       },
       {
         question: t('Dieselbe Pyramide mit einem Muster auf jeder Fläche, das die Flächensymmetrie zeigt.', 'The same pyramid with a pattern on every face that shows the face symmetry.'),
+        start: '#m=forms&g=4&f=1,1,1&ca=1&open=1', compare: [t('ohne Muster', 'Without pattern'), t('mit Muster', 'With pattern')],
         action: { text: t('Flächenmuster zeigen', 'Show the face pattern'), hash: '#m=forms&g=4&f=1,1,1&open=1&pattern=1&bare=1' },
         observation: t('Das Muster ist auf keiner Fläche spiegelsymmetrisch: Mit ihm bleibt nur die 4-zählige Achse.', 'The pattern is not mirror-symmetric on any face: with it only the fourfold axis remains.'),
       },
@@ -559,6 +577,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Die tetragonale Dipyramide ${form(1, 1, 1)} hat die Punktgruppe ${hm('4/mmm')}. Ändert sich die Punktgruppe, wenn <i>c</i>/<i>a</i> auf 2 wächst?`, `The tetragonal dipyramid ${form(1, 1, 1)} has the point group ${hm('4/mmm')}. Does the point group change when <i>c</i>/<i>a</i> grows to 2?`),
         guess: [t('nein, nur die Lage der Pole', 'no, only the position of the poles'), t('ja, sie wird orthorhombisch', 'yes, it becomes orthorhombic')], correct: 0,
+        start: '#m=forms&g=4/mmm&f=1,1,1&ca=1', compare: ['<i>c</i>/<i>a</i> = 1', '<i>c</i>/<i>a</i> = 2'],
         action: { text: '<i>c</i>/<i>a</i> = 2', hash: '#m=forms&g=4/mmm&f=1,1,1&ca=2' },
         observation: t(`Die Pole rücken zum Grundkreis; die Punktgruppe bleibt ${hm('4/mmm')}.`, `The poles move towards the primitive circle; the point group stays ${hm('4/mmm')}.`),
         explanation: t('Im tetragonalen System ist <i>c</i>/<i>a</i> frei: Eine Streckung entlang der 4-zähligen Achse nimmt keine Operation weg.', 'In the tetragonal system <i>c</i>/<i>a</i> is free: stretching along the fourfold axis takes no operation away.'),
@@ -567,6 +586,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Und wenn man den Kristall entlang ${axis(1, 0, 0)} streckt?`, `And if the crystal is stretched along ${axis(1, 0, 0)}?`),
         guess: [t(`${hm('4/mmm')} bleibt`, `${hm('4/mmm')} stays`), t(`es bleibt ${hm('mmm')}`, `${hm('mmm')} remains`), t(`es bleibt ${hm('4mm')}`, `${hm('4mm')} remains`)], correct: 1,
+        start: '#m=forms&g=4/mmm&f=1,1,1&ca=2', compare: [t('unverzerrt', 'Undistorted'), t(`entlang ${axis(1, 0, 0)} gestreckt`, `Stretched along ${axis(1, 0, 0)}`)],
         action: { text: t(`Entlang ${axis(1, 0, 0)} strecken`, `Stretch along ${axis(1, 0, 0)}`), hash: '#m=forms&g=4/mmm&f=1,1,1&ca=2&distort=100&factor=1.3' },
         observation: t(`Die 4-zählige Achse geht verloren; die Kenndaten nennen ${hm('mmm')}.`, `The fourfold axis is lost; the key data name ${hm('mmm')}.`),
         explanation: t('<i>a</i> und <i>b</i> sind jetzt verschieden lang, eine Drehung um 90° bringt den Kristall nicht mehr zur Deckung.', '<i>a</i> and <i>b</i> now differ in length, and a rotation by 90° no longer brings the crystal into coincidence.'),
@@ -575,6 +595,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Ein Würfel wird entlang der Raumdiagonalen ${axis(1, 1, 1)} gestreckt. Welche Punktgruppe bleibt?`, `A cube is stretched along the body diagonal ${axis(1, 1, 1)}. Which point group remains?`),
         guess: [hm('m-3m'), hm('-3m'), hm('4/mmm')], correct: 1,
+        start: '#m=forms&g=m-3m&f=1,0,0&proj=111', compare: [t('Würfel', 'Cube'), t(`entlang ${axis(1, 1, 1)} gestreckt`, `Stretched along ${axis(1, 1, 1)}`)],
         action: { text: t(`Würfel entlang ${axis(1, 1, 1)} strecken`, `Stretch the cube along ${axis(1, 1, 1)}`), hash: '#m=forms&g=m-3m&f=1,0,0&distort=111&factor=1.3&proj=111' },
         observation: t(`Der Würfel wird zum Rhomboeder; die Kenndaten nennen ${hm('-3m')}.`, `The cube becomes a rhombohedron; the key data name ${hm('-3m')}.`),
         explanation: t(`Von den vier ${hm('-3')}-Achsen bleibt nur die entlang der Streckrichtung, dazu die drei Spiegelebenen, die sie enthalten, und die drei 2-zähligen Achsen senkrecht zu ihr.`, `Of the four ${hm('-3')} axes only the one along the stretching direction remains, together with the three mirror planes that contain it and the three twofold axes perpendicular to it.`),
@@ -592,6 +613,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Bariumtitanat ist oberhalb von etwa 121 °C kubisch, ${hm('m-3m')}. Beim Abkühlen wird die Zelle entlang ${axis(0, 0, 1)} etwas länger, und die Punktgruppe ist dann ${hm('4mm')}. Genügt dafür die Streckung?`, `Above about 121 °C, barium titanate is cubic, ${hm('m-3m')}. On cooling, the cell becomes slightly longer along ${axis(0, 0, 1)}, and the point group is then ${hm('4mm')}. Is the stretching enough for that?`),
         guess: [t(`ja, es bleibt ${hm('4mm')}`, `yes, ${hm('4mm')} remains`), t(`nein, es bleibt ${hm('4/mmm')}`, `no, ${hm('4/mmm')} remains`)], correct: 1,
+        start: '#m=forms&g=m-3m&f=1,0,0', compare: [t('Würfel', 'Cube'), t(`entlang ${axis(0, 0, 1)} gestreckt`, `Stretched along ${axis(0, 0, 1)}`)],
         action: { text: t(`Würfel entlang ${axis(0, 0, 1)} strecken`, `Stretch the cube along ${axis(0, 0, 1)}`), hash: '#m=forms&g=m-3m&f=1,0,0&distort=001&factor=1.3' },
         observation: t(`Die Kenndaten nennen ${hm('4/mmm')}: Oben und unten sind noch gleichwertig. Die Streckung ist hier stark übertrieben.`, `The key data name ${hm('4/mmm')}: above and below are still equivalent. The stretching is strongly exaggerated here.`),
         explanation: t('Eine Streckung hat keinen Richtungssinn. Die Spiegelebene senkrecht zu ihr und das Inversionszentrum bleiben.', 'A stretching has no sense of direction. The mirror plane perpendicular to it and the inversion centre stay.'),
@@ -599,6 +621,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       },
       {
         question: t(`Zum Vergleich das Symmetriegerüst von ${hm('4mm')}.`, `For comparison, the symmetry diagram of ${hm('4mm')}.`),
+        start: '#m=group&g=4/mmm', compare: [hm('4/mmm'), hm('4mm')],
         action: { text: choose('4mm'), hash: '#m=group&g=4mm' },
         observation: t('Alle Pole liegen auf der oberen Halbkugel: Die beiden Enden der Achse sind nicht mehr gleichwertig.', 'All poles lie on the upper hemisphere: the two ends of the axis are no longer equivalent.'),
       },

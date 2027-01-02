@@ -315,7 +315,7 @@ export function setUpUnit(app: UnitApp) {
 
   // ------------------------------------------------------------------ Try: experiments
   /** The card of a unit, kept with the experiment that runs in it until the unit is left. */
-  type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void };
+  type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void, resume: () => void };
   const cards = new Map<number, Card>();
 
   async function cardOf(n: number): Promise<Card> {
@@ -327,7 +327,8 @@ export function setUpUnit(app: UnitApp) {
     // without their mode: all experiments of the unit are there, whatever the drawing shows; the steps set the mode
     const own = EXPERIMENTS.filter((x) => unitOfExperiment(x.id) === n).map((x) => ({ ...x, mode: undefined }));
     const card = walkthroughCard(el, own, {
-      applyTo: (hash) => { enlarge(false); app.applyTo(hash); },
+      // an experiment sets the drawing: the first figure of the unit, still to come with the notes, must not replace it
+      applyTo: (hash) => { startImage = false; enlarge(false); app.applyTo(hash); },
       urlState: app.address,
       notesUrl: (anchor) => `${t('notes.de.html', 'notes.html')}#${anchor}`,
       storage: EXPERIMENT_PROGRESS,
@@ -348,14 +349,15 @@ export function setUpUnit(app: UnitApp) {
       const now = document.activeElement;
       if (now && now !== el && el.contains(now)) now.scrollIntoView({ block: 'nearest' });
     });
-    cards.set(n, { el, startIt: card.startIt });
+    cards.set(n, { el, startIt: card.startIt, resume: card.resume });
     return cards.get(n)!;
   }
 
   /** The experiments of the unit; with an id that one starts. */
   async function tryOut(id?: string) {
     const n = app.state().unit;
-    if (!cards.has(n)) content.innerHTML = `<p class="e-empty">${t('Experimente werden geladen …', 'Loading experiments …')}</p>`;
+    const kept = cards.has(n);
+    if (!kept) content.innerHTML = `<p class="e-empty">${t('Experimente werden geladen …', 'Loading experiments …')}</p>`;
     let card: Card;
     try {
       card = await cardOf(n);
@@ -367,6 +369,8 @@ export function setUpUnit(app: UnitApp) {
     content.replaceChildren(card.el);
     content.scrollTop = 0;
     if (id) card.startIt(id);
+    // back on a card left earlier: an open step takes its start again, the drawing may show something else by now
+    else if (kept) card.resume();
   }
 
   // ------------------------------------------------------------------ Test: questions
