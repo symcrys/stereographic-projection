@@ -13,7 +13,7 @@ Part of a family of learning apps with a shared basis, [app-kit](https://github.
 
 The current state of `main`, which may be ahead of the released app, is at [test.symcrys.org/stereographic-projection/](https://test.symcrys.org/stereographic-projection/).
 
-![A galena crystal of cube, octahedron and rhombic dodecahedron: stereogram with the face poles and their indices at the left, the crystal inside its sphere beside it, the key data at the right](docs/screenshot.png)
+![A galena crystal of cube, octahedron and rhomb-dodecahedron: stereogram with the face poles and their indices at the left, the crystal inside its sphere beside it, the key data at the right](docs/screenshot.png)
 
 ## Features
 
@@ -28,8 +28,8 @@ Two areas, chosen in the header: **Explore** (the drawings and everything around
 
 - **All 32 point groups**, chosen by crystal system or with ‹ and ›; eight of them in two settings (such as unique axis *b* or *c*).
 - **Starting pole** with all its images, draggable in the stereogram and with sliders for ρ and φ. Near a symmetry element it snaps in; the key data then name position, site symmetry and multiplicity.
-- **Symmetry elements** with the symbols of the International Tables, coloured by viewing direction on request. The list by viewing direction can pick out the elements of one direction in both drawings.
-- **Key data:** symbols, order, Laue class and properties, the symmetry operations by direction, and the general and special positions with their face forms, each with a link to the form.
+- **Symmetry elements** with the symbols of the International Tables, coloured by viewing direction on request.
+- **Key data:** symbols, order, Laue class and properties, the symmetry operations by direction, with a button that picks out the elements of a direction in both drawings, and the general and special positions with their face forms, each with a link to the form.
 - **Asymmetric face unit** on the stereogram and on the sphere; **Wulff net**; sphere, equator plane and projection rays in 3D.
 
 ### Crystal forms
@@ -60,15 +60,17 @@ A crystal is measured with three tools. **“Zone”** finds the zone of two fac
 - **Export** (“Share” menu): the stereogram as SVG or PNG or to the clipboard, the 3D construction as PNG; “Copy link” creates a link to exactly the current view. Not on the phone.
 - **Help:** tooltips, explanations behind the ⓘ and the [help page](https://symcrys.org/stereographic-projection/help.html) with numbered pictures of the controls, instructions, experiments and typical questions.
 
-### Learn, notes and quiz
+### Learn, notes, quiz and help
 
 <table>
-<tr><td width="33%"><img src="docs/readme/learn.png" alt="Unit of “Learn” with drawings, key data and the reading text at the right"></td><td width="33%"><img src="docs/readme/notes.png" alt="Notes with table of contents and a figure"></td><td width="33%"><img src="docs/readme/quiz.png" alt="Start page of the quiz with levels and chapters"></td></tr>
-<tr><td>A unit of “Learn”</td><td>Notes for reference</td><td>Quiz in three levels</td></tr>
+<tr><td width="50%"><img src="docs/readme/learn.png" alt="Unit of “Learn” with drawings, key data and the reading text at the right"></td><td width="50%"><img src="docs/readme/notes.png" alt="Notes with table of contents and the figure of the projection"></td></tr>
+<tr><td>A unit of “Learn”</td><td>Notes for reference</td></tr>
+<tr><td><img src="docs/readme/quiz.png" alt="Start page of the quiz with levels and chapters"></td><td><img src="docs/readme/help.png" alt="Help page with a numbered picture of the stereogram"></td></tr>
+<tr><td>Quiz in three levels</td><td>Help page</td></tr>
 </table>
 
-- **Learn:** 22 units by the chapters of the notes, with the progress of their questions. A unit shows its text beside the drawings in three steps: **Read**, **Try** (28 experiments in all: guess, set the drawing with a button, compare, and read the background) and **Test** (at most five questions per level and round).
-- **[Notes](https://symcrys.org/stereographic-projection/notes.html)** in eleven chapters, from crystal faces and indices to distortions that change the symmetry, with 130 figures drawn by the code of the app, most of them with a link into the app.
+- **Learn:** 22 units by the chapters of the notes, with the progress of their questions. A unit shows its text beside the drawings in three steps: **Read**, **Try** (28 experiments in all, most of them: guess, set the drawing with a button, compare, and read the background) and **Test** (at most five questions per level and round).
+- **[Notes](https://symcrys.org/stereographic-projection/notes.html)** in eleven chapters, from crystal faces and indices to distortions that change the symmetry, with 130 figures, nearly all drawn by the code of the app and most of them with a link into it.
 - **[Quiz](https://symcrys.org/stereographic-projection/quiz.html)** on three levels (1 basics, 2 application, 3 in depth): 183 questions written by hand and 214 generated from the data of the point groups and forms, with pictures from the app, an explanation and links into notes and app.
 
 Progress stays in the browser.
@@ -161,6 +163,8 @@ The state is readable in the address. Link addresses are an interface (notes, qu
 The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
 not lose them.
 
+`index.html?experiment=<id>` starts an experiment in its unit; on a phone it leads to the reading text of the unit in the notes.
+
 The quiz: `quiz.html?ch=<1…11>&level=<1…3>` chooses a chapter and a level. In the browser it keeps
 `stereographic-projection-quiz-v1` (progress), `-draft` and `-run`. The progress of the experiments is in
 `stereographic-projection-experiments`. The ids of the experiments and units are part of addresses and storage.
@@ -192,6 +196,9 @@ npm run readme-images   # new pictures for this README and the preview picture (
 | `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits, lattices, crystal forms |
 | `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
 | `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
+| `src/zones.ts`, `src/measure.ts` | the zones of a crystal; the tools of the mode “Zones” and their results |
+| `src/face-unit.ts` | the asymmetric face unit of a point group |
+| `src/vectors.ts` | vectors and matrices of the crystal frame |
 | `src/state.ts` | the state, its link address and browser storage |
 | `src/learn.ts`, `src/unit.ts`, `src/units.ts` | “Learn”: the start page; the view of one unit; the units and their progress |
 | `src/experiments.ts`, `src/experiments-generated.ts` | the experiments of the units; those with changing tasks |
@@ -202,14 +209,14 @@ npm run readme-images   # new pictures for this README and the preview picture (
 | `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; what the app adds to the shared menus and the shared frame (`@symcrys/app-kit`); the sheet “View” of a phone |
 | `src/phone-redirect.ts`, `src/phone-scope.ts` | a phone: links to units lead to the notes; the help page without what a phone does not have |
 | `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
-| `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
+| `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
 | `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |
 | `quiz.html`, `css/quiz.css`, `src/quiz.ts` | the quiz page; its logic is in `@symcrys/app-kit` |
 | `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-chapters.ts` | the questions written by hand (their pictures are link addresses of the app), the generators of questions, the chapters |
 | `src/quiz-image.ts`, `src/quiz-drawing.ts` | the picture of a question: a stereogram, or with “3d” before the link address a fixed drawing in space |
 | `src/notes.ts`, `src/figures.ts` | the figures of the notes: a link address of the app (`data-app`) and what is drawn on top of it |
 | `src/content3d.ts` | what the 3D construction shows for a state, used by app and notes |
-| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | the pictures of this README and the preview picture of shared links (`public/icons/preview.png`), each a view of the app; renewed with `npm run readme-images` |
+| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | the pictures of this README, each a view of the app, and the preview picture of shared links (`public/icons/preview.png`, the same as `docs/social-preview.png` for GitHub); renewed with `npm run readme-images` |
 | `src/version.ts`, `sw.ts` | version number; service worker for offline use (the list of files is written by the build) |
 | `tests/` | automatic tests (Node, without a test library) |
 | `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
@@ -226,7 +233,7 @@ Checked are, among other things, the 32 point groups and their operations, every
 
 The app follows [Semantic Versioning](https://semver.org/); changes are listed in the [CHANGELOG](CHANGELOG.md). Every change goes through a branch and a pull request into `main`. The live site changes only with a release:
 
-1. Release pull request: raise the version in `src/version.ts`, `package.json` (then `npm install`, so that `package-lock.json` follows) and `CITATION.cff` (with `date-released`); in `CHANGELOG.md` move the entries under `## [Unreleased]` under a new heading `## [x.y.z] - YYYY-MM-DD` and add the links at the end.
+1. Release pull request: raise the version in `src/version.ts`, `package.json` (then `npm install`, so that `package-lock.json` follows) and `CITATION.cff` (with `date-released`); in `CHANGELOG.md` move the entries under `## [Unreleased]` under a new heading `## [x.y.z] - YYYY-MM-DD` and add the links at the end. Both workflows below check that these agree.
 2. After the merge, set the tag `vX.Y.Z` on the latest state of `main`, on the command line or on GitHub under **Releases**, **Draft a new release**.
 
 The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog, and `deploy.yml` checks the state and, after approval, publishes it at symcrys.org/stereographic-projection/ ([`docs/cloudflare.md`](docs/cloudflare.md#live-site)).

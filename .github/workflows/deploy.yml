@@ -12,10 +12,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: production
-  cancel-in-progress: false
-
 jobs:
   # Built without access to the keys
   build:
@@ -27,7 +23,7 @@ jobs:
           persist-credentials: false
       # Also on a manual start only from a release tag that matches src/version.ts (otherwise an unpublished state would
       # carry the same offline cache version).
-      - name: Validate tag against src/version.ts
+      - name: Validate tag against version, changelog and citation
         run: |
           if [[ "${GITHUB_REF_TYPE}" != "tag" || ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Publishing only from a tag vX.Y.Z (here: ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME})."
@@ -36,6 +32,10 @@ jobs:
           APP=$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" src/version.ts)
           if [ "v${APP}" != "${GITHUB_REF_NAME}" ]; then
             echo "::error::Tag ${GITHUB_REF_NAME} does not match src/version.ts (${APP})."
+            exit 1
+          fi
+          if ! grep -qE "^## \[${APP//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || ! grep -qx "version: ${APP}" CITATION.cff; then
+            echo "::error::CHANGELOG.md or CITATION.cff has no entry for ${APP}."
             exit 1
           fi
       - name: Set up Node
@@ -60,6 +60,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
+    concurrency:
+      group: production
+      cancel-in-progress: false
     environment:
       name: production
       url: https://symcrys.org/stereographic-projection/

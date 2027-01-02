@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
-- A preview picture, title and description in the language of the page for shared links; a symbol for browsers without SVG
+- A preview picture, title and description for shared links; a symbol for browsers without SVG
   icons. Every release tag publishes the app at symcrys.org/stereographic-projection/.
 - The source of the lattice constants of quartz in the notes and at the example crystals.
 - Experiments: the step “Try” of each unit, 28 in all. Guess first, set the drawing with a button, compare (where a

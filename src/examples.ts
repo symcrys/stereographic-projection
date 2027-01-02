@@ -2,7 +2,7 @@
 // without DOM; texts are pairs of German and English.
 //
 // The distances of the forms give the habit. They are chosen after the figures, not measured; forms and lattices are
-// documented unless a comment says otherwise. The app names the books of an example without pages; where exactly a
+// documented unless a comment says otherwise. The app names the literature of an example without the page of a value; where exactly a
 // value or a figure stands is noted here, above the example.
 
 import type { GroupId, LatticeParams } from './core.ts';
@@ -36,8 +36,8 @@ export const REFERENCES = {
   ],
   webmineral: ['D. Barthelmy: Mineralogy Database (webmineral.com).', 'D. Barthelmy: Mineralogy Database (webmineral.com).'],
   kihara: [
-    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), Gitterkonstanten des Quarzes nach American Mineralogist Crystal Structure Database.',
-    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), lattice constants of quartz after American Mineralogist Crystal Structure Database.',
+    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), Gitterkonstanten des Quarzes nach der American Mineralogist Crystal Structure Database.',
+    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), lattice constants of quartz after the American Mineralogist Crystal Structure Database.',
   ],
 } as const satisfies Record<string, Text>;
 
