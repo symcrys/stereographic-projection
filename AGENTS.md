@@ -23,8 +23,10 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - The maintainer approves the subject matter of script and quiz.
 - Every statement about the subject has a source (section, page or figure). No figures from books or
   slides.
-- What users see calls references “Further reading” (script) and “Read more” (quiz); “source” stands only
-  where something is taken over, such as a value or a quotation.
+- What users see calls references “Further reading” / “Weiterführende Literatur” (script) and “Read more” /
+  “Zum Nachlesen” (quiz). “Source” / “Quelle” stands only where something is taken over, such as a value or a
+  quotation; in the script such entries and own calculations stand under “Data and calculations” / “Daten und
+  Berechnungen”.
 - Static app: no data to third parties, no external fonts or scripts.
 - `symcrys` (npm package, pinned version) is used only through `src/core.ts`. What it can calculate is
   not calculated in the app; what it lacks becomes an issue there.

@@ -180,7 +180,7 @@ export const DIAGRAM: Gen = {
       answerNotes: [null, ...wrong.map((x) => difference(g, x, hmHTML(x.symbol)))],
       explanation: t(`Das Gerüst enthält ${elementsText(g)} (Kristallsystem ${SYSTEM[g.system]}).`, `The diagram contains ${elementsText(g)} (crystal system: ${SYSTEM[g.system]}).`) + symbolText(g),
       notes: 'elemente', app: diagramLink(g.id),
-      source: t('Borchardt-Ott & Sowa (2018), Abb. 7.8–7.13 und Aufg. 9.9 (S. 180), Vorlage der Frage', 'Borchardt-Ott & Sowa (2018), Figs. 7.8–7.13 and Exercise 9.9 (p. 180), model for the question'),
+      source: t('Borchardt-Ott & Sowa (2018), Abb. 7.8–7.13; die Frage folgt Aufg. 9.9 (S. 180)', 'Borchardt-Ott & Sowa (2018), Figs. 7.8–7.13; the question is based on Exercise 9.9 (p. 180)'),
     };
   },
 };

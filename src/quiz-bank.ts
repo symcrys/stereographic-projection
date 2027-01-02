@@ -317,7 +317,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Der Bogen zwischen zwei Flächenpolen auf der Kugel ist der Winkel zwischen den Flächennormalen; Differenzen von φ oder ρ geben ihn im Allgemeinen nicht an. Kubisch sind a, b und c gleichwertig. (111) liegt symmetrisch zu allen drei Achsen und bildet deshalb mit (100) denselben Winkel wie mit (001), also ρ = 54,74°.', 'The arc between two face poles on the sphere is the angle between the face normals; differences of φ or ρ do not give it in general. In the cubic system a, b and c are equivalent. (111) lies symmetrically to all three axes and therefore makes the same angle with (100) as with (001), that is ρ = 54.74°.'),
     notes: 'umkugel', app: '#m=zones&g=m-3m&ex=galena&tool=angle&sel=1,1,1;1,0,0',
-    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.13, Tab. 5.2 (S. 63–64); Skript Kap. 2 (Umkugel und Flächenpole)', 'Borchardt-Ott & Sowa (2018), Exercise 5.13, Table 5.2 (pp. 63–64); Notes Ch. 2 (Projection sphere and face poles)'),
+    source: t('Skript Kap. 2 (Umkugel und Flächenpole); Quelle der Werte: Borchardt-Ott & Sowa (2018), Aufg. 5.13, Tab. 5.2 (S. 63–64)', 'Notes Ch. 2 (Projection sphere and face poles); source of the values: Borchardt-Ott & Sowa (2018), Exercise 5.13, Table 5.2 (pp. 63–64)'),
     status: 'reviewed',
   },
   {
@@ -450,7 +450,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Jede Fläche der Zone enthält die Zonenachse. Ihre Normale steht deshalb senkrecht auf der Zonenachse, und alle diese Normalen liegen in einer Ebene senkrecht zur Zonenachse.', 'Every face of the zone contains the zone axis. Its normal is therefore perpendicular to the zone axis, and all these normals lie in a plane perpendicular to the zone axis.'),
     notes: 'zone', app: '#m=zones&g=m-3m&ex=galena&zone=0,0,1&zones=0,0,1&allhkl=1',
-    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.10 (S. 61) mit Lösung (S. 376), Vorlage der Frage', 'Borchardt-Ott & Sowa (2018), Exercise 5.10 (p. 61) with solution (p. 376), model for the question'),
+    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.10 (S. 61) mit Lösung (S. 376); die Frage folgt dieser Aufgabe', 'Borchardt-Ott & Sowa (2018), Exercise 5.10 (p. 61) with solution (p. 376); the question is based on this exercise'),
     status: 'reviewed',
   },
   {
@@ -830,7 +830,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Die vier Prismenflächen stehen senkrecht auf der Projektionsebene: Ihre Pole liegen auf dem Grundkreis, je 90° voneinander entfernt. Die beiden Pinakoidflächen liegen parallel zur Projektionsebene; ihre Pole fallen im Mittelpunkt zusammen (● im ○).', 'The four prism faces are perpendicular to the projection plane: their poles lie on the primitive circle, 90° apart. The two faces of the pinacoid are parallel to the projection plane; their poles coincide in the centre (● in ○).'),
     notes: 'form', app: '#m=forms&g=4/mmm&f=1,0,0&elements=0&open=0',
-    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42–43 (Abb. 5.13a) und Aufg. 5.3 (S. 59), Vorlage der Frage', 'Borchardt-Ott & Sowa (2018), Sect. 5.4, pp. 42–43 (Fig. 5.13a) and Exercise 5.3 (p. 59), model for the question'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42–43 (Abb. 5.13a); die Frage folgt Aufg. 5.3 (S. 59)', 'Borchardt-Ott & Sowa (2018), Sect. 5.4, pp. 42–43 (Fig. 5.13a); the question is based on Exercise 5.3 (p. 59)'),
     status: 'reviewed',
   },
   {
@@ -853,7 +853,7 @@ export const BANK: Question[] = [
     ],
     explanation: t('Sechs gleich stark geneigte Flächen der oberen Halbkugel ergeben sechs Pole (●) im gleichen Abstand vom Grundkreis, je 60° auseinander: eine hexagonale Pyramide. Der Kreis ○ in der Mitte ist das Pedion, die Grundfläche, die nach unten zeigt.', 'Six equally inclined faces of the upper hemisphere give six poles (●) at the same distance from the primitive circle, 60° apart: a hexagonal pyramid. The circle ○ in the centre is the pedion, the base, which points downwards.'),
     notes: 'form', app: '#m=forms&g=6mm&f=1,0,1&elements=0&open=0',
-    source: t('Borchardt-Ott & Sowa (2018), Aufg. 5.5 (S. 60) mit Lösung (S. 376), Vorlage der Frage; Abschn. 5.4, S. 42–43 (Abb. 5.13b)', 'Borchardt-Ott & Sowa (2018), Exercise 5.5 (p. 60) with solution (p. 376), model for the question; Sect. 5.4, pp. 42–43 (Fig. 5.13b)'),
+    source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4, S. 42–43 (Abb. 5.13b); die Frage folgt Aufg. 5.5 (S. 60) mit Lösung (S. 376)', 'Borchardt-Ott & Sowa (2018), Sect. 5.4, pp. 42–43 (Fig. 5.13b); the question is based on Exercise 5.5 (p. 60) with solution (p. 376)'),
     status: 'reviewed',
   },
   {

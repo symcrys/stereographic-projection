@@ -22,7 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   forbids (Neumann's principle, piezoelectricity).
 - Quiz (`quiz.html`) on the learning objectives of the notes: 183 questions written by hand and 214 generated from
   the data of the groups and forms (read a symmetry diagram, match drawings in space and stereograms, number of faces,
-  face symmetry), on three levels, with pictures drawn by the app, explanation, references to read more and link into notes and app after each answer. Progress stays in the browser. Each
+  face symmetry), on three levels, with pictures drawn by the app, explanation, references for further reading and link into notes and app after each answer. Progress stays in the browser. Each
   chapter of the notes links to its questions.
 - Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zones with all chosen
   ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
