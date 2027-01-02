@@ -78,6 +78,7 @@
               <li><a href="#kurz">Full and short symbol</a></li>
               <li><a href="#aufstellung-pg">Two settings of the same point group</a></li>
               <li><a href="#eigenschaften">What the point group tells about the crystal</a></li>
+              <li><a href="#erlaubt">What the symmetry allows and what it forbids</a></li>
             </ol>
           </li>
           <li><a href="#formen"><span class="no">6</span>Crystal forms in the stereogram</a>
@@ -877,6 +878,7 @@
         <ul>
           <li>to distinguish two settings of the same point group, e.g. 321 and 312</li>
           <li>to read from the symmetry diagram whether a point group is centrosymmetric, enantiomorphous or polar, and to give its Laue class</li>
+          <li>to justify by the symmetry why a physical property is possible or forbidden</li>
         </ul>
       </div>
 
@@ -995,7 +997,7 @@
 
       <section id="eigenschaften" data-level="advanced">
         <h3>What the point group tells about the crystal</h3>
-        <p>Five properties of a point group can be read from its symmetry diagram: Laue class, centrosymmetric, enantiomorphous, polar and piezoelectric. Each says something about what a crystal of this point group can show; the key data of the app give the first four. Fig. 5.8 shows three point groups with the same Laue class, the poles coloured by handedness (chapter 3).</p>
+        <p>Four properties of a point group can be read from its symmetry diagram: Laue class, centrosymmetric, enantiomorphous and polar. Each says something about what a crystal of this point group can show; the key data of the app give them. Fig. 5.8 shows three point groups with the same Laue class, the poles coloured by handedness (chapter 3).</p>
         <div class="fig-row fig-row3">
           <figure class="fig-card" data-kind="stereo" data-app="#m=group&amp;g=4/mmm&amp;hands=1" data-alt="4/mmm, poles coloured by handedness">
             <div class="fig-art"></div>
@@ -1015,9 +1017,8 @@
           <li>Adding the inversion to a point group gives a centrosymmetric point group, its <span class="term">Laue class</span>. 422, 4<i>mm</i>, <span class="ov">4</span>2<i>m</i> and 4/<i>mmm</i> belong to the Laue class 4/<i>mmm</i>. In this way the 32 point groups are distributed over 11 Laue classes (table). This matters for measurements that do not detect an inversion centre: the diffraction of X-rays usually gives a centrosymmetric diffraction pattern, whether the crystal is centrosymmetric or not. It therefore as a rule only shows the Laue class.</li>
           <li>A point group is called <span class="term">enantiomorphous</span> or <span class="term">chiral</span> if it contains only rotations, that is only operations of the first kind (chapter 3). Both words mean the same; for crystals “enantiomorphous” is usual in crystallography, “chiral” above all in chemistry. The 11 enantiomorphous point groups are 1, 2, 3, 4, 6, 222, 32, 422, 622, 23 and 432; Borchardt-Ott lists the point group 1 separately as <i>asymmetric</i> but counts it among the 11 enantiomorphous point groups. A crystal of such a point group and its mirror image cannot be brought into coincidence by any rotation; it can exist in a left-handed and a right-handed version, like left and right quartz (point group 32). In the stereogram all poles of an orbit are blue (Fig. 5.8b). Such crystals can be optically active: they rotate the plane of polarised light; the left and right versions rotate it by the same amount in opposite directions. Conversely, optical activity does not yet reveal enantiomorphism: it is also possible in the point groups <i>m</i>, <i>mm</i>2, <span class="ov">4</span> and <span class="ov">4</span>2<i>m</i>, which contain reflections or rotoinversions. For space groups, incidentally, the terms are used more narrowly; this belongs to structural crystallography, for instance with the enantiomorphous screw axes 3₁ and 3₂ (Borchardt-Ott &amp; Sowa, Sect. 10.1).</li>
           <li>A point group is called <span class="term">polar</span> if all operations leave a direction together with its sense fixed: an arrow along this direction remains the same arrow. In 4<i>mm</i> this is <i>c</i>; no operation takes a pole from top to bottom (Fig. 5.8c). Different forms can therefore occur at the top and bottom of the crystal, as in tourmaline (3<i>m</i>). Only in polar point groups can a crystal have a permanent electric dipole moment. If the temperature changes, the dipole moment changes, and the two ends become oppositely charged; this is called <span class="term">pyroelectricity</span>. The 10 polar point groups are 1, 2, 3, 4, 6, <i>m</i>, <i>mm</i>2, 3<i>m</i>, 4<i>mm</i> and 6<i>mm</i>. In 1 every direction is polar, in <i>m</i> every direction in the mirror plane.</li>
-          <li>A crystal is called <span class="term">piezoelectric</span> if pressure or tension produce electric charges in it; conversely, an applied voltage deforms it. This is possible in all point groups without an inversion centre except 432, that is in 20 of the 32. In a centrosymmetric crystal it is impossible, because the inversion reverses every arrow. Quartz is piezoelectric: a quartz plate perpendicular to an <i>a</i> axis becomes oppositely charged under pressure. The quartz watch is based on this.</li>
         </ul>
-        <p>Polar in the sense of the key data is more than a direction and its opposite being different. In quartz this already holds for the 2-fold axes; Borchardt-Ott calls such axes <i>polar axes</i>. But there are three equivalent ones, and none of them is left fixed by all operations. The point group 32 is therefore not polar: quartz is piezoelectric but not pyroelectric.</p>
+        <p>Polar in the sense of the key data is more than a direction and its opposite being different. In quartz this already holds for the 2-fold axes; Borchardt-Ott calls such axes <i>polar axes</i>. But there are three equivalent ones, and none of them is left fixed by all operations. The point group 32 is therefore not polar.</p>
         <p>The properties are connected. A centrosymmetric point group is neither enantiomorphous nor polar: the inversion is an operation of the second kind, and it reverses every arrow. Enantiomorphous and polar at the same time are the five point groups 1, 2, 3, 4 and 6, which contain only rotations about a single axis (in 1 only the identity). Of the 21 point groups without an inversion centre, five remain that are neither enantiomorphous nor polar: <span class="ov">4</span>, <span class="ov">4</span>2<i>m</i>, <span class="ov">6</span>, <span class="ov">6</span><i>m</i>2 and <span class="ov">4</span>3<i>m</i>. Each of them contains a rotoinversion axis <span class="ov">4</span> or <span class="ov">6</span>. The table shows all these cases at a glance.</p>
         <div class="tabwrap">
           <table class="tab">
@@ -1037,7 +1038,7 @@
             </tbody>
           </table>
         </div>
-        <p class="fig-note">The 11 Laue classes are the 11 centrosymmetric point groups. The right-hand column contains the other 21 point groups, which have no inversion centre; e: enantiomorphous, p: polar. All point groups in the right-hand column except 432 are piezoelectric.</p>
+        <p class="fig-note">The 11 Laue classes are the 11 centrosymmetric point groups. The right-hand column contains the other 21 point groups, which have no inversion centre; e: enantiomorphous, p: polar.</p>
         <p>A polar point group can also be recognised by its crystal forms. A pedion consists of a single face, like the base of the pyramid in Fig. 6.2; no operation of the point group may take it to another face. All operations therefore keep the face normal together with its sense fixed, and that is exactly what polar means. A pedion therefore exists only in the 10 polar point groups, and its face symmetry is the whole point group: in 4<i>mm</i> the pedion (001) arises when the poles of a tetragonal pyramid {<i>hhl</i>} move on their mirror planes to the 4-fold axis; it has the face symmetry 4<i>mm</i> (Borchardt-Ott, Sect. 9.2.1). In 1 every face is a pedion, in <i>m</i> every face whose pole lies on the mirror plane. Chapter 10 traces the same back to a general rule: the number of faces is the order of the point group divided by the order of the face symmetry; for a single face the two must be equal.</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="3d" data-view="oblique" data-labels="off" data-app="#m=forms&amp;g=4&amp;f=0,0,1&amp;elements=0&amp;pattern=1&amp;rays=0&amp;normals=0" data-alt="Pedion of the point group 4 with face pattern, closed by a grey tetragonal pyramid">
@@ -1056,6 +1057,14 @@
         </div>
       </section>
 
+      <section id="erlaubt" data-level="advanced">
+        <h3>What the symmetry allows and what it forbids</h3>
+        <p>The point group determines not only which forms occur on a crystal, but also which physical properties it can have. After a symmetry operation the crystal cannot be distinguished from before. So the operation may not change any of its properties either; this is <span class="term">Neumann’s principle</span>. Whatever even one of the operations would change is forbidden. One example is the permanent dipole moment of the previous section: it is an arrow, and only in the 10 polar point groups is there an arrow that all operations leave fixed.</p>
+        <p>A second example is <span class="term">piezoelectricity</span>: pressure or tension produces electric charges in a crystal; conversely, an applied voltage deforms it. If a centrosymmetric crystal is compressed from two sides, its inversion centre is preserved, because the pressure acts equally on both sides. But the inversion would interchange opposite charges on the two sides. Piezoelectricity is therefore forbidden in all 11 centrosymmetric point groups. In the other 21 it is possible, except in 432, whose symmetry is too high for it.</p>
+        <p>Quartz is piezoelectric although its point group 32 is not polar. A quartz plate perpendicular to an <i>a</i> axis becomes oppositely charged on its two faces under pressure. The pressure singles out this one of the three <i>a</i> axes, and of the operations only those remain that leave the pressure unchanged too: the identity and the 2-fold rotation about this axis. The compressed crystal thus only has the point group 2, and this one is polar. Without pressure the three <i>a</i> axes are equivalent, and a dipole moment is not possible: quartz is piezoelectric but not pyroelectric. The quartz watch is based on the converse effect: an alternating voltage makes the quartz oscillate.</p>
+        <p>The symmetry only says whether a property is possible, not how large it is. If the point group changes, what is possible changes too. Chapter 11 shows this with <a href="#batio3">barium titanate</a>: only when it loses its inversion centre on cooling can it be pyro-, piezo- and ferroelectric.</p>
+      </section>
+
       <div class="box together">
         <h4>Summary</h4>
         <ul>
@@ -1066,8 +1075,9 @@
         <h5>In depth</h5>
         <ul>
           <li>Five point groups have two settings, which differ by a rotation about the principal axis (321 and 312, 3<i>m</i>1 and 31<i>m</i>, …). For the same indices they give different forms.</li>
-          <li>Centrosymmetric: contains <span class="ov">1</span>. Laue class: point group with the inversion added, 11 classes. Enantiomorphous (chiral): rotations only, left and right version possible. Polar: a direction is preserved together with its sense, pyroelectricity possible. Piezoelectric: all point groups without <span class="ov">1</span> except 432.</li>
+          <li>Centrosymmetric: contains <span class="ov">1</span>. Laue class: point group with the inversion added, 11 classes. Enantiomorphous (chiral): rotations only, left and right version possible. Polar: a direction is preserved together with its sense, pyroelectricity possible.</li>
           <li>Enantiomorphous and polar at the same time are 1, 2, 3, 4 and 6; a centrosymmetric point group is neither. A pedion exists only in the 10 polar point groups; its face symmetry is the whole point group.</li>
+          <li>Neumann’s principle: no operation of the point group may change a property of the crystal. Piezoelectricity is therefore forbidden in all point groups with <span class="ov">1</span>; without <span class="ov">1</span> it is possible except in 432.</li>
         </ul>
       </div>
       <div class="sources">
@@ -1077,7 +1087,8 @@
           <li>International Tables for Crystallography, Vol. A (2006), Part 2 (symmetry directions of the lattices), Sect. 2.2.16.2 (monoclinic settings <i>unique axis b</i> and <i>c</i>, standard <i>b</i>; earlier names “1st/2nd setting”).</li>
           <li>W. Kleber, J. Bohm, D. Klimm, M. Mühlberg, B. Winkler, <i>Einführung in die Kristallographie</i>, 20th ed., De Gruyter, Berlin/Boston (2020), Sects. 1.6 (enantiomorphism only in crystal classes with rotations exclusively, p. 60), 5.5.8 (“Enantiomorphie (Chiralität, ‚Händigkeit‘)”, p. 412).</li>
           <li>International Tables for Crystallography, Vol. A (2006), Sect. 10.2.1.1 (H. Klapper, Th. Hahn: enantiomorphism and chirality denote the same restriction, no operations of the second kind; for crystals “enantiomorphism” is preferred; 11 crystal classes, p. 804), Tab. 10.1.2.2 (<i>pedion or monohedron</i>, multiplicity 1, only in 1, 2, <i>m</i>, <i>mm</i>2, 4, 4<i>mm</i>, 3, 3<i>m</i>, 6 and 6<i>mm</i>).</li>
-          <li>Borchardt-Ott &amp; Sowa (2018), Sects. 9.2.1 (pedion {001} in 4<i>mm</i> with the face symmetry 4<i>mm</i>, p. 144), 9.4 (polar rotation axes, p. 164), 9.5 (enantiomorphism, “enantiomorph (chiral)”, list of point groups, 1 listed separately as asymmetric, p. 169), 9.6.1.2 (the 11 enantiomorphous point groups, p. 170), 9.6.1–9.6.3 (optical activity, piezo- and pyroelectricity, quartz plate Fig. 9.21, tourmaline, pp. 169–171), 10.1 (enantiomorphous screw axes, p. 203).</li>
+          <li>Borchardt-Ott &amp; Sowa (2018), Sects. 9.2.1 (pedion {001} in 4<i>mm</i> with the face symmetry 4<i>mm</i>, p. 144), 9.4 (polar rotation axes, p. 164), 9.5 (enantiomorphism, “enantiomorph (chiral)”, list of point groups, 1 listed separately as asymmetric, p. 169), 9.6.1.2 (the 11 enantiomorphous point groups, p. 170), 9.6.1–9.6.3 (optical activity, piezo- and pyroelectricity, quartz plate Fig. 9.21, tourmaline, pp. 169–172), 10.1 (enantiomorphous screw axes, p. 203).</li>
+          <li>R. E. Newnham, <i>Properties of Materials: Anisotropy, Symmetry, Structure</i>, Oxford University Press (2005), Sects. 5.5–5.6 (Neumann’s principle, quartz, pp. 34–35).</li>
           <li>D. Schwarzenbach, <i>Kristallographie</i>, Springer, Berlin (2001), Sects. 2.5.3 (rotation groups describe chiral or enantiomorphous objects, p. 49), 2.5.7 (Laue classes, Friedel’s law, pp. 60–61), 2.5.9 (international symbols, settings 121 and 112, 3<i>m</i>1 and 31<i>m</i>, 321 and 312, pp. 63–65).</li>
         </ul>
       </div>
@@ -2242,7 +2253,7 @@
           </table>
         </div>
         <p>On heating the transition temperatures are a few kelvin higher, at 196 K, 285 K and 401 K.</p>
-        <p>The symmetry determines which properties a crystal can have. In cubic BaTiO₃ the inversion centre cancels any polarisation; the crystal is neither pyroelectric nor piezoelectric. In the polar phases both are possible: heating changes the polarisation (pyroelectricity), pressure produces an electric voltage, and an applied voltage deforms the crystal (piezoelectricity). In BaTiO₃ the polarisation can moreover be reversed by an electric field; such crystals are called <span class="term">ferroelectric</span>. BaTiO₃ is an important material for capacitors, and piezoelectric crystals convert electrical into mechanical signals and back, for instance in ultrasound transducers. <i>m</i><span class="ov">3</span><i>m</i> is neither polar nor piezoelectric, 4<i>mm</i>, <i>mm</i>2 and 3<i>m</i> are both (chapter 5); the key data of the app show which point groups are polar.</p>
+        <p>The symmetry determines which properties a crystal can have (chapter 5, Neumann’s principle). In cubic BaTiO₃ the inversion centre cancels any polarisation; the crystal is neither pyroelectric nor piezoelectric. In the polar phases both are possible: heating changes the polarisation (pyroelectricity), pressure produces an electric voltage, and an applied voltage deforms the crystal (piezoelectricity). In BaTiO₃ the polarisation can moreover be reversed by an electric field; such crystals are called <span class="term">ferroelectric</span>. BaTiO₃ is an important material for capacitors, and piezoelectric crystals convert electrical into mechanical signals and back, for instance in ultrasound transducers. <i>m</i><span class="ov">3</span><i>m</i> is neither polar nor piezoelectric, 4<i>mm</i>, <i>mm</i>2 and 3<i>m</i> are both (chapter 5); the key data of the app show which point groups are polar.</p>
         <p>The symmetry also explains why domains arise: in the tetragonal phase the polarisation can point in any of the six equivalent directions <span class="sym">±[100]</span>, <span class="sym">±[010]</span>, <span class="sym">±[001]</span>. When a crystal cools, different regions choose different directions. <span class="term">Domains</span> arise, which are transformed into one another by the symmetry operations lost in the transition, a kind of twins. Their possible orientations are counted as above: 48/8 = 6 tetragonal, 48/4 = 12 orthorhombic, 48/6 = 8 rhombohedral, twice as many as for the pure stretch (3, 6 and 4), because the polarisation also distinguishes the sense of direction. An electric field makes the favourably oriented domains grow.</p>
       </section>
 
