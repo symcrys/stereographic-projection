@@ -184,7 +184,7 @@ test('the zone axes are marked × in the stereogram at their upper end, with the
 
   // upright, turned with an axis that points down, and hexagonal: 90° from every face of the zone, × and name there
   for (const part of [
-    { zonesByAxis: ['1,1,1'] }, { zonesByAxis: ['-1,0,1'], projection: '110' },
+    { zonesByAxis: ['1,1,1'] }, { zonesByAxis: ['-1,-1,1'], projection: '111' },
     { group: '321', example: 'quartz-right', zonesByAxis: ['0,-1,1'] },
   ]) {
     const v = view(part), zone = v.zones!.zone!, [axis] = v.scene.zoneAxes!, { crosses, names } = drawn(v);
@@ -196,7 +196,9 @@ test('the zone axes are marked × in the stereogram at their upper end, with the
     const s = zone.dir[2] < 0 ? -1 : 1;
     assert.deepEqual(names.map((n) => [n.text, n.bars]), [[`[${zone.axis.map(Math.abs).join('')}]`, zone.axis.filter((x) => x * s < 0).length]]);
   }
-  assert.ok(view({ zonesByAxis: ['-1,0,1'], projection: '110' }).zones!.zone!.dir[2] < 0);
+  const down = view({ zonesByAxis: ['-1,-1,1'], projection: '111' });
+  assert.ok(down.zones!.zone!.dir[2] < 0);
+  assert.deepEqual(down.scene.zoneAxes![0].uvw, [1, 1, -1]);
 
   // the current one in bold; with more than three zones only it has a name
   const few = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0'] }), many = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0', '0,1,1'] });
@@ -207,12 +209,18 @@ test('the zone axes are marked × in the stereogram at their upper end, with the
     assert.equal(c.width === 2.8, [1, -1].some((s) => near(c, project(scale(current, s)))));
   }
 
-  // where the name of a crystal axis moves the indices of the pole inwards, the name keeps clear of them
-  const svg = drawStereogram(view({ zonesByAxis: ['1,0,0', '0,1,0'], axes: true }).scene);
-  const at = (text: string) => [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)<\/text>/g)].filter((m) => m[3] === text).map((m) => ({ x: +m[1], y: +m[2] }));
-  for (const [name, pole] of [['[100]', '(100)'], ['[010]', '(010)']]) {
-    assert.equal(at(name).length, 1);
-    for (const p of at(pole)) assert.ok(Math.abs(at(name)[0].x - p.x) > 40 || Math.abs(at(name)[0].y - p.y) > 14, name);
+  // the name keeps clear of indices: with crystal axes, which move those of the poles inwards, and turned
+  for (const part of [
+    { zonesByAxis: ['1,0,0', '0,1,0'], axes: true },
+    { group: '6/mmm', example: 'magnesium', projection: 'a', zonesByAxis: ['0,1,0'] },
+  ]) {
+    const texts = [...drawStereogram(view(part).scene).matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="14" text-anchor="(\w+)"[^>]*>([([]\d+[)\]])<\/text>/g)]
+      .map((m) => ({ x: +m[1] + ({ start: 17, middle: 0, end: -17 }[m[3]] ?? NaN), y: +m[2], text: m[4] }));
+    const names = texts.filter((n) => n.text.startsWith('['));
+    assert.equal(names.length, part.zonesByAxis.length);
+    for (const n of names) for (const p of texts) {
+      assert.ok(n === p || Math.abs(n.x - p.x) > 34 || Math.abs(n.y - p.y) > 13, `${n.text} covers ${p.text}`);
+    }
   }
 
   // without a zone, with an angle and in the figures of notes and quiz there is none
