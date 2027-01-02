@@ -43,6 +43,8 @@ export function figureView(figure: Figure, col: Colors): { state: AppState, view
     const axes = view.scene.axes.filter((_, i) => kept(view.group.axes[i].position));
     for (const scene of [view.scene, view.plane]) Object.assign(scene, { mirrors, axes, circles: [], centreAtOrigin: false });
   }
+  // a figure marks what it speaks of itself (`marks`), and an image of the quiz must not name the axis asked for
+  for (const scene of [view.scene, view.plane]) delete scene.zoneAxes;
   const { basis } = stateLattice(state, state.group);
   const uvws = (list?: string) => list?.split(';').map((uvw) => uvw.split(',').map(Number)) ?? [];
   const direction = (uvw: number[]) => normalize([0, 1, 2].map((k) => uvw[0] * basis[0][k] + uvw[1] * basis[1][k] + uvw[2] * basis[2][k]) as Vec3);

@@ -27,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   the data of the groups and forms (read a symmetry diagram, match drawings in space and stereograms, number of faces,
   face symmetry), on three levels, with pictures drawn by the app, explanation, references for further reading and link into notes and app after each answer. Progress stays in the browser. Each
   chapter of the notes links to its questions.
-- Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zones with all chosen
+- Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis as × in the stereogram, faces), with each further face its zones with all chosen
   ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
   stand together under “In the picture”, each to be taken away on its own. “Angle” shows the angle between two face normals (with the angle between the faces), “Face” azimuth φ
   and pole distance ρ face by face, building up the stereogram, with the measurements in their order. With Wulff net, the faces, face normals and parallel edges of a zone and a view along its axis in 3D, link addresses, explanations (ⓘ)
