@@ -536,6 +536,7 @@ function legend(v: View, col: Colors) {
     } else if (v.crystal.parts.length > 1) v.crystal.parts.forEach((faces, i) => items.push(swatch(i, faceWritten(faces))));
     if (state.poles || v.zones) items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);
     if (v.scene.zones) items.push(`<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 6H17" stroke="${col.accent}" stroke-width="3" stroke-linecap="round"/></svg>${v.scene.zones.length > 1 ? t('Zonenkreise', 'zone circles') : t('Zonenkreis', 'zone circle')}`);
+    if (v.scene.zoneAxes) items.push(`<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2L10 10M2 10L10 2" stroke="${col.accent}" stroke-width="2" stroke-linecap="round"/></svg>${v.scene.zoneAxes.length > 1 ? t('Zonenachsen', 'zone axes') : t('Zonenachse', 'zone axis')}`);
     if (v.crystal.body.closing.length && !state.openForm) items.push(`<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="${col.muted}" fill-opacity="0.45" stroke="${col.ink}"/></svg>${t('grau: nur zum Schliessen', 'grey: only closes the body')}`);
   } else if (state.object && state.poles) {
     items.push(`${dot(col.ink)}${t('obere Halbkugel', 'upper hemisphere')}`, `${dot(col.ink, true)}${t('untere Halbkugel', 'lower hemisphere')}`);

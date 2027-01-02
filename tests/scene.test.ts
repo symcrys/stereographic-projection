@@ -7,6 +7,7 @@ import { drawStereogram, project, unproject, CENTRE, RADIUS, crossTransform } fr
 import { crystalForms, GROUP_IDS, latticeOf, pointGroup, snapPole } from '../src/core.ts';
 import { EXAMPLES } from '../src/examples.ts';
 import { cross, dot, length, sub } from '../src/vectors.ts';
+import { figureView } from '../src/figures.ts';
 import { naming } from '../src/zones.ts';
 
 import type { Vec3 } from '../src/vectors.ts';
@@ -161,6 +162,28 @@ test('zones picked by their axis are shown with those of the faces, and a measur
   assert.deepEqual(view(faces).zones!.current, [0, 0, 1]);
   assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).zones!.current, [0, 1, 0]);
   assert.deepEqual(view({ ...faces, atFace: '0,1,0' }).scene.poles.filter((p) => p.chosen).map((p) => p.hkl), [[0, 1, 0]]);
+});
+
+test('the zone axis is marked in the stereogram: at both ends in the projection plane, with its name for few zones', () => {
+  const view = (part: object) => viewOf(checkState({ mode: 'zones', group: 'm-3m', example: 'galena', ...part }), col);
+  const crosses = (v: ReturnType<typeof view>, which: 'scene' | 'plane' = 'scene') => {
+    const marks = [...drawStereogram(v[which]).matchAll(/<g stroke="[^"]+" stroke-width="(?:2\.8|1\.6)" stroke-linecap="round">(.*?)<\/g>/g)];
+    return marks.map((m) => [...m[1].matchAll(/<line/g)].length / 2);
+  };
+  const along = view({ zonesByAxis: ['0,0,1'] }), flat = view({ zonesByAxis: ['1,0,0'] });
+  assert.deepEqual([crosses(along), crosses(flat)], [[1], [2]]);
+  for (const a of flat.scene.zoneAxes!) for (const hkl of flat.zones!.zone!.faces) {
+    assert.ok(Math.abs(dot(a.dir, flat.crystal!.body.form.find((f) => f.hkl.join() === hkl.join())!.normal)) < 1e-9);
+  }
+  const names = (v: ReturnType<typeof view>) => v.scene.zoneAxes!.map((a) => a.uvw?.join() ?? null);
+  assert.deepEqual(names(view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0'] })).includes(null), false);
+  const many = view({ zonesByAxis: ['0,0,1', '1,0,0', '0,1,0', '0,1,1'] });
+  assert.deepEqual(names(many).filter(Boolean), [many.zones!.zone!.axis.join()]);
+  assert.ok(many.plane.zoneAxes!.every((a) => a.uvw === undefined));
+  // without a zone, with an angle and in the figures of notes and quiz there is none
+  assert.equal(view({}).scene.zoneAxes, undefined);
+  assert.equal(view({ tool: 'angle', picked: ['0,0,1', '1,1,1'] }).scene.zoneAxes, undefined);
+  assert.equal(figureView({ app: '#m=zones&g=m-3m&ex=galena&zone=0,0,1&zones=0,0,1' }, col).view.scene.zoneAxes, undefined);
 });
 
 test('several zones: every two chosen faces fix one, the one of the face chosen last is current, angle keeps two', () => {

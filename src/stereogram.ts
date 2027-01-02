@@ -52,6 +52,8 @@ export type Scene = {
   poles: ScenePole[],
   /** the great circles of zones, their poles the zone axes; with several, the current one is drawn thicker */
   zones?: { normal: Vec3, color: string, current: boolean }[],
+  /** the axes of those zones, marked × where they pierce the sphere, the current one in bold; with `uvw` also named */
+  zoneAxes?: { dir: Vec3, uvw?: Vec3, color: string, current: boolean }[],
   /** shaded spherical polygons, each within the upper or the lower hemisphere, the sides great circles; where an upper and a lower one lie on each other the tint is stronger */
   areas?: Vec3[][],
   /** the great circle through two face poles, with the arc between them */
@@ -260,14 +262,14 @@ const cross_ = (x: number, y: number, r: number) =>
   `<line x1="${f(x - r)}" y1="${f(y - r)}" x2="${f(x + r)}" y2="${f(y + r)}"/><line x1="${f(x - r)}" y1="${f(y + r)}" x2="${f(x + r)}" y2="${f(y - r)}"/>`;
 
 /** Widths of the characters of indices in IBM Plex Sans, in em. */
-const glyphWidth = (ch: string) => (ch === '(' || ch === ')' ? 0.335 : 0.6);
+const glyphWidth = (ch: string) => ('()[]'.includes(ch) ? 0.335 : 0.6);
 
 /**
- * Indices (hkl) with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
+ * Indices (hkl), or [uvw] with other brackets, with the minus sign as a bar above the digit. The bars are drawn as rectangles just above the digits:
  * an SVG text-decoration would sit much too high.
  */
-export function indicesText(hkl: readonly number[], x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string): string {
-  const parts = ['(', ...hkl.map((v) => String(Math.abs(v))), ')'];
+export function indicesText(hkl: readonly number[], x: number, y: number, size: number, anchor: 'start' | 'middle' | 'end', fill: string, attrs: string, [open, close] = '()'): string {
+  const parts = [open, ...hkl.map((v) => String(Math.abs(v))), close];
   const widths = parts.map((p) => [...p].reduce((sum, ch) => sum + glyphWidth(ch), 0) * size);
   const total = widths.reduce((a, b) => a + b, 0);
   let left = anchor === 'middle' ? x - total / 2 : anchor === 'end' ? x - total : x;
@@ -309,6 +311,29 @@ function poleLabels(scene: Scene, col: Colors, font: string): string {
     else if (Math.abs(dy) <= 0.35) base -= ((items.length - 1) * line) / 2;
     return items.map((item, k) => indicesText(item.hkl, x + dx * line, base + k * line, size, anchor, item.upper ? col.ink : col.muted,
       `font-family="${font}" paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`)).join('');
+  }).join('');
+}
+
+/**
+ * The zone axes where they pierce the sphere, as × like the directions in the figures of the notes; on the primitive
+ * circle at both ends. The name stands on the side of the centre, as the indices of a pole at the same place stand
+ * outside. An axis that points below the projection plane is drawn thinner, like its lower pole.
+ */
+function zoneAxisMarks(axes: NonNullable<Scene['zoneAxes']>, col: Colors, font: string): string {
+  const size = 14;
+  return [...axes].sort((a, b) => Number(a.current) - Number(b.current)).map(({ dir, uvw, color, current }) => {
+    const d = normalize(dir);
+    const q = project(d);
+    const ends = q.onPrimitive ? [q, project(scale(d, -1))] : [q];
+    const width = current && q.upper ? 2.8 : 1.6;
+    const marks = [`stroke="${col.paper}" stroke-width="${width + 3}"`, `stroke="${color}" stroke-width="${width}"`]
+      .map((stroke) => `<g ${stroke} stroke-linecap="round">${ends.map((e) => cross_(e.x, e.y, 7)).join('')}</g>`).join('');
+    let dx = CENTRE - q.x, dy = CENTRE - q.y;
+    const l = Math.hypot(dx, dy);
+    [dx, dy] = l < 1 ? [-0.6, -0.8] : [dx / l, dy / l];
+    const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
+    return marks + (uvw ? indicesText(uvw, q.x + dx * 16, q.y + dy * 16 + size * 0.31, size, anchor, color,
+      `font-family="${font}"${current ? ' font-weight="600"' : ''} paint-order="stroke" stroke="${col.paper}" stroke-width="3" stroke-linejoin="round"`, '[]') : '');
   }).join('');
 }
 
@@ -461,6 +486,7 @@ export function drawStereogram(scene: Scene, font = 'IBM Plex Sans, Helvetica, A
 
   // the indices lie under the pole symbols, so that they never hide a pole
   out.push(poleLabels(scene, col, font));
+  if (scene.zoneAxes) out.push(zoneAxisMarks(scene.zoneAxes, col, font));
 
   // poles
   const k = scene.poleScale ?? 1;

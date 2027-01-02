@@ -313,6 +313,9 @@ function keptGroup(group: PointGroup, kept: Distorted, lattice: Lattice): PointG
   };
 }
 
+/** Up to this many zones in the stereogram all their axes are named. */
+const NAMED_AXES = 3;
+
 export function viewOf(state: AppState, col: Colors): View {
   const full = pointGroup(state.group);
   const distortion = isDistorted(state) ? distorted(state.group, stateParams(state, state.group)) : null;
@@ -386,10 +389,17 @@ export function viewOf(state: AppState, col: Colors): View {
   };
   // the plane of the 3D construction has the axes of the construction itself: no cross
   // the zones of the tool 'zone' and, for an angle, the great circle through both normals
-  if (zones?.shown.length) scene.zones = zones.shown.map((z) => ({ normal: z.dir, color: col.accent, current: z === zones.zone }));
+  if (zones?.shown.length) {
+    scene.zones = zones.shown.map((z) => ({ normal: z.dir, color: col.accent, current: z === zones.zone }));
+    // many names would cover each other and the indices: then only the current axis has one
+    scene.zoneAxes = zones.shown.map((z) => {
+      const current = z === zones.zone;
+      return { dir: z.dir, uvw: current || zones.shown.length <= NAMED_AXES ? z.axis : undefined, color: col.accent, current };
+    });
+  }
   if (zones && state.tool === 'angle' && zones.picked.length === 2) {
     const at = (hkl: Vec3) => crystal!.body.form.find((f) => sameFace(f.hkl, hkl))!.normal;
     scene.arc = { from: at(zones.picked[0]), to: at(zones.picked[1]), color: col.accent };
   }
-  return { group, site, poles, crystal, distortion, axes, mark, written, pattern, zones, scene, plane: { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
+  return { group, site, poles, crystal, distortion, axes, mark, written, pattern, zones, scene, plane: { ...scene, cross: [], zoneAxes: scene.zoneAxes?.map((a) => ({ ...a, uvw: undefined })), poles: scene.poles.map((p) => ({ ...p, start: false, label: undefined })) } };
 }
