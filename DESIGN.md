@@ -64,7 +64,7 @@ here. This file holds only what is specific to this app.
   (`src/phone-redirect.ts`). The help page leaves out what a phone does not have, or says so at a
   numbered entry (`src/phone-scope.ts`); its pictures are those of the larger screens.
 - Point groups are listed once each. A second setting of a group is not a group of its own in the menus: the
-  “Setting” switch beside the menu chooses it (shown only for the eight groups that have two), and the choice
+  “Setting” switch beside the menu (on a phone in the menu of the forms, among the forms) chooses it (shown only for the eight groups that have two), and the choice
   is kept until the page is loaded again (as on a change of language) or “Reset” is used. ‹ and › step through the 32 groups.
 - Nothing above or between the drawings changes its height with the choice or with snapping: the toolbar is
   one line from 720 px width (crystal forms: from 1050 px, below that the switches have a line of their own; the name

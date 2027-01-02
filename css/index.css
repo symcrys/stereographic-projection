@@ -40,7 +40,7 @@ html[data-phone] #ctl-form { flex: 1 1 0; }
 /* the projection direction lies in the corner that the circle leaves free */
 html[data-phone] .p-a > #projection { position: absolute; right: 6px; bottom: 6px; z-index: 4; width: auto; min-height: 36px; padding: 0 6px; font: 500 13px var(--font-ui); color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 7px; }
 /* wide enough for both drawings side by side: nothing to switch */
-@media (min-width: 720px) { html[data-phone]:not([data-sideways]) .bars .figswitch { display: none; } }
+@media (min-width: 720px) { html[data-phone]:not([data-sideways]) { & .bars .figswitch { display: none; } & .modes > .right { order: 5; } } }
 /* the title line of a drawing is taken by the controls, its button stands beside ⓘ, or below where “Open form” is there */
 @media (max-width: 719px) {
   html[data-phone] .figs > .panel > .panel-head { min-height: 0; }
