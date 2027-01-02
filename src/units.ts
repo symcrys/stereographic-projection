@@ -81,12 +81,18 @@ export function levelsOfUnit(all: readonly Candidate[], correct: (key: string) =
   }).filter((l) => l.list.length);
 }
 
-/** The questions of one round through a level, in the order of `rank` (low first), at random among equals. */
+/**
+ * The questions of one round through a level, in the order of `rank` (the priority of the quiz: 0 never answered,
+ * 1 last wrong, 2 last correct), at random among equals. Beside the generated ones that are due, those written by hand
+ * that are not correct yet go first, then further generated ones not correct yet: a new round brings new questions as
+ * long as there are any.
+ */
 export function roundOf(list: readonly Candidate[], rank: (key: string) => number, mixed: (l: Candidate[]) => Candidate[]): Candidate[] {
   const sorted = mixed([...list]).sort((a, b) => rank(a.key) - rank(b.key));
-  const generated = sorted.filter((k) => k.gen), written = sorted.filter((k) => !k.gen);
-  const byHand = written.slice(0, QUESTIONS_PER_ROUND - Math.min(GENERATED_PER_ROUND, generated.length));
-  const round = new Set([...byHand, ...generated.slice(0, QUESTIONS_PER_ROUND - byHand.length)]);
+  const generated = sorted.filter((k) => k.gen), due = generated.slice(0, GENERATED_PER_ROUND);
+  const others = [...sorted.filter((k) => !k.gen), ...generated.slice(GENERATED_PER_ROUND)];
+  const correct = (k: Candidate) => rank(k.key) === 2;
+  const round = new Set([...due, ...others.filter((k) => !correct(k)), ...others.filter(correct)].slice(0, QUESTIONS_PER_ROUND));
   return sorted.filter((k) => round.has(k));
 }
 

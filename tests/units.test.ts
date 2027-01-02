@@ -59,7 +59,8 @@ test('units: a round has five questions, at least two of them generated where th
         assert.equal(new Set(round).size, l.total, where);
         assert.ok(round.filter((k) => k.gen).length >= Math.min(GENERATED_PER_ROUND, generated), where);
         for (const k of round) done.add(k.key);
-        assert.ok(done.size > before, `${where}: round ${i + 1} brings nothing new`);
+        // as many new questions as there still are
+        assert.equal(done.size - before, Math.min(l.total, l.list.length - before), `${where}: round ${i + 1}`);
         const after = levelsOfUnit(l.list, (key) => done.has(key))[0];
         assert.equal(after.done, after.total, where);
       }
