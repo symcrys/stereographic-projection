@@ -942,12 +942,14 @@ function placeCross() {
 
 /** Heights under the drawings that the box of the symmetry elements needs beside the sliders: legend, box, gaps. */
 const LEGEND_HEIGHT = 38, BOX_HEIGHT = 96, GAPS = 18;
+/** The drawings give way to the box by up to a tenth of their side. */
+const LOWEST_DRAWING = 0.9;
 /** Narrower, the three columns of the box wrap their lines. */
 const BOX_WIDTH = 760;
 const oneScreen = window.matchMedia('(min-width: 1000px) and (min-height: 620px)');
 
 /**
- * Whether the box of the symmetry elements fits under two square drawings. It depends on the window only, never on the
+ * Whether the box of the symmetry elements fits under the two drawings. It depends on the window only, never on the
  * group, so that the drawings keep their size.
  */
 function roomForBox() {
@@ -959,7 +961,7 @@ function roomForBox() {
   if (links.clientWidth < BOX_WIDTH) return false;
   const side = (links.clientWidth - 8) / 2;
   const fixed = element('.p-a > .panel-head', HTMLElement).offsetHeight + element('.links > .controls', HTMLElement).offsetHeight;
-  return links.clientHeight >= side + fixed + LEGEND_HEIGHT + BOX_HEIGHT + GAPS;
+  return links.clientHeight >= LOWEST_DRAWING * side + fixed + LEGEND_HEIGHT + BOX_HEIGHT + GAPS;
 }
 /** A window that changes, full screen and one drawing alone can make or take the room. */
 function watchRoom() {

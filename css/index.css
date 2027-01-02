@@ -92,6 +92,8 @@ body[data-mode="group"] .split:has(#opt-poles) > .chip { border-radius: 7px; bor
    over the page; in the key data between the head and the facts */
 .panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
 @media (min-width: 720px) { .panel-head > .infobtn { margin-inline: -5px; } }
+/* a smaller circle than the shared one, clear of what stands beside and under it; the area to hit stays */
+.infobtn span { width: 18px; height: 18px; border-width: 1.25px; font-size: 0.7rem; }
 .info-head { position: relative; padding-right: 40px; }
 .info-head > .infobtn { position: absolute; top: 0; right: 0; }
 /* the boxes stand under the drawings: their explanations open upwards */
@@ -155,7 +157,7 @@ body[data-mode="zones"] :is(#image-a:not(.spaceKey, .moving), #image-b) { cursor
 .boxhead > .infobtn { margin-inline: -6px auto; }
 @media (max-width: 359px) { .boxhead .boxtitle { flex-shrink: 1; } }
 /* as wide as its longest choice, and no higher than a small button on touch: the box keeps its height */
-.boxhead select { flex: 0 1 auto; width: auto; min-width: 0; height: 24px; min-height: 0; margin-block: -5px; padding: 0 2px; font: inherit; font-size: 0.76rem; line-height: 1.2; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 5px; }
+.boxhead select { flex: 0 1 auto; width: auto; min-width: 0; height: 22px; min-height: 0; margin-block: clamp(-3px, (100dvh - 800px) / 10, 0px); padding: 0 2px; font: inherit; font-size: 0.76rem; line-height: 1.2; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 5px; }
 .boxtitle .fixed { letter-spacing: 0; text-transform: none; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shapeboxes .range { min-width: 0; row-gap: 0; }
 .shapeboxes .range label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -295,14 +297,23 @@ body:not([data-mode="zones"]) .only-zones { display: none !important; }
   .figs > .panel > .image, .stage > .image { flex: 1 1 0; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
   .stage { flex: 1; min-height: 0; }
   footer { display: none; }
-  /* square drawings, and under them the symmetry elements by viewing direction. The box keeps its height with every
-     group (BOX_HEIGHT in main.ts), so that nothing moves */
+  /* With boxes under them the drawings are never higher than wide, and a little lower where the window is low. The
+     boxes take the height that is left, the same with every group, form and tool, so that nothing moves. */
+  body:is(.boxed, [data-mode="forms"], [data-mode="zones"]):not(.in-unit, .fullscreen) {
+    & .figs { flex: 0 1 auto; }
+    & .panel-head { flex: none; min-height: calc(var(--target, 28px) + 9px); box-sizing: border-box; } /* also without a choice in it */
+    & .figs > .panel > .image, & .stage > .image { flex: 0 1 auto; height: auto; aspect-ratio: 1; }
+    & .stage { flex: 0 1 auto; }
+    & :is(.shapeboxes, .zoneboxes) { flex: 1 0 auto; min-height: clamp(0px, 19dvh - 12px, 170px); max-height: 200px; }
+    & :is(.shapeboxes, .zoneboxes) .card { align-content: space-between; padding-block: clamp(5px, (100dvh - 700px) / 20, 11px); }
+    /* as high as the choice in the head of the lattice, so that the titles of both boxes stand level */
+    & .shapeboxes .boxhead { min-height: clamp(16px, 22px + (100dvh - 800px) / 5, 22px); }
+    & .elementsbox { flex: 1 0 96px; max-height: 150px; }
+  }
   body.boxed .links { gap: 6px; }
-  body.boxed .figs { flex: none; grid-template-rows: auto auto; }
-  body.boxed .figs > .panel > .image, body.boxed .stage > .image { flex: none; height: auto; aspect-ratio: 1; }
-  body.boxed .stage { flex: none; }
-  /* the list scrolls, not the box: the explanations of its title reach above it */
-  body.boxed .elementsbox { display: flex; flex-direction: column; flex: none; height: 96px; padding-block: 5px; }
+  /* the symmetry elements by viewing direction, at least BOX_HEIGHT of main.ts. The list scrolls, not the box: the
+     explanations of its title reach above it */
+  body.boxed .elementsbox { display: flex; flex-direction: column; padding-block: 5px; }
   .elementsbox .dirlist { min-height: 0; overflow: auto; }
   .elementsbox .boxhead { justify-content: space-between; margin-bottom: 3px; }
   .elementsbox h2 { margin: 0; }
