@@ -44,18 +44,21 @@ here. This file holds only what is specific to this app.
 - “Try” holds the experiments of the unit, each in steps of guess, button, observation and explanation; the fixed
   ones end with the background in two to four sentences. A single experiment of a unit starts at once; its list comes
   after it. An experiment stays as it was left until the unit is left. A phone has none: a link to one leads to the reading text of its unit.
-- Three modes: tabs in the header, a menu below 720 px; on a phone without “Zones” (a link to it opens “Crystal
-  forms”). “Crystal forms” has two menus in place
+- Three modes: tabs in the header, a menu below 720 px. “Crystal forms” has two menus in place
   of the point group, crystal system and form (the example crystals of the system, then its forms, one row per
   point group), and two boxes
   under the drawings, “Lattice” and “Shape”. Their height is the same for every form: what the crystal system
-  fixes is shown disabled. They are left out on a phone and in full screen.
+  fixes is shown disabled. Both are left out on a phone and in full screen.
 - With boxes under them, the drawings are never higher than wide; the boxes take the height that is left, and on a low
   window their rows move closer together.
 - Below 1000 px width or up to 500 px height the header buttons are folded into “Menu”, and “Reset” lies
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).
-- A phone: no “Share”, full screen or “show alone”; switches and pole sliders are in the sheet “View”;
+- A phone: no “Share”, full screen or “show alone”; switches and pole sliders are in the sheet “View”. Upright the
+  header has three lines in every mode: the line of the app; mode, drawing (“Stereogram”, “3D”) and “View”; group or
+  form with the setting switch. The drawings have no title line: “Framework only” or “Form only” and the projection
+  direction lie in the corners of the drawing. “Zones” there has the tool for zones only, in the box “Measure”; what
+  the box “Show” has elsewhere is in the sheet “View”. A link with another tool opens this one;
   held sideways the drawing is at the left and the rest scrolls at the right. A phone has no units: a link
   to one leads to the first section of its reading text in the notes, “#learn=1” to the notes
   (`src/phone-redirect.ts`). The help page leaves out what a phone does not have, or says so at a
@@ -66,8 +69,7 @@ here. This file holds only what is specific to this app.
 - Nothing above or between the drawings changes its height with the choice or with snapping: the toolbar is
   one line from 720 px width (crystal forms: from 1050 px, below that the switches have a line of their own; the name
   of a form is cut off first), and the legend keeps two lines from
-  720 px width. Below 720 px and on a phone the toolbar takes more lines; a setting switch has a line of its
-  own on a phone.
+  720 px width. Below 720 px the toolbar takes more lines.
 - Crystal forms: an open form is shown open at the start. The button “Open form” in the panel header of the 3D
   construction (on a phone in the corner of the drawing; only with an open form, in “Zones” too) closes it with
   grey faces (also in the legend), which do not belong to the form. Where the header is narrow, its title is “3D” then.

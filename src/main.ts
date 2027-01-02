@@ -29,7 +29,7 @@ import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, C
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { faceUnit } from './face-unit.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
-import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, SECTIONS, TIPS } from './help-texts.ts';
+import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, PHONE_SECTIONS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
@@ -64,10 +64,10 @@ function storedState(): AppState {
   try { return checkState({ ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'), openForm: true }); } catch { return { ...DEFAULT_STATE }; }
 }
 /**
- * A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms, and it has the
- * notes and the quiz in place of “Learn”.
+ * A phone is for looking: of the tools of the zones it has the one for zones only, and it has the notes and the quiz in
+ * place of “Learn”.
  */
-const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, unit: 0, mode: s.mode === 'zones' ? 'forms' : s.mode } : s);
+const forDevice = (s: AppState): AppState => (phone ? { ...s, learn: false, unit: 0, tool: 'zone' } : s);
 /** An address that names a unit and no state, e.g. “#unit=5”. */
 const namesUnitOnly = (hash: string) => { const q = new URLSearchParams(hash.replace(/^#/, '')); return q.has('unit') && !q.has('m'); };
 // the link takes precedence over the storage
@@ -364,8 +364,8 @@ narrowScreen.addEventListener('change', () => schedule());
 let projectionsShown = '';
 function syncProjection(v: View) {
   const g = v.group, select = selection('projection');
-  // beside the switch between the two drawings the narrowest screens have room for the sign only
-  const word = narrowScreen.matches ? '' : `${t('Projektion', 'Projection')} `;
+  // a phone (in the corner of the drawing) and the narrowest windows have room for the sign only
+  const word = phone || narrowScreen.matches ? '' : `${t('Projektion', 'Projection')} `;
   const key = `${g.system} ${g.hexagonalAxes} ${word}`;
   if (projectionsShown !== key) {
     projectionsShown = key;
@@ -1178,7 +1178,7 @@ setUpFrame(() => render());
 start3d();
 insertVersion(VERSION);
 initHelp({
-  tips: TIPS, sections: SECTIONS, labels: LABELS,
+  tips: TIPS, sections: phone ? PHONE_SECTIONS : SECTIONS, labels: LABELS,
   helpMode: () => (state.mode === 'forms' && exampleOf(state) ? 'example' : state.mode),
 });
 for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);

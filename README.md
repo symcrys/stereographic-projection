@@ -77,7 +77,7 @@ Progress stays in the browser.
 
 ### On a phone
 
-A phone (the device, not a narrow window) is for looking: one drawing at a time, switches and sliders in the sheet “View”, no “Zones”, lattice, distortion, export or full screen. Links to the notes and the quiz stand in place of “Learn”, and a link to a unit leads to its text in the notes.
+A phone (the device, not a narrow window) is for looking: one drawing at a time with the switch to the other in the toolbar, switches and sliders in the sheet “View”, no lattice, distortion, export or full screen. “Zones” there has the tool for zones only, without the measuring of angles and faces. Links to the notes and the quiz stand in place of “Learn”, and a link to a unit leads to its text in the notes.
 
 ## Use
 
@@ -160,8 +160,7 @@ The state is readable in the address. Link addresses are an interface (notes, qu
 | `at` | Zones, tool `face`: the marked measurement, `h,k,l`; without it the last one |
 | `allhkl`, `zsphere`, `zelements`, `znormals`, `zedges` | Zones: indices at all poles, sphere and poles in 3D, symmetry elements, normals of the faces of the zone and its parallel edges in 3D, `0` or `1` |
 
-The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
-not lose them.
+The keys of “Zones” are kept in a link to a crystal form too. A phone opens a link to “Zones” with the tool `zone`.
 
 `index.html?experiment=<id>` starts an experiment in its unit; on a phone it leads to the reading text of the unit in the notes.
 

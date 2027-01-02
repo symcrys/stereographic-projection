@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXPERIMENT_PARAM, helpHTML } from '@symcrys/app-kit/js/help-page.js';
 import { HELP } from '../src/help-data.ts';
-import { SECTIONS } from '../src/help-texts.ts';
+import { PHONE_SECTIONS } from '../src/help-texts.ts';
 import { phoneRedirect } from '../src/phone-redirect.ts';
 import { phoneHelp } from '../src/phone-scope.ts';
 import { DEFAULT_STATE, hashOf } from '../src/state.ts';
@@ -34,26 +34,34 @@ test('phone: every other link stays in the app', () => {
   }
 });
 
-test('phone: the help offers neither units nor experiments nor the mode “Zones”', () => {
+test('phone: the help offers neither units nor experiments nor the tools that are missing', () => {
   const html = helpHTML(phoneHelp(HELP));
   const full = helpHTML(HELP);
-  for (const gone of ['id="zones-', 'id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'id="experiments-group"', '?experiment=', 'Eine Zone finden', 'Eine Form verzerren', 'Warum fehlt eine Zone', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters', 'Unter den Zeichnungen']) {
+  for (const gone of ['id="forms-boxes"', 'id="learn-start"', 'id="learn-unit"', 'id="experiments-group"', '?experiment=', 'Eine Form verzerren', 'drei Werkzeuge', 'Von vorn', 'Messprotokoll', 'Bilder exportieren', 'Tastatur und Screenreader', '▾', 'Verzerrungen des Gitters', 'Unter den Zeichnungen']) {
     assert.ok(full.includes(gone), `not in the whole help: ${gone}`);
     assert.ok(!html.includes(gone), gone);
   }
-  assert.ok(html.includes('id="learn-quiz"'));
+  for (const there of ['id="learn-quiz"', 'id="zones-measure"', 'id="zones-keydata"', 'Eine Zone finden', 'Warum fehlt eine Zone', 'Am Handy gibt es nur „Zone“']) assert.ok(html.includes(there), there);
 });
 
-test('phone: every ⓘ outside “Zones” still leads to a place on the help page', () => {
+test('phone: every ⓘ leads to a place on the help page', () => {
   const html = helpHTML(phoneHelp(HELP));
   // “Lattice” and “Shape” are not there, so their ⓘ are not either
-  for (const s of SECTIONS) {
-    if (s.mode === 'zones' || !s.help || s.help === 'forms-boxes') continue;
+  for (const s of PHONE_SECTIONS) {
+    if (!s.help || s.help === 'forms-boxes') continue;
     assert.ok(html.includes(`id="${s.help}"`), s.help);
   }
 });
 
 test('phone: the numbered pictures keep all their entries', () => {
-  const marks = (h: typeof HELP) => (h.areas ?? []).filter((a) => a.mode !== 'zones' && a.id !== 'boxes').map((a) => a.entryList.map((e) => e.showIt));
+  const marks = (h: typeof HELP) => (h.areas ?? []).filter((a) => a.id !== 'boxes').map((a) => a.entryList.map((e) => e.showIt));
   assert.deepEqual(marks(phoneHelp(HELP)), marks(HELP));
+});
+
+test('phone: the ⓘ of “Zones” name only what is there', () => {
+  const zones = PHONE_SECTIONS.filter((s) => s.mode === 'zones');
+  assert.ok(!zones.some((s) => s.heading.startsWith('.showbox')));
+  const text = zones.flatMap((s) => s.intro).join(' ');
+  for (const gone of ['<b>Winkel', '<b>Fläche', 'beim Winkel', 'Werkzeug']) assert.ok(!text.includes(gone), gone);
+  assert.ok(zones.some((s) => s.ids.includes('tool-all') && s.ids.includes('zone-wulff')));
 });
