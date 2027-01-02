@@ -360,7 +360,8 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       {
         question: t(`Der Würfel wird so gedreht, dass die Raumdiagonale ${axis(1, 1, 1)} senkrecht zur Projektionsebene steht. Welche Zähligkeit hat die Achse in der Mitte des Stereogramms?`, `The cube is turned so that the body diagonal ${axis(1, 1, 1)} is perpendicular to the projection plane. What is the order of the axis in the centre of the stereogram?`),
         guess: ['4', '3', '2'], correct: 1,
-        start: '#m=forms&g=m-3m&f=1,0,0', compare: [t(`${axis(0, 0, 1)} senkrecht`, `${axis(0, 0, 1)} upright`), t(`${axis(1, 1, 1)} senkrecht`, `${axis(1, 1, 1)} upright`)],
+        // without the symmetry elements: their symbols would name the order of the axis
+        start: '#m=forms&g=m-3m&f=1,0,0&elements=0', compare: [t(`${axis(0, 0, 1)} senkrecht`, `${axis(0, 0, 1)} upright`), t(`${axis(1, 1, 1)} senkrecht`, `${axis(1, 1, 1)} upright`)],
         action: { text: t(`Würfel mit ${axis(1, 1, 1)} senkrecht zeigen`, `Show the cube with ${axis(1, 1, 1)} upright`), hash: '#m=forms&g=m-3m&f=1,0,0&proj=111' },
         observation: t(`In der Mitte eine ${hm('-3')}-Achse. Drei Würfelpole liegen oben, drei unten dazwischen, alle gleich weit von der Mitte.`, `A ${hm('-3')} axis in the centre. Three poles of the cube lie above, three below in between, all at the same distance from the centre.`),
         explanation: t(`Entlang der Raumdiagonalen hat der Würfel ${hm('-3')}-Achsen. Die Pole der Würfelflächen liegen 54,7° von ihnen entfernt.`, `The cube has ${hm('-3')} axes along its body diagonals. The poles of the cube faces are 54.7° away from them.`),
@@ -561,7 +562,7 @@ const FIXED: (Walkthrough & { mode: AppExperiment['mode'], chapter: number })[] 
       },
       {
         question: t('Dieselbe Pyramide mit einem Muster auf jeder Fläche, das die Flächensymmetrie zeigt.', 'The same pyramid with a pattern on every face that shows the face symmetry.'),
-        start: '#m=forms&g=4&f=1,1,1&ca=1&open=1', compare: [t('ohne Muster', 'Without pattern'), t('mit Muster', 'With pattern')],
+        start: '#m=forms&g=4&f=1,1,1&ca=1&open=1&bare=1', compare: [t('ohne Muster', 'Without pattern'), t('mit Muster', 'With pattern')],
         action: { text: t('Flächenmuster zeigen', 'Show the face pattern'), hash: '#m=forms&g=4&f=1,1,1&open=1&pattern=1&bare=1' },
         observation: t('Das Muster ist auf keiner Fläche spiegelsymmetrisch: Mit ihm bleibt nur die 4-zählige Achse.', 'The pattern is not mirror-symmetric on any face: with it only the fourfold axis remains.'),
       },
