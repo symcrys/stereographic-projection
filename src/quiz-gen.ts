@@ -103,10 +103,11 @@ export function difference(shown: PointGroup, other: PointGroup, name = settingS
   for (const [line, place] of ownPlanes) if (!itsPlanes.has(line)) count(less, place);
 
   const plus: string[] = [], minus: string[] = [], elsewhere: string[] = [];
+  let turned = 0;
   const text = (k: string, n: number) => ((PLACES as readonly string[]).includes(k) ? mirrorText(k as Place, n) : axesText(k as AxisSymbol, n));
   for (const k of [...AXIS_ORDER, ...PLACES]) {
     const m = more[k] ?? 0, l = less[k] ?? 0, both = Math.min(m, l);
-    if (both) elsewhere.push(text(k, both));
+    if (both) { elsewhere.push(text(k, both)); turned += both; }
     if (m > both) plus.push(text(k, m - both));
     if (l > both) minus.push(text(k, l - both));
   }
@@ -119,7 +120,7 @@ export function difference(shown: PointGroup, other: PointGroup, name = settingS
     const texts = [...replaced].map(([key, n]) => { const [now, before] = key.split('|') as AxisSymbol[]; return `${axesText(now, n)} ${insteadOf(before, n)}`; });
     parts.push(t(`an ${places === 1 ? 'derselben Stelle' : 'denselben Stellen'} ${list(texts)}`, `${list(texts)} at the same place${places === 1 ? '' : 's'}`));
   }
-  if (elsewhere.length) parts.push(`${list(elsewhere)} ${t('in anderer Richtung', 'in another direction')}`);
+  if (elsewhere.length) parts.push(`${list(elsewhere)} ${t('in anderer Richtung', turned > 1 ? 'in other directions' : 'in another direction')}`);
   if (plus.length) parts.push(t(`zusätzlich ${list(plus)}`, `${parts.length ? 'in addition' : 'also has'} ${list(plus)}`));
   const lacks = minus.length === 1 && minus[0].startsWith('ein') ? 'fehlt' : 'fehlen';
   if (!parts.length && !minus.length) return t(`Das Gerüst von ${name} hat dieselben Elemente in anderer Anordnung.`, `The diagram of ${name} has the same elements in another arrangement.`);
@@ -153,7 +154,7 @@ function symbolText(g: PointGroup): string {
   const symbol = hmHTML(g.symbol), setting = settingSymbol(g);
   if (g.system === 'monoclinic') return t(`${view} Symbol ${symbol} (Standardaufstellung mit <i>b</i> als eindeutiger Achse; gebräuchlich ist auch <i>c</i>).`, `${view} Symbol ${symbol} (standard setting with unique axis <i>b</i>; <i>c</i> is also in use).`);
   const short = setting === symbol ? symbol : t(`${setting} (Punktgruppe ${symbol})`, `${setting} (point group ${symbol})`);
-  return g.full.replaceAll(' ', '') === g.symbol ? `${view} ${t('Symbol', 'Symbol')} ${short}.`
+  return [g.symbol, g.id].includes(g.full.replaceAll(' ', '')) ? `${view} ${t('Symbol', 'Symbol')} ${short}.`
     : t(`${view} Volles Symbol ${hmHTML(g.full)}, gekürzt ${short}.`, `${view} Full symbol ${hmHTML(g.full)}, short ${short}.`);
 }
 
@@ -214,7 +215,6 @@ export const FACE_COUNT: Gen = {
     if (faces % 2 === 0) typical.push([faces / 2, t(`So viele Flächen hätte die Form bei einer doppelt so grossen Flächensymmetrie. ${here}`, `The form would have this many faces with a face symmetry of twice the order. ${here}`)]);
     typical.push(
       [1, t(`Eine einzige Fläche bliebe nur, wenn alle ${n} Operationen den Pol festhielten. Hier sind es ${order}: ${n}/${order} = ${faces}.`, `A single face would remain only if all ${n} operations kept the pole in place. Here ${order} do: ${n}/${order} = ${faces}.`)],
-      [n / 2, t(`Das ist die halbe Ordnung der Punktgruppe; geteilt wird aber durch die Ordnung der Flächensymmetrie: ${n}/${order} = ${faces}.`, `That is half the order of the point group; but the divisor is the order of the face symmetry: ${n}/${order} = ${faces}.`)],
     );
     const wrong = typical.filter(([x], i) => x !== faces && Number.isInteger(x) && x <= n && typical.findIndex(([y]) => y === x) === i).slice(0, 3);
     return {
@@ -238,11 +238,28 @@ const MANY_SYMMETRIES = new Set(DIAGRAMS.filter((id) => new Set(SPECIAL_FORMS.fi
 /** The operations (their numbers) that keep a direction. */
 const keeping = (operations: readonly Mat3[], p: Vec3) => new Set(operations.flatMap((m, i) => (length(sub(mulVec(m, p), p)) < 1e-6 ? [i] : [])));
 const poleOf = (f: SpecialForm) => normalize(faceNormalOf(f.g.id, f.hkl));
-/** Does a pole of x lie only on elements that also pass through the pole of f, and not on all of them? */
-function liesBetween(f: SpecialForm, x: SpecialForm): boolean {
+/**
+ * The elements through the pole of f against those through the poles of x, for the pole of x that has most in common:
+ * f has all of them and more, only some of them, some and others, or none.
+ */
+type Overlap = 'more' | 'fewer' | 'partly' | 'none';
+function overlap(f: SpecialForm, x: SpecialForm): Overlap {
   const own = keeping(f.g.operations, poleOf(f)), p = poleOf(x);
-  return f.g.operations.some((m) => { const k = keeping(f.g.operations, mulVec(m, p)); return k.size < own.size && [...k].every((i) => own.has(i)); });
+  const found = new Set(f.g.operations.map((m): Overlap => {
+    const its = keeping(f.g.operations, mulVec(m, p)), common = [...its].filter((i) => own.has(i)).length;
+    return common === its.size ? 'more' : common === own.size ? 'fewer' : common > 1 ? 'partly' : 'none'; // the identity keeps every pole
+  }));
+  return (['more', 'fewer', 'partly'] as const).find((o) => found.has(o)) ?? 'none';
 }
+const overlapText = (f: SpecialForm, x: SpecialForm) => {
+  const poles = t(`Die Pole von ${indices(f)} liegen`, `The poles of ${indices(f)}`);
+  return `${poles} ${{
+    more: t('auch auf diesen Elementen, aber zusätzlich auf weiteren; das Symbol nennt alle Elemente durch die Fläche.', 'also lie on these elements, but on others as well; the symbol names all elements through the face.'),
+    fewer: t('nur auf einem Teil dieser Elemente.', 'lie on some of these elements only.'),
+    partly: t('nur auf einem Teil dieser Elemente, dazu auf anderen.', 'lie on some of these elements only, and on others.'),
+    none: t('auf anderen Symmetrieelementen.', 'lie on other symmetry elements.'),
+  }[overlap(f, x)]}`;
+};
 
 /** How the face symmetry is read off the stereogram: the elements through the pole, by viewing direction. */
 function readingText(f: SpecialForm): string {
@@ -293,9 +310,7 @@ export const FACE_SYMMETRY: Gen = {
       image: `${formLink(f)}&indices=0&open=1`, imageAlt: t(`Stereogramm einer Form der Punktgruppe ${g.symbol} über dem Symmetriegerüst`, `Stereogram of a form of the point group ${g.symbol} over the symmetry diagram`),
       answers: [f, ...wrong].map((x) => hmHTML(x.faceSymmetry)),
       correct: [0],
-      answerNotes: [null, ...wrong.map((x) => t(`${hmHTML(x.faceSymmetry)} ist die Flächensymmetrie der Form ${indices(x)} (${x.faces} Flächen).`, `${hmHTML(x.faceSymmetry)} is the face symmetry of the form ${indices(x)} (${x.faces} faces).`) + (liesBetween(f, x)
-        ? t(` Die Pole von ${indices(f)} liegen auch auf diesen Elementen, aber zusätzlich auf weiteren; das Symbol nennt alle Elemente durch die Fläche.`, ` The poles of ${indices(f)} also lie on these elements, but on others as well; the symbol names all elements through the face.`)
-        : t(` Die Pole von ${indices(f)} liegen auf anderen Symmetrieelementen.`, ` The poles of ${indices(f)} lie on other symmetry elements.`)))],
+      answerNotes: [null, ...wrong.map((x) => t(`${hmHTML(x.faceSymmetry)} ist die Flächensymmetrie der Form ${indices(x)} (${x.faces} Flächen).`, `${hmHTML(x.faceSymmetry)} is the face symmetry of the form ${indices(x)} (${x.faces} faces).`) + ` ${overlapText(f, x)}`)],
       explanation: `${readingText(f)} ${t(`Das orientierte Symbol schreibt sie je Blickrichtung (${g.directions.map((d) => d.label).join(', ')}) an eine Stelle, ein Punkt steht für keines: ${symbol} mit ${order} Operationen, also ${g.order}/${order} = ${faces} Flächen (Wyckoff-Lage ${faces}<i>${f.letter}</i>).`,
         `The oriented symbol gives each viewing direction (${g.directions.map((d) => d.label).join(', ')}) one position, a dot stands for none: ${symbol} with ${order} operations, hence ${g.order}/${order} = ${faces} faces (Wyckoff position ${faces}<i>${f.letter}</i>).`)}`,
       notes: 'lagesymbol', app: `${formLink(f)}&pattern=1`, source: FORM_SOURCE,

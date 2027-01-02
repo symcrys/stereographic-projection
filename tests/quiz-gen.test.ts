@@ -45,15 +45,18 @@ test('number of faces and face symmetry: from the operations that keep the pole'
       assert.equal(q.answers[0], hmHTML(form.faceSymmetry), where);
       // only the poles of the form itself: no grey ones of faces that close it
       assert.equal(imageScene(q.image!, COL)!.poles.length, poles.size, where);
-      // “also lie on these elements”: exactly if a pole of the other form lies on elements through this pole only
+      // what the note says of the elements through both poles, for the pole of the other form that has most in common
       q.answers.slice(1).forEach((a, i) => {
         const other = forms.find((f) => hmHTML(f.faceSymmetry) === a)!;
         assert.ok(other, `${where}: ${a as string}`);
-        const inside = operations.some((m) => {
+        const shared = operations.map((m) => {
           const p = normalize(mulVec(m, faceNormalOf(id, other.hkl)));
-          return operations.every((n, j) => length(sub(mulVec(n, p), p)) > 1e-6 || own.has(j));
+          const its = operations.flatMap((n, j) => (length(sub(mulVec(n, p), p)) < 1e-6 ? [j] : []));
+          return { all: its.every((j) => own.has(j)), allOwn: [...own].every((j) => its.includes(j)), some: its.filter((j) => own.has(j)).length > 1 };
         });
-        assert.equal(q.answerNotes![i + 1]!.includes('auch auf diesen'), inside, `${where}: note to ${a as string}`);
+        const said = shared.some((s) => s.all) ? 'auch auf diesen Elementen, aber zusätzlich' : shared.some((s) => s.allOwn) ? 'nur auf einem Teil dieser Elemente.'
+          : shared.some((s) => s.some) ? 'nur auf einem Teil dieser Elemente, dazu auf anderen.' : 'liegen auf anderen Symmetrieelementen.';
+        assert.ok(q.answerNotes![i + 1]!.includes(said), `${where}: note to ${a as string}`);
       });
       // “every pole” lies on the primitive circle where the text says so
       const onCircle = operations.every((m) => Math.abs(mulVec(m, pole)[2]) < 1e-6) && pointGroup(id).mirrors.some((m) => Math.abs(m.normal[2]) > 1 - 1e-6);
@@ -104,7 +107,7 @@ function counted(link: string): { count: PoleCount, rho: number[] } {
   };
 }
 
-test('crystals and stereograms: the descriptions have the poles and the ρ of the stereograms', () => {
+test('crystals and stereograms: the descriptions have the number of poles and the ρ of the stereograms', () => {
   const check = (link: string, { text, count }: { text: string, count: PoleCount }) => {
     const seen = counted(link);
     assert.deepEqual(seen.count, count, link);

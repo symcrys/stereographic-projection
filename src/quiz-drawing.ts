@@ -124,8 +124,9 @@ function diagramDrawing({ scene: { axes, mirrors }, group }: View, col: DrawingC
   out.push(...equatorLines(true), ...axes.map((a) => half(a, true)));
   if (group.centrosymmetric) out.push(`<circle cx="${CENTRE}" cy="${CENTRE}" r="${small ? 9 : 6}" fill="${col.paper}" stroke="${col.ink}" stroke-width="1.8"/>`);
   out.push(...axes.map((a) => symbol(a, true)));
-  // the arrow in the upper left corner: above the sphere it would cover the symbol of the axis along c
-  out.push(arrow({ x: 40, y: 22 }, { x: 40, y: 96 }, col.muted));
+  // the arrow in the upper right corner: above the sphere it would cover the symbol of the axis along c, on the left the
+  // letter of an answer
+  out.push(arrow({ x: 480, y: 22 }, { x: 480, y: 96 }, col.muted));
   return out.join('');
 }
 
