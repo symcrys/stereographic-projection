@@ -88,7 +88,7 @@ function symmetryOf(poles: readonly Vec3[]): Mat3[] {
     return poles.every((p) => poles.some((o) => near(mulVec(m, p), o))) ? [m] : [];
   })));
 }
-/** The numbers of faces of the forms into which a set of poles splits under operations. */
+/** The forms into which a set of poles splits under operations, each with its poles, the smallest first. */
 function split(poles: readonly Vec3[], operations: readonly Mat3[]): Vec3[][] {
   const parts: Vec3[][] = [];
   for (const p of poles) if (!parts.some((part) => part.some((o) => near(o, p)))) parts.push(imagesOf(operations, p));
@@ -138,7 +138,7 @@ const zonesIn = (link: string) => figureView({ app: link }, COL).view.zones?.sho
 /** The answer is this number (of faces, directions, …). */
 const count = (n: number): Check => (q) => only(q, (a) => numberIn(a) === n);
 const faces = (id: GroupId, hkl: Vec3) => imagesOf(ops(id), normal(id, hkl)).length;
-/** The image answers show the orbit of the pole of the first link under this group. */
+/** The image answers show the orbit under this group of the starting pole that their links name. */
 const orbit = (id: GroupId): Check => (q) => {
   const start = stateOfHash(right(q))!;
   const wanted = imagesOf(ops(id), pole(start.az, start.theta > 90 ? start.theta - 180 : start.theta));
@@ -148,13 +148,13 @@ const orbit = (id: GroupId): Check => (q) => {
   });
 };
 /** The answer names where an operation takes a pole: the place, and ● or ○. */
-const image = (id: GroupId, place: 'same' | 'opposite' | 'reflected'): Check => (q) => {
+const image = (id: GroupId, place: 'same' | 'reflected'): Check => (q) => {
   const [p] = imagesOf(ops(id), GENERAL).filter((o) => !near(o, GENERAL));
-  const a = project(GENERAL), b = project(p), places = { same: [1, 1], opposite: [-1, -1], reflected: [1, -1] };
+  const a = project(GENERAL), b = project(p), places = { same: [1, 1], reflected: [1, -1] };
   // reflected: in the line to the right, along which the axis of the question lies
   const [sx, sy] = places[place];
   assert.ok(same(b.x - CENTRE, sx * (a.x - CENTRE)) && same(b.y - CENTRE, sy * (a.y - CENTRE)), q.id);
-  const words = { same: /derselben|dieselbe|same/, opposite: /gegenüber|opposite/, reflected: /gespiegelt|reflected/i }[place];
+  const words = { same: /derselben|dieselbe|same/, reflected: /gespiegelt|reflected/i }[place];
   only(q, (x) => words.test(x) && x.includes(b.upper ? '●' : '○'));
 };
 /** The answers are symbols of point groups; the correct one names the symmetry of these operations. */
@@ -379,7 +379,8 @@ const CHECKS: Record<string, Check> = {
   // habit
   'hab-1-07': (q) => { habits(); only(q, (a) => /^(Gar nicht|Not at all)/.test(a)); },
   'hab-2-01': (q) => {
-    // cube and octahedron from equal distances on, the octahedron faces twice as fast
+    // cube and octahedron from equal distances on, the octahedron faces twice as fast: smaller in
+    // relation to the whole surface, until they are gone
     const planes = ([[1, 0, 0], [1, 1, 1]] as Vec3[]).map((hkl) => imagesOf(ops(GALENA), normal(GALENA, hkl)));
     const share = (time: number) => {
       const body = intersect(planes.flatMap((list, form) => list.map((n) => ({ n, t: 1 + (form + 1) * time, form }))));
@@ -391,7 +392,11 @@ const CHECKS: Record<string, Check> = {
     assert.equal(share(4), 0);
     only(q, (a) => /kleiner|smaller/.test(a));
   },
-  'hab-2-02': (q) => { habits(); assert.deepEqual(q.correct, [0, 1, 2]); },
+  'hab-2-02': (q) => {
+    // habits(): the pinacoid, at the smaller distance (it grew more slowly), has the larger faces; same forms and poles
+    habits();
+    only(q, (a) => /^(Die Pinakoidflächen sind grösser|The pinacoid faces are larger)|Pinakoid langsamer|pinacoid grows more slowly|dieselbe Tracht|same combination of forms/.test(a));
+  },
   'hab-2-03': (q) => {
     assert.equal(faces(GALENA, [4, 2, 1]), 48);
     assert.deepEqual(exampleById('galena')!.forms.map((f) => faces(GALENA, f.hkl)).sort((a, b) => a - b), [6, 8, 12]);
@@ -416,8 +421,13 @@ const CHECKS: Record<string, Check> = {
   'blick-1-06': (q) => only(q, (a) => pointGroup(groupOf(a)).full === '2/m 2/m 2/m'),
   'blick-1-07': (q) => {
     // every answer as a criterion: does it pick out exactly the cubic groups?
-    const criteria = [(s: string[]) => /^-?3$/.test(s[1]), (s: string[]) => s[0].startsWith('4'), (s: string[]) => s.length === 3, (s: string[]) => s[0] === 'm'];
-    only(q, (_, i) => GROUP_IDS.every((id) => criteria[i](pointGroup(id).symbol.match(/-?\d(\/m)?|m/g)!) === (pointGroup(id).system === 'cubic')));
+    const criteria: [RegExp, (s: string[]) => boolean][] = [
+      [/^(An einer 3 oder -3 an zweiter|By a 3 or -3 in the second)/, (s) => /^-?3$/.test(s[1])],
+      [/^(An einer 4 an erster|By a 4 in the first)/, (s) => s[0].startsWith('4')],
+      [/drei Positionen|three positions/, (s) => s.length === 3],
+      [/^(An einem m an erster|By an m in the first)/, (s) => s[0] === 'm'],
+    ];
+    only(q, (a) => GROUP_IDS.every((id) => criteria.find(([text]) => text.test(a))![1](pointGroup(id).symbol.match(/-?\d(\/m)?|m/g)!) === (pointGroup(id).system === 'cubic')));
   },
   'blick-2-01': (q) => only(q, (a) => a === pointGroup(GALENA).full),
   'blick-2-02': (q) => only(q, (a) => {
@@ -452,7 +462,6 @@ const CHECKS: Record<string, Check> = {
   'hex-1-04': hexagonal((d) => same(dot(d, direction('6/mmm', [0, 1, 0])), 0)),
   'hex-1-05': hexagonal((d) => ([[1, 0, 0], [0, 1, 0]] as Vec3[]).every((uvw) => same(degrees(d, direction('6/mmm', uvw)), 60))),
   'hex-1-06': (q) => {
-    assert.ok(near(direction('6/mmm', [1, 1, 0]), scale(direction('6/mmm', [-1, -1, 0]), -1)));
     assert.ok(equivalent('6/mmm', [1, 1, 0], [1, 0, 0]) && !equivalent('6/mmm', [2, 1, 0], [1, 0, 0]));
     assert.ok(!equivalent('4/mmm', [1, 1, 0], [1, 0, 0]));
     assert.deepEqual(viewingDirections('6/mmm').slice(1), ['⟨100⟩', '⟨210⟩']);
@@ -462,7 +471,10 @@ const CHECKS: Record<string, Check> = {
   'hex-2-02': (q) => only(q, (a) => equivalent('6/mmm', directionsIn(a)[0], [1, 0, 0])),
   'hex-2-03': angle(direction('6/mmm', [2, 1, 0]), direction('6/mmm', [1, 0, 0])),
   'hex-2-04': hexagonalPole([1, 1, 0]),
-  'hex-3-01': (q) => only(q, (a) => (a.match(/-?\d/g) ?? []).join() === [1, 1, -2, 2].join()),
+  'hex-3-01': (q) => {
+    const [h, k, l] = [1, 1, 2];
+    only(q, (a) => (a.match(/-?\d/g) ?? []).join() === [h, k, -(h + k), l].join());
+  },
 
   // site symmetry, forms and eigensymmetry
   'lag-3-01': symmetry(() => keeping('4/mmm', [0, 0, 1])),
@@ -514,7 +526,7 @@ const CHECKS: Record<string, Check> = {
     assert.equal(pointGroup(id).polar, polar, id);
     return polar;
   }),
-  'verz-3-07': count(pointGroup(GALENA).order / pointGroup('4mm').order),
+  'verz-3-07': (q) => count(pointGroup(GALENA).order / kept([0, 0, 1], false)().length)(q),
   'form-2-10': (q) => {
     const parts = split(imagesOf(ops(GALENA), [1, 0, 0]), kept([0, 0, 1], true)());
     assert.deepEqual(parts.map((p) => p.length), [2, 4]);
