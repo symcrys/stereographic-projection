@@ -313,7 +313,7 @@ function bindShape() {
   });
   selection('factor-form').addEventListener('change', () => { factorForm = Number(selection('factor-form').value); schedule(); });
   selection('projection').addEventListener('change', () => change({ projection: selection('projection').value }));
-  button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance, openForm: DEFAULT_STATE.openForm }));
+  button('shape-reset').addEventListener('click', () => change(exampleOf(state) ? { size: DEFAULT_STATE.size, factors: [] } : { size: DEFAULT_STATE.size, distance: DEFAULT_STATE.distance }));
 }
 /** The form of an example whose distance the slider changes. */
 let factorForm = 0;
@@ -398,10 +398,7 @@ function syncShape(v: View) {
 /** The slider of the distance: of the faces that close an open form, or of one form of an example. */
 function syncDistance(v: View) {
   const example = v.crystal?.example ?? null;
-  // only an open form is closed by further faces
-  const open = !example && !!v.crystal?.body.closing.length;
   const slider = input_('distance');
-  element('.crystalbox .check', HTMLElement).hidden = !!example;
   $('factor-pick').hidden = !example;
   const [min, max] = example ? FACTOR_RANGE : DISTANCE_RANGE;
   // the range before the value, which the browser would else cut to the old one
@@ -426,17 +423,16 @@ function syncDistance(v: View) {
     return;
   }
   factorExample = '';
-  input_('opt-open').disabled = !open;
-  slider.disabled = !open || state.openForm;
+  slider.disabled = !v.crystal?.body.adjustable;
   slider.value = String(state.distance);
   $('distance-out').textContent = state.distance.toFixed(2);
-  button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance && state.openForm === DEFAULT_STATE.openForm;
+  button('shape-reset').disabled = state.size === DEFAULT_STATE.size && state.distance === DEFAULT_STATE.distance;
 }
 
 // ------------------------------------------------------------------ controls
 const SWITCHES = {
   'opt-elements': 'elements', 'opt-object': 'object', 'opt-poles': 'poles', 'opt-hands': 'hands', 'opt-colors': 'dirColors',
-  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-open': 'openForm', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
+  'opt-axes': 'axes', 'opt-wulff': 'wulff', 'opt-indices': 'indices', 'opt-sphere': 'sphere', 'opt-globe': 'globe', 'opt-plane': 'plane', 'opt-rays': 'rays',
   'opt-facenormals': 'faceNormals', 'opt-pattern': 'facePattern', 'opt-fourindex': 'fourIndices',
 } as const;
 
@@ -472,6 +468,7 @@ function bindControls() {
   confirmTwice(button('reset-all'), () => t('Alles zurücksetzen?', 'Reset all?'), () => { chosen.clear(); uniqueAxis = 'b'; change({ ...DEFAULT_STATE, mode: state.mode, lastUnit: state.lastUnit, unit: state.unit }); if (state.mode === 'zones') change(toZones()); turnTo(0); drawingZoom?.reset(); });
   button('tool-snap').addEventListener('click', () => change({ snap: !state.snap }));
   button('tool-unit').addEventListener('click', () => change({ faceUnit: !state.faceUnit }));
+  button('tool-open').addEventListener('click', () => change({ openForm: !state.openForm }));
   button('tool-bare').addEventListener('click', () => change({ bare: !state.bare }));
 }
 
@@ -497,6 +494,9 @@ function syncControls(v: View) {
   syncForms(v);
   syncShape(v);
   syncProjection(v);
+  // only an open form is closed by further faces
+  button('tool-open').hidden = !v.crystal?.body.closing.length;
+  button('tool-open').setAttribute('aria-pressed', String(state.openForm));
   button('tool-bare').setAttribute('aria-pressed', String(state.bare));
   button('tool-snap').setAttribute('aria-pressed', String(state.snap));
   button('tool-unit').setAttribute('aria-pressed', String(state.faceUnit));

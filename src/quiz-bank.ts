@@ -816,10 +816,10 @@ export const BANK: Question[] = [
     learningGoal: t('das Stereogramm einfacher Kristallformen zeichnen und ein Stereogramm einem Körper zuordnen', 'to draw the stereogram of simple crystal forms and to assign a stereogram to a solid'),
     question: t('Welches Stereogramm zeigt ein <b>tetragonales Prisma {100} mit Pinakoid {001}</b>, [001] in Projektionsrichtung?', 'Which stereogram shows a <b>tetragonal prism {100} with pinacoid {001}</b>, [001] in the projection direction?'),
     answers: [
-      { app: '#m=forms&g=4/mmm&f=1,0,0&elements=0&indices=0', alt: t('vier Pole auf dem Grundkreis, Punkt im Kreis in der Mitte', 'four poles on the primitive circle, dot in a circle in the centre') },
-      { app: '#m=forms&g=4mm&f=1,0,1&elements=0&indices=0', alt: t('vier Punkte im Inneren, Kreis in der Mitte', 'four dots in the interior, circle in the centre') },
+      { app: '#m=forms&g=4/mmm&f=1,0,0&elements=0&indices=0&open=0', alt: t('vier Pole auf dem Grundkreis, Punkt im Kreis in der Mitte', 'four poles on the primitive circle, dot in a circle in the centre') },
+      { app: '#m=forms&g=4mm&f=1,0,1&elements=0&indices=0&open=0', alt: t('vier Punkte im Inneren, Kreis in der Mitte', 'four dots in the interior, circle in the centre') },
       { app: '#m=forms&g=4/mmm&f=1,1,1&elements=0&indices=0', alt: t('vier Punkte im Kreis im Inneren', 'four dots in circles in the interior') },
-      { app: '#m=forms&g=6/mmm&f=1,0,0&elements=0&indices=0', alt: t('sechs Pole auf dem Grundkreis, Punkt im Kreis in der Mitte', 'six poles on the primitive circle, dot in a circle in the centre') },
+      { app: '#m=forms&g=6/mmm&f=1,0,0&elements=0&indices=0&open=0', alt: t('sechs Pole auf dem Grundkreis, Punkt im Kreis in der Mitte', 'six poles on the primitive circle, dot in a circle in the centre') },
     ],
     correct: [0],
     answerNotes: [
@@ -837,7 +837,7 @@ export const BANK: Question[] = [
     id: 'form-1-02', level: 1, chapter: 6, type: 'image-text',
     learningGoal: t('das Stereogramm einfacher Kristallformen zeichnen und ein Stereogramm einem Körper zuordnen', 'to draw the stereogram of simple crystal forms and to assign a stereogram to a solid'),
     question: t('Welcher Körper gehört zu diesem Stereogramm? Die Projektionsrichtung ist [001].', 'Which solid belongs to this stereogram? The projection direction is [001].'),
-    image: '#m=forms&g=6mm&f=1,0,1&elements=0&indices=0', imageAlt: t('Stereogramm mit sechs Punkten im gleichen Abstand vom Grundkreis und einem Kreis in der Mitte', 'Stereogram with six dots at the same distance from the primitive circle and a circle in the centre'),
+    image: '#m=forms&g=6mm&f=1,0,1&elements=0&indices=0&open=0', imageAlt: t('Stereogramm mit sechs Punkten im gleichen Abstand vom Grundkreis und einem Kreis in der Mitte', 'Stereogram with six dots at the same distance from the primitive circle and a circle in the centre'),
     answers: [
       t('Hexagonale Pyramide mit Pedion', 'Hexagonal pyramid with pedion'),
       t('Trigonale Pyramide mit Pedion', 'Trigonal pyramid with pedion'),

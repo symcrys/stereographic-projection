@@ -11,7 +11,7 @@ const OTHER: AppState = {
   learn: true, lastUnit: 0, unit: 0, mode: 'forms', group: '-4m2', form: '1,0,1', projection: 'a', indices: false, theta: 123.5, az: 210.25, elements: false, object: false, poles: false, hands: true,
   dirColors: false, axes: true, wulff: true, wulffRot: 45, snap: false, faceUnit: true, faceNormals: false, facePattern: true, fourIndices: true, sphere: false, globe: false, plane: false, rays: false, bare: true, mark: '1,1,0',
   hidden: [0, 2], view: 2,
-  lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: true,
+  lattices: { tetragonal: { ca: 2.25 } }, size: 1.1, distance: 1.75, openForm: false,
   example: '', factors: [], exampleLattice: {},
   distort: '100', factor: 1.35, freeLattice: {},
   tool: 'angle', picked: ['1,0,1', '-1,0,1'], zone: '-1,-1,1', zonesByAxis: ['-1,-1,1'], hiddenZones: ['0,1,0'], measured: ['-1,0,1'], atFace: '-1,0,1', allIndices: true, zoneSphere: true, zoneElements: true, zoneNormals: true, zoneEdges: true,

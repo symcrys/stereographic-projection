@@ -18,8 +18,8 @@ as images.
 
 Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
 poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
-form. An open form is closed in the drawing by further faces, shown in grey. The projection direction turns
-the form inside the sphere. In every crystal system also
+form. An open form is shown open; on request further faces close it in the drawing, shown in grey. The
+projection direction turns the form inside the sphere. In every crystal system also
 example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
 distance of each form, the table of the forms, habit, an explanation and the literature. On request a pattern on
 every face shows the face symmetry, the face normals can be left out, and with hexagonal axes the faces are written

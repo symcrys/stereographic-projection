@@ -126,7 +126,7 @@ export type AppState = {
 export const DEFAULT_STATE: Readonly<AppState> = Object.freeze({
   learn: false, lastUnit: 0, unit: 0, mode: 'group', group: 'mm2', form: '1,1,1', projection: '', indices: true, faceNormals: true, facePattern: false, fourIndices: false, theta: 59, az: 75.5, elements: true, object: true, poles: true, hands: false, dirColors: true,
   axes: false, wulff: false, wulffRot: 0, snap: true, faceUnit: false, sphere: true, globe: true, plane: true, rays: true, bare: false, mark: '', hidden: [], view: 0,
-  lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: false,
+  lattices: Object.freeze({}), size: 0.75, distance: 1, openForm: true,
   example: '', factors: [], exampleLattice: Object.freeze({}),
   distort: '', factor: 1, freeLattice: Object.freeze({}),
   tool: 'zone', picked: Object.freeze([]) as unknown as string[], zone: '', zonesByAxis: Object.freeze([]) as unknown as string[], hiddenZones: Object.freeze([]) as unknown as string[], measured: Object.freeze([]) as unknown as string[], atFace: '',

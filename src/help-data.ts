@@ -20,6 +20,7 @@ const ISSUES = 'https://github.com/symcrys/stereographic-projection/issues';
 const GROUP = '#m=group&g=mm2';
 const SETTINGS = '#m=group&g=321';
 const FORM = '#m=forms&g=m-3m&f=1,1,1';
+const OPEN_FORM = '#m=forms&g=4/mmm&f=1,0,0'; // with the button “Open form”
 const DISTORTED = '#m=forms&g=m-3m&f=1,1,1&distort=001&factor=1.4';
 const QUARTZ = '#m=forms&ex=quartz-right';
 const ZONE = '#m=zones&g=m-3m&ex=galena&sel=0,0,1;1,1,1&zone=-1,1,0';
@@ -69,8 +70,8 @@ export const HELP: HelpData = {
     {
       id: 'one-state',
       title: t('Eine Ansicht, zwei Zeichnungen', 'One view, two drawings'),
-      text: t(p('Stereogramm und 3D-Konstruktion gehören zusammen: Gruppe bzw. Form, Elemente, Objekt, Pole sowie die Regler für den Ausgangspol und das Gitter wirken auf beide, und die Kenndaten beschreiben das Ergebnis.', 'Einiges betrifft nur eine Zeichnung: das Wulffsche Netz und der Zoom des Stereogramms nur dieses; Drehen, Blickrichtung und Zoom der 3D-Ansicht, ihre Teile unter „Darstellung“, ausgeblendete Blickrichtungen und „Nur Gerüst“ bzw. „Nur Form“ nur die 3D-Konstruktion, ebenso „Grösse“, „Abstand“ und „Offene Form“ unter „Gestalt“ (ausser wenn beim Beispielkristall eine Fläche ganz weggeschnitten wird).'),
-        p('The stereogram and the 3D construction belong together: group or form, elements, object, poles and the sliders for the starting pole and the lattice act on both, and the key data describe the result.', 'Some things concern one drawing only: the Wulff net and the zoom of the stereogram only that one; turning, viewing direction and zoom of the 3D view, its parts under “View”, hidden viewing directions and “Framework only” or “Form only” only the 3D construction, as do “Size”, “Distance” and “Open form” under “Shape” (unless a face of an example crystal is cut away completely).')),
+      text: t(p('Stereogramm und 3D-Konstruktion gehören zusammen: Gruppe bzw. Form, Elemente, Objekt, Pole sowie die Regler für den Ausgangspol und das Gitter wirken auf beide, und die Kenndaten beschreiben das Ergebnis.', 'Einiges betrifft nur eine Zeichnung: das Wulffsche Netz und der Zoom des Stereogramms nur dieses; Drehen, Blickrichtung und Zoom der 3D-Ansicht, ihre Teile unter „Darstellung“, ausgeblendete Blickrichtungen und „Nur Gerüst“ bzw. „Nur Form“ nur die 3D-Konstruktion, ebenso „Offene Form“ sowie „Grösse“ und „Abstand“ unter „Gestalt“ (ausser wenn beim Beispielkristall eine Fläche ganz weggeschnitten wird).'),
+        p('The stereogram and the 3D construction belong together: group or form, elements, object, poles and the sliders for the starting pole and the lattice act on both, and the key data describe the result.', 'Some things concern one drawing only: the Wulff net and the zoom of the stereogram only that one; turning, viewing direction and zoom of the 3D view, its parts under “View”, hidden viewing directions and “Framework only” or “Form only” only the 3D construction, as do “Open form” and “Size” and “Distance” under “Shape” (unless a face of an example crystal is cut away completely).')),
     },
     {
       id: 'frame',
@@ -166,14 +167,15 @@ export const HELP: HelpData = {
       ],
     },
     {
-      mode: 'forms', id: 'construction', viewport: '.p-b', urlState: FORM,
+      mode: 'forms', id: 'construction', viewport: '.p-b', urlState: OPEN_FORM,
       title: t('3D-Konstruktion', '3D construction'),
-      text: t(p('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel. Graue Flächen gehören nicht zur Form, sie schliessen nur den Körper.'),
-        p('The crystal inside the sphere: its faces, their normals and the face poles on the sphere. Grey faces are not part of the form, they only close the body.')),
+      text: t(p('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel. Eine offene Form wie ein Prisma umschliesst allein keinen Raum; sie endet in der Zeichnung dort, wo graue Flächen sie schliessen würden.'),
+        p('The crystal inside the sphere: its faces, their normals and the face poles on the sphere. An open form such as a prism does not enclose a space on its own; in the drawing it ends where grey faces would close it.')),
       entryList: [
         { showIt: '#image-b', name: t('Ansicht drehen', 'Turn the view'), text: t('Ziehen dreht die Ansicht, Mausrad oder zwei Finger vergrössern.', 'Drag to turn the view, mouse wheel or two fingers to zoom.') },
         { showIt: '#view-oblique', name: t('Blickrichtung', 'Viewing direction'), text: t('Schräg oder genau entlang einer Richtung.', 'Oblique or exactly along a direction.') },
         { showIt: '#dir-chips', name: t('Blickrichtungen ausblenden', 'Hide viewing directions'), text: t('Blendet die Elemente einzelner Richtungen in der 3D-Konstruktion aus.', 'Hides the elements of single directions in the 3D construction.') },
+        { showIt: '#tool-open', name: t('Offene Form', 'Open form'), text: t('Nur bei offenen Formen: Ausgeschaltet schliessen graue Flächen den Körper. Sie gehören nicht zur Form.', 'Only for open forms: switched off, grey faces close the body. They are not part of the form.') },
         { showIt: '#tool-bare', name: t('Nur Form', 'Form only'), text: t('Blendet alles ausser dem Kristall aus.', 'Hides everything but the crystal.') },
       ],
     },
@@ -185,7 +187,7 @@ export const HELP: HelpData = {
       entryList: [
         { showIt: '.latticebox', name: t('Gitter', 'Lattice'), text: t('Achsenverhältnisse b/a und c/a, Winkel α, β und γ.', 'Axial ratios b/a and c/a, angles α, β and γ.') },
         { showIt: '#distort', name: t('Verzerrung', 'Distortion'), text: t('Entlang einer Richtung strecken oder alle Parameter freigeben. Sinkt dabei die Symmetrie, nennen die Kenndaten die verbleibende Gruppe und die Formen, in die die Form zerfällt. Mit „Faktor“ wird gestreckt (über 1) oder gestaucht (unter 1).', 'Stretch along a direction, or set all parameters free. If the symmetry is lowered, the key data name the group that is left and the forms into which the form splits. “Factor” stretches (above 1) or compresses (below 1).') },
-        { showIt: '.crystalbox', name: t('Gestalt', 'Shape'), text: t('„Grösse“ ist die Grösse des Kristalls in der Kugel. „Abstand“ ist der Abstand der schliessenden Flächen vom Zentrum, beim Beispielkristall der gewählten Form. „Offene Form“ zeigt eine offene Form ohne die schliessenden Flächen.', '“Size” is the size of the crystal inside the sphere. “Distance” is the distance from the centre of the closing faces, or of the chosen form in an example crystal. “Open form” shows an open form without the faces that close it.') },
+        { showIt: '.crystalbox', name: t('Gestalt', 'Shape'), text: t('„Grösse“ ist die Grösse des Kristalls in der Kugel. „Abstand“ ist der Abstand vom Zentrum, in dem eine offene Form endet: Ein Prisma wird damit länger oder kürzer. Eine Pyramide behält ihre Gestalt, der Regler ist dort gesperrt. Beim Beispielkristall ist es der Abstand der gewählten Form.', '“Size” is the size of the crystal inside the sphere. “Distance” is the distance from the centre at which an open form ends: it makes a prism longer or shorter. A pyramid keeps its shape, and the slider is disabled there. In an example crystal it is the distance of the chosen form.') },
       ],
     },
     {
@@ -353,8 +355,8 @@ export const HELP: HelpData = {
       p('Die <b>Werkzeugzeile</b> bestimmt, was gezeigt wird. Knöpfe, die nur eine Zeichnung betreffen, stehen an dieser. Die <b>Legende</b> unter den Zeichnungen nennt die Zeichen. Darunter liegen die Regler, rechts (in schmalen Fenstern unten) die <b>Kenndaten</b>.'),
       p('The <b>toolbar</b> determines what is shown. Buttons that concern one drawing only are at that drawing. The <b>legend</b> below the drawings names the symbols. Below are the sliders, and on the right (below in narrow windows) the <b>key data</b>.')),
     'locked': t(
-      p('Was gerade nicht wirken kann, ist blass und gesperrt, behält aber seine Einstellung: etwa „Flächenpole“ bei den Punktgruppen ohne Objekt, „Indizes“ ohne Flächenpole, Regler im Gitter, die das Kristallsystem festlegt, oder „Offene Form“ bei einer geschlossenen Form.'),
-      p('What cannot take effect at the moment is faded and disabled but keeps its setting: for example “Face poles” in point groups without the object, “Indices” without face poles, sliders of the lattice that the crystal system fixes, or “Open form” for a closed form.')),
+      p('Was gerade nicht wirken kann, ist blass und gesperrt, behält aber seine Einstellung: etwa „Flächenpole“ bei den Punktgruppen ohne Objekt, „Indizes“ ohne Flächenpole, Regler im Gitter, die das Kristallsystem festlegt, oder „Abstand“ bei einer geschlossenen Form.'),
+      p('What cannot take effect at the moment is faded and disabled but keeps its setting: for example “Face poles” in point groups without the object, “Indices” without face poles, sliders of the lattice that the crystal system fixes, or “Distance” for a closed form.')),
     'colors': t(
       p('Die Zeichen der Symmetrieelemente folgen den <i>International Tables for Crystallography</i>. Mit „Nach Blickrichtung färben“ hat jede Blickrichtung ihre Farbe, in den Zeichnungen wie in den Kenndaten. Die Formen eines Beispielkristalls haben eigene Farben, und die Pole lassen sich nach Händigkeit färben. Die Symmetrieelemente erkennt man auch ohne Farbe an Zeichen und Linien. Die Händigkeit und die Formen eines Beispielkristalls unterscheidet in den Zeichnungen die Farbe; die Legende nennt, was welche bedeutet.'),
       p('The symbols of the symmetry elements follow the <i>International Tables for Crystallography</i>. With “Colour by viewing direction” each viewing direction has its colour, in the drawings as in the key data. The forms of an example crystal have their own colours, and the poles can be coloured by handedness. The symmetry elements can be told apart without colour, by their symbols and lines. Handedness and the forms of an example crystal are told apart in the drawings by colour; the legend says which is which.')),

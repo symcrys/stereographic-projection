@@ -68,9 +68,12 @@ here. This file holds only what is specific to this app.
   of a form is cut off first), and the legend keeps two lines from
   720 px width. Below 720 px and on a phone the toolbar takes more lines; a setting switch has a line of its
   own on a phone.
-- Crystal forms: the body is opaque in the crystal colours of the family, faces that only close an open form
-  grey (also in the legend); the indices stand beside the poles, away from the centre, upper hemisphere above
-  lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
+- Crystal forms: an open form is shown open at the start. The button “Open form” in the panel header of the 3D
+  construction (on a phone in the corner of the drawing; only with an open form, in “Zones” too) closes it with
+  grey faces (also in the legend), which do not belong to the form. Where the header is narrow, its title is “3D” then.
+  The slider “Distance” is disabled where the distance changes nothing in the drawing, as with a pyramid.
+- Crystal forms: the body is opaque in the crystal colours of the family; the indices stand beside the
+  poles, away from the centre, upper hemisphere above lower; in 3D each stands outside the sphere at its face pole and is left out while the body hides that pole.
 - Crystal forms: a menu in the panel header of the stereogram turns the form inside the sphere: the projection
   direction c, a or b (cubic: [001], [111], [110]), with c upwards for the others. Axes, elements, poles and the
   views of the 3D construction turn with the crystal; the sphere and its equator plane stay. A change of crystal
@@ -83,8 +86,8 @@ here. This file holds only what is specific to this app.
 - Example crystals: one colour per form (the form colours of the family, teal
   before magenta, which is close to the red of the second form) for poles, faces, legend (swatch
   and indices; the names are in the table of the key data). The distance slider of “Shape” acts on one form,
-  chosen in a menu where the single forms have the switch “Open form”, so that the box keeps its height with
-  up to eight forms. The menu takes the whole row, so that the form names fit; “Reset” then stands beside the
+  chosen in a menu, so that the box keeps its height with up to eight forms. The menu takes
+  the whole row, so that the form names fit; “Reset” then stands beside the
   title of the box. An example has no “Setting” switch.
 - Under the key data of an example: a text that reads on its own, then what the habit means, then the books without
   pages. Where a value or a figure stands is noted in `src/examples.ts`.
