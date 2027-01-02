@@ -14,7 +14,8 @@ node tools/check-build.ts
 ```
 
 If the change alters what the app looks like or how it is operated, make the pictures of the help page anew
-(`npm run help-images`, both languages), look at them and bring `src/help-data.ts` up to date.
+(`npm run help-images`, both languages), look at them and bring `src/help-data.ts` up to date; the same for the pictures
+of the README (`npm run readme-images`).
 
 ## 2. Operate the app in a browser
 

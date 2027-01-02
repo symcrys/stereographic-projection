@@ -1,6 +1,6 @@
 // Cloudflare: serves only the static files from dist/, without code of its own (instructions: docs/cloudflare.md).
-// This is the test address, uploaded from GitHub (job “test-site” in .github/workflows/ci.yml). There is no
-// environment for the live site yet (issue #2).
+// The top level is the test address, uploaded from GitHub (job “test-site” in .github/workflows/ci.yml). The environment
+// “production” is symcrys.org/stereographic-projection/, uploaded on a release tag (.github/workflows/deploy.yml).
 {
   "name": "stereographic-projection-test",
   "compatibility_date": "2026-12-26",
@@ -17,5 +17,12 @@
     // Addresses stay as in the repository. The default would redirect index.html to the folder, and the service
     // worker cannot use redirected responses offline for a page request.
     "html_handling": "none"
+  },
+  "env": {
+    "production": {
+      "name": "stereographic-projection",
+      // a route, not a custom domain: the root of symcrys.org belongs to the portal, which also brings the DNS record
+      "routes": [{ "pattern": "symcrys.org/stereographic-projection*", "zone_name": "symcrys.org" }]
+    }
   }
 }

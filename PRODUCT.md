@@ -7,8 +7,9 @@ Students of an introductory course in crystallography, or with a comparable back
 ## What it does
 
 See the stereographic projection, the symmetry of the 32 point groups and the crystal forms in a
-stereogram and in three dimensions, and measure and draw in the projection. Today: the point groups, the crystal forms and the
-zones of a crystal.
+stereogram and in three dimensions, and measure the faces and zones of a crystal.
+Three modes: the point groups, the crystal forms and the zones of a crystal. Notes, a quiz and units with experiments lead
+through the subject.
 
 ## Goals
 

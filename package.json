@@ -14,7 +14,8 @@
     "test": "node --import ./tests/german.ts --test tests/*.test.ts",
     "typecheck": "tsc -p .",
     "lint": "eslint .",
-    "help-images": "vite build && app-kit-help-images && app-kit-help-images --lang de"
+    "help-images": "vite build && app-kit-help-images && app-kit-help-images --lang de",
+    "readme-images": "vite build && node tools/readme-images.ts"
   },
   "dependencies": {
     "@symcrys/app-kit": "0.6.0",
