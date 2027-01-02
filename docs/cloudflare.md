@@ -72,11 +72,11 @@ Add no DNS record and no route by hand: the portal has brought the record, Wrang
 ### Publishing and going back
 
 The release itself is described in the [README](../README.md#versions-and-releases). After the tag, **Deploy** waits:
-open the run under **Actions**, **Review deployments**, tick `production`, **Approve and deploy**. Without the keys the
-job `publish` fails although `release.yml` has already created the GitHub release: add them and re-run the failed job
-(an older release is refused once a newer tag exists). While one
-release waits for approval, the next one waits behind it: reject the older one first. To bring back an older version, start **Deploy** by hand on its
-tag (**Actions**, **Deploy**, **Run workflow**, the tag under **Tags**).
+open the run under **Actions**, **Review deployments**, tick `production`, **Approve and deploy**. Without the keys
+the job `publish` fails although `release.yml` has already created the GitHub release: add them and re-run the failed
+job (an older release is refused once a newer tag exists). While one release waits for approval, the next one waits
+behind it: reject the older one first. To bring back an older version, start **Deploy** by hand on its tag
+(**Actions**, **Deploy**, **Run workflow**, the tag under **Tags**).
 
 ## Notes
 

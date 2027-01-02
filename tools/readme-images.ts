@@ -89,7 +89,7 @@ try {
       const box = await page.locator(p.crop).first().boundingBox();
       if (!box) throw new Error(`${p.file}: nothing at ${p.crop}`);
       // without the border and the rounded corners of the panel
-      const edge = p.crop === STEREOGRAM ? 2 : 8;
+      const edge = p.crop === STEREOGRAM ? 4 : 8;
       const clip = { x: box.x + edge, y: box.y + edge, width: box.width - 2 * edge, height: box.height - 2 * edge };
       await page.screenshot({ path, animations: 'disabled', clip });
     } else await page.screenshot({ path, animations: 'disabled' });

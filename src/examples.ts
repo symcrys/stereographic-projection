@@ -2,8 +2,8 @@
 // without DOM; texts are pairs of German and English.
 //
 // The distances of the forms give the habit. They are chosen after the figures, not measured; forms and lattices are
-// documented unless a comment says otherwise. The app names the literature of an example without the page of a value; where exactly a
-// value or a figure stands is noted here, above the example.
+// documented unless a comment says otherwise. The app names the literature of an example without the page of a
+// value; where exactly a value or a figure stands is noted here, above the example.
 
 import type { GroupId, LatticeParams } from './core.ts';
 import type { Vec3 } from './vectors.ts';
