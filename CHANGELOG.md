@@ -1,14 +1,20 @@
 # Changelog
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
-[Semantic Versioning](https://semver.org/). Nothing has been released yet.
+[Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2027-01-03
+
+First release of the app in this repository, at
+[symcrys.org/stereographic-projection](https://symcrys.org/stereographic-projection/). The numbering starts at 2.0.0
+because the earlier app, [manganite/stereography](https://github.com/manganite/stereography), continues with 1.x.
+Links, settings and quiz progress of that app do not carry over.
+
 ### Added
 
-- A preview picture, title and description for shared links; a symbol for browsers without SVG
-  icons. Every release tag publishes the app at symcrys.org/stereographic-projection/.
+- A preview picture, title and description for shared links; a symbol for browsers without SVG icons.
 - The source of the lattice constants of quartz in the notes and at the example crystals.
 - Experiments: the step “Try” of each unit, 28 in all. Guess first, set the drawing with a button, compare (where a
   question starts from a picture, with a switch between it and the result), and read the background at the end; two of them set a new task each time instead. The help page lists them with a link into the app.
@@ -69,3 +75,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 - The toolbar and the legend keep their height whatever is chosen, so that the drawings do not move.
 - Header, toolbar and menus as in the plane-groups app: “Menu” on narrow windows and phones, the modes as a
   menu there, on a phone three lines at the top, the sheet “View” and two columns when held sideways, and a link to symcrys.org.
+
+[Unreleased]: https://github.com/symcrys/stereographic-projection/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/symcrys/stereographic-projection/releases/tag/v2.0.0
