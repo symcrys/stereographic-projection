@@ -1,94 +1,126 @@
-# Stereographic projection
+# Stereographic Projection
 
-Learning app on the stereographic projection and the 32 crystallographic point groups, for an
-introduction to crystallography. It grew out of the crystallography lecture at ETH Zurich. In English and
-German; runs in the browser and offline.
+[![CI](https://github.com/symcrys/stereographic-projection/actions/workflows/ci.yml/badge.svg)](https://github.com/symcrys/stereographic-projection/actions/workflows/ci.yml)
+[![Deploy](https://github.com/symcrys/stereographic-projection/actions/workflows/deploy.yml/badge.svg)](https://github.com/symcrys/stereographic-projection/actions/workflows/deploy.yml)
+[![Release](https://img.shields.io/github/v/release/symcrys/stereographic-projection)](https://github.com/symcrys/stereographic-projection/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**In development, not published yet**; the state of `main` goes to a test address
-([`docs/cloudflare.md`](docs/cloudflare.md)). The app in use is
-[manganite/stereography](https://github.com/manganite/stereography). Link addresses and storage are not
-yet stable.
+Interactive learning app for an introduction to crystallography, which grew out of the crystallography lecture at ETH Zurich: the stereographic projection, the 32 crystallographic point groups and their crystal forms, each as a stereogram and in three dimensions side by side. It comes with notes and a practice quiz. For laptop, iPad and phone; runs in the browser, as a web app on the home screen and offline.
 
-## What it does so far
+Part of a family of learning apps with a shared basis, [app-kit](https://github.com/symcrys/app-kit); all apps are at [symcrys.org](https://symcrys.org/).
 
-Mode **Point groups**: the stereogram of each point group (including the settings that ITA lists
-separately) next to a coupled 3D construction, with a draggable pole, its images, the symmetry elements by
-viewing direction and the key data of the group. Both drawings can be zoomed, shown alone or full screen and exported
-as images.
+### [Open the app: symcrys.org/stereographic-projection](https://symcrys.org/stereographic-projection/)
 
-Mode **Crystal forms**: every crystal form of each point group, chosen by crystal system, with the face
-poles and their indices in both drawings, the body with its face normals in 3D, and the key data of the
-form. An open form is shown open; on request further faces close it in the drawing, shown in grey. The
-projection direction turns the form inside the sphere. In every crystal system also
-example crystals (combinations of forms, such as galena, topaz or quartz), with one colour per form, the
-distance of each form, the table of the forms, habit, an explanation and the literature. On request a pattern on
-every face shows the face symmetry, the face normals can be left out, and with hexagonal axes the faces are written
-with four indices (hkil).
+The current state of `main`, which may be ahead of the released app, is at [test.symcrys.org/stereographic-projection/](https://test.symcrys.org/stereographic-projection/).
 
-The help page behind “?” (`help.html`) says what the app is for, how to use it, with numbered pictures of the
-controls, and gives the background on the subject.
+![A galena crystal of cube, octahedron and rhomb-dodecahedron: stereogram with the face poles and their indices at the left, the crystal inside its sphere beside it, the key data at the right](docs/screenshot.png)
 
-Mode **Zones**: a crystal (an example crystal, or a form) is measured with three tools. “Zone” finds the zone of
-two faces with its circle, axis and faces, shows with each further face its zones with all chosen ones (“All zones”: all zones of three or more faces of the first), and lists the zones of the crystal; “Angle” gives the angle between two
-face normals; “Face” measures face by face with azimuth φ and pole distance ρ and builds up the stereogram. Not on
-the phone.
+## Features
 
-The notes (`notes.html`, German `notes.de.html`): the script of the subject with 127 figures, which the page
-draws with the code of the app; “Open in the app” shows the same crystal there. A few figures show something
-the app does not (a face it does not offer as a form, the poles of the closing faces, a marked zone axis).
-The quiz (`quiz.html`, both languages) checks the learning objectives of the notes with 183 questions written by hand
-and 214 generated from the data of the point groups and forms, on three levels; each chapter of the notes links to its
-questions. The area **Learn** (next to “Explore” in the header) has a start page: 22 units by the chapters of the notes with
-the progress of their questions, “Start” or “Continue”, and the ways to the whole notes and the quiz. A unit shows its
-reading text beside the drawings and the key data, in three steps: “Read” (the sections of the notes; “Show in the
-drawing” at a figure), “Try” (28 experiments in all: guess, set the drawing with a button, compare, and read the
-background; two of them set new tasks instead) and “Test” (its questions from the quiz, with the same progress;
-at most five per level and round, two or more of them generated where there are any).
-The help page lists the experiments by mode; `index.html?experiment=<id>` starts one in its unit. On a phone, “Notes” and
-“Quiz” in the header stand in place of “Learn”, and a link to a unit leads to its reading text in the notes.
+Two areas, chosen in the header: **Explore** (the drawings and everything around them) and **Learn** (the material step by step). “Explore” has three modes: “Point groups”, “Crystal forms” and “Zones”. Stereogram and 3D construction always show the same state; the key data beside or below them describe it.
 
-## Commands
+### Point groups
+
+<table>
+<tr><td width="33%"><img src="docs/readme/group-stereogram.png" alt="Stereogram of m-3m with the symmetry elements and 48 poles coloured by handedness"></td><td width="33%"><img src="docs/readme/group-3d.png" alt="Sphere with the symmetry elements of 4mm, a starting pole and its images"></td><td width="33%"><img src="docs/readme/group-face-unit.png" alt="Stereogram of -3m1 with the asymmetric face unit tinted"></td></tr>
+<tr><td>Stereogram of <i>m</i>3̄<i>m</i>, poles coloured by handedness</td><td>The same construction in space, for 4<i>mm</i></td><td>Asymmetric face unit of 3̄<i>m</i>1</td></tr>
+</table>
+
+- **All 32 point groups**, chosen by crystal system or with ‹ and ›; eight of them in two settings (such as unique axis *b* or *c*).
+- **Starting pole** with all its images, draggable in the stereogram and with sliders for ρ and φ. Near a symmetry element it snaps in; the key data then name position, site symmetry and multiplicity.
+- **Symmetry elements** with the symbols of the International Tables, coloured by viewing direction on request.
+- **Key data:** symbols, order, Laue class and properties, the symmetry operations by direction, with a button that picks out the elements of a direction in both drawings, and the general and special positions with their face forms, each with a link to the form.
+- **Asymmetric face unit** on the stereogram and on the sphere; **Wulff net**; sphere, equator plane and projection rays in 3D.
+
+### Crystal forms
+
+<table>
+<tr><td width="33%"><img src="docs/readme/forms-quartz.png" alt="Left quartz with prism, two rhombohedra, dipyramid and trapezohedron, one colour per form"></td><td width="33%"><img src="docs/readme/forms-open.png" alt="Tetragonal pyramid of 4mm without a base"></td><td width="33%"><img src="docs/readme/forms-distortion.png" alt="Octahedron stretched along [111], in two colours"></td></tr>
+<tr><td>Example crystal: left quartz</td><td>An open form, shown open</td><td>Octahedron stretched along [111]: two forms</td></tr>
+</table>
+
+- **Every crystal form of each point group**, with face poles and indices in both drawings. An open form is shown open; on request further faces close it, drawn in grey.
+- **Example crystals** in every crystal system (combinations of forms, such as galena, topaz or quartz) with one colour per form, adjustable distances, habit, an explanation and literature.
+- **Projection direction:** the crystal turns inside the sphere, for example to [111] in the cubic system.
+- **Lattice and distortion:** the free lattice parameters of the crystal system; stretching along a direction lowers the symmetry and shows into which forms a form falls apart.
+- **Face symmetry** as a pattern on the faces, face normals, and four indices (hkil) with hexagonal axes.
+
+### Zones
+
+<table>
+<tr><td width="33%"><img src="docs/readme/zones-circles.png" alt="Stereogram of galena with two zone circles"></td><td width="33%"><img src="docs/readme/zones-3d.png" alt="Galena crystal with the faces and parallel edges of a zone"></td><td width="33%"><img src="docs/readme/zones-angle.png" alt="Stereogram of topaz with the angle between two face normals"></td></tr>
+<tr><td>Two zones of galena</td><td>Faces and parallel edges of a zone</td><td>Angle between two face normals of topaz</td></tr>
+</table>
+
+A crystal is measured with three tools. **“Zone”** finds the zone of two faces with its circle, axis and faces, shows with each further face its zones with all chosen ones, and lists the zones of the crystal. **“Angle”** gives the angle between two face normals. **“Face”** measures face by face with azimuth φ and pole distance ρ and so builds up the stereogram.
+
+### In all modes
+
+- **Zoom and pan** of both drawings with the mouse wheel or two fingers; each drawing alone or both full screen.
+- **Export** (“Share” menu): the stereogram as SVG or PNG or to the clipboard, the 3D construction as PNG; “Copy link” creates a link to exactly the current view. Not on the phone.
+- **Help:** tooltips, explanations behind the ⓘ and the [help page](https://symcrys.org/stereographic-projection/help.html) with numbered pictures of the controls, instructions, experiments and typical questions.
+
+### Learn, notes, quiz and help
+
+<table>
+<tr><td width="50%"><img src="docs/readme/learn.png" alt="Unit of “Learn” with drawings, key data and the reading text at the right"></td><td width="50%"><img src="docs/readme/notes.png" alt="Notes with table of contents and the figure of the projection"></td></tr>
+<tr><td>A unit of “Learn”</td><td>Notes for reference</td></tr>
+<tr><td><img src="docs/readme/quiz.png" alt="Start page of the quiz with levels and chapters"></td><td><img src="docs/readme/help.png" alt="Help page with a numbered picture of the stereogram"></td></tr>
+<tr><td>Quiz in three levels</td><td>Help page</td></tr>
+</table>
+
+- **Learn:** 22 units by the chapters of the notes, with the progress of their questions. A unit shows its text beside the drawings in three steps: **Read**, **Try** (28 experiments in all, most of them: guess, set the drawing with a button, compare, and read the background) and **Test** (at most five questions per level and round).
+- **[Notes](https://symcrys.org/stereographic-projection/notes.html)** in eleven chapters, from crystal faces and indices to distortions that change the symmetry, with 130 figures, nearly all drawn by the code of the app and most of them with a link into it.
+- **[Quiz](https://symcrys.org/stereographic-projection/quiz.html)** on three levels (1 basics, 2 application, 3 in depth): 183 questions written by hand and 214 generated from the data of the point groups and forms, with pictures from the app, an explanation and links into notes and app.
+
+Progress stays in the browser.
+
+### On a phone
+
+A phone (the device, not a narrow window) is for looking: one drawing at a time, switches and sliders in the sheet “View”, no “Zones”, lattice, distortion, export or full screen. Links to the notes and the quiz stand in place of “Learn”, and a link to a unit leads to its text in the notes.
+
+## Use
+
+### In the browser
+
+The app runs in current versions of Safari, Chrome, Edge and Firefox: **https://symcrys.org/stereographic-projection/**. No installation is needed. Settings stay saved in the browser.
+
+### As a web app on the home screen
+
+The app can be started like an installed app, with its own icon and without the browser bar:
+
+- **iPad and iPhone (Safari):** open the app, tap the share icon (square with an arrow pointing up), then **“Add to Home Screen”** and **“Add”**.
+- **Android (Chrome):** open the app, tap the menu **⋮**, then **“Add to Home screen”** or **“Install app”**.
+- **Laptop (Chrome or Edge):** open the app, click the **“Install app”** icon in the address bar (Chrome), or menu **…** → **Apps** → **“Install this site as an app”** (Edge).
+
+### Offline
+
+After the first visit a service worker keeps all files; the app then also works without a network, in the browser as on the home screen. When a new version appears, the app loads it the next time it is opened with a network and restarts once; settings are kept.
+
+### Running locally
+
+The app is a static website in TypeScript; [Vite](https://vite.dev/) builds it into `dist/`. The Node.js version needed is in `package.json` (`engines`).
 
 ```sh
+git clone https://github.com/symcrys/stereographic-projection.git
+cd stereographic-projection
 npm ci
-npm run dev        # view locally
-npm test
-npm run typecheck
-npm run lint
-npm run build && node tools/check-build.ts
-npm run help-images   # new pictures for the help page (needs Playwright with Chromium)
+npm run dev
 ```
 
-## Structure
+Then open the address shown (usually **http://localhost:5173**). The built version as it is delivered: `npm run build`, then `npm run preview`. Double-clicking `index.html` is not enough.
 
-| Where | What |
-|---|---|
-| `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits, lattices, crystal forms |
-| `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
-| `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
-| `src/state.ts` | the state, its link address and browser storage |
-| `src/learn.ts`, `src/unit.ts`, `src/units.ts` | “Learn”: the start page; the view of one unit; the units and their progress |
-| `src/experiments.ts`, `src/experiments-generated.ts` | the experiments of the units; those with changing tasks |
-| `src/projection.ts` | the projection directions of the crystal forms: the turn of crystal and elements |
-| `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
-| `src/view3d.ts` | the 3D construction (three.js) |
-| `src/main.ts` | the page |
-| `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; what the app adds to the shared menus and the shared frame (`@symcrys/app-kit`); the sheet “View” of a phone |
-| `src/phone-redirect.ts`, `src/phone-scope.ts` | a phone: links to units lead to the notes; the help page without what a phone does not have |
-| `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
-| `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
-| `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |
-| `quiz.html`, `css/quiz.css`, `src/quiz.ts` | the quiz page; its logic is in `@symcrys/app-kit` |
-| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-chapters.ts` | the questions written by hand (their pictures are link addresses of the app), the generators of questions, the chapters |
-| `src/quiz-image.ts`, `src/quiz-drawing.ts` | the picture of a question: a stereogram, or with “3d” before the link address a fixed drawing in space |
-| `src/notes.ts`, `src/figures.ts` | the figures of the notes: a link address of the app (`data-app`) and what is drawn on top of it |
-| `src/content3d.ts` | what the 3D construction shows for a state, used by app and notes |
-| `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
+## Languages
 
-Shared fonts, styles and controls come from
-[`@symcrys/app-kit`](https://github.com/symcrys/app-kit).
+The app starts in English; the button in the header switches to German, under the same address. The choice stays saved in the browser. `?lang=de` or `?lang=en` before the `#` chooses the language with the link, e.g. `?lang=de#m=group&g=mm2`. The notes have one page per language: `notes.html` (English), `notes.de.html` (German).
+
+## Light and dark
+
+The pages follow the setting of the device; the button beside the language button switches between light and dark. The choice stays saved in the browser and also survives “Reset”.
 
 ## Link addresses
+
+The state is readable in the address. Link addresses are an interface (notes, quiz, other apps of the family; tested in `tests/state.test.ts`). **While the app is in development, addresses and storage may still change.**
 
 `#m=group&g=<group>` for a point group, `#m=forms&g=<group>&f=<h,k,l>` for a crystal form,
 `#m=forms&g=<group>&ex=<id>` for an example crystal, `#m=zones&g=<group>&ex=<id>` for a crystal measured in
@@ -131,11 +163,104 @@ Shared fonts, styles and controls come from
 The keys of “Zones” are kept in a link to a crystal form too, so that a phone, which shows the crystal there, does
 not lose them.
 
+`index.html?experiment=<id>` starts an experiment in its unit; on a phone it leads to the reading text of the unit in the notes.
+
 The quiz: `quiz.html?ch=<1…11>&level=<1…3>` chooses a chapter and a level. In the browser it keeps
 `stereographic-projection-quiz-v1` (progress), `-draft` and `-run`. The progress of the experiments is in
 `stereographic-projection-experiments`. The ids of the experiments and units are part of addresses and storage.
 
+## Conventions
+
+- Frame of the drawings: *a* down, *b* to the right, *c* towards the viewer; with hexagonal axes *b* to the right and *a* to the lower left, as in the International Tables for Crystallography, Vol. A.
+- Symbols of point groups, symmetry elements and positions as in the International Tables; monoclinic groups with unique axis *b* as the standard, *c* as the second setting.
+- Upper hemisphere: filled poles; lower hemisphere: open circles.
+- Decimal comma in German, decimal point in English and in the link address.
+
+## Development
+
+The rules for changes are in [`AGENTS.md`](AGENTS.md), what to check before a pull request in [`docs/verification.md`](docs/verification.md).
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run build && node tools/check-build.ts
+npm run help-images     # new pictures for the help page (needs Playwright with Chromium)
+npm run readme-images   # new pictures for this README and the preview picture (likewise)
+```
+
+### Structure
+
+| Where | What |
+|---|---|
+| `src/core.ts` | the only access to [`symcrys`](https://github.com/manganite/symcrys): groups, settings, sites, orbits, lattices, crystal forms |
+| `src/crystal.ts`, `src/form-names.ts` | the body of a crystal form or of a combination, its habit; the German and English names of the forms |
+| `src/examples.ts` | the example crystals: forms, lattices, explanations and literature |
+| `src/zones.ts`, `src/measure.ts` | the zones of a crystal; the tools of the mode “Zones” and their results |
+| `src/face-unit.ts` | the asymmetric face unit of a point group |
+| `src/vectors.ts` | vectors and matrices of the crystal frame |
+| `src/state.ts` | the state, its link address and browser storage |
+| `src/learn.ts`, `src/unit.ts`, `src/units.ts` | “Learn”: the start page; the view of one unit; the units and their progress |
+| `src/experiments.ts`, `src/experiments-generated.ts` | the experiments of the units; those with changing tasks |
+| `src/projection.ts` | the projection directions of the crystal forms: the turn of crystal and elements |
+| `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
+| `src/view3d.ts` | the 3D construction (three.js) |
+| `src/main.ts` | the page |
+| `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; what the app adds to the shared menus and the shared frame (`@symcrys/app-kit`); the sheet “View” of a phone |
+| `src/phone-redirect.ts`, `src/phone-scope.ts` | a phone: links to units lead to the notes; the help page without what a phone does not have |
+| `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
+| `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
+| `notes.html`, `notes.de.html`, `css/notes.css` | the notes: text and, in the attributes of each figure, what it draws |
+| `quiz.html`, `css/quiz.css`, `src/quiz.ts` | the quiz page; its logic is in `@symcrys/app-kit` |
+| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-chapters.ts` | the questions written by hand (their pictures are link addresses of the app), the generators of questions, the chapters |
+| `src/quiz-image.ts`, `src/quiz-drawing.ts` | the picture of a question: a stereogram, or with “3d” before the link address a fixed drawing in space |
+| `src/notes.ts`, `src/figures.ts` | the figures of the notes: a link address of the app (`data-app`) and what is drawn on top of it |
+| `src/content3d.ts` | what the 3D construction shows for a state, used by app and notes |
+| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | the pictures of this README, each a view of the app, and the preview picture of shared links (`public/icons/preview.png`, the same as `docs/social-preview.png` for GitHub); renewed with `npm run readme-images` |
+| `src/version.ts`, `sw.ts` | version number; service worker for offline use (the list of files is written by the build) |
+| `tests/` | automatic tests (Node, without a test library) |
+| `wrangler.jsonc`, `tools/wrangler/`, `public/_headers`, `public/_redirects` | delivery ([`docs/cloudflare.md`](docs/cloudflare.md)) |
+
+### Shared basis
+
+Fonts, styles, controls, help page, quiz and building blocks of the notes come from [app-kit](https://github.com/symcrys/app-kit) as the npm package `@symcrys/app-kit`, the crystallographic calculations from [symcrys](https://github.com/manganite/symcrys), both in a fixed version. What the apps share is changed in app-kit, what concerns calculations in symcrys.
+
+### Tests
+
+Checked are, among other things, the 32 point groups and their operations, every crystal form as a body, lattices and distortions, the example crystals, zones and angles, link addresses and storage (there and back), the notes in both languages, the units and experiments, the quiz questions (structure, and recalculated where possible), and release consistency. The same tests run on every pull request in GitHub Actions, together with type check, ESLint, build and the check of the offline list.
+
+### Versions and releases
+
+The app follows [Semantic Versioning](https://semver.org/); changes are listed in the [CHANGELOG](CHANGELOG.md). Every change goes through a branch and a pull request into `main`. The live site changes only with a release:
+
+1. Release pull request: raise the version in `src/version.ts`, `package.json` (then `npm install`, so that `package-lock.json` follows) and `CITATION.cff` (with `date-released`); in `CHANGELOG.md` move the entries under `## [Unreleased]` under a new heading `## [x.y.z] - YYYY-MM-DD` and add the links at the end. Both workflows below check that these agree.
+2. After the merge, set the tag `vX.Y.Z` on the latest state of `main`, on the command line or on GitHub under **Releases**, **Draft a new release**.
+
+The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog, and `deploy.yml` checks the state and, after approval, publishes it at symcrys.org/stereographic-projection/ ([`docs/cloudflare.md`](docs/cloudflare.md#live-site)).
+
+## Further reading
+
+- International Tables for Crystallography, Vol. A, 5th ed. (2006), ed. Th. Hahn: symbols, point groups, crystal forms, positions and face symmetries.
+- W. Borchardt-Ott, H. Sowa: *Kristallographie. Eine Einführung für Studierende der Naturwissenschaften*, 9th ed., Springer Spektrum, 2018, [doi:10.1007/978-3-662-56816-3](https://doi.org/10.1007/978-3-662-56816-3).
+- F. Hoffmann: *Faszination Kristalle und Symmetrie. Einführung in die Kristallographie*, Springer, 2016, [doi:10.1007/978-3-658-09581-9](https://doi.org/10.1007/978-3-658-09581-9).
+- W. Kleber, J. Bohm, D. Klimm, M. Mühlberg, B. Winkler: *Einführung in die Kristallographie*, 20th ed., De Gruyter, 2020.
+
+The literature of each chapter is given in the notes, that of an example crystal at its explanation.
+
+## Origin
+
+The app is the successor of [manganite/stereography](https://github.com/manganite/stereography), whose versions 1.x stay available.
+
+The domain author is Thomas Lottermoser (ETH Zurich). Code, notes and quiz were created with the help of [Claude Code](https://claude.com/claude-code), an AI tool by Anthropic. Statements about the subject are checked against the literature and, where possible, recalculated in tests. The author approves the subject matter of notes and quiz.
+
+## Feedback
+
+Please report errors, remarks on the subject matter of notes and quiz and suggestions as an [issue](https://github.com/symcrys/stereographic-projection/issues/new/choose). Do not report security vulnerabilities publicly but as described in [SECURITY.md](SECURITY.md).
+
+## Citing
+
+Whoever mentions the app in teaching or publications finds the details in [`CITATION.cff`](CITATION.cff) or on GitHub under “Cite this repository”.
+
 ## Licence
 
-MIT ([`LICENSE`](LICENSE)). Licence texts of the parts delivered with the app are in
-[`public/licenses`](public/licenses).
+The app is under the MIT licence ([`LICENSE`](LICENSE)). Licence texts of the parts delivered with the app, such as the fonts, are in [`public/licenses`](public/licenses).

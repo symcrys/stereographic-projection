@@ -2,8 +2,8 @@
 // without DOM; texts are pairs of German and English.
 //
 // The distances of the forms give the habit. They are chosen after the figures, not measured; forms and lattices are
-// documented unless a comment says otherwise. The app names the books of an example without pages; where exactly a
-// value or a figure stands is noted here, above the example.
+// documented unless a comment says otherwise. The app names the literature of an example without the page of a
+// value; where exactly a value or a figure stands is noted here, above the example.
 
 import type { GroupId, LatticeParams } from './core.ts';
 import type { Vec3 } from './vectors.ts';
@@ -35,6 +35,10 @@ export const REFERENCES = {
     'E. S. Dana, W. E. Ford: A Text-Book of Mineralogy. 3rd ed., Wiley, New York 1922.',
   ],
   webmineral: ['D. Barthelmy: Mineralogy Database (webmineral.com).', 'D. Barthelmy: Mineralogy Database (webmineral.com).'],
+  kihara: [
+    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), Gitterkonstanten des Quarzes nach der American Mineralogist Crystal Structure Database.',
+    'K. Kihara: Eur. J. Mineral. 2, 63–77 (1990), lattice constants of quartz after the American Mineralogist Crystal Structure Database.',
+  ],
 } as const satisfies Record<string, Text>;
 
 export type Example = {
@@ -158,7 +162,8 @@ export const EXAMPLES: readonly Example[] = [
     ],
     refs: ['hoffmann', 'bos'],
   },
-  // Kleber et al., Fig. 1.70, pp. 70–71 (forms, indices, handedness); space group P3₁21; lattice a = 4.91 Å, c = 5.40 Å
+  // Kleber et al., Fig. 1.70, pp. 70–71 (forms, indices, handedness); space group P3₁21; lattice: American Mineralogist
+  // Crystal Structure Database, quartz, K. Kihara (1990), 298 K: a = 4.9137 Å, c = 5.4047 Å, rounded
   {
     id: 'quartz-left', name: ['Linksquarz', 'Left quartz'], formula: 'SiO₂', group: '321',
     lattice: { ca: 1.1 },
@@ -168,9 +173,9 @@ export const EXAMPLES: readonly Example[] = [
       'Prisma, die beiden Rhomboeder {1,0,1} und {0,1,1}, dazu eine trigonale Dipyramide und ein Trapezoeder. Beim Linksquarz liegen die Flächen der Dipyramide und des Trapezoeders links von denen des Hauptrhomboeders {1,0,1}, wenn man mit c nach oben auf eine Prismenfläche blickt.\n\nDipyramide und Trapezoeder gibt es in der Punktgruppe 32 je als linke und rechte Form. Die beiden sind Spiegelbilder voneinander und durch keine Operation von 32 verknüpft; ein unverzwillingter Kristall zeigt nur eine davon. Das Trapezoeder ist schon für sich chiral, bei der Dipyramide bezeichnet links oder rechts nur die Lage zu {1,0,1}.\n\nRaumgruppe P3₁21, a = 4,91 Å, c = 5,40 Å.',
       'Prism, the two rhombohedra {1,0,1} and {0,1,1}, and in addition a trigonal dipyramid and a trapezohedron. In left quartz the faces of the dipyramid and of the trapezohedron lie to the left of those of the main rhombohedron {1,0,1}, looking at a prism face with c upwards.\n\nIn the point group 32 the dipyramid and the trapezohedron each occur as a left and a right form. The two are mirror images of each other and not related by any operation of 32; an untwinned crystal shows one of them only. The trapezohedron is chiral by itself, whereas for the dipyramid left and right only say where it lies next to {1,0,1}.\n\nSpace group P3₁21, a = 4.91 Å, c = 5.40 Å.',
     ],
-    refs: ['kleber', 'bos'],
+    refs: ['kleber', 'bos', 'kihara'],
   },
-  // Kleber et al., Fig. 1.70, pp. 70–71 (forms, indices, handedness); space group P3₂21; lattice a = 4.91 Å, c = 5.40 Å
+  // Kleber et al., Fig. 1.70, pp. 70–71 (forms, indices, handedness); space group P3₂21; lattice as left quartz
   {
     id: 'quartz-right', name: ['Rechtsquarz', 'Right quartz'], formula: 'SiO₂', group: '321',
     lattice: { ca: 1.1 },
@@ -179,7 +184,7 @@ export const EXAMPLES: readonly Example[] = [
       'Prisma, die beiden Rhomboeder {1,0,1} und {0,1,1}, dazu eine trigonale Dipyramide und ein Trapezoeder. Beim Rechtsquarz liegen die Flächen der Dipyramide und des Trapezoeders rechts von denen des Hauptrhomboeders {1,0,1}, wenn man mit c nach oben auf eine Prismenfläche blickt. Das Stereogramm ist das Spiegelbild des Linksquarzes.\n\nRaumgruppe P3₂21, a = 4,91 Å, c = 5,40 Å.',
       'Prism, the two rhombohedra {1,0,1} and {0,1,1}, and in addition a trigonal dipyramid and a trapezohedron. In right quartz the faces of the dipyramid and of the trapezohedron lie to the right of those of the main rhombohedron {1,0,1}, looking at a prism face with c upwards. The stereogram is the mirror image of that of left quartz.\n\nSpace group P3₂21, a = 4.91 Å, c = 5.40 Å.',
     ],
-    refs: ['kleber', 'bos'],
+    refs: ['kleber', 'bos', 'kihara'],
   },
   // Borchardt-Ott & Sowa, Table 9.4 No. 19 (point group 3m); forms reconstructed from the figure, compared with
   // webmineral.com (schorl, R3m: a = 15.99 Å, c = 7.20 Å)

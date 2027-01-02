@@ -1,0 +1,54 @@
+name: Release
+
+# A tag vX.Y.Z creates the GitHub release; the notes come from the matching section of CHANGELOG.md.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate tag against version, changelog and citation
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '${GITHUB_REF_NAME}' is not a semver tag (vX.Y.Z)."
+            exit 1
+          fi
+          APP=$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" src/version.ts)
+          if [ "v${APP}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match src/version.ts (${APP})."
+            exit 1
+          fi
+          if ! grep -qE "^## \[${APP//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || ! grep -qx "version: ${APP}" CITATION.cff; then
+            echo "::error::CHANGELOG.md or CITATION.cff has no entry for ${APP}."
+            exit 1
+          fi
+      # A release drafted on GitHub, which sets the tag, exists already: it gets the notes
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          awk -v ver="${GITHUB_REF_NAME#v}" '
+            index($0, "## [" ver "]") == 1 { capture = 1; next }
+            capture && (/^## \[/ || /^\[.*\]:/) { exit }
+            capture { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::The section of ${GITHUB_REF_NAME} in CHANGELOG.md is empty."
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

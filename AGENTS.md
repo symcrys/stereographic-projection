@@ -23,6 +23,10 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - The maintainer approves the subject matter of script and quiz.
 - Every statement about the subject has a source (section, page or figure). No figures from books or
   slides.
+- A source is given only for what the cited place says. It is read in that place itself, for a scan or PDF
+  on the image of the page, never from OCR or extracted text alone. An own example, explanation or
+  derivation is marked as such where its source would stand; a source is named with it only for what it
+  takes from there.
 - What users see calls references “Further reading” / “Weiterführende Literatur” (script) and “Read more” /
   “Zum Nachlesen” (quiz). “Source” / “Quelle” stands only where something is taken over, such as a value or a
   quotation; in the script such entries and own calculations stand under “Data and calculations” / “Daten und
@@ -67,7 +71,8 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
   under "Review", tier, last reviewed commit, findings and what was done about each.
 - Merging, releases, tags and publishing only on the maintainer's OK. Every merge to `main` goes to the test
   address once CI has passed ([`docs/cloudflare.md`](docs/cloudflare.md)).
-- Releases follow Semantic Versioning.
+- Releases follow Semantic Versioning. The public site changes only with a release tag
+  ([`README.md`](README.md#versions-and-releases)).
 
 ## Review
 

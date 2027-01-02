@@ -1,0 +1,110 @@
+name: Deploy
+
+# The live site is only updated on a release tag: main can collect checked changes, publishing is a deliberate step.
+# The tagged state is built, checked and uploaded to symcrys.org/stereographic-projection/ (environment “production” in
+# wrangler.jsonc, set-up and use: docs/cloudflare.md). A manual start on an older tag brings that version back.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Built without access to the keys
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Also on a manual start only from a release tag that matches src/version.ts (otherwise an unpublished state would
+      # carry the same offline cache version).
+      - name: Validate tag against version, changelog and citation
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" != "tag" || ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Publishing only from a tag vX.Y.Z (here: ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME})."
+            exit 1
+          fi
+          APP=$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" src/version.ts)
+          if [ "v${APP}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match src/version.ts (${APP})."
+            exit 1
+          fi
+          if ! grep -qE "^## \[${APP//./\\.}\] - [0-9]{4}-[0-9]{2}-[0-9]{2}$" CHANGELOG.md || ! grep -qx "version: ${APP}" CITATION.cff; then
+            echo "::error::CHANGELOG.md or CITATION.cff has no entry for ${APP}."
+            exit 1
+          fi
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build && node tools/check-build.ts
+      - name: Built app
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          overwrite: true
+
+  # The keys live in the GitHub environment “production”, which only release tags may use
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://symcrys.org/stereographic-projection/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the built app
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # Fixed versions from tools/wrangler/package-lock.json, without install scripts and without access to the keys;
+      # only the step after this one gets them
+      - name: Fetch Wrangler
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrangler"
+          cp tools/wrangler/package.json tools/wrangler/package-lock.json "$RUNNER_TEMP/wrangler/"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler"
+      - name: Upload to symcrys.org
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          # A release that is not published has to show as failed
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing in the environment “production” (docs/cloudflare.md)."
+            exit 1
+          fi
+          # A re-run of an older release must not overwrite a newer one; going back is a manual start
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            newest=$(git ls-remote --tags --refs origin | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+            if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+              echo "::error::$newest is the newest release, ${GITHUB_REF_NAME} is not uploaded."
+              exit 1
+            fi
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env production

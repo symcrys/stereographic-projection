@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
 
 ### Added
 
+- A preview picture, title and description for shared links; a symbol for browsers without SVG
+  icons. Every release tag publishes the app at symcrys.org/stereographic-projection/.
+- The source of the lattice constants of quartz in the notes and at the example crystals.
 - Experiments: the step “Try” of each unit, 28 in all. Guess first, set the drawing with a button, compare (where a
   question starts from a picture, with a switch between it and the result), and read the background at the end; two of them set a new task each time instead. The help page lists them with a link into the app.
   Progress stays in the browser. Not on the phone.

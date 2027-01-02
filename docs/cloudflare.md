@@ -1,9 +1,8 @@
 # Delivery via Cloudflare
 
-The app is delivered as static files by a Cloudflare worker. The newest state of `main` that has passed CI goes to the
-test address; GitHub builds and uploads, and the repository is **not** connected in Cloudflare (Workers Builds stays off).
-There is no live site yet: the upload on a release tag is still to come
-([issue #2](https://github.com/symcrys/stereographic-projection/issues/2)).
+The app is delivered as static files by two Cloudflare workers: the newest state of `main` that has passed CI goes to
+the test address, every release tag to the live site. In both cases GitHub builds and uploads, and the repository is
+**not** connected in Cloudflare (Workers Builds stays off).
 
 ## Test address
 
@@ -47,10 +46,42 @@ The next run of CI on `main` uploads the app. If `main` already holds the state 
 last run of **CI** on `main`, **Re-run all jobs**. Without the key the checks still run; the upload job only reports a
 warning.
 
+## Live site
+
+A release tag `vX.Y.Z` goes to `https://symcrys.org/stereographic-projection/`: `.github/workflows/deploy.yml` builds and
+checks the tagged state and uploads it into the worker `stereographic-projection` (environment `production` of
+`wrangler.jsonc`). The route `symcrys.org/stereographic-projection*` puts the app beside the portal, which owns the root of
+`symcrys.org` and its DNS record. Search engines may index this address.
+
+### Set up once, before the first release tag
+
+1. Create the worker: [Cloudflare, Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages),
+   **Create application**, **Start with Hello World!**, **Get started**, name `stereographic-projection`, **Deploy**. The
+   example answers at a `workers.dev` address only; the first release switches that address off and replaces the example.
+2. Create a second key as in step 3 of the test address, with the worker `stereographic-projection`.
+3. [GitHub, environments](https://github.com/symcrys/stereographic-projection/settings/environments): open the environment
+   `production` or create it with **New environment**. Under **Deployment branches and tags** choose **Selected branches
+   and tags**, then **Add deployment branch or tag rule**, as type **Tag**, `v*.*.*`, **Add rule**. Switch on **Required
+   reviewers** with yourself as reviewer, leave **Prevent self-review** off, **Save protection rules**. Without this,
+   anyone with write access could tag an unreviewed commit whose own workflow reads the key; with it every publication
+   waits for your click.
+4. In this environment create the secrets `CLOUDFLARE_API_TOKEN` (the key from step 2) and `CLOUDFLARE_ACCOUNT_ID`.
+
+Add no DNS record and no route by hand: the portal has brought the record, Wrangler creates the route.
+
+### Publishing and going back
+
+The release itself is described in the [README](../README.md#versions-and-releases). After the tag, **Deploy** waits:
+open the run under **Actions**, **Review deployments**, tick `production`, **Approve and deploy**. Without the keys
+the job `publish` fails although `release.yml` has already created the GitHub release: add them and re-run the failed
+job (an older release is refused once a newer tag exists). While one release waits for approval, the next one waits
+behind it: reject the older one first. To bring back an older version, start **Deploy** by hand on its tag
+(**Actions**, **Deploy**, **Run workflow**, the tag under **Tags**).
+
 ## Notes
 
-- The `workers.dev` address is switched off.
-- Anyone who knows the address can open the app. Search engines are asked through `X-Robots-Tag` not to index it.
+- The `workers.dev` addresses are switched off.
+- Anyone who knows the test address can open the app there. Search engines are asked through `X-Robots-Tag` not to index it.
 - Cloudflare otherwise inserts its Web Analytics script into pages under your own domain. The header
   `Cache-Control: … no-transform` (`public/_headers`) prevents this. It also stops compression, so the built files
   under `assets/`, which hold no page, are served without it.
