@@ -317,7 +317,9 @@ export function setUpUnit(app: UnitApp) {
 
   // ------------------------------------------------------------------ Try: experiments
   /** The card of a unit, kept with the experiment that runs in it until the unit is left. */
-  type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void };
+  type Card = { el: HTMLElement, startIt: (id: string, opt?: { focusEl?: boolean }) => void, resume: () => void,
+    /** The single experiment of the unit, until it has started once. */
+    only?: string };
   const cards = new Map<number, Card>();
 
   async function cardOf(n: number): Promise<Card> {
@@ -329,15 +331,14 @@ export function setUpUnit(app: UnitApp) {
     // without their mode: all experiments of the unit are there, whatever the drawing shows; the steps set the mode
     const own = EXPERIMENTS.filter((x) => unitOfExperiment(x.id) === n).map((x) => ({ ...x, mode: undefined }));
     const card = walkthroughCard(el, own, {
-      applyTo: (hash) => { enlarge(false); app.applyTo(hash); },
+      // an experiment sets the drawing: the first figure of the unit, still to come with the notes, must not replace it
+      applyTo: (hash) => { startImage = false; enlarge(false); app.applyTo(hash); },
       urlState: app.address,
       notesUrl: (anchor) => `${t('notes.de.html', 'notes.html')}#${anchor}`,
       storage: EXPERIMENT_PROGRESS,
       chapter: CHAPTERS,
     });
     card.mode('');
-    // a single experiment starts at once; the list comes after it
-    if (own.length === 1) card.startIt(own[0].id, { focusEl: false });
     el.addEventListener('click', (e) => {
       const target = e.target as Element;
       const link = target.closest('a[href]');
@@ -350,7 +351,7 @@ export function setUpUnit(app: UnitApp) {
       const now = document.activeElement;
       if (now && now !== el && el.contains(now)) now.scrollIntoView({ block: 'nearest' });
     });
-    cards.set(n, { el, startIt: card.startIt });
+    cards.set(n, { el, startIt: card.startIt, resume: card.resume, only: own.length === 1 ? own[0].id : undefined });
     return cards.get(n)!;
   }
 
@@ -369,6 +370,12 @@ export function setUpUnit(app: UnitApp) {
     content.replaceChildren(card.el);
     content.scrollTop = 0;
     if (id) card.startIt(id);
+    // a single experiment starts at once, the list comes after it; only here, where the card is in view, since an
+    // experiment sets the drawing
+    else if (card.only) card.startIt(card.only, { focusEl: false });
+    // back on a card left earlier: its step takes its picture again, the drawing may show something else by now
+    else card.resume();
+    card.only = undefined;
   }
 
   // ------------------------------------------------------------------ Test: questions

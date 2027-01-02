@@ -66,6 +66,20 @@ test('experiments: data complete, addresses valid, anchors in both files of the 
   }
 });
 
+test('experiments: where a step switches between start and result, the two differ in the app', () => {
+  let steps = 0;
+  for (const x of EXPERIMENTS) {
+    if (generated(x)) continue;
+    for (const s of x.steps) {
+      if (s.start === undefined) continue;
+      assert.ok(s.compare, `${x.id}: a start without the names of the switch`);
+      assert.notEqual(hashOf(stateOf(s.start)), hashOf(stateOf(s.action?.hash as string)), `${x.id}: ${s.start}`);
+      steps += 1;
+    }
+  }
+  assert.equal(steps, 23);
+});
+
 test('experiments: every one stands in exactly one unit, in the order of the units, and reads up there', () => {
   assert.deepEqual(EXPERIMENTS.map((x) => x.id), UNITS.flatMap((u) => u.experiments));
   UNITS.forEach((u, i) => assert.ok(u.experiments.length, `unit ${i + 1} has none`));
