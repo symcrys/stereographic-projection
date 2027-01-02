@@ -1,7 +1,9 @@
 // Images of the quiz from the code of the app: an image spec is a link address of the app, and the image is the
-// stereogram of that address. Without DOM, so that the tests can draw every image in Node.
+// stereogram of that address; with “3d” before it, a drawing in space (quiz-drawing.ts). Without DOM, so that the tests
+// can draw every image in Node.
 
 import { figureView } from './figures.ts';
+import { drawingContent, isDrawing, linkOf, type DrawingColors } from './quiz-drawing.ts';
 import { stateOfHash } from './state.ts';
 import { drawStereogram, type Colors, type Scene } from './stereogram.ts';
 import { dot } from './vectors.ts';
@@ -22,8 +24,9 @@ export function imageScene(spec: string, col: Colors): Scene | null {
   return { ...scene, cross: [], poles: scene.poles.map((p) => ({ ...p, start: false, ...(onZone(p.p) && { chosen: true, faded: false }) })) };
 }
 
-/** Image spec → content of an SVG with viewBox 0 0 520 520, or null. small: answer image, larger pole symbols. */
-export function imageContent(spec: string, col: Colors, { small = false }: { small?: boolean } = {}): string | null {
+/** Image spec → content of an SVG with viewBox 0 0 520 520, or null. small: answer image, larger symbols. */
+export function imageContent(spec: string, col: DrawingColors, { small = false }: { small?: boolean } = {}): string | null {
+  if (isDrawing(spec)) return stateOfHash(linkOf(spec)) && drawingContent(spec, col, { small });
   const scene = imageScene(spec, col);
   return scene && drawStereogram({ ...scene, poleScale: small ? SMALL_POLES : 1 });
 }

@@ -6,7 +6,7 @@ import { t } from '@symcrys/app-kit/js/language.js';
 import { $, button } from '@symcrys/app-kit/js/page.js';
 import { candidates, progressFrom } from '@symcrys/app-kit/js/quiz-core.js';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
-import { inDepth, progressOfUnit, questionsPerUnit, UNITS } from './units.ts';
+import { inDepth, levelsOfUnit, progressOfUnit, questionsPerUnit, UNITS } from './units.ts';
 
 import type { AppState } from './state.ts';
 
@@ -40,7 +40,8 @@ export function setUpLearn(app: LearnApp) {
       const parts = [t('Lesen', 'Read')];
       const experiments = UNITS[Number(card.dataset.unit) - 1].experiments.length;
       if (experiments) parts.push(experiments === 1 ? t('1 Experiment', '1 experiment') : t(`${experiments} Experimente`, `${experiments} experiments`));
-      if (all.length) parts.push(all.length === 1 ? t('1 Frage', '1 question') : t(`${all.length} Fragen`, `${all.length} questions`));
+      const count = levelsOfUnit(all, () => false).reduce((n, l) => n + l.total, 0);
+      if (count) parts.push(count === 1 ? t('1 Frage', '1 question') : t(`${count} Fragen`, `${count} questions`));
       (card.querySelector('.lh-meta') as HTMLElement).textContent = parts.join(' · ');
       const state = card.querySelector('.lh-state') as HTMLElement;
       const complete = list.total > 0 && list.done === list.total;
@@ -51,8 +52,8 @@ export function setUpLearn(app: LearnApp) {
 
   function loadQuestions() {
     if (questions) return;
-    import('./quiz-bank.ts').then((bank) => {
-      questions = questionsPerUnit(candidates(bank.BANK, []));
+    Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts')]).then(([bank, gen]) => {
+      questions = questionsPerUnit(candidates(bank.BANK, gen.GENERATORS));
       fill();
     }).catch(() => { /* without the questions the page still leads to the units */ });
   }
@@ -79,7 +80,7 @@ export function setUpLearn(app: LearnApp) {
         <a href="quiz.html" data-tip="${t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.')}"><b>${t('Quiz über mehrere Kapitel', 'Quiz across chapters')}</b><span>${t('Gemischte Fragen, etwa zur Prüfungsvorbereitung', 'Mixed questions, e.g. to prepare for an exam')}</span></a>
       </div>
       <div class="lh-chapters">${CHAPTERS.map((c) => `<section class="lh-chapter"><h3><span>${c.no}</span> ${c.short}</h3>${UNITS.map((u, i) => (u.chapter === c.no ? unitCard(i + 1) : '')).join('')}</section>`).join('')}</div>
-      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten mit Fragen nur der Stufe 3 diese. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly; in units with questions of level 3 only, those. It stays on this device.')}</p>`;
+      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten mit Fragen nur der Stufe 3 diese, je Stufe höchstens fünf. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly; in units with questions of level 3 only, those; at most five per level. It stays on this device.')}</p>`;
     fillGo();
     fill();
     loadQuestions();

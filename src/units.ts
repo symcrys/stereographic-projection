@@ -45,26 +45,60 @@ export const unitOfExperiment = (id: string | null | undefined) => UNITS.findInd
 /** The experiment that an address of the help page names (`index.html?experiment=<id>`), or null. */
 export const experimentOf = (search: string) => new URLSearchParams(search).get('experiment');
 
-/** Questions per unit (keys as in the quiz), by their section; a question without one counts for the first unit of its chapter. */
+/**
+ * Questions per unit (keys as in the quiz), by their section, generated ones by that of their generator; a question
+ * without one counts for the first unit of its chapter.
+ */
 export function questionsPerUnit(candidates: readonly Candidate[]): Map<number, Candidate[]> {
   const result = new Map<number, Candidate[]>(UNITS.map((_, i) => [i + 1, []]));
+  // all questions of a generator lead to the same section
+  const sections = new Map<string, string | undefined>();
+  const sectionOf = ({ question, gen, param, level }: Candidate) => {
+    if (!gen) return question?.notes;
+    if (!sections.has(gen.id)) sections.set(gen.id, gen.make(param as string, level).notes);
+    return sections.get(gen.id);
+  };
   for (const k of candidates) {
-    result.get(unitOfSection(k.question?.notes) || UNITS.findIndex((u) => u.chapter === k.chapter) + 1)?.push(k);
+    result.get(unitOfSection(sectionOf(k)) || UNITS.findIndex((u) => u.chapter === k.chapter) + 1)?.push(k);
   }
   return result;
 }
 
-/** The questions of a unit by level, each with the number answered correctly; levels without a question are left out. */
+/**
+ * A round through a level of a unit has this many questions, fewer where the level has fewer; at least
+ * GENERATED_PER_ROUND of them are generated where there are any, and generated ones fill up where those written by hand
+ * are too few or already correct. Generators make up to 59 of one kind, far more than a unit needs; the others come in
+ * further rounds and in the whole quiz.
+ */
+export const QUESTIONS_PER_ROUND = 5, GENERATED_PER_ROUND = 2;
+
+/** The questions of a unit by level, with the number of a round and how many are answered correctly; that many
+ *  different ones complete the level. Levels without a question are left out. */
 export function levelsOfUnit(all: readonly Candidate[], correct: (key: string) => boolean) {
   return ([1, 2, 3] as const).map((level) => {
-    const list = all.filter((k) => k.level === level);
-    return { level, list, done: list.filter((k) => correct(k.key)).length };
+    const list = all.filter((k) => k.level === level), total = Math.min(QUESTIONS_PER_ROUND, list.length);
+    return { level, list, total, done: Math.min(total, list.filter((k) => correct(k.key)).length) };
   }).filter((l) => l.list.length);
+}
+
+/**
+ * The questions of one round through a level, in the order of `rank` (the priority of the quiz: 0 never answered,
+ * 1 last wrong, 2 last correct), at random among equals. Beside the generated ones that are due, those written by hand
+ * that are not correct yet go first, then further generated ones not correct yet: a new round brings new questions as
+ * long as there are any.
+ */
+export function roundOf(list: readonly Candidate[], rank: (key: string) => number, mixed: (l: Candidate[]) => Candidate[]): Candidate[] {
+  const sorted = mixed([...list]).sort((a, b) => rank(a.key) - rank(b.key));
+  const generated = sorted.filter((k) => k.gen), due = generated.slice(0, GENERATED_PER_ROUND);
+  const others = [...sorted.filter((k) => !k.gen), ...generated.slice(GENERATED_PER_ROUND)];
+  const correct = (k: Candidate) => rank(k.key) === 2;
+  const round = new Set([...due, ...others.filter((k) => !correct(k)), ...others.filter(correct)].slice(0, QUESTIONS_PER_ROUND));
+  return sorted.filter((k) => round.has(k));
 }
 
 /** The level a unit starts with: the first that is not complete, else the first. */
 export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
-  return (levels.find((l) => l.done < l.list.length) ?? levels[0])?.level ?? 1;
+  return (levels.find((l) => l.done < l.total) ?? levels[0])?.level ?? 1;
 }
 
 /**
@@ -72,7 +106,7 @@ export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
  * only level 3 those.
  */
 export function progressOfUnit(all: readonly Candidate[], correct: (key: string) => boolean) {
-  const core = all.filter((k) => k.level < 3);
-  const list = core.length ? core : all;
-  return { total: list.length, done: list.filter((k) => correct(k.key)).length };
+  const levels = levelsOfUnit(all, correct), core = levels.filter((l) => l.level < 3);
+  const sum = (key: 'total' | 'done') => (core.length ? core : levels).reduce((n, l) => n + l[key], 0);
+  return { total: sum('total'), done: sum('done') };
 }

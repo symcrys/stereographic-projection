@@ -50,7 +50,7 @@ export function figureView(figure: Figure, col: Colors): { state: AppState, view
   const marks = uvws(figure.marks).map((uvw) => ({ name: `[${uvw.map((x) => (x < 0 ? `${-x}\u0305` : x)).join('')}]`, dir: direction(uvw) }));
   if (marks.length) view.scene.axisLabels = [...view.scene.axisLabels, ...marks];
   if (figure.closing === 'poles' && view.crystal) {
-    const poles = view.crystal.body.faces.filter((f) => f.closing).map((f) => ({ p: normalize(f.normal), color: col.muted, label: state.indices ? view.written(f.hkl) : undefined }));
+    const poles = view.crystal.faces.filter((f) => f.closing).map((f) => ({ p: normalize(f.normal), color: col.muted, label: state.indices ? view.written(f.hkl) : undefined }));
     view.scene.poles = [...view.scene.poles, ...poles];
   }
   if (zones.length) for (const scene of [view.scene, view.plane]) scene.zones = zones.map((z) => ({ normal: z.axis, color: z.color, current: z.current }));
