@@ -1,7 +1,8 @@
 // The answers of questions written by hand, calculated again: from the operations of the groups, from the lattices and
 // from the drawings of the answers. Shared by quiz.test.ts (German) and quiz-english.test.ts, as quiz-checks.ts.
 // Most checks read every answer and expect exactly the correct ones to hold; where an answer is a sentence, the
-// calculated facts are asserted and the sentence is matched in both languages.
+// calculated facts are asserted and the sentence is matched in both languages. What a question gives (groups, indices,
+// angles, numbers) stands once more in GIVEN and is compared with its text: a check calculates from these values.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crystalForms, elementsOf, formOfFace, GROUP_IDS, latticeOf, pointGroup } from '../src/core.ts';
@@ -36,6 +37,11 @@ const directionsIn = (s: string) => triples(s, /[[⟨](-?\d)(-?\d)(-?\d)[\]⟩]/
 const facesIn = (s: string) => triples(s, /\((-?\d)(-?\d)(-?\d)\)/g);
 const number = (s: string) => Number(s.replace('−', '-').replace(',', '.'));
 const numberIn = (s: string) => { const m = s.match(/−?\d+(?:[.,]\d+)?/); return m ? number(m[0]) : NaN; };
+/** The groups, indices, angles and numbers that a question gives, sorted; the same in both languages. */
+const givenIn = (q: Question) => (plain(q.question).replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)rd\b/g, '$1')
+  .match(/[[({⟨]-?[\dhkluvw-]+[\])}⟩]|(?<![\p{L}\d])-?(?:\d+(?:\.\d+)?°|\d+[a-k]|\.?[m\d](?:[./]?-?[m\d])*)(?![\p{L}\d])/gu) ?? []).sort().join(' ');
+/** A written sum like 1·1 + 1·(−1) + 2·0 multiplies these numbers. */
+const sumOf = (text: string, a: Vec3, b: Vec3) => [...text.matchAll(/\(?([−-]?\d)\)?·\(?([−-]?\d)\)?/g)].map((m) => [number(m[1]), number(m[2])].join()).join(' ') === a.map((x, i) => [x, b[i]].join()).join(' ');
 /** The point group with this symbol. */
 function groupOf(symbol: string): GroupId {
   const id = GROUP_IDS.find((g) => pointGroup(g).symbol === symbol);
@@ -196,6 +202,32 @@ function habits() {
 }
 
 // ------------------------------------------------------------------ the questions
+/** What the questions give, see givenIn(); the others give no such value. Who changes one adapts the check too. */
+const GIVEN: Record<string, string> = {
+  'proj-1-06': '-30° 90°', 'proj-2-01': '(101) [001]', 'proj-2-02': '(1-1-1) [001]', 'proj-2-04': '30° 40°',
+  'proj-2-05': '[001]', 'proj-2-06': '(100) (111) 45° 54.74° 90° 90° [001]', 'proj-2-07': '0°',
+  'proj-3-01': '109.47°',
+  'zon-1-05': '(112) [1-10]', 'zon-1-06': '(011) (100)', 'zon-1-07': '(100)', 'zon-2-01': '(011) (10-1) (110)',
+  'zon-2-02': '[0-11] [101]', 'zon-2-03': '(uvw) [uvw]', 'zon-2-04': '(101) [-101]',
+  'zon-2-05': '(110) 3 6 7.4 9 ⟨100⟩ ⟨110⟩', 'zon-2-06': '(011) (1-21)', 'zon-2-07': '[001] [100]',
+  'zon-2-08': '[111]', 'zon-3-02': '(011) (100) [0-11]',
+  'form-1-05': '16 4/mmm {hkl}', 'form-1-07': '4/mmm', 'form-2-01': '4/mmm {110}', 'form-2-02': '8',
+  'form-2-03': '(111) [100]', 'form-2-04': '4/m 4/mmm 8 {111} {111}', 'form-3-01': '4 {hkl}', 'form-3-02': '4/mmm',
+  'sym-1-04': '2', 'sym-1-06': '-4 4 4 4', 'sym-1-07': 'm-3m {111}', 'sym-2-01': '2/m', 'sym-2-02': '2',
+  'sym-2-03': '-4 4', 'sym-2-04': 'mmm', 'sym-2-05': 'm-3m {112}', 'sym-3-01': '4', 'sym-3-02': '3',
+  'sym-3-03': '{111}',
+  'hab-2-02': '{001} {100}', 'hab-2-03': '{100} {110} {111} {421}',
+  'blick-1-05': '2/m 2/m 4/m', 'blick-1-06': '2/m 2/m 2/m', 'blick-2-01': 'm-3m', 'blick-2-02': '2 4 m-3m m-3m',
+  'blick-2-03': '4mm', 'blick-2-04': '2 2 mm2', 'blick-2-05': '-3 2/m', 'blick-3-01': '31m', 'blick-3-02': '3 ⟨-110⟩',
+  'hex-1-04': '[010]', 'hex-1-06': '2/m 2/m 6/m ⟨110⟩ ⟨210⟩', 'hex-2-01': '(100)', 'hex-2-02': '6/mmm [100] ⟨100⟩',
+  'hex-2-03': '[100] [210]', 'hex-2-04': '(110)', 'hex-3-01': '(112)',
+  'lag-3-01': '(001) 4/mmm', 'lag-3-02': '-4 -4', 'lag-3-03': '-43m .3m 24 48 m-3m {111} {111}',
+  'lag-3-04': '23 4m.m 6 m-3m {100}', 'lag-3-05': '23 [111]', 'lag-3-06': 'm-3m ⟨110⟩',
+  'lag-3-07': '24 24d 24e m-3m {112} {210} {221}', 'lag-3-08': '23 {100}',
+  'verz-3-02': '[110] m-3m', 'verz-3-04': '[111] {111}', 'verz-3-05': '[001] m-3m', 'verz-3-07': '4mm m-3m',
+  'form-2-10': '[001]', 'form-2-08': 'm-3m {112}',
+  'hex-2-06': '[111] m-3m',
+};
 const CHECKS: Record<string, Check> = {
   // projection
   'proj-1-06': drawnPole({ phi: 90, rho: -30 }),
@@ -219,22 +251,35 @@ const CHECKS: Record<string, Check> = {
       return drawn.some((o) => o !== p && samePlace(o.p, p.p));
     });
   },
-  'proj-2-06': angle(normal(GALENA, [1, 1, 1]), normal(GALENA, [1, 0, 0])),
+  'proj-2-06': (q) => {
+    const [a, b] = ([[1, 1, 1], [1, 0, 0]] as Vec3[]).map((hkl) => normal(GALENA, hkl));
+    assert.ok(at(angles(a), { phi: 45, rho: 54.74 }) && at(angles(b), { phi: 90, rho: 90 }), q.id);
+    angle(a, b)(q);
+  },
   'proj-2-07': (q) => {
     const path = [20, 40, 60, 80].map((rho) => [pole(0, rho), pole(0, -rho)]);
     for (const [p, o] of path) assert.ok(samePlace(p, o) && project(p).upper && !project(o).upper && project(p).x > CENTRE && same(project(p).y, CENTRE), q.id);
     assert.ok(path.every(([p], i) => !i || project(p).x > project(path[i - 1][0]).x), q.id);
     only(q, (a) => /auf derselben Strecke zurück|back along the same/.test(a));
   },
-  'proj-3-01': angle(normal(GALENA, [1, 1, 1]), normal(GALENA, [1, 1, -1])),
+  'proj-3-01': (q) => {
+    const a = normal(GALENA, [1, 1, 1]), b = normal(GALENA, [1, 1, -1]);
+    assert.ok(same(180 - degrees(a, b), 109.47, 0.005), q.id);
+    angle(a, b)(q);
+  },
 
   // zones
   'zon-1-04': zoneAxis([0, 1, 0], [1, 0, 1]),
-  'zon-1-05': (q) => { assert.equal(dot([1, 1, 2], [1, -1, 0]), 0); only(q, (a) => /^(Ja|Yes), .* = 0$/.test(a)); },
+  'zon-1-05': (q) => {
+    const face: Vec3 = [1, 1, 2], axis: Vec3 = [1, -1, 0];
+    assert.equal(dot(face, axis), 0);
+    only(q, (a) => /^(Ja|Yes), .* = 0$/.test(a) && sumOf(a, face, axis));
+  },
   'zon-1-06': zoneAxis([1, 0, 0], [0, 1, 1]),
   'zon-1-07': (q) => only(q, (a) => dot([1, 0, 0], directionsIn(a)[0]) === 0),
   'zon-2-01': (q) => {
-    const axis = cross([1, 1, 0], [0, 1, 1]), belongs = dot([1, 0, -1], axis) === 0;
+    const axis = cross([1, 1, 0], [0, 1, 1]), face: Vec3 = [1, 0, -1], belongs = dot(face, axis) === 0;
+    for (const a of answersOf(q)) assert.deepEqual(facesIn(a), [face], `${q.id}: ${a}`);
     only(q, (a) => parallel(directionsIn(a)[0], axis) && !/ nicht | not /.test(a) === belongs);
   },
   'zon-2-02': (q) => {
@@ -254,7 +299,7 @@ const CHECKS: Record<string, Check> = {
   'zon-2-04': (q) => {
     assert.equal(dot([1, 0, 1], [-1, 0, 1]), 0);
     assert.ok(same(dot(normal('4/mmm', [1, 0, 1]), direction('4/mmm', [-1, 0, 1])), 0), q.id);
-    assert.match(right(q), /^(Ja|Yes)/);
+    only(q, (a) => /^(Ja|Yes), .* = 0;/.test(a) && sumOf(a, [1, 0, 1], [-1, 0, 1]));
   },
   'zon-2-05': (q) => {
     const lines = ([[1, 0, 0], [1, 1, 0]] as Vec3[]).map((uvw) => imagesOf(ops(GALENA), direction(GALENA, uvw)));
@@ -299,7 +344,7 @@ const CHECKS: Record<string, Check> = {
     const poles = polesOf(q.image!).map((p) => p.p);
     assert.equal(poles.length, pointGroup('4/mmm').order);
     for (const p of poles) assert.equal(onMirror('4/mmm', p).length + onAxis('4/mmm', p).length, 0);
-    only(q, (a) => /auf keinem Symmetrieelement|on no symmetry element/.test(a));
+    only(q, (a) => /^(Allgemein, .* auf keinem Symmetrieelement|General, .* on no symmetry element)$/.test(a));
   },
   'form-2-01': count(faces('4/mmm', [1, 1, 0])),
   'form-2-02': (q) => only(q, (a) => imagesOf(ops(groupOf(a)), GENERAL).length === 8),
@@ -365,7 +410,7 @@ const CHECKS: Record<string, Check> = {
     const poles = polesOf(q.app!).map((p) => p.p), places = poles.filter((p, i) => poles.findIndex((o) => samePlace(o, p)) === i);
     assert.deepEqual([poles.filter(upper).length, poles.filter(lower).length, places.length], [4, 4, 4]);
     for (const p of places) assert.ok(poles.some((o) => samePlace(o, p) && upper(o)) && poles.some((o) => samePlace(o, p) && lower(o)));
-    only(q, (a) => /^(Vier Stellen|Four places)/.test(a));
+    only(q, (a) => /^(Vier Stellen, an jeder ein Punkt im Kreis|Four places, each with a dot in a circle)$/.test(a));
   },
   'sym-2-05': (q) => {
     const p = normal(GALENA, [1, 1, 2]);
@@ -400,7 +445,7 @@ const CHECKS: Record<string, Check> = {
   'hab-2-03': (q) => {
     assert.equal(faces(GALENA, [4, 2, 1]), 48);
     assert.deepEqual(exampleById('galena')!.forms.map((f) => faces(GALENA, f.hkl)).sort((a, b) => a - b), [6, 8, 12]);
-    only(q, (a) => /^(Langsam wachsende|Slowly growing)/.test(a));
+    only(q, (a) => /^(Langsam wachsende, meist niedrig indizierte|Slowly growing faces, mostly with low indices)/.test(a));
   },
 
   // viewing directions
@@ -531,7 +576,7 @@ const CHECKS: Record<string, Check> = {
     const parts = split(imagesOf(ops(GALENA), [1, 0, 0]), kept([0, 0, 1], true)());
     assert.deepEqual(parts.map((p) => p.length), [2, 4]);
     assert.ok(parts[1].every((p) => same(p[2], 0)) && kind(kept([0, 0, 1], true)()) === kindOf('4/mmm'));
-    only(q, (a) => /tetragonal/.test(a));
+    only(q, (a) => /^Pina[ck]oid \{001\} .* tetragonal\S* (Prisma|prism) \{100\}$/.test(a));
   },
   'form-2-08': count(faces(GALENA, [1, 1, 2])),
   'hex-2-06': symmetry(kept([1, 1, 1], true)),
@@ -549,6 +594,7 @@ export function quizRecalculation(written: readonly Question[], notesFile: strin
       await t.test(id, () => {
         const q = written.find((x) => x.id === id);
         assert.ok(q, `no question ${id}`);
+        assert.equal(givenIn(q), GIVEN[id] ?? '', `${id}: what the question gives`);
         check(q);
       });
     }
