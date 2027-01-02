@@ -21,4 +21,4 @@ through the subject.
 ## Not its job
 
 - Plane groups and space groups: separate apps.
-- On a phone, for now: only looking, no working with the tools.
+- On a phone, for now: only looking, no measuring of angles and faces, no changing of lattice and shape.

@@ -31,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both
   stand together under “In the picture”, each to be taken away on its own. “Angle” shows the angle between two face normals (with the angle between the faces), “Face” azimuth φ
   and pole distance ρ face by face, building up the stereogram, with the measurements in their order. With Wulff net, the faces, face normals and parallel edges of a zone and a view along its axis in 3D, link addresses, explanations (ⓘ)
-  and a section on the help page. Not on the phone.
+  and a section on the help page. On the phone with “Zone” only.
 - Help page behind “?” in English and German: what the app is for, the controls of both modes with numbered
   pictures, short instructions, the background on the subject and common questions; “More in Help” in every
   ⓘ explanation leads to the matching place.
@@ -65,7 +65,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   a factor, or all lattice parameters free. The drawings show the point group that is left, and the forms into
   which the chosen form splits.
 - The point groups are chosen by their symbol; the groups that ITA lists in two settings (2, m, 2/m, 32, 3m,
-  -3m, -42m, -6m2) have a “Setting” switch beside the menu.
+  -3m, -42m, -6m2) have a “Setting” switch beside the menu (on a phone in the menu of the forms, among the forms).
 - The toolbar and the legend keep their height whatever is chosen, so that the drawings do not move.
 - Header, toolbar and menus as in the plane-groups app: “Menu” on narrow windows and phones, the modes as a
-  menu there, on a phone the sheet “View” and two columns when held sideways, and a link to symcrys.org.
+  menu there, on a phone three lines at the top, the sheet “View” and two columns when held sideways, and a link to symcrys.org.

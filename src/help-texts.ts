@@ -194,6 +194,10 @@ export const TURNED = t('Mit der Projektionsrichtung dreht sich der Kristall in 
 const CRYSTAL_3D = t('Der Kristall in der Umkugel: seine Flächen, deren Normalen und die Flächenpole auf der Kugel.', 'The crystal inside the sphere: its faces, their normals and the face poles on the sphere.');
 export const LATTICE = t('Achsenverhältnisse und Winkel lassen sich innerhalb des Kristallsystems ändern; die Symmetrie bleibt. Was das System festlegt, ist gesperrt.', 'Axial ratios and angles can be changed within the crystal system; the symmetry stays. What the system fixes is locked.');
 
+const ZONE_TOOL = t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Jede weitere gewählte Fläche zeigt ihre Zonen mit allen schon gewählten. Zonen lassen sich auch in den Kenndaten direkt wählen; beide stehen dort zusammen unter „Im Bild“.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Each further face chosen shows its zones with all those already chosen. Zones can also be picked directly in the key data; both are listed there under “In the picture”.');
+const WULFF_ANGLES = t('Auf dem Wulffschen Netz werden Winkel nur auf Grosskreisen abgelesen: Das Netz drehen, bis beide Pole auf einem liegen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'On the Wulff net angles are read on great circles only: turn the net until both poles lie on one. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.');
+const IDS_SHOW = ['zone-wulff', 'zone-wulff-rot', 'opt-all', 'opt-ball', 'opt-normals', 'opt-edges'];
+
 /** One ⓘ per visible area; the modes are 'group', 'forms', 'example' (an example crystal in the mode of the forms) and 'zones'. */
 export const SECTIONS: Section[] = [
   // the mode "Zones" stands first: the first section that fits counts, and some below are for every mode
@@ -208,11 +212,11 @@ export const SECTIONS: Section[] = [
       BUTTONS_B,
     ], ids: ['tool-open', 'view-oblique', 'view-zone', 'export-b'] },
   { heading: '.measurebox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: [
-      t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Jede weitere gewählte Fläche zeigt ihre Zonen mit allen schon gewählten. Zonen lassen sich auch in den Kenndaten direkt wählen; beide stehen dort zusammen unter „Im Bild“.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Each further face chosen shows its zones with all those already chosen. Zones can also be picked directly in the key data; both are listed there under “In the picture”.'),
+      ZONE_TOOL,
       t('<b>Winkel:</b> der Winkel zwischen den Flächennormalen, wie ihn das Reflexionsgoniometer misst.', '<b>Angle:</b> the angle between the face normals, as a reflecting goniometer measures it.'),
       t('<b>Fläche:</b> Fläche für Fläche wie am zweikreisigen Goniometer messen. Azimut φ und Poldistanz ρ legen den Pol fest; so entsteht das Stereogramm. Das Messprotokoll in den Kenndaten behält die Reihenfolge.', '<b>Face:</b> measure face by face as on a two-circle goniometer. Azimuth φ and pole distance ρ fix the pole; this builds up the stereogram. The measurements in the key data keep their order.'),
     ], ids: ['face-add', 'tool-all', 'tool-clear'] },
-  { heading: '.showbox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: t('Auf dem Wulffschen Netz werden Winkel nur auf Grosskreisen abgelesen: Das Netz drehen, bis beide Pole auf einem liegen. Liegt einer der beiden Pole auf der unteren Halbkugel, spiegelt man ihn an der Mitte und liest 180° − n ab; liegen beide unten, spiegelt man beide und liest n ab.', 'On the Wulff net angles are read on great circles only: turn the net until both poles lie on one. If one of the two poles is on the lower hemisphere, mirror it through the centre and read 180° − n; if both are, mirror both and read n.'), ids: ['zone-wulff', 'zone-wulff-rot', 'opt-all', 'opt-ball', 'opt-normals', 'opt-edges'] },
+  { heading: '.showbox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: WULFF_ANGLES, ids: IDS_SHOW },
   { heading: KEY_DATA, mode: 'zones', help: 'zones-keydata', intro: t('Die Ergebnisse des gewählten Werkzeugs. Bei „Zone“ stehen oben die Zonen im Bild, darunter die Zonen dieses Kristalls mit drei oder mehr Flächen, gleichwertige Zonenachsen ⟨<i>uvw</i>⟩ zusammen.', 'The results of the chosen tool. With “Zone” the zones in the picture come first, then the zones of this crystal with three or more faces, equivalent zone axes ⟨<i>uvw</i>⟩ together.'), body: factsList, ids: [] },
   { heading: PANEL_A, mode: 'group', overlay: true, help: 'group-stereogram', intro: [
       t('Das Stereogramm der Punktgruppe: ihre Symmetrieelemente und der Ausgangspol mit seinen Bildern. Jeder Pol steht für die Normale einer Kristallfläche.', 'The stereogram of the point group: its symmetry elements and the starting pole with its images. Each pole stands for the normal of a crystal face.'),
@@ -251,4 +255,26 @@ export const LABELS: Record<string, string> = {
   'tool-bare': t('Nur Gerüst bzw. Form', 'Framework or form only'),
   'distort': t('Verzerrung', 'Distortion'),
   'factor-form': t('Form', 'Form'),
+  'face-add': t('Fläche wählen', 'Choose a face'),
 };
+
+const PHONE_ZONES: Record<string, Partial<Section>> = {
+  [PANEL_B]: { intro: [
+    t('Der Kristall, dessen Flächen man antippt. Der Ring zeigt den Zonenkreis der markierten Zone, der Stab ihre Zonenachse.', 'The crystal whose faces you tap. The ring shows the zone circle of the marked zone, the rod its zone axis.'),
+    BUTTONS_B,
+  ] },
+  // the options of “Show” are in the sheet “View”, which has no ⓘ of its own
+  '.measurebox .boxhead': { intro: [ZONE_TOOL, WULFF_ANGLES], ids: ['face-add', 'tool-all', 'tool-clear', ...IDS_SHOW] },
+  [KEY_DATA]: { intro: t('Oben stehen die Zonen im Bild, darunter die Zonen dieses Kristalls mit drei oder mehr Flächen, gleichwertige Zonenachsen ⟨<i>uvw</i>⟩ zusammen.', 'The zones in the picture come first, then the zones of this crystal with three or more faces, equivalent zone axes ⟨<i>uvw</i>⟩ together.') },
+};
+/** Tooltips of a phone: those of the controls in “Zones” name no other tool. */
+export const PHONE_TIPS: Record<string, string> = {
+  ...TIPS,
+  'tab-zones': t('Zonen an einem Kristall finden.', 'Find zones on a crystal.'),
+  'tool-all': t('Alle Zonen mit 3+ Flächen der ersten gewählten Fläche.', 'The first chosen face’s zones of three or more faces.'),
+  'tool-clear': t('Alle Flächen und Zonen aus dem Bild nehmen.', 'Take all faces and zones out of the picture.'),
+};
+
+/** The same on a phone, whose “Zones” have neither the other tools nor a box “Show” (DESIGN.md, “A phone”). */
+export const PHONE_SECTIONS: Section[] = SECTIONS.filter((s) => s.heading !== '.showbox .boxhead')
+  .map((s) => (s.mode === 'zones' ? { ...s, ...PHONE_ZONES[s.heading] } : s));

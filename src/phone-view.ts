@@ -4,6 +4,8 @@
 
 import { $, button, element, elements, section } from '@symcrys/app-kit/js/page.js';
 
+import type { AppState } from './state.ts';
+
 export function setUpPhoneView() {
   const list = $('view-list');
   const chips = element('.modes .right .chips', HTMLElement);
@@ -23,6 +25,28 @@ export function setUpPhoneView() {
     s.open = false;
     list.append(s);
   }
+  // the options of the zones, which have a box under the drawings elsewhere
+  const show = document.createElement('details');
+  show.className = 'sect only-zones';
+  show.open = true;
+  show.innerHTML = '<summary></summary><div class="stack"></div>';
+  show.firstElementChild!.append($('show-title'));
+  show.lastElementChild!.append(...elements('.showbox > :not(.boxhead)'));
+  element('.showbox', HTMLElement).remove();
+  chips.after(show);
   section('m-view').hidden = false;
-  element('.bars > .line.modes', HTMLElement).prepend($('mode-slot'));
+  // the first line says what is shown and how: mode, drawing and “View”; the drawing has no title line of its own
+  const third = element('.figswitch [data-fig="b"]', HTMLElement);
+  third.setAttribute('aria-label', third.textContent);
+  third.textContent = '3D';
+  element('.bars > .line.modes', HTMLElement).prepend($('mode-slot'), element('.figswitch', HTMLElement));
+  element('.p-a', HTMLElement).append($('projection'));
+}
+
+/** The switch between the settings: beside the group; beside a form there is no room, so it opens the menu of the forms. */
+export function placeSetting(mode: AppState['mode']) {
+  const choice = $('setting-choice');
+  const inMenu = mode !== 'group';
+  if (inMenu === (choice.closest('#m-form') !== null)) return;
+  if (inMenu) $('form-picker').before(choice); else $('ctl-group').after(choice);
 }
