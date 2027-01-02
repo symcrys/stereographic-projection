@@ -80,7 +80,7 @@ export function setUpLearn(app: LearnApp) {
         <a href="quiz.html" data-tip="${t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.')}"><b>${t('Quiz über mehrere Kapitel', 'Quiz across chapters')}</b><span>${t('Gemischte Fragen, etwa zur Prüfungsvorbereitung', 'Mixed questions, e.g. to prepare for an exam')}</span></a>
       </div>
       <div class="lh-chapters">${CHAPTERS.map((c) => `<section class="lh-chapter"><h3><span>${c.no}</span> ${c.short}</h3>${UNITS.map((u, i) => (u.chapter === c.no ? unitCard(i + 1) : '')).join('')}</section>`).join('')}</div>
-      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten mit Fragen nur der Stufe 3 diese. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly; in units with questions of level 3 only, those. It stays on this device.')}</p>`;
+      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten mit Fragen nur der Stufe 3 diese, je Stufe höchstens fünf. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly; in units with questions of level 3 only, those; at most five per level. It stays on this device.')}</p>`;
     fillGo();
     fill();
     loadQuestions();

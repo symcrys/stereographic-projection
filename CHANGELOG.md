@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   to a unit leads to its reading text in the notes; the help page there leaves out what a phone does not have.
 - The view of a unit: the reading text beside the drawings and the key data, part by part, with “Show in the drawing”
   at the figures, and “Test” with the questions of the unit at three levels (the progress of the quiz), at most
-  five per round, others with each further round. The unit
+  five per round. The unit
   stands in the link address.
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
   by the code of the app and “Open in the app” at the figures; usable offline.

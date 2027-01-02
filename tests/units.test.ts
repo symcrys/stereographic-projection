@@ -76,4 +76,8 @@ test('units: what was answered wrong or never comes first in a round', () => {
   const rank = new Map([[written[0].key, 2], [generated[0].key, 2], [generated[1].key, 1]]);
   const round = roundOf(six, (key) => rank.get(key) ?? 0, (x) => x);
   assert.deepEqual(round.map((k) => k.key), [...written.slice(1), ...generated.slice(2, 4)].map((k) => k.key));
+  // at random among equals, and generated ones between those written by hand: here the mixing turns the order around
+  const turned = roundOf(six, () => 0, (x) => x.reverse());
+  assert.deepEqual(turned.map((k) => k.key), six.filter((k) => turned.includes(k)).reverse().map((k) => k.key));
+  assert.ok(turned.includes(six.at(-1)!) && turned[0].gen && !turned.at(-1)!.gen);
 });
