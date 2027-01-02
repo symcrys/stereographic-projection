@@ -180,7 +180,7 @@ export const DIAGRAM: Gen = {
       answerNotes: [null, ...wrong.map((x) => difference(g, x, hmHTML(x.symbol)))],
       explanation: t(`Das Gerüst enthält ${elementsText(g)} (Kristallsystem ${SYSTEM[g.system]}).`, `The diagram contains ${elementsText(g)} (crystal system: ${SYSTEM[g.system]}).`) + symbolText(g),
       notes: 'elemente', app: diagramLink(g.id),
-      source: t('nach Borchardt-Ott & Sowa (2018), Aufg. 9.9 (S. 180) und Abb. 7.8–7.13', 'after Borchardt-Ott & Sowa (2018), Exercise 9.9 (p. 180) and Figs. 7.8–7.13'),
+      source: t('Borchardt-Ott & Sowa (2018), Abb. 7.8–7.13; die Frage folgt Aufg. 9.9 (S. 180)', 'Borchardt-Ott & Sowa (2018), Figs. 7.8–7.13; the question is based on Exercise 9.9 (p. 180)'),
     };
   },
 };
@@ -436,7 +436,7 @@ export const BODY: Gen = {
       correct: [0],
       explanation: [t(`Der Kristall ist ${name}. Stereogramm dazu: ${shown.text}.`, `The crystal is ${name}. Its stereogram: ${shown.text}.`), ...(shown.count.centre || shown.count.primitive ? [RULE] : []), ...(closed ? [GREY] : [])].join(' '),
       notes: 'form', app: bodyLink(task.body),
-      source: t('Formen nach Borchardt-Ott & Sowa (2018), Abschn. 5.2 (S. 35), 5.4 (Abb. 5.13, S. 43) und Abb. 15.2 (S. 358–360)', 'Forms after Borchardt-Ott & Sowa (2018), Sect. 5.2 (p. 35), 5.4 (Fig. 5.13, p. 43) and Fig. 15.2 (pp. 358–360)'),
+      source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.2 (S. 35), 5.4 (Abb. 5.13, S. 43) und Abb. 15.2 (S. 358–360)', 'Borchardt-Ott & Sowa (2018), Sect. 5.2 (p. 35), 5.4 (Fig. 5.13, p. 43) and Fig. 15.2 (pp. 358–360)'),
     };
     const all = [task.body, ...task.others], [image, answer] = from === 'd' ? [drawing, stereogram] : [stereogram, drawing];
     const shownImage = image(task.body);
@@ -573,7 +573,7 @@ export const SPACE_DIAGRAM: Gen = {
       answerNotes: [null, ...wrong.map((x) => difference(g, x))],
       explanation: `${t(`Das ist das Symmetriegerüst von ${settingSymbol(g)}: ${elementsText(g)}.`, `This is the symmetry diagram of ${settingSymbol(g)}: ${elementsText(g)}.`)} ${appearanceText(g)}`,
       notes: 'elemente', app: diagramLink(g.id),
-      source: t('nach Borchardt-Ott & Sowa (2018), Abschn. 5.4 (S. 43) und Abb. 7.8–7.13', 'after Borchardt-Ott & Sowa (2018), Sect. 5.4 (p. 43) and Figs. 7.8–7.13'),
+      source: t('Borchardt-Ott & Sowa (2018), Abschn. 5.4 (S. 43) und Abb. 7.8–7.13', 'Borchardt-Ott & Sowa (2018), Sect. 5.4 (p. 43) and Figs. 7.8–7.13'),
     };
   },
 };

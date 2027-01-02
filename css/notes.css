@@ -74,3 +74,6 @@ figure.proj svg { max-width: 650px; margin-inline: auto; }
 .symlegende { list-style: none; padding: 0; margin: 12px 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; }
 .symlegende li { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; line-height: 1.3; }
 .symlegende .sym { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* After the further reading: values taken over and the app's own calculations */
+.sources ul + h4 { margin-top: 12px; }
