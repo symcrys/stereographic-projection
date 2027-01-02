@@ -76,7 +76,7 @@ export const TIPS: Record<string, string> = {
   'projection': t('Die Richtung, die zum Betrachter zeigt: der Kristall dreht sich in der Umkugel.', 'The direction that points to the viewer: the crystal turns inside the sphere.'),
   'shape-reset': t('Die Anfangswerte der Gestalt.', 'The initial shape.'),
   'tool-snap': t('Der gezogene Pol rastet auf nahen Achsen und Spiegelebenen ein.', 'The dragged pole snaps onto axes and mirror planes nearby.'),
-  'tool-unit': t('Asymmetrische Flächeneinheit tönen: Jede allgemeine Form hat genau einen Pol darin.', 'Tint the asymmetric face unit: every general form has exactly one pole in it.'),
+  'tool-unit': t('Asymmetrische Flächeneinheit tönen: Von jeder allgemeinen Form liegt ein Pol darin oder gleichwertige auf ihrem Rand.', 'Tint the asymmetric face unit: of every general form one pole lies in it, or equivalent ones on its edge.'),
   'copy-link': t('Adresse dieses Zustands kopieren.', 'Copy the address of this state.'),
   'export-a': t('Stereogramm kopieren oder speichern.', 'Copy or save the stereogram.'),
   'fullscreen-on': t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile.', 'The drawings as large as possible, with the toolbar.'),

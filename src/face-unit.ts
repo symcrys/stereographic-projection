@@ -1,5 +1,6 @@
 // The asymmetric face unit of a point group: a part of the sphere that the operations map onto the whole sphere without
-// overlap, so that every form has one pole in it (a form in a general position exactly one, and not on its boundary).
+// overlap. Every form has a pole in it or on its boundary; one in a general position exactly one, or equivalent ones on
+// sides that are not mirror planes.
 //
 // One rule for all groups: the region around +c is the upper hemisphere where an operation turns c around, both
 // hemispheres where none does, and with the cubic groups the face (001) of the cube projected onto the sphere, since the
