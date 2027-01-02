@@ -3,5 +3,7 @@
 export {};
 const { BANK } = await import('../src/quiz-bank.ts');
 const { quizChecks } = await import('./quiz-checks.ts');
+const { quizRecalculation } = await import('./quiz-recalculation.ts');
 
 quizChecks(BANK, 'notes.html');
+quizRecalculation(BANK, 'notes.html');
