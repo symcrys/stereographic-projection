@@ -261,9 +261,29 @@ test('near closing faces never cut away the whole form', () => {
   assert.ok(crystalOf('mb', '1,0,1', { lattice, distance: 0.3 }).faces.some((f) => !f.closing));
 });
 
-test('an open form does not depend on the distance of the closing faces', () => {
-  const faces = (distance: number) => viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '4/mmm', form: '1,0,0', openForm: true, distance }, { dir: [] } as unknown as Colors).crystal!.faces;
-  assert.deepEqual(faces(0.3), faces(3));
+test('an open form shows the same faces as the closed body, without the grey ones, at every distance', () => {
+  const faces = (openForm: boolean, distance: number) => viewOf({ ...DEFAULT_STATE, mode: 'forms', group: '4/mmm', form: '1,0,0', openForm, distance }, { dir: [] } as unknown as Colors).crystal!.faces;
+  for (const distance of [0.3, 1, 3]) assert.deepEqual(faces(true, distance), faces(false, distance).filter((f) => !f.closing));
+  assert.notDeepEqual(faces(true, 0.3), faces(true, 3));
+});
+
+test('the distance is adjustable exactly where it changes the shape', () => {
+  const types = { yes: new Set<string>(), no: new Set<string>() };
+  for (const id of GROUP_IDS) {
+    for (const form of crystalForms(id)) {
+      const bodies = [1, 1.5, 3].map((distance) => crystalOf(id, form.face, { distance }));
+      const [a, ...others] = bodies.map((b) => b.faces.map((f) => ({ key: f.hkl.join(), verts: f.verts })));
+      // the same faces with the same corners, in any order
+      const same = others.every((b) => a.every((f) => {
+        const g = b.find((x) => x.key === f.key);
+        return g?.verts.length === f.verts.length && f.verts.every((v) => g.verts.some((w) => v.every((x, i) => Math.abs(x - w[i]) < 1e-6)));
+      }));
+      assert.equal(bodies[0].adjustable, !same, `${id} ${form.face}`);
+      if (bodies[0].closing.length) types[same ? 'no' : 'yes'].add(form.name.split(' ').at(-1) as string);
+    }
+  }
+  assert.ok(types.no.has('pyramid') && !types.yes.has('pyramid'));
+  for (const name of ['prism', 'pinacoid']) assert.ok(types.yes.has(name) && !types.no.has(name), name);
 });
 
 test('only closing forms that show a face are named', () => {

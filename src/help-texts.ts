@@ -70,8 +70,7 @@ export const TIPS: Record<string, string> = {
   'factor': t('Faktor der Streckung entlang der gewählten Richtung; unter 1 wird gestaucht.', 'Factor of the stretching along the chosen direction; below 1 compresses.'),
   'lattice-reset': t('Das Anfangsgitter dieses Kristallsystems, ohne Verzerrung.', 'The initial lattice of this crystal system, without distortion.'),
   'size': t('Grösse des Kristalls in der 3D-Konstruktion.', 'Size of the crystal in the 3D construction.'),
-  'opt-open': t('Die offene Form ohne die schliessenden Flächen zeigen.', 'Show the open form without the faces that close it.'),
-  'distance': t('Abstand vom Zentrum: der schliessenden Flächen, beim Beispielkristall der gewählten Form (als Faktor).', 'Distance from the centre: of the closing faces, in an example crystal of the chosen form (as a factor).'),
+  'distance': t('Abstand vom Zentrum, in dem die offene Form endet, beim Beispielkristall der gewählten Form (Faktor).', 'Distance from the centre at which the open form ends, in an example crystal of the chosen form (factor).'),
   'factor-form': t('Die Form, deren Abstand der Regler ändert.', 'The form whose distance the slider changes.'),
   'projection': t('Die Richtung, die zum Betrachter zeigt: der Kristall dreht sich in der Umkugel.', 'The direction that points to the viewer: the crystal turns inside the sphere.'),
   'shape-reset': t('Die Anfangswerte der Gestalt.', 'The initial shape.'),
@@ -84,6 +83,7 @@ export const TIPS: Record<string, string> = {
   'opt-sphere': t('Umkugel mit Gradnetz zeigen.', 'Show the sphere with its grid.'),
   'opt-globe': t('Nord- und Südpol und den Äquator der Umkugel zeigen.', 'Show north and south pole and the equator of the sphere.'),
   'opt-plane': t('Das Stereogramm in die Äquatorebene legen.', 'Put the stereogram into the equator plane.'),
+  'tool-open': t('An: nur die Flächen der Form. Aus: graue Flächen schliessen den Körper, sie gehören nicht zur Form.', 'On: only the faces of the form. Off: grey faces close the body, they are not part of the form.'),
   'tool-bare': t('In 3D nur die Symmetrieelemente bzw. nur die Form. Stereogramm und Einstellungen bleiben.', 'In 3D only the symmetry elements, or only the form. Stereogram and options stay.'),
   'opt-rays': t('Strahlen von den Flächenpolen zum Süd- bzw. Nordpol zeigen.', 'Show the rays from the face poles to the south or north pole.'),
   'export-b': t('3D-Ansicht kopieren oder speichern.', 'Copy or save the 3D view.'),
@@ -183,9 +183,9 @@ const PANEL_B = '.p-b > .panel-head';
 const KEY_DATA = '#info > .info-head';
 
 const IDS_A = ['projection', 'opt-elements', 'opt-colors', 'opt-poles', 'opt-indices', 'opt-fourindex', 'opt-axes', 'opt-wulff', 'wulff-rot', 'export-a'];
-const IDS_B = ['tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'opt-facenormals', 'opt-pattern', 'view-oblique', 'export-b'];
+const IDS_B = ['tool-open', 'tool-bare', 'opt-sphere', 'opt-globe', 'opt-plane', 'opt-rays', 'opt-facenormals', 'opt-pattern', 'view-oblique', 'export-b'];
 const IDS_LATTICE = ['lat-ba', 'lat-ca', 'lat-alpha', 'lat-beta', 'lat-gamma', 'lattice-reset'];
-const IDS_SHAPE = ['size', 'distance', 'opt-open', 'factor-form', 'shape-reset'];
+const IDS_SHAPE = ['size', 'distance', 'factor-form', 'shape-reset'];
 
 export const ZOOM_A = t('Mausrad oder zwei Finger zoomen. Vergrössert verschieben Ziehen neben dem Kreis oder die Pfeiltasten den Ausschnitt; „Einpassen“ zeigt wieder alles.', 'Mouse wheel or two fingers zoom. When zoomed, dragging beside the circle or the arrow keys move the view; “Fit” shows everything again.');
 export const BUTTONS_B = t('Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen. Die Knöpfe unten wählen den Blick: schräg oder entlang einer Richtung. Haben mehrere Blickrichtungen Elemente, blenden die Knöpfe oben einzelne davon aus.', 'Drag to turn the view, mouse wheel or two fingers zoom. The buttons at the bottom choose the view: oblique or along a direction. If several viewing directions have elements, the buttons at the top hide single ones.');
@@ -206,7 +206,7 @@ export const SECTIONS: Section[] = [
   { heading: PANEL_B, mode: 'zones', overlay: true, help: 'zones-construction', intro: [
       t('Der Kristall, dessen Flächen man antippt. Bei einer Zone zeigt der Ring den Zonenkreis und der Stab die Zonenachse; beim Winkel stehen die beiden Flächennormalen mit dem Bogen dazwischen.', 'The crystal whose faces you tap. For a zone the ring shows the zone circle and the rod the zone axis; for an angle the two face normals are shown with the arc between them.'),
       BUTTONS_B,
-    ], ids: ['view-oblique', 'view-zone', 'export-b'] },
+    ], ids: ['tool-open', 'view-oblique', 'view-zone', 'export-b'] },
   { heading: '.measurebox .boxhead', mode: 'zones', overlay: true, help: 'zones-measure', intro: [
       t('<b>Zone:</b> Zwei nicht parallele Flächen legen eine Zone fest. Ihre Schnittkante gibt die Zonenachse [<i>uvw</i>]; jede Fläche (<i>hkl</i>) der Zone erfüllt <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Jede weitere gewählte Fläche zeigt ihre Zonen mit allen schon gewählten. Zonen lassen sich auch in den Kenndaten direkt wählen; beide stehen dort zusammen unter „Im Bild“.', '<b>Zone:</b> two faces that are not parallel fix a zone. Their intersection edge gives the zone axis [<i>uvw</i>]; every face (<i>hkl</i>) of the zone satisfies <i>hu</i> + <i>kv</i> + <i>lw</i> = 0. Each further face chosen shows its zones with all those already chosen. Zones can also be picked directly in the key data; both are listed there under “In the picture”.'),
       t('<b>Winkel:</b> der Winkel zwischen den Flächennormalen, wie ihn das Reflexionsgoniometer misst.', '<b>Angle:</b> the angle between the face normals, as a reflecting goniometer measures it.'),
@@ -227,7 +227,7 @@ export const SECTIONS: Section[] = [
     ], ids: IDS_B },
   { heading: PANEL_B, mode: 'forms', overlay: true, help: 'forms-construction', intro: [
       CRYSTAL_3D,
-      t('Graue Flächen gehören nicht zur Form, sie schliessen nur den Körper.', 'Grey faces are not part of the form, they only close the body.'),
+      t('Eine offene Form umschliesst allein keinen Raum. Sie endet in der Zeichnung dort, wo graue Flächen sie schliessen würden.', 'An open form alone does not enclose a space. In the drawing it ends where grey faces would close it.'),
       BUTTONS_B,
     ], ids: IDS_B },
   { heading: PANEL_B, mode: 'example', overlay: true, help: 'forms-construction', intro: [CRYSTAL_3D, BUTTONS_B], ids: IDS_B },
@@ -240,7 +240,7 @@ export const SECTIONS: Section[] = [
       t('Die Verzerrung streckt oder staucht den Kristall entlang einer Richtung oder gibt alle Parameter frei. Dabei kann die Symmetrie sinken, und die Form kann in mehrere zerfallen.', 'A distortion stretches or compresses the crystal along a direction or sets all parameters free. This can lower the symmetry, and the form can split into several.'),
     ], ids: ['distort', 'factor', ...IDS_LATTICE] },
   { heading: '.latticebox .boxhead', mode: 'example', overlay: true, help: 'forms-boxes', intro: LATTICE, ids: IDS_LATTICE },
-  { heading: '.crystalbox .boxhead', mode: 'forms', overlay: true, help: 'forms-boxes', intro: t('Die Gestalt ändert nur den Körper, nicht das Stereogramm: Die Pole hängen allein von den Richtungen der Flächennormalen ab.', 'The shape changes the body only, not the stereogram: the poles depend on the directions of the face normals alone.'), ids: IDS_SHAPE },
+  { heading: '.crystalbox .boxhead', mode: 'forms', overlay: true, help: 'forms-boxes', intro: t('Die Gestalt ändert nur den Körper, nicht das Stereogramm: Die Pole hängen allein von den Richtungen der Flächennormalen ab. Der Abstand ändert nur Formen, deren Gestalt von ihm abhängt: Ein Prisma wird länger oder kürzer, eine Pyramide hat in jeder Grösse dieselbe Gestalt.', 'The shape changes the body only, not the stereogram: the poles depend on the directions of the face normals alone. The distance changes only forms whose shape depends on it: a prism becomes longer or shorter, a pyramid has the same shape at every size.'), ids: IDS_SHAPE },
   { heading: '.crystalbox .boxhead', mode: 'example', overlay: true, help: 'forms-boxes', intro: t('Grösse und Abstände der Formen ändern die Gestalt, nicht die Richtungen der Flächennormalen. Wird eine Fläche ganz weggeschnitten, verschwindet aber auch ihr Pol im Stereogramm.', 'Size and distances of the forms change the shape, not the directions of the face normals. If a face is cut away completely, however, its pole also disappears from the stereogram.'), ids: IDS_SHAPE },
 ];
 

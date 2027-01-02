@@ -88,6 +88,11 @@ body[data-mode="group"] .split:has(#opt-poles) > .chip { border-radius: 7px; bor
 /* Drawings: what the shared frame (@symcrys/app-kit/css/frame.css) leaves to the app */
 .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-head .button:disabled { opacity: 0.45; cursor: not-allowed; }
+/* narrow drawings beside the key data or the script: “3D” alone when the button “Open form” needs the room */
+.panel-head .narrow { display: none; }
+@media (min-width: 720px) and (max-width: 739px), (min-width: 1000px) and (max-width: 1199px) {
+  .panel-head:has(#tool-open:not([hidden])) { & .wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } & .narrow { display: inline; } }
+}
 /* The ⓘ of the areas and their explanations (as in the plane-groups app). In a panel head and in the boxes they lie
    over the page; in the key data between the head and the facts */
 .panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
@@ -174,6 +179,7 @@ body[data-mode="zones"] :is(#image-a:not(.spaceKey, .moving), #image-b) { cursor
 .formpick .sw { margin: 0; }
 /* the form menu takes the whole last row, so that the names fit; Reset then moves up beside the title */
 .crystalbox .formpick { grid-column: 1 / -1; }
+.crystalbox:has(.formpick[hidden]) .linkbtn { grid-column: 2; justify-self: end; }
 .crystalbox:has(.formpick:not([hidden])) .boxhead { grid-column: 1; grid-row: 1; }
 .crystalbox:has(.formpick:not([hidden])) .linkbtn { grid-column: 2; grid-row: 1; min-height: var(--target, 0px); padding-block: 0; margin-block: -3px; line-height: 1.2; }
 @media (min-width: 720px) { .shapeboxes { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -365,6 +371,9 @@ body.fullscreen .stage { flex: 1; min-height: 0; }
   /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
   body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
   body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
+  /* likewise “Open form”, left of the ⓘ */
+  body:not(.fullscreen) #tool-open { position: absolute; right: 38px; top: calc(100% + 11px); z-index: 4; white-space: nowrap; }
+  body.fullscreen #tool-open { position: absolute; right: 0; top: calc(100% + 4px); white-space: nowrap; }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 @media (max-width: 479px) { #form-picker .sysrow { grid-template-columns: minmax(0, 1fr); } #form-picker .sysrow .sys { padding-top: 4px; } }
@@ -399,6 +408,8 @@ html[data-sideways] .figs > .panel > .stage { flex: 1; min-height: 0; }
 html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
 html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 html[data-sideways] .top3d { right: 112px; }
+html[data-sideways] .p-b:has(#tool-open:not([hidden])) .top3d { right: 206px; }
+html[data-sideways] #tool-open { position: static; white-space: nowrap; }
 /* the menus that the app places by id: a sheet over the right column like the others */
 html[data-sideways] :is(#m-system, #m-form, #m-share) > .menu { left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); }
 /* the smallest phones: the line of controls in one line */

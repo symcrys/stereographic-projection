@@ -123,6 +123,8 @@ export type Crystal = {
   faces: Face[],
   /** the closing forms, one face each, with their names */
   closing: { hkl: Vec3, name: string, type: CrystalFormKind['type'], dome: boolean }[],
+  /** whether the distance of the closing faces changes the shape: a pyramid only grows with it, and the body is drawn at a fixed size */
+  adjustable: boolean,
   /** crystal axes (unit vectors) */
   axes: Vec3[],
 };
@@ -136,6 +138,16 @@ function placement(body: { verts: Vec3[], volume: number }, wanted: number): (v:
   const reach = Math.max(...body.verts.map((v) => length(sub(v, centre))));
   const size = wanted * Math.min(1 / Math.cbrt(body.volume), 1.3 / reach);
   return (v) => scale(sub(v, centre), size);
+}
+
+type Solid = ReturnType<typeof intersect<Plane>>;
+/** Whether two bodies with the same faces have the same shape, whatever their size. */
+function sameShape(a: Solid, b: Solid): boolean {
+  const [ofA, ofB] = [a, b].map((body) => placement(body, 1));
+  return a.faces.length === b.faces.length && a.faces.every((f) => {
+    const verts = b.faces.find((g) => g.hkl.join() === f.hkl.join())?.verts.map(ofB);
+    return verts?.length === f.verts.length && f.verts.map(ofA).every((v) => verts.some((w) => length(sub(v, w)) < 1e-6));
+  });
 }
 
 /** Half of the diameter of the body in the 3D construction, inside the sphere of radius 1. */
@@ -194,6 +206,8 @@ export function crystalOf(id: GroupId, face: string, { lattice = latticeOf(id), 
     form: orbit.map((hkl) => ({ hkl, normal: normalize(faceNormalOf(id, hkl, lattice)), group: part.get(hkl.join(',')) })),
     faces: body.faces.map((f) => ({ hkl: f.hkl, closing: f.closing, form: f.closing ? undefined : part.get(f.hkl.join(',')), normal: f.normal, verts: f.verts.map(placed) })),
     closing: reps,
+    // from the distance 1 on every face of the form is there
+    adjustable: !!reps.length && !sameShape(at(1).body, at(2).body),
     axes: lattice.basis.map(normalize),
   };
 }
@@ -218,6 +232,7 @@ export function combinationOf(id: GroupId, forms: readonly { hkl: Vec3, r?: numb
     form: body.faces.map((f) => ({ hkl: f.hkl, normal: f.normal, group: f.form })),
     faces: body.faces.map((f) => ({ hkl: f.hkl, closing: false, form: f.form, normal: f.normal, verts: f.verts.map(placed) })),
     closing: [],
+    adjustable: false,
     forms: forms.map((f, i) => ({ hkl: f.hkl, faces: planes.filter((p) => p.form === i).length, present: body.faces.filter((p) => p.form === i).length })),
     axes: lattice.basis.map(normalize),
   };

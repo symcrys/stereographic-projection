@@ -45,9 +45,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   special positions of a face pole with site symmetry, face form and indices, and a tap on a row moves the pole
   there; the name of a form leads to that form in the mode “Crystal forms”.
 - Mode "Crystal forms": the crystal forms of all point groups, chosen by crystal system and form, with face
-  poles and their indices in both drawings, the body with face normals in 3D (open forms closed by grey faces), key data,
+  poles and their indices in both drawings, the body with face normals in 3D (open forms as such; the button “Open form” closes them with grey faces), key data,
   link addresses and image export. Boxes under the drawings set the free lattice parameters of the crystal system
-  (b/a, c/a, α, β, γ), the size of the crystal, the distance of the closing faces and show an open form open.
+  (b/a, c/a, α, β, γ), the size of the crystal and the distance of the closing faces where it changes the shape.
   The projection direction (c, a, b; cubic [001], [111], [110]) turns the form inside the sphere.
 - On a laptop, or a tablet in landscape, the drawings with boxes under them are at most square, and the boxes take the
   height that is left.
