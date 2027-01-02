@@ -71,7 +71,7 @@ npm run help-images   # new pictures for the help page (needs Playwright with Ch
 | `src/scene.ts`, `src/stereogram.ts` | what is drawn, and the SVG stereogram |
 | `src/view3d.ts` | the 3D construction (three.js) |
 | `src/main.ts` | the page |
-| `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; one drawing alone and full screen (menus: `@symcrys/app-kit`); the sheet “View” of a phone |
+| `src/zoom.ts`, `src/frame.ts`, `src/phone-view.ts` | zoom of the drawings; what the app adds to the shared menus and the shared frame (`@symcrys/app-kit`); the sheet “View” of a phone |
 | `src/phone-redirect.ts`, `src/phone-scope.ts` | a phone: links to units lead to the notes; the help page without what a phone does not have |
 | `src/text.ts`, `src/help-texts.ts` | symbols; tooltips and the explanations behind the ⓘ |
 | `help.html`, `src/help-data.ts`, `public/help/` | the help page: its data and its pictures, made from the built app with `npm run help-images` (German in `public/help/de/`) |
