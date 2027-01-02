@@ -409,6 +409,7 @@ html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; 
 html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 html[data-sideways] .top3d { right: 112px; }
 html[data-sideways] .p-b:has(#tool-open:not([hidden])) .top3d { right: 206px; }
+html[data-sideways] #tool-open { position: static; white-space: nowrap; }
 /* the menus that the app places by id: a sheet over the right column like the others */
 html[data-sideways] :is(#m-system, #m-form, #m-share) > .menu { left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); }
 /* the smallest phones: the line of controls in one line */

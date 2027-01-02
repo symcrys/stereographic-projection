@@ -59,8 +59,9 @@ if (experiment !== null) {
 }
 
 // ------------------------------------------------------------------ state
+/** Without `openForm`: without a link every visit starts with open forms open. */
 function storedState(): AppState {
-  try { return checkState(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')); } catch { return { ...DEFAULT_STATE }; }
+  try { return checkState({ ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'), openForm: true }); } catch { return { ...DEFAULT_STATE }; }
 }
 /**
  * A phone only looks at drawings: it has no tools for zones and shows their crystal among the forms, and it has the
