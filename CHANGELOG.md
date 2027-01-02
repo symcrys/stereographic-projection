@@ -18,8 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); ver
   stands in the link address.
 - The notes on a page of their own (`notes.html`, German `notes.de.html`) with table of contents, figures drawn
   by the code of the app and “Open in the app” at the figures; usable offline.
-- Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions on three levels, with pictures drawn by
-  the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
+- Quiz (`quiz.html`) on the learning objectives of the notes: 153 questions written by hand and 214 generated from
+  the data of the groups and forms (read a symmetry diagram, match drawings in space and stereograms, number of faces,
+  face symmetry), on three levels, with pictures drawn by the app, explanation, source and link into notes and app after each answer. Progress stays in the browser. Each
   chapter of the notes links to its questions.
 - Mode "Zones": measure a crystal. “Zone” shows the zone of two faces (zone circle, axis, faces), with each further face its zones with all chosen
   ones, and all zones of three or more faces of a face with one button; zones can also be picked from the list of the zones of the crystal, and both

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { candidates } from '@symcrys/app-kit/js/quiz-core.js';
 import { BANK } from '../src/quiz-bank.ts';
+import { GENERATORS } from '../src/quiz-gen.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
 import { progressOfUnit, questionsPerUnit, UNITS, unitOfSection } from '../src/units.ts';
 
@@ -24,7 +25,7 @@ test('units: every section of the notes is in exactly one unit, in its chapter a
 });
 
 test('units: every question stands in exactly one unit of its chapter, every unit has one', () => {
-  const all = candidates(BANK, []);
+  const all = candidates(BANK, GENERATORS);
   const per = questionsPerUnit(all);
   assert.equal([...per.values()].reduce((n, l) => n + l.length, 0), all.length);
   for (const [n, list] of per) {

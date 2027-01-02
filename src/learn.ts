@@ -51,8 +51,8 @@ export function setUpLearn(app: LearnApp) {
 
   function loadQuestions() {
     if (questions) return;
-    import('./quiz-bank.ts').then((bank) => {
-      questions = questionsPerUnit(candidates(bank.BANK, []));
+    Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts')]).then(([bank, gen]) => {
+      questions = questionsPerUnit(candidates(bank.BANK, gen.GENERATORS));
       fill();
     }).catch(() => { /* without the questions the page still leads to the units */ });
   }

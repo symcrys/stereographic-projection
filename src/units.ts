@@ -45,11 +45,21 @@ export const unitOfExperiment = (id: string | null | undefined) => UNITS.findInd
 /** The experiment that an address of the help page names (`index.html?experiment=<id>`), or null. */
 export const experimentOf = (search: string) => new URLSearchParams(search).get('experiment');
 
-/** Questions per unit (keys as in the quiz), by their section; a question without one counts for the first unit of its chapter. */
+/**
+ * Questions per unit (keys as in the quiz), by their section, generated ones by that of their generator; a question
+ * without one counts for the first unit of its chapter.
+ */
 export function questionsPerUnit(candidates: readonly Candidate[]): Map<number, Candidate[]> {
   const result = new Map<number, Candidate[]>(UNITS.map((_, i) => [i + 1, []]));
+  // all questions of a generator lead to the same section
+  const sections = new Map<string, string | undefined>();
+  const sectionOf = ({ question, gen, param, level }: Candidate) => {
+    if (!gen) return question?.notes;
+    if (!sections.has(gen.id)) sections.set(gen.id, gen.make(param as string, level).notes);
+    return sections.get(gen.id);
+  };
   for (const k of candidates) {
-    result.get(unitOfSection(k.question?.notes) || UNITS.findIndex((u) => u.chapter === k.chapter) + 1)?.push(k);
+    result.get(unitOfSection(sectionOf(k)) || UNITS.findIndex((u) => u.chapter === k.chapter) + 1)?.push(k);
   }
   return result;
 }

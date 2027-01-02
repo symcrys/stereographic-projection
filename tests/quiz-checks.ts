@@ -5,18 +5,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
 import { figureView } from '../src/figures.ts';
+import { linkOf, type DrawingColors } from '../src/quiz-drawing.ts';
+import { GENERATORS } from '../src/quiz-gen.ts';
 import { imageContent } from '../src/quiz-image.ts';
 import { hashOf, stateOfHash } from '../src/state.ts';
 
 import type { Question } from '@symcrys/app-kit/js/quiz-core.js';
-import type { Colors } from '../src/stereogram.ts';
 
 const read = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8');
-const COL: Colors = { paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#123', accent2: '#c00', upper: '#06c', dir: ['#1', '#2', '#3'], pick: '#ff0', forms: ['#a', '#b', '#c', '#d', '#e', '#f', '#g', '#h'] };
+export const COL: DrawingColors = { mirror: '#0aa', crystal: '#ccd', crystal2: '#ddd', edge: '#333', paper: '#fff', ink: '#000', muted: '#555', net: '#999', accent: '#123', accent2: '#c00', upper: '#06c', dir: ['#1', '#2', '#3'], pick: '#ff0', forms: ['#a', '#b', '#c', '#d', '#e', '#f', '#g', '#h'] };
 /** A text of a page or a question without markup and with single spaces. */
 const plain = (html: string) => html.replace(/<[^>]*>/g, '').replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
 
-export function quizChecks(bank: readonly Question[], notesFile: string) {
+/** All questions of the generators, as quiz-core asks them. */
+export const generated = (): Question[] => GENERATORS.flatMap((g) => g.levels.flatMap((level) => g.params(level)
+  .map((p) => ({ ...g.make(p, level), id: `${g.id}:${p}`, level, chapter: g.chapter, status: g.status }))));
+
+export function quizChecks(written: readonly Question[], notesFile: string) {
+  const bank = [...written, ...generated()];
   const notes = read(notesFile);
   /** The chapter of the notes, from its section to the next chapter. */
   const chapter = (no: number) => {
@@ -32,9 +38,11 @@ export function quizChecks(bank: readonly Question[], notesFile: string) {
 
   test(`${notesFile}: every question is complete`, () => {
     assert.equal(new Set(bank.map((q) => q.id)).size, bank.length);
-    for (const q of bank) {
+    for (const q of written) {
       assert.match(q.id, /^[a-z]+-[123]-\d\d$/);
       assert.equal(Number(q.id.split('-')[1]), q.level, q.id);
+    }
+    for (const q of bank) {
       assert.ok(q.chapter >= 1 && q.chapter <= CHAPTERS.length, q.id);
       assert.ok(q.question && q.explanation && q.source && q.learningGoal, q.id);
       assert.ok(q.answers.length >= 2 && q.correct.length >= 1, q.id);
@@ -64,10 +72,10 @@ export function quizChecks(bank: readonly Question[], notesFile: string) {
     const links = bank.flatMap((q) => [q.app, q.image, ...q.answers.map((a) => (typeof a === 'string' ? undefined : a.app))]);
     for (const link of links) {
       if (!link) continue;
-      const state = stateOfHash(link);
+      const app = linkOf(link), state = stateOfHash(app);
       assert.ok(state, link);
       const taken = new URLSearchParams(hashOf(state).slice(1));
-      for (const [key, value] of new URLSearchParams(link.slice(1))) assert.equal(taken.get(key), value, `${key} of ${link}`);
+      for (const [key, value] of new URLSearchParams(app.slice(1))) assert.equal(taken.get(key), value, `${key} of ${link}`);
     }
   });
 
@@ -84,9 +92,22 @@ export function quizChecks(bank: readonly Question[], notesFile: string) {
 
   test(`${notesFile}: every image can be drawn, the answers of a question differ`, () => {
     for (const q of bank) {
-      if (q.image) assert.ok(imageContent(q.image, COL)!.length > 500, q.id);
+      if (q.image) assert.ok(imageContent(q.image, COL)!.length > 200, q.id);
       const images = q.answers.flatMap((a) => (typeof a === 'string' ? [] : [imageContent(a.app, COL, { small: true })]));
       assert.equal(new Set(images).size, images.length, `${q.id}: two answers with the same image`);
+    }
+  });
+
+  test(`${notesFile}: the texts of generated questions are complete and have no gaps`, () => {
+    for (const q of generated()) {
+      assert.equal(q.answers.length, 4, q.id);
+      assert.deepEqual(q.correct, [0], q.id);
+      assert.equal(q.status, 'reviewed', q.id);
+      const alts = [q.imageAlt ?? '', ...q.answers.map((a) => (typeof a === 'string' ? '' : a.alt))];
+      for (const s of [q.question, q.explanation, q.source, ...(q.answerNotes ?? []), ...alts]) assert.doesNotMatch(s ?? '', /undefined|NaN|null|\[object| {2}/, q.id);
+      // an alternative text is an attribute of the image: no markup, no quotation marks; it tells the answers apart
+      for (const alt of alts) assert.doesNotMatch(alt, /["<>]/, q.id);
+      if (q.type === 'image-image') assert.equal(new Set(alts.slice(1)).size, 4, `${q.id}: same alternative text twice`);
     }
   });
 

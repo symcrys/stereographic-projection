@@ -8,7 +8,7 @@ import { $, button, element, modeTabs } from '@symcrys/app-kit/js/page.js';
 import { candidates, check, LEVELS, pose, priority, progressFrom, record, shuffle } from '@symcrys/app-kit/js/quiz-core.js';
 import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { chapterTitle, walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
-import { colorsOf } from './content3d.ts';
+import { colors3dOf } from './content3d.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 import { levelsOfUnit, questionsPerUnit, startLevel, UNITS, unitOfExperiment, unitOfSection } from './units.ts';
 
@@ -372,9 +372,9 @@ export function setUpUnit(app: UnitApp) {
   // ------------------------------------------------------------------ Test: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: ImageOptions) => string }> | null = null;
   function loadQuiz() {
-    quiz ??= Promise.all([import('./quiz-bank.ts'), import('./quiz-image.ts')]).then(([bank, image]) => ({
-      questions: questionsPerUnit(candidates(bank.BANK, [])),
-      image: (spec: string, alt: string | undefined, opt: ImageOptions) => `<svg viewBox="0 0 520 520" role="img" aria-label="${(alt ?? t('Stereogramm', 'Stereogram')).replaceAll('"', '&quot;')}">${image.imageContent(spec, colorsOf(document.body), opt) ?? ''}</svg>`,
+    quiz ??= Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts'), import('./quiz-image.ts')]).then(([bank, gen, image]) => ({
+      questions: questionsPerUnit(candidates(bank.BANK, gen.GENERATORS)),
+      image: (spec: string, alt: string | undefined, opt: ImageOptions) => `<svg viewBox="0 0 520 520" role="img" aria-label="${(alt ?? t('Stereogramm', 'Stereogram')).replaceAll('"', '&quot;')}">${image.imageContent(spec, colors3dOf(document.body), opt) ?? ''}</svg>`,
     }));
     return quiz;
   }
