@@ -267,6 +267,14 @@ const PHONE_ZONES: Record<string, Partial<Section>> = {
   '.measurebox .boxhead': { intro: [ZONE_TOOL, WULFF_ANGLES], ids: ['face-add', 'tool-all', 'tool-clear', ...IDS_SHOW] },
   [KEY_DATA]: { intro: t('Oben stehen die Zonen im Bild, darunter die Zonen dieses Kristalls mit drei oder mehr Flächen, gleichwertige Zonenachsen ⟨<i>uvw</i>⟩ zusammen.', 'The zones in the picture come first, then the zones of this crystal with three or more faces, equivalent zone axes ⟨<i>uvw</i>⟩ together.') },
 };
+/** Tooltips of a phone: those of the controls in “Zones” name no other tool. */
+export const PHONE_TIPS: Record<string, string> = {
+  ...TIPS,
+  'tab-zones': t('Zonen an einem Kristall finden.', 'Find zones on a crystal.'),
+  'tool-all': t('Alle Zonen mit 3+ Flächen der ersten gewählten Fläche.', 'The first chosen face’s zones of three or more faces.'),
+  'tool-clear': t('Alle Flächen und Zonen aus dem Bild nehmen.', 'Take all faces and zones out of the picture.'),
+};
+
 /** The same on a phone, whose “Zones” have neither the other tools nor a box “Show” (DESIGN.md, “A phone”). */
 export const PHONE_SECTIONS: Section[] = SECTIONS.filter((s) => s.heading !== '.showbox .boxhead')
   .map((s) => (s.mode === 'zones' ? { ...s, ...PHONE_ZONES[s.heading] } : s));

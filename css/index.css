@@ -20,13 +20,19 @@ html[data-phone] #m-view { margin-left: auto; }
 html[data-phone] #m-view > summary { min-width: var(--target, 40px); }
 html[data-phone] #m-view > summary::after { display: none; }
 html[data-phone] #m-view > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-/* two lines in every mode: what is shown and how (mode, drawing, “View”), then the group or form with its setting */
-@media (max-width: 719px) {
-  html[data-phone] .bars > .line.modes::after { content: ''; order: 1; flex: 1 0 100%; }
-  html[data-phone] :is(#ctl-group, #ctl-system) { order: 2; }
-  html[data-phone] #ctl-form { order: 3; }
-  html[data-phone] #setting-choice { order: 4; flex: none; margin-left: auto; }
-}
+/* two lines in every mode: what is shown and how (mode, drawing, “View”), then the group with its setting or the form;
+   one line only where both drawings fit side by side (a large phone unfolded) */
+@media (max-width: 719px) { html[data-phone] .bars > .line.modes { --break: 1 0 100%; } }
+html[data-sideways] .bars > .line.modes { --break: 1 0 100%; }
+html[data-phone] .bars > .line.modes::after { content: ''; order: 1; flex: var(--break, 0 0 0); }
+html[data-phone] :is(#ctl-group, #ctl-system) { order: 2; }
+html[data-phone] #ctl-form { order: 3; }
+html[data-phone] .modes > #setting-choice { order: 4; flex: none; margin-left: auto; }
+.modes > #setting-choice > .word { display: none; }
+/* beside a form there is no room for it: it stands at the top of the menu of the forms */
+html[data-phone] #m-form #setting-choice:not([hidden]) { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+/* the indices of “Zones” have their own switch; without hexagonal axes nothing of the section is left there */
+html[data-phone] body[data-mode="zones"] #sec-poles:has(#row-fourindex[hidden]) { display: none; }
 html[data-phone] .bars .figswitch { display: inline-flex; flex: none; margin: 0; }
 html[data-phone] .bars .figswitch button { min-height: 34px; padding: 0 9px; }
 html[data-phone] #ctl-system { flex: 0 0 auto; }
@@ -34,7 +40,7 @@ html[data-phone] #ctl-form { flex: 1 1 0; }
 /* the projection direction lies in the corner that the circle leaves free */
 html[data-phone] .p-a > #projection { position: absolute; right: 6px; bottom: 6px; z-index: 4; width: auto; min-height: 36px; padding: 0 6px; font: 500 13px var(--font-ui); color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 7px; }
 /* wide enough for both drawings side by side: nothing to switch */
-@media (min-width: 720px) { html[data-phone] .bars .figswitch { display: none; } }
+@media (min-width: 720px) { html[data-phone]:not([data-sideways]) .bars .figswitch { display: none; } }
 /* the title line of a drawing is taken by the controls, its button stands beside ⓘ, or below where “Open form” is there */
 @media (max-width: 719px) {
   html[data-phone] .figs > .panel > .panel-head { min-height: 0; }

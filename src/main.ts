@@ -21,7 +21,7 @@ import { setUpLearn } from './learn.ts';
 import { setUpUnit } from './unit.ts';
 import { experimentOf } from './units.ts';
 import { phoneRedirect } from './phone-redirect.ts';
-import { setUpPhoneView } from './phone-view.ts';
+import { placeSetting, setUpPhoneView } from './phone-view.ts';
 import { anglesOf, exampleOf, isDistorted, startPole, stateParams, newGroup, viewOf, viewsOf } from './scene.ts';
 import { projectionsOf } from './projection.ts';
 import { checkState, DEFAULT_STATE, DISTANCE_RANGE, FACTOR_RANGE, followLink, hashOf, RHO_STEP, STORAGE_KEY, stateOfHash, ZONE_VIEW } from './state.ts';
@@ -29,7 +29,7 @@ import { crossTransform, drawStereogram, project, symbolIcon, unproject, SIZE, C
 import { hklHTML, hmHTML, schoenfliesHTML, writtenIndices } from './text.ts';
 import { faceUnit } from './face-unit.ts';
 import { angleBetween, normalize, type Vec3 } from './vectors.ts';
-import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, PHONE_SECTIONS, SECTIONS, TIPS } from './help-texts.ts';
+import { HABIT_DRAWN, HABIT_TYPES, FACTS, FIG_TIPS, LABELS, PHONE_SECTIONS, PHONE_TIPS, SECTIONS, TIPS } from './help-texts.ts';
 import type { FactKey } from './help-texts.ts';
 import { OBLIQUE, View3D } from './view3d.ts';
 import { VERSION } from './version.ts';
@@ -163,6 +163,7 @@ const AXIS_TIPS: Record<string, [string, string]> = {
 
 /** The switch between the settings, shown for a group that has two. */
 function syncSettings() {
+  if (phone) placeSetting(state.mode);
   const g = pointGroup(state.group);
   const all = settingsOf(g.symbol);
   $('setting-choice').hidden = all.length < 2 || !!exampleOf(state);
@@ -1178,7 +1179,7 @@ setUpFrame(() => render());
 start3d();
 insertVersion(VERSION);
 initHelp({
-  tips: TIPS, sections: phone ? PHONE_SECTIONS : SECTIONS, labels: LABELS,
+  tips: phone ? PHONE_TIPS : TIPS, sections: phone ? PHONE_SECTIONS : SECTIONS, labels: LABELS,
   helpMode: () => (state.mode === 'forms' && exampleOf(state) ? 'example' : state.mode),
 });
 for (const b of elements('.figswitch button')) setTip(b, FIG_TIPS[b.dataset.fig as 'a' | 'b']);

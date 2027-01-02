@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXPERIMENT_PARAM, helpHTML } from '@symcrys/app-kit/js/help-page.js';
 import { HELP } from '../src/help-data.ts';
-import { PHONE_SECTIONS } from '../src/help-texts.ts';
+import { PHONE_SECTIONS, PHONE_TIPS } from '../src/help-texts.ts';
 import { phoneRedirect } from '../src/phone-redirect.ts';
 import { phoneHelp } from '../src/phone-scope.ts';
 import { DEFAULT_STATE, hashOf } from '../src/state.ts';
@@ -61,7 +61,7 @@ test('phone: the numbered pictures keep all their entries', () => {
 test('phone: the ⓘ of “Zones” name only what is there', () => {
   const zones = PHONE_SECTIONS.filter((s) => s.mode === 'zones');
   assert.ok(!zones.some((s) => s.heading.startsWith('.showbox')));
-  const text = zones.flatMap((s) => s.intro).join(' ');
-  for (const gone of ['<b>Winkel', '<b>Fläche', 'beim Winkel', 'Werkzeug']) assert.ok(!text.includes(gone), gone);
+  const text = zones.flatMap((s) => [s.intro, ...s.ids.map((id) => PHONE_TIPS[id] ?? '')].flat()).join(' ');
+  for (const gone of ['<b>Winkel', '<b>Fläche', '„Fläche“', 'beim Winkel', 'Messungen', 'Werkzeug']) assert.ok(!text.includes(gone), gone);
   assert.ok(zones.some((s) => s.ids.includes('tool-all') && s.ids.includes('zone-wulff')));
 });

@@ -54,6 +54,7 @@ export function phoneHelp(help: HelpData): HelpData {
         `Die Normalen der Flächen auf der Kugel und im Stereogramm. ${inView} Dort auch die Indizes (hkl), bei hexagonalen Achsen auf Wunsch (hkil), und die Flächennormalen in 3D.`,
         `The normals of the faces on the sphere and in the stereogram. ${inView} There also the indices (hkl), with hexagonal axes on request (hkil), and the face normals in 3D.`);
       case '#m-display': case '#tool-unit': case '#tool-snap': case '#pole-rho': case '#pole-az': return add(e, inView);
+      case '#ctl-form': return mode === 'forms' ? add(e, t('Am Handy steht die Wahl der Aufstellung oben im Menü.', 'On a phone the choice of the setting is at the top of the menu.')) : e;
       case '#reset-all': return add(e, inMenu);
       case '#zone-wulff': case '#opt-all': case '#opt-ball': case '#opt-edges': case '#opt-normals': return add(e, inView);
       case '#projection': return add(e, t('Am Handy unten rechts in der Zeichnung.', 'On a phone at the bottom right of the drawing.'));

@@ -55,8 +55,8 @@ here. This file holds only what is specific to this app.
   there too (in the plane-groups app only on a phone and below 720 px; it does not fit beside the setting
   switch).
 - A phone: no “Share”, full screen or “show alone”; switches and pole sliders are in the sheet “View”. Upright the
-  header has three lines in every mode: the line of the app; mode, drawing (“Stereogram”, “3D”) and “View”; group or
-  form with the setting switch. The drawings have no title line: “Framework only” or “Form only” and the projection
+  header has three lines in every mode: the line of the app; mode, drawing (“Stereogram”, “3D”) and “View”; group
+  with the setting switch, or form (the setting switch is then at the top of its menu). The drawings have no title line: “Framework only” or “Form only” and the projection
   direction lie in the corners of the drawing. “Zones” there has the tool for zones only, in the box “Measure”; what
   the box “Show” has elsewhere is in the sheet “View”. A link with another tool opens this one;
   held sideways the drawing is at the left and the rest scrolls at the right. A phone has no units: a link
