@@ -518,7 +518,7 @@ export function setUpUnit(app: UnitApp) {
       else if (b.dataset.do === 'next') {
         r.i += 1;
         r.box = undefined;
-        // “Start over”: a new round, with other generated questions
+        // “Start over”: a new round, those not answered yet first
         if (r.i === r.sequence.length) rounds.delete(`${n}:${level}`);
         // the button goes with its question: on to the first answer of the next one
         void question().then(() => content.querySelector<HTMLElement>('.e-answers button')?.focus({ preventScroll: true }));

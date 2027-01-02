@@ -43,7 +43,7 @@ the progress of their questions, “Start” or “Continue”, and the ways to 
 reading text beside the drawings and the key data, in three steps: “Read” (the sections of the notes; “Show in the
 drawing” at a figure), “Try” (28 experiments in all: guess, set the drawing with a button, compare, and read the
 background; two of them set new tasks instead) and “Test” (its questions from the quiz, with the same progress;
-of the generated ones five per level, others with each further round).
+at most five per level and round, two or more of them generated where there are any).
 The help page lists the experiments by mode; `index.html?experiment=<id>` starts one in its unit. On a phone, “Notes” and
 “Quiz” in the header stand in place of “Learn”, and a link to a unit leads to its reading text in the notes.
 

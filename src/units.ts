@@ -65,37 +65,29 @@ export function questionsPerUnit(candidates: readonly Candidate[]): Map<number, 
 }
 
 /**
- * At most this many generated questions count in a level of a unit, beside all those written by hand: generators make
- * up to 59 of one kind, far more than a unit needs. The others come in further rounds and in the whole quiz.
+ * A round through a level of a unit has this many questions, fewer where the level has fewer; at least
+ * GENERATED_PER_ROUND of them are generated where there are any, and generated ones fill up where those written by hand
+ * are too few. Generators make up to 59 of one kind, far more than a unit needs; the others come in further rounds and
+ * in the whole quiz.
  */
-export const GENERATED_PER_LEVEL = 5;
+export const QUESTIONS_PER_ROUND = 5, GENERATED_PER_ROUND = 2;
 
-/** How many questions a level of a unit has and how many of them are done, with the limit for the generated ones. */
-function countOf(list: readonly Candidate[], correct: (key: string) => boolean) {
-  const generated = list.filter((k) => k.gen), written = list.filter((k) => !k.gen);
-  const right = (l: readonly Candidate[]) => l.filter((k) => correct(k.key)).length;
-  return {
-    total: written.length + Math.min(GENERATED_PER_LEVEL, generated.length),
-    done: right(written) + Math.min(GENERATED_PER_LEVEL, right(generated)),
-  };
-}
-
-/** The questions of a unit by level, each with its number and that answered correctly; levels without one are left out. */
+/** The questions of a unit by level, with the number of a round and how many are answered correctly; that many
+ *  different ones complete the level. Levels without a question are left out. */
 export function levelsOfUnit(all: readonly Candidate[], correct: (key: string) => boolean) {
   return ([1, 2, 3] as const).map((level) => {
-    const list = all.filter((k) => k.level === level);
-    return { level, list, ...countOf(list, correct) };
+    const list = all.filter((k) => k.level === level), total = Math.min(QUESTIONS_PER_ROUND, list.length);
+    return { level, list, total, done: Math.min(total, list.filter((k) => correct(k.key)).length) };
   }).filter((l) => l.list.length);
 }
 
-/**
- * The questions of one round through a level, in the order of `rank` (low first), at random among equals: all written
- * by hand and, of the generated ones, the first GENERATED_PER_LEVEL.
- */
+/** The questions of one round through a level, in the order of `rank` (low first), at random among equals. */
 export function roundOf(list: readonly Candidate[], rank: (key: string) => number, mixed: (l: Candidate[]) => Candidate[]): Candidate[] {
   const sorted = mixed([...list]).sort((a, b) => rank(a.key) - rank(b.key));
-  const generated = sorted.filter((k) => k.gen).slice(0, GENERATED_PER_LEVEL);
-  return sorted.filter((k) => !k.gen || generated.includes(k));
+  const generated = sorted.filter((k) => k.gen), written = sorted.filter((k) => !k.gen);
+  const byHand = written.slice(0, QUESTIONS_PER_ROUND - Math.min(GENERATED_PER_ROUND, generated.length));
+  const round = new Set([...byHand, ...generated.slice(0, QUESTIONS_PER_ROUND - byHand.length)]);
+  return sorted.filter((k) => round.has(k));
 }
 
 /** The level a unit starts with: the first that is not complete, else the first. */

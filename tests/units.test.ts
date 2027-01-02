@@ -6,7 +6,7 @@ import { candidates } from '@symcrys/app-kit/js/quiz-core.js';
 import { BANK } from '../src/quiz-bank.ts';
 import { GENERATORS } from '../src/quiz-gen.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
-import { GENERATED_PER_LEVEL, levelsOfUnit, progressOfUnit, questionsPerUnit, roundOf, startLevel, UNITS, unitOfSection } from '../src/units.ts';
+import { GENERATED_PER_ROUND, levelsOfUnit, progressOfUnit, questionsPerUnit, QUESTIONS_PER_ROUND, roundOf, startLevel, UNITS, unitOfSection } from '../src/units.ts';
 
 import type { Candidate } from '@symcrys/app-kit/js/quiz-core.js';
 
@@ -43,24 +43,37 @@ test('units: anchors and progress', () => {
   assert.deepEqual(progressOfUnit([q('c', 3)], () => true), { total: 1, done: 1 });
 });
 
-test('units: of the generated questions only a few per level, the others in further rounds', () => {
+test('units: a round has five questions, at least two of them generated where there are any', () => {
   const per = questionsPerUnit(candidates(BANK, GENERATORS)), none = () => false;
-  const numbers = (n: number) => levelsOfUnit(per.get(n)!, none).map((l) => l.total);
-  assert.deepEqual([6, 11, 12, 18, 19].map(numbers), [[9, 6], [13, 14, 2], [2, 7, 2], [8], [9]]);
+  const generatedIn = (n: number) => levelsOfUnit(per.get(n)!, none).map((l) => roundOf(l.list, () => 0, (x) => x).filter((k) => k.gen).length);
+  // [written by hand + generated] 6: 4+28, 1+58 · 11: 8+16, 9+8, 2+0 · 12: 2+0, 2+18, 2+0 · 18: 3+27 · 19: 4+59
+  assert.deepEqual([6, 11, 12, 18, 19].map(generatedIn), [[2, 4], [2, 2, 0], [0, 3, 0], [2], [2]]);
   for (const [n, all] of per) {
     for (const l of levelsOfUnit(all, none)) {
-      const written = l.list.filter((k) => !k.gen), round = roundOf(l.list, () => 0, (x) => x);
-      assert.equal(round.length, l.total, `unit ${n}, level ${l.level}`);
-      assert.ok(written.every((k) => round.includes(k)) && round.length - written.length <= GENERATED_PER_LEVEL);
-      // a round answered correctly completes the level, and the next one starts with other generated questions
-      const done = new Set(round.map((k) => k.key)), after = levelsOfUnit(l.list, (key) => done.has(key))[0];
-      assert.equal(after.done, after.total);
-      const next = roundOf(l.list, (key) => (done.has(key) ? 2 : 0), (x) => x).filter((k) => k.gen && !done.has(k.key));
-      const left = l.list.filter((k) => k.gen && !done.has(k.key)).length;
-      assert.equal(next.length, Math.min(left, GENERATED_PER_LEVEL), `unit ${n}, level ${l.level}`);
+      const where = `unit ${n}, level ${l.level}`, generated = l.list.filter((k) => k.gen).length;
+      assert.equal(l.total, Math.min(QUESTIONS_PER_ROUND, l.list.length), where);
+      // rounds answered correctly: the first completes the level, and together they come to every question
+      const done = new Set<string>();
+      for (let i = 0; done.size < l.list.length; i++) {
+        const round = roundOf(l.list, (key) => (done.has(key) ? 2 : 0), (x) => x), before = done.size;
+        assert.equal(new Set(round).size, l.total, where);
+        assert.ok(round.filter((k) => k.gen).length >= Math.min(GENERATED_PER_ROUND, generated), where);
+        for (const k of round) done.add(k.key);
+        assert.ok(done.size > before, `${where}: round ${i + 1} brings nothing new`);
+        const after = levelsOfUnit(l.list, (key) => done.has(key))[0];
+        assert.equal(after.done, after.total, where);
+      }
     }
   }
   const six = per.get(6)!, basics = new Set(roundOf(six.filter((k) => k.level === 1), () => 0, (x) => x).map((k) => k.key));
   assert.equal(startLevel(levelsOfUnit(six, (key) => basics.has(key))), 2);
-  assert.deepEqual(progressOfUnit(six, (key) => basics.has(key)), { total: 15, done: 9 });
+  assert.deepEqual(progressOfUnit(six, (key) => basics.has(key)), { total: 10, done: 5 });
+});
+
+test('units: what was answered wrong or never comes first in a round', () => {
+  const six = questionsPerUnit(candidates(BANK, GENERATORS)).get(6)!.filter((k) => k.level === 1);
+  const written = six.filter((k) => !k.gen), generated = six.filter((k) => k.gen);
+  const rank = new Map([[written[0].key, 2], [generated[0].key, 2], [generated[1].key, 1]]);
+  const round = roundOf(six, (key) => rank.get(key) ?? 0, (x) => x);
+  assert.deepEqual(round.map((k) => k.key), [...written.slice(1), ...generated.slice(2, 4)].map((k) => k.key));
 });
